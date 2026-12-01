@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VENV = ROOT / '.venv'
 REQUIREMENTS = ROOT / 'requirements-ai.txt'
 MARKER = VENV / 'signaldesk-setup.json'
-MIN_PYTHON = (3, 10)
+MIN_PYTHON = (3, 11)  # AP02 (dev75): Python 3.10 gestrichen, gleicher Wert wie python_support.MIN_PYTHON
 WHEELS = ROOT / 'wheels'
 VARIANTS = {
     'basis': {'locks': [], 'browser': False, 'label': 'Schlank – ohne Zusatzpakete'},
@@ -259,9 +259,12 @@ def main(argv=None):
     parser.add_argument('--restore', metavar='DATEI', help='Sicherung wiederherstellen (aktueller Stand wird vorher gesichert)')
     args = parser.parse_args(argv)
 
-    if sys.version_info < MIN_PYTHON:
+    if sys.version_info < MIN_PYTHON:  # AP02: klare Meldung statt eines späteren Syntax- oder Importfehlers
+        sys.path.insert(0, str(ROOT))
+        from sales_tool.python_support import require
+        require()
         raise SystemExit(f'SignalDesk benötigt Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} oder neuer (gefunden: {sys.version.split()[0]}).')
-    try:  # dev68: Ende von Python 3.10 ankündigen (eigene Datei, nur Standardbibliothek)
+    try:  # dev68: Hinweis auf künftige Streichungen (eigene Datei, nur Standardbibliothek)
         sys.path.insert(0, str(ROOT))
         from sales_tool.python_support import notice as python_notice
         if python_notice():

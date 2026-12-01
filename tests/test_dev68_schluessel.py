@@ -20,11 +20,37 @@ from test_sdq014_multi_tenant import PW  # noqa: E402
 
 
 class PythonNoticeTests(unittest.TestCase):
-    def test_only_python_310_gets_the_notice(self):
-        self.assertIn('Python 3.11 oder neuer', python_support.notice((3, 10, 20)))
-        self.assertIn('Sicherheitskorrekturen', python_support.notice((3, 10, 0)))
-        for v in ((3, 11, 0), (3, 13, 18), (3, 14, 6), (3, 15, 0), (3, 9, 0)):
+    def test_python_310_is_refused_with_clear_message(self):
+        """AP02 (dev75): Python 3.10 ist gestrichen – Abbruch mit klarer Meldung statt Hinweis."""
+        self.assertEqual(python_support.MIN_PYTHON, (3, 11))
+        for v in ((3, 10, 20), (3, 10, 0), (3, 9, 0)):
+            msg = python_support.too_old(v)
+            self.assertIn('Python 3.11 oder neuer', msg, v)
+            self.assertIn('Sicherheitskorrekturen', msg, v)
+            with self.assertRaises(SystemExit) as ctx:
+                python_support.require(v)
+            self.assertIn('Python 3.11 oder neuer', str(ctx.exception))
             self.assertEqual(python_support.notice(v), '', v)
+        for v in ((3, 11, 0), (3, 13, 18), (3, 14, 6), (3, 15, 0)):
+            self.assertEqual(python_support.too_old(v), '', v)
+            python_support.require(v)
+            self.assertEqual(python_support.notice(v), '', v)
+
+    def test_bootstrap_refuses_python_310(self):
+        from sales_tool import bootstrap
+        self.assertEqual(bootstrap.MIN_PYTHON, python_support.MIN_PYTHON)
+        with mock.patch.object(sys, 'version_info', (3, 10, 14, 'final', 0)), \
+                mock.patch.object(bootstrap, 'instance_running', side_effect=AssertionError('darf nicht weiterlaufen')):
+            with self.assertRaises(SystemExit) as ctx:
+                bootstrap.main(['--setup-only'])
+        self.assertIn('Python 3.11 oder neuer', str(ctx.exception))
+        self.assertIn('gefunden: 3.10', str(ctx.exception))
+
+    def test_start_scripts_require_311(self):
+        for rel in ('start.sh', 'SignalDesk_starten.bat'):
+            text = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertIn('sys.version_info >= (3, 11)', text, rel)
+            self.assertNotIn('(3, 10)', text, rel)
 
     def test_starters_show_it(self):
         for rel in ('sales_tool/bootstrap.py', 'sales_tool/server.py', 'sales_tool/multi_server.py'):

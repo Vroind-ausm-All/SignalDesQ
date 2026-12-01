@@ -125,6 +125,10 @@ class TwoFactorBrowserTests(unittest.TestCase):
                         page.wait_for_url(base + '/')  # freiwillig: direkt hinein
                         page.goto(base + '/#/firmen')
                         page.locator('text=Nord Fiktiv GmbH >> visible=true').first.wait_for()
+                        # AP02: erst die App verlassen, dann abmelden. Sonst kann eine noch laufende Anfrage der Startseite (z. B.
+                        # /api/today/close) nach dem Löschen der Cookies 401 bekommen; die App leitet dann richtigerweise selbst
+                        # nach /anmelden um und bricht damit page.goto ab (net::ERR_ABORTED, 1 von 20 Wiederholungen).
+                        page.goto('about:blank')
                         page.context.clear_cookies()
                         login()  # ohne zweiten Faktor: wieder gefragt
                         page.click('#zSuggestYes')

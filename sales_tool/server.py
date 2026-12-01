@@ -1169,7 +1169,7 @@ def main():
         print(f"Port {args.port} ist belegt – weiche auf {port} aus.")
     print(f"SignalDesk läuft: {url}  |  Daten: {db}")
     from .python_support import notice as python_notice
-    if python_notice():  # dev68: Ende von Python 3.10 ankündigen
+    if python_notice():  # dev68: künftige Streichung einer Python-Version ankündigen
         print(python_notice())
     print("Dieses Fenster offen lassen, solange du SignalDesk nutzt. Beenden: Fenster schließen oder Strg+C.")
     if args.open_browser:

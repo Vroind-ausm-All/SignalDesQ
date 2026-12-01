@@ -511,7 +511,7 @@ def main(argv=None):
     logger.info('start', extra={'fields': {'port': port, 'organizations': len(orgs), 'version': ops.__version__}})
     print(f'SignalDesk (Mehrmandanten) läuft: http://127.0.0.1:{port}/anmelden  |  {len(orgs)} Organisationen in {directory.root}')
     from .python_support import notice as python_notice
-    if python_notice():  # dev68: Ende von Python 3.10 ankündigen
+    if python_notice():  # dev68: künftige Streichung einer Python-Version ankündigen
         print(python_notice())
         logger.warning('python_veraltet', extra={'fields': {'python': '.'.join(map(str, sys.version_info[:3]))}})
     try:

@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 4 offen · 16 teilweise · 26 erledigt · 10 blockiert.
+**Stand aller 56 Arbeitspakete:** 4 offen · 15 teilweise · 27 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -70,7 +70,7 @@ flowchart LR
 | **R2** | Extraktion & Kandidaten-Sichtung | 2–3 Wochen | R1 | Personen und Rollen aus strukturierten und unstrukturierten Seiten mit vollständigem Beleg; Sichtung ohne automatische CRM-Übernahme. | Präzision und Recall der Rollen auf der Referenzliste gemessen<br>Sperren erreichen Kandidaten<br>Kein Kandidat gelangt ohne menschliche Freigabe ins CRM | 3 teilweise · 3 erledigt |
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 1 teilweise · 4 erledigt |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
-| **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 2 teilweise · 3 blockiert |
+| **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert |
 | **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 2 offen · 8 teilweise · 2 blockiert |
 | **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 1 offen · 1 teilweise · 3 blockiert |
 
@@ -282,7 +282,7 @@ flowchart LR
 | **R5.1** | Referenzmessung an 100 Firmen | P0 | blockiert | Eigentümer | R1.6, R2.2, R4.2 | Alle Kennzahlen mit Zähler/Nenner |
 | **R5.2** | Pilot mit echten Aufgaben | P0 | blockiert | Eigentümer | R4.5 | ≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste |
 | **R5.3** | Fehlerbehebung aus Messung und Pilot | P0 | offen | Engineering | R5.1, R5.2 | Jede Korrektur mit Test, der vorher rot war |
-| **R5.4** | Regression Export, Angebot, Rechnung, Restore | P0 | teilweise | Engineering | R4.1 | T01–T15 grün nach der letzten Migration |
+| **R5.4** | Regression Export, Angebot, Rechnung, Restore | P0 | erledigt | Engineering | R4.1 | T01–T15 grün nach der letzten Migration |
 | **R5.5** | Effizienz und Kosten je geprüftem Kontakt | P1 | teilweise | Engineering | R5.1 | Baseline → Verbesserung dokumentiert |
 | **R5.6** | Fachprüfung Abrechnung | P1 | blockiert | Steuerberatung | – | Validator- und Importprotokoll abgelegt |
 
@@ -295,7 +295,7 @@ flowchart LR
 - **R5.3 Fehlerbehebung aus Messung und Pilot.** Korrekturpaket je Fehlerklasse mit Regressionstest.
 - **R5.4 Regression Export, Angebot, Rechnung, Restore.** Abnahmefälle T01–T15 und Restore-Szenario nach allen Schemaänderungen aus R1–R4.
   Baut auf: `tests/test_scenario_t15_restore.py`, `tests/e2e/`.
-  Stand: T01–T15 bestanden (ROADMAP), vor den R4-Migrationen. Offen: test_ui_akte_browser.test_company_file_page schlägt selten fehl („← Firmen“ zeigt die Liste nicht; 2 von 4 Baseline-Läufen, 1 von 6 Einzelläufen, 0 in CI); Test gibt seit dev67 den Zustand aus.
+  Stand: 2.0.0-dev75 (AP02): T01–T15 nach Schema 52 grün (Unit-Suite unter 3.13 und 3.11, alle 67 Browser-Tests ohne Überspringen, docs/BASELINE_2.0.0-dev75.md). Seltener Fehler in test_company_file_page behoben: nav.js verschluckte bei „← Firmen“ das Verlaufsereignis einer zwischenzeitlich aufgerufenen Adresse und öffnete die frühere Akte wieder (vorher 1 von 30 bzw. 3 von 25 Wiederholungen); Verlaufseinträge tragen jetzt eine Kennung. tests/e2e/test_ap02_back_race_browser.py vorher rot, jetzt grün; 30 Wiederholungen von test_company_file_page ohne Fehler.
 - **R5.5 Effizienz und Kosten je geprüftem Kontakt.** p50/p95 Zeit, Requests, CPU/RAM, Prüferzeit; Kosten je geprüftem Kontakt aus Messwerten, keine Euro-Prognose ohne Lastprofil.
   Baut auf: `tools/perf_report.py`, `tools/bench_fetch.py`, `docs/bench/`.
   Stand: Leistungsbericht seit v1.19 (Abruf, große Bestände); Kontaktkosten fehlen.
@@ -330,7 +330,7 @@ flowchart LR
   Stand: Prüfsummen und Wiederherstellungstest (SDQ-018, SDQ-031); keine Signatur.
 - **R6.3 Release-Signatur und Python-Support (F07).** Signatur/Attestierung des Release-ZIPs; Entscheidung zu Python 3.10; Hash-Locks beibehalten.
   Baut auf: `tools/build_release.py`, `requirements-lock-*.txt`.
-  Stand: SDQ-038: Lock-Pflicht und gepinnte Actions; Signatur offen.
+  Stand: SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. Offen: Release-Signatur.
 - **R6.4 Staging hinter TLS-Proxy (F08).** Isoliertes Staging hinter realem TLS-Proxy; Rate-Limit je Client nachgewiesen.
   Baut auf: `deploy/`, `docs/BETRIEB_SERVER.md`.
   Neu: Staging-Umgebung.
@@ -397,7 +397,7 @@ Gate-Tests laufen in jeder CI; die Planprüfung stellt sicher, dass jeder genann
 | F04 | Mandantenisolation der Recherche-Einstellungen | behoben laut Doku (SDQ-036) | Engineering | `test_sdq033_pruefbericht.py` test_settings_are_per_organisation<br>`test_gate_isolation.py` test_job_of_one_org_never_runs_in_the_other | unabhängige Prüfung der Mandantenisolation (R6.10) | R0.6, R0.7, R6.10 |
 | F05 | Egress, DNS-Rebinding auch CalDAV/IMAP | teilweise (SDQ-037) | Betrieb | `test_sdq033_pruefbericht.py` test_hosted_org_cannot_choose_legacy_or_browser<br>`test_sdq033_pruefbericht.py` test_hosted_connector_targets_must_be_public<br>`test_sprintS1_fetch.py` test_dns_rebinding_blocked_by_pinning | Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1) | R6.1 |
 | F06 | Restore: Signaturen, Schlüssel, Quarantäne | teilweise | Engineering | `test_sdq033_pruefbericht.py` test_web_restore_blocked_in_server<br>`test_gate_isolation.py` test_restore_keeps_later_suppressions<br>`test_dev68_schluessel.py` test_manifest_rewritten_with_matching_checksums_is_refused | Quarantäne von Sitzungen/Aufträgen nach Restore (R6.2); Manifest-Signatur Ed25519 seit dev68 (Entscheidung 26.11.2026) | R6.2 |
-| F07 | Lieferkette: Signatur, Python 3.10, Hash-Locks | teilweise (SDQ-038) | Engineering | `test_sdq033_pruefbericht.py` test_team_lock_has_fixed_cryptography<br>`test_sdq033_pruefbericht.py` test_missing_lock_refuses_install | Release-Signatur/Attestierung; Python 3.10 seit dev68 angekündigt, Streichung im folgenden Release (E5, R6.3); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 |
+| F07 | Lieferkette: Signatur, Python 3.10, Hash-Locks | teilweise (SDQ-038) | Engineering | `test_sdq033_pruefbericht.py` test_team_lock_has_fixed_cryptography<br>`test_sdq033_pruefbericht.py` test_missing_lock_refuses_install | Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 |
 | F08 | Proxy-Staging, Rate-Limit je Client | Code behoben (SDQ-039) | Betrieb | `test_sdq033_pruefbericht.py` test_forwarded_for_only_from_trusted_proxy<br>`test_sdq033_pruefbericht.py` test_untrusted_forwarded_for_is_ignored | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 |
 | F09 | Auth: MFA Admins, Passwortregeln, Seeds | teilweise (SDQ-041) | Engineering | `test_sdq033_pruefbericht.py` test_old_hash_upgraded_on_login_only<br>`test_dev68_schluessel.py` test_secret_never_in_plain_text_and_key_outside_data<br>`test_dev68_passwort_zweitfaktor.py` test_every_way_to_set_a_password_checks_the_rule | MFA-Pflicht für die Verwaltung (offen); seit dev68: Passwortregel 12 Zeichen mit Groß/Klein und Sonderzeichen, zweiter Faktor empfohlen, TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt | R6.5 |
 | F10 | Ressourcen: Kontingente, Lasttests | teilweise (SDQ-040) | Engineering | `test_sdq033_pruefbericht.py` test_public_readiness_is_cached | Kontingente je Mandant, Lasttest mit Profil (R6.6) | R6.6 |

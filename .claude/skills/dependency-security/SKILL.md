@@ -26,7 +26,7 @@ Durchgesetzt wird das in der CI (Job „audit“: pip-audit, Gitleaks, Ruff; Job
    - CI-Actions per 40-stelligem Commit, Werkzeug-Downloads mit fester Version und SHA-256 (`sha256sum -c` vor dem Entpacken).
 4. **Schwachstellen:** `pip-audit --require-hashes --disable-pip -r <lockdatei>` ohne Fund. Bei Fund: auf behobene Version gehen;
    ist die zu jung für die Wartezeit, ausdrücklich pinnen und begründen – nie den Fund unterdrücken.
-5. **Plattformen:** Windows x64 und Linux x64, Python 3.10–3.13 für Programmvarianten (Prüfwerkzeuge 3.12–3.13). Keine Komponente,
+5. **Plattformen:** Windows x64 und Linux x64, Python 3.11–3.14 für Programmvarianten (NLP 3.11–3.13) (Prüfwerkzeuge 3.12–3.13). Keine Komponente,
    die eine Variante „basis“ (nur Standardbibliothek) bricht.
 6. **Laufzeitrechte:** Kein Netz-, Shell- oder Schreibzugriff außerhalb des vorgesehenen Wegs; Parser und Modelle nur mit lokalen,
    begrenzten Daten (Plan, Vertrauensgrenzen). Keine Installation oder Downloads beim Programmstart.

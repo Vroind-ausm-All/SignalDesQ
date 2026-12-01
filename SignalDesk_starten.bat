@@ -18,7 +18,7 @@ if not errorlevel 1 (
   exit /b 1
 )
 
-rem --- Python 3.10+ suchen (py-Launcher, python, typische Installationsorte)
+rem --- Python 3.11+ suchen (py-Launcher, python, typische Installationsorte)
 set "PY="
 call :try_python py -3
 if not defined PY call :try_python python
@@ -36,13 +36,13 @@ if not "%RC%"=="0" (
 exit /b %RC%
 
 :try_python
-%* -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul
+%* -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
 if not errorlevel 1 set "PY=%*"
 exit /b 0
 
 :no_python
 echo.
-echo  Fuer SignalDesk wird Python 3.10 oder neuer benoetigt - es ist noch nicht installiert.
+echo  Fuer SignalDesk wird Python 3.11 oder neuer benoetigt - es ist noch nicht installiert.
 echo.
 where winget >nul 2>nul
 if errorlevel 1 goto :manual_python

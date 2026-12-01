@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev74)
+# Bekannte Einschränkungen (Stand 2.0.0-dev75)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -6,7 +6,7 @@ Der Masterplan verlangt für Sprint 6 „dokumentierte offene Einschränkungen�
 Ausweg. Sie wird mit jeder Version aktualisiert.
 
 ## Installation und Betrieb
-- **Python muss vorhanden sein.** Die Startdatei findet Python 3.10 oder neuer (geprüft bis 3.14) und bietet unter Windows die Installation über winget an. Ein eigenständiges Paket mit eingebautem Python (z. B. PyInstaller) gibt es nicht.
+- **Python muss vorhanden sein.** Die Startdatei findet Python 3.11 oder neuer (geprüft bis 3.14; 3.10 wird seit 2.0.0-dev75 mit klarer Meldung abgewiesen) und bietet unter Windows die Installation über winget an. Ein eigenständiges Paket mit eingebautem Python (z. B. PyInstaller) gibt es nicht.
   - Grund: Größe, Virenscanner-Fehlalarme bei gepackten Programmen, und Updates wären schwerer.
 - **Chromium ist nicht über Prüfsummen gesperrt.** Die Python-Pakete stehen mit festen Versionen und Prüfsummen in `requirements-lock-*.txt`. Chromium für die Browser-Prüfung lädt dagegen `playwright install chromium` beim ersten Start. Playwright prüft diesen Download selbst; er braucht aber Internet, auch beim Offline-Paket.
   - Ausweg: Variante „basis“. Website-Recherche per HTTP funktioniert ohne Browser.
@@ -408,9 +408,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Die Signatur der Sicherungssätze braucht das Paket `cryptography` (Variante „team“); ohne es entstehen unsignierte Sätze. Der
   private Signaturschlüssel liegt auf dem Server – er schützt gegen Änderungen am Ablageort der Sätze, nicht gegen jemanden mit
   Zugriff auf den Server. Die Sicherung der Einzelplatz-Installation (`backup_restore`) ist nicht signiert.
-- Den Hinweis auf das Ende von Python 3.10 gibt es nur im Fenster bzw. Protokoll des Servers, nicht in der Oberfläche.
-- Python 3.10 wird im nächsten Release gestrichen (angekündigt). Python 3.14 ist in der CI (Windows, Linux) geprüft. Python 3.15 lief lokal mit 3.15.0b4 grün, ist aber nicht zugesagt: Die
-  Recherche-Variante ist dort nicht installierbar (rapidfuzz 3.14.5 ohne Pakete für 3.15; die nächste Version unterstützt 3.10 nicht).
+- Python 3.10 ist seit 2.0.0-dev75 gestrichen: Starter und Server brechen mit einer klaren Meldung ab. Python 3.11 und 3.14 sind
+  in der CI (Windows, Linux) geprüft. Python 3.15 ist nicht zugesagt und nach dem Wegfall von 3.10 nicht erneut gemessen.
 
 ## Source Registry (2.0.0-dev69, Plan R1.1)
 
@@ -457,7 +456,7 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   den Kandidaten „widersprüchlich“; ähnliche Schreibweisen (Marke statt Rechtsträger) können das auslösen.
 - Kandidaten aus Recherchen vor 2.0.0-dev70 haben keinen Beleg mit Fundstelle und lassen sich nicht übernehmen – Firma neu recherchieren.
 - Kandidaten werden nach 180 Tagen gelöscht (einstellbar 30–730 Tage); die Frist ist nur über die Schnittstelle einstellbar.
-- Optionales NLP-Profil (spaCy): nur Python 3.10–3.13, rund 200-mal langsamer als die Regeln; der Mehrwert ist auf erfundenen Seiten
+- Optionales NLP-Profil (spaCy): nur Python 3.11–3.13, rund 200-mal langsamer als die Regeln; der Mehrwert ist auf erfundenen Seiten
   nicht belegt (Vertrauensbereiche überlappen). Die Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen
   Einsatz sind ungeklärt (E8). Im Server für mehrere Organisationen ist das Profil gesperrt. GLiNER wurde nicht geprüft.
 - Ein separat erwähnter „person_jsonld“-Prototyp lag nicht vor; die JSON-LD-Auswertung ist eine eigene Implementierung.
