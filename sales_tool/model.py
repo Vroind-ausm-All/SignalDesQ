@@ -277,6 +277,8 @@ def init_db(conn: sqlite3.Connection):
     init_expert_review(conn)  # 2.0.0-dev46: Fachreview und Kalibrierung
     from .studies import init_studies
     init_studies(conn)  # 2.0.0-dev47: Erlebnisstudien
+    from .register_docs import init_register_docs
+    init_register_docs(conn)  # 2.0.0-dev73 (R3.4): hochgeladene Registerdokumente mit Belegen
     conn.commit()
 
 

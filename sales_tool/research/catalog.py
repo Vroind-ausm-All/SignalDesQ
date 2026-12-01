@@ -10,6 +10,9 @@
 - Jeder Import wird mit Quelle, Lizenz (CC0 1.0), Datei, Zählern und Dauer protokolliert.
 - Aus dem Katalog wird nichts automatisch zum Lead: Treffer gehen über die Sichtung (mit Dubletten-Abgleich).
 - Fällt die GLEIF-API aus, nutzt die Sammelsuche den Katalog als Ersatz (GLEIF-Fallback).
+- 2.0.0-dev73 (R3.3): GLEIF Level 2 aus derselben Golden Copy/Delta – Beziehungen (RR-CDF: direkte und oberste Mutter laut
+  Konzernabschluss) und Meldeausnahmen (Reporting Exceptions). Gespeichert wird nur, was gemeldet ist; eine Mutter heißt
+  „konsolidiert durch“ (Rechnungslegung), nicht „gehört vollständig“. Nur Beziehungen von Firmen, die im Level-1-Katalog stehen.
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ import uuid
 import zipfile
 from pathlib import Path
 
+from . import evidence as ev
 from . import identity as ident
 from . import jobs
 
@@ -37,6 +41,29 @@ LICENSE = 'CC0 1.0 (GLEIF)'
 SOURCE = 'GLEIF Golden Copy / Delta (LEI-CDF, CSV)'
 INACTIVE_REG = {'RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'CANCELLED'}
 REQUIRED = ('LEI', 'Entity.LegalName')
+# R3.3: Level 2 – Spalten der GLEIF-CSV-Fassungen von RR-CDF und Reporting Exceptions
+RR_REQUIRED = ('Relationship.StartNode.NodeID', 'Relationship.EndNode.NodeID', 'Relationship.RelationshipType')
+REPEX_REQUIRED = ('LEI', 'ExceptionCategory')
+SOURCE_RR = 'GLEIF Golden Copy / Delta (RR-CDF, CSV)'
+SOURCE_REPEX = 'GLEIF Golden Copy / Delta (Reporting Exceptions, CSV)'
+PARENT_KINDS = {'IS_DIRECTLY_CONSOLIDATED_BY': 'direct_parent', 'IS_ULTIMATELY_CONSOLIDATED_BY': 'ultimate_parent'}
+EXCEPTION_KINDS = {'DIRECT_ACCOUNTING_CONSOLIDATION_PARENT': 'direct_parent', 'ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT': 'ultimate_parent'}
+KIND_LABELS = {'direct_parent': 'direkte Mutter', 'ultimate_parent': 'oberste Mutter'}
+EXCEPTION_REASONS = {
+    'NATURAL_PERSONS': 'Kontrolle durch natürliche Personen (keine konsolidierende Mutter)',
+    'NON_CONSOLIDATING': 'Mutter erstellt keinen Konzernabschluss',
+    'NO_KNOWN_PERSON': 'keine bekannte kontrollierende Person oder Einheit',
+    'NO_LEI': 'Mutter hat keine LEI',
+    'NON_PUBLIC': 'Angabe nicht öffentlich',
+    'LEGAL_OBSTACLES': 'rechtliche Hindernisse',
+    'CONSENT_NOT_OBTAINED': 'Zustimmung der Mutter fehlt',
+    'BINDING_LEGAL_COMMITMENTS': 'bindende rechtliche Verpflichtungen',
+    'DETRIMENT_NOT_EXCLUDED': 'Nachteil für die Firma nicht ausgeschlossen',
+    'DISCLOSURE_DETRIMENTAL': 'Offenlegung wäre nachteilig',
+}
+LEVEL2_EXTRACTOR = 'gleif_level2:v1'
+VALIDATION_LABELS = {'FULLY_CORROBORATED': 'voll bestätigt', 'PARTIALLY_CORROBORATED': 'teilweise bestätigt',
+                     'ENTITY_SUPPLIED_ONLY': 'nur Eigenangabe der Firma', 'PENDING': 'Prüfung offen'}
 csv.field_size_limit(1024 * 1024)
 
 
@@ -81,6 +108,17 @@ def init_catalog(conn):
         skipped_json TEXT NOT NULL DEFAULT '{}', bytes INTEGER NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0,
         source TEXT NOT NULL DEFAULT '', license TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '',
         started_at TEXT NOT NULL DEFAULT (datetime('now')), finished_at TEXT NOT NULL DEFAULT ''
+      );
+      CREATE TABLE IF NOT EXISTS relationships (
+        child_lei TEXT NOT NULL, kind TEXT NOT NULL, parent_lei TEXT NOT NULL, rel_status TEXT NOT NULL DEFAULT '',
+        reg_status TEXT NOT NULL DEFAULT '', last_update TEXT NOT NULL DEFAULT '', validation TEXT NOT NULL DEFAULT '',
+        start_date TEXT NOT NULL DEFAULT '', file_row INTEGER NOT NULL, file_name TEXT NOT NULL DEFAULT '', seen_import INTEGER,
+        UNIQUE(child_lei, kind, parent_lei)
+      );
+      CREATE TABLE IF NOT EXISTS reporting_exceptions (
+        lei TEXT NOT NULL, kind TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', reason_column TEXT NOT NULL DEFAULT '',
+        reference TEXT NOT NULL DEFAULT '', file_row INTEGER NOT NULL, file_name TEXT NOT NULL DEFAULT '', seen_import INTEGER,
+        UNIQUE(lei, kind)
       );
     ''')
     if not _has_fts(conn):
@@ -165,14 +203,21 @@ def import_file(cat_path, src_path, kind='golden', countries=('DE',), filename='
     skipped = {'ausland': 0, 'ohne_lei': 0}
     status, error = 'fertig', ''
     stream = raw = None
+    level2 = ''
     try:
         stream, raw, size = _open_text(src_path)
         first = stream.readline()
         delimiter = max(',;\t', key=first.count)
         header = next(csv.reader([first], delimiter=delimiter))
-        if not all(c in header for c in REQUIRED):
-            raise ValueError('Keine GLEIF-Datei: Spalten „LEI“ und „Entity.LegalName“ fehlen (Golden Copy/Delta im CSV-Format laden).')
+        level2 = _level2_format(header)
+        if not level2 and not all(c in header for c in REQUIRED):
+            raise ValueError('Keine GLEIF-Datei: Spalten „LEI“ und „Entity.LegalName“ (Level 1) bzw. „Relationship.StartNode.NodeID“ '
+                             '(Beziehungen) oder „ExceptionCategory“ (Meldeausnahmen) fehlen – Golden Copy/Delta im CSV-Format laden.')
         reader = csv.DictReader(stream, fieldnames=header, delimiter=delimiter)
+        if level2:
+            status, error = _import_level2(conn, imp, level2, kind, reader, header, (filename or 'GLEIF') + ('/' + str(getattr(stream, 'name', '')) if isinstance(raw, zipfile.ZipFile) else ''),
+                                           stats, skipped, progress, cancelled, size)
+            reader = ()  # Level 1 entfällt für diese Datei
         batch = []
 
         def flush():
@@ -218,7 +263,7 @@ def import_file(cat_path, src_path, kind='golden', countries=('DE',), filename='
                 if cancelled and cancelled():
                     status, error = 'abgebrochen', 'Import angehalten – bereits Eingelesenes bleibt erhalten; erneut starten setzt fort (je LEI ein Eintrag).'
                     break
-        if status == 'fertig':
+        if status == 'fertig' and not level2:
             flush()
             if kind == 'golden':  # Vollbestand: was nicht mehr enthalten ist, gilt als nicht mehr aktiv (nicht gelöscht)
                 n = conn.execute(f"""UPDATE entities SET active=0, changed_import=? WHERE active=1 AND (seen_import IS NULL OR seen_import<>?)
@@ -244,6 +289,157 @@ def import_file(cat_path, src_path, kind='golden', countries=('DE',), filename='
     return out
 
 
+# ---------------------------------------------------------------- Level 2: Konzernbeziehungen (R3.3)
+
+def _level2_format(header):
+    if all(c in header for c in RR_REQUIRED):
+        return 'rr'
+    if all(c in header for c in REPEX_REQUIRED) and 'Entity.LegalName' not in header:
+        return 'repex'
+    return ''
+
+
+def _reason_column(header):
+    """GLEIF nennt die Spalte je nach Fassung „ExceptionReason“ oder „ExceptionReason.1“."""
+    return next((c for c in header if c == 'ExceptionReason' or c.startswith('ExceptionReason.')), '')
+
+
+def _import_level2(conn, imp, fmt, kind, reader, header, file_name, stats, skipped, progress, cancelled, size):
+    """Beziehungen (RR-CDF) bzw. Meldeausnahmen einlesen. Nur für Firmen, die im Level-1-Katalog stehen – sonst wäre die
+    Tabelle voller Fremdbeziehungen. Golden Copy ersetzt den bisherigen Bestand dieser Art (nicht mehr gemeldet = entfernt),
+    Delta ergänzt bzw. ändert. Fundstelle je Eintrag: Datensatz (Zeile 1 = Kopf) und Datei."""
+    if not conn.execute('SELECT 1 FROM entities LIMIT 1').fetchone():
+        raise ValueError('Zuerst den Level-1-Bestand (LEI-CDF, Golden Copy) laden – Konzernbeziehungen werden nur für Firmen '
+                         'im Katalog gespeichert.')
+    conn.execute('UPDATE imports SET source=? WHERE id=?', (SOURCE_RR if fmt == 'rr' else SOURCE_REPEX, imp))
+    reason_col = _reason_column(header)
+    skipped.clear()
+    skipped.update({'andere_art': 0, 'nicht_im_katalog': 0})
+    batch = []
+    if fmt == 'rr':
+        sql = ('INSERT INTO relationships (child_lei, kind, parent_lei, rel_status, reg_status, last_update, validation, start_date, '
+               'file_row, file_name, seen_import) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(child_lei, kind, parent_lei) DO UPDATE SET '
+               'rel_status=excluded.rel_status, reg_status=excluded.reg_status, last_update=excluded.last_update, '
+               'validation=excluded.validation, start_date=excluded.start_date, file_row=excluded.file_row, '
+               'file_name=excluded.file_name, seen_import=excluded.seen_import')
+    else:
+        sql = ('INSERT INTO reporting_exceptions (lei, kind, reason, reason_column, reference, file_row, file_name, seen_import) '
+               'VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(lei, kind) DO UPDATE SET reason=excluded.reason, '
+               'reason_column=excluded.reason_column, reference=excluded.reference, file_row=excluded.file_row, '
+               'file_name=excluded.file_name, seen_import=excluded.seen_import')
+
+    def flush():
+        if not batch:
+            return
+        known = {r[0] for r in conn.execute(f"SELECT lei FROM entities WHERE lei IN ({','.join('?' * len(batch))})", [b[0] for b in batch])}
+        rows = [b for b in batch if b[0] in known]
+        skipped['nicht_im_katalog'] += len(batch) - len(rows)
+        before = conn.total_changes
+        conn.executemany(sql, rows)
+        stats['inserted'] += conn.total_changes - before
+        conn.commit()
+        batch.clear()
+        if progress:
+            progress({'rows': stats['rows'], 'bytes': 0, 'size': size, **stats})
+
+    g = lambda r, k: (r.get(k) or '').strip()  # noqa: E731
+    for r in reader:
+        stats['rows'] += 1
+        row_no = stats['rows'] + 1  # Zeile 1 ist der Kopf
+        if fmt == 'rr':
+            rel = PARENT_KINDS.get(g(r, 'Relationship.RelationshipType').upper())
+            child, parent = g(r, 'Relationship.StartNode.NodeID').upper(), g(r, 'Relationship.EndNode.NodeID').upper()
+            if not rel or not child or not parent:
+                skipped['andere_art'] += 1  # z. B. Zweigniederlassung oder Fonds – keine Konsolidierung
+                continue
+            batch.append((child, rel, parent, g(r, 'Relationship.RelationshipStatus').upper()[:20],
+                          g(r, 'Registration.RegistrationStatus').upper()[:30], g(r, 'Registration.LastUpdateDate')[:25],
+                          g(r, 'Registration.ValidationSources').upper()[:40],
+                          (g(r, 'Relationship.Period.1.startDate') or g(r, 'Relationship.Period1.startDate'))[:25], row_no, file_name[:200], imp))
+        else:
+            rel = EXCEPTION_KINDS.get(g(r, 'ExceptionCategory').upper())
+            lei = g(r, 'LEI').upper()
+            if not rel or not lei:
+                skipped['andere_art'] += 1
+                continue
+            ref_col = next((c for c in header if c == 'ExceptionReference' or c.startswith('ExceptionReference.')), '')
+            batch.append((lei, rel, g(r, reason_col).upper()[:40] if reason_col else '', reason_col, g(r, ref_col)[:200] if ref_col else '',
+                          row_no, file_name[:200], imp))
+        if len(batch) >= BATCH:
+            flush()
+            if cancelled and cancelled():
+                return 'abgebrochen', 'Import angehalten – bereits Eingelesenes bleibt erhalten; erneut starten setzt fort.'
+    flush()
+    if kind == 'golden':  # Vollbestand: nicht mehr gemeldete Beziehungen bzw. Ausnahmen entfallen
+        drop = ('DELETE FROM relationships WHERE seen_import IS NULL OR seen_import<>?' if fmt == 'rr' else
+                'DELETE FROM reporting_exceptions WHERE seen_import IS NULL OR seen_import<>?')
+        stats['deactivated'] += conn.execute(drop, (imp,)).rowcount
+        conn.commit()
+    return 'fertig', ''
+
+
+def _parent_view(conn, r):
+    p = conn.execute('SELECT name, country, city FROM entities WHERE lei=?', (r['parent_lei'],)).fetchone()
+    current = r['rel_status'] in ('', 'ACTIVE') and r['reg_status'] not in ('RETIRED', 'ANNULLED', 'DUPLICATE')
+    ref = ev.make_ref(r['kind'], r['parent_lei'], f"https://search.gleif.org/#/record/{r['child_lei']}", LEVEL2_EXTRACTOR,
+                      {'kind': 'csv', 'row': r['file_row'], 'column': 'Relationship.EndNode.NodeID', 'quote': r['parent_lei'],
+                       'member': r['file_name']}, published_at=r['last_update'], fetched_at=r['imported_at'] or '')
+    return {'kind': r['kind'], 'label': KIND_LABELS[r['kind']], 'parent_lei': r['parent_lei'],
+            'parent_name': p['name'] if p else '', 'parent_country': p['country'] if p else '', 'parent_city': p['city'] if p else '',
+            'current': current, 'rel_status': r['rel_status'], 'reg_status': r['reg_status'], 'as_of': r['last_update'],
+            'validation': VALIDATION_LABELS.get(r['validation'], r['validation']), 'start_date': r['start_date'], 'source': SOURCE_RR,
+            'imported_at': r['imported_at'] or '', 'evidence': ref}
+
+
+def group_relations(cat_path, lei):
+    """Konzernbeziehungen einer LEI aus dem lokalen Katalog: gemeldete Mütter (direkt/oberste) mit Quelle, Stand und
+    Fundstelle sowie Meldeausnahmen. Ausnahmen gelten nur, solange für dieselbe Art keine Beziehung gemeldet ist."""
+    lei = str(lei or '').strip().upper()
+    out = {'lei': lei, 'parents': [], 'exceptions': [], 'level2': False}
+    if not lei or not Path(cat_path).exists():
+        return out
+    conn = connect_catalog(cat_path)
+    try:
+        out['level2'] = bool(conn.execute('SELECT 1 FROM relationships LIMIT 1').fetchone()
+                             or conn.execute('SELECT 1 FROM reporting_exceptions LIMIT 1').fetchone())
+        stamp = "(SELECT finished_at FROM imports i WHERE i.id=x.seen_import) AS imported_at"
+        for r in conn.execute(f"SELECT x.*, {stamp} FROM relationships x WHERE child_lei=? ORDER BY kind, rel_status, parent_lei", (lei,)):
+            out['parents'].append(_parent_view(conn, r))
+        reported = {p['kind'] for p in out['parents'] if p['current']}
+        for r in conn.execute(f"SELECT x.*, {stamp} FROM reporting_exceptions x WHERE lei=? ORDER BY kind", (lei,)):
+            if r['kind'] in reported:
+                continue
+            ref = ev.make_ref(r['kind'], r['reason'], f'https://search.gleif.org/#/record/{lei}', LEVEL2_EXTRACTOR,
+                              {'kind': 'csv', 'row': r['file_row'], 'column': r['reason_column'] or 'ExceptionCategory',
+                               'quote': r['reason'], 'member': r['file_name']}, fetched_at=r['imported_at'] or '') if r['reason'] else None
+            out['exceptions'].append({'kind': r['kind'], 'label': KIND_LABELS[r['kind']], 'reason': r['reason'],
+                                      'reason_label': EXCEPTION_REASONS.get(r['reason'], r['reason'] or 'ohne Angabe'),
+                                      'reference': r['reference'], 'source': SOURCE_REPEX, 'imported_at': r['imported_at'] or '',
+                                      'evidence': ref})
+        return out
+    finally:
+        conn.close()
+
+
+def lei_valid(lei):
+    """Prüfziffer nach ISO 17442 (ISO 7064 MOD 97-10)."""
+    lei = str(lei or '').strip().upper()
+    if not re.fullmatch(r'[A-Z0-9]{18}[0-9]{2}', lei):
+        return False
+    return int(''.join(str(int(c, 36)) for c in lei)) % 97 == 1
+
+
+def entity(cat_path, lei):
+    if not Path(cat_path).exists():
+        return None
+    conn = connect_catalog(cat_path)
+    try:
+        r = conn.execute('SELECT * FROM entities WHERE lei=?', (str(lei or '').upper(),)).fetchone()
+        return dict(r) if r else None
+    finally:
+        conn.close()
+
+
 # ---------------------------------------------------------------- Suche & Übernahme
 
 def status(cat_path):
@@ -256,7 +452,10 @@ def status(cat_path):
         for i in imports:
             i['skipped'] = json.loads(i.pop('skipped_json') or '{}')
         last = next((i for i in imports if i['status'] == 'fertig'), None)
+        rel = conn.execute('SELECT COUNT(*) FROM relationships').fetchone()[0]
+        exc = conn.execute('SELECT COUNT(*) FROM reporting_exceptions').fetchone()[0]
         return {'exists': True, 'entities': n, 'active': act, 'imports': imports, 'last_import': last, 'fts': _has_fts(conn),
+                'relationships': rel, 'exceptions': exc,
                 'size_mb': round(Path(cat_path).stat().st_size / 1e6, 1), 'license': LICENSE, 'source': SOURCE}
     finally:
         conn.close()
