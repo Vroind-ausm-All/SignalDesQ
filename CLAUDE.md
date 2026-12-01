@@ -58,6 +58,8 @@ Test, der rot wird, wenn die Regel fehlt. `tests/test_claude_rules.py` prüft, d
   Browser-Tests (`python tools/run_e2e.py --no-skips`), bei Schemaänderung `SCHEMA_VERSION` erhöhen und Migrationstest schreiben.
 - Änderungen an Kontaktwegen, Personen, Sperren, Importen oder Entwürfen: Skill `privacy-and-contact-guardrails`.
 - Neue oder geänderte Abhängigkeiten: Skill `dependency-security`. Externe Skills nur nach `docs/SKILLS_REGISTRY.md`.
+- **Einstieg jeder Sitzung:** `docs/STATUS_UND_ROADMAP.md` – Status quo, offene Aufgaben und Arbeitspakete (je etwa fünf
+  Stunden); das erste startbereite Arbeitspaket nehmen.
 - Planstatus ändern: `docs/plan/open_intelligence.json` bearbeiten, dann `python tools/plan_status.py --write`.
 - Version in `sales_tool/__init__.py`, erster Eintrag in `CHANGELOG.md`, README/ROADMAP/EINSCHRAENKUNGEN gleich halten
   (`tests/test_plan_structure.py` prüft das). Nach Versionswechsel `python tools/make_sbom.py`.

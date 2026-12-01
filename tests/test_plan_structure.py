@@ -114,6 +114,23 @@ class ValidatorCatchesErrorsTests(unittest.TestCase):
         del ux[9]
         self.assertError(r'UX-Programm muss genau U1–U10')
 
+    def test_work_package_errors(self):
+        """01.12.2026: Arbeitsplan – unbekannte Bezüge, Abhängigkeit auf spätere Pakete, zu große Pakete, offene Pakete ohne Zuordnung."""
+        aps = self.plan['arbeitsplan']['pakete']
+        aps[0]['bezug'].append('R9.9')
+        aps[1]['abhaengig_von'].append('AP05')
+        aps[2]['fenster'] = 6
+        aps[3]['skills'].append('gibt-es-nicht')
+        self.assertError(r'AP01: Bezug R9\.9 unbekannt')
+        self.assertError(r'AP02: hängt von AP05 ab, das später kommt')
+        self.assertError(r'AP03: fenster muss 1–3 sein')
+        self.assertError(r'AP04: Skill gibt-es-nicht unbekannt')
+        for ap in aps:
+            ap['bezug'] = [r for r in ap['bezug'] if r != 'R3.2']
+        self.assertError(r'R3\.2: offen, aber keinem Arbeitspaket zugeordnet')
+        del aps[4]
+        self.assertError(r'AP01, AP02, … lückenlos')
+
 
 class GeneratedDocsTests(unittest.TestCase):
     def test_generated_documents_are_current(self):
@@ -134,6 +151,20 @@ class GeneratedDocsTests(unittest.TestCase):
         self.assertTrue((ROOT / 'docs' / 'UX_BESTANDSAUFNAHME.md').exists(), 'U1: Bestandsaufnahme liegt im Repository')
         self.assertIn('## UX-Programm U1–U10', ps.MASTERPLAN.read_text(encoding='utf-8'))
         self.assertIn('UX-Programm U1–U10', ps.ROADMAP.read_text(encoding='utf-8'))
+
+    def test_status_document_is_entry_point(self):
+        """docs/STATUS_UND_ROADMAP.md: erzeugt, nennt Version und Schema aus dem Code, jedes Arbeitspaket, und ist verlinkt."""
+        text = ps.STATUS_DOC.read_text(encoding='utf-8')
+        version, schema = ps._code_state()
+        self.assertEqual(version, __version__)
+        self.assertIn(f'Code-Stand: **{version}**, Schema **{schema}**', text)
+        for ap in ps.load()['arbeitsplan']['pakete']:
+            self.assertIn(f"### {ap['id']} – ", text)
+        for heading in ('## Status quo', '## Offene Aufgaben', '## Restliche Roadmap', '## Arbeitspakete'):
+            self.assertIn(heading, text)
+        self.assertIn('STATUS_UND_ROADMAP.md', ps.ROADMAP.read_text(encoding='utf-8'))
+        self.assertIn('docs/STATUS_UND_ROADMAP.md', (ROOT / 'CLAUDE.md').read_text(encoding='utf-8'))
+        self.assertNotRegex(text, r'claude\.ai|anthropic', 'keine Verweise auf Chat oder Sitzungen im Repository')
 
     def test_baseline_report_exists_when_r01_done(self):
         """R0.1: ein Baseline-Bericht mit Commit, Testläufen, Überspringungen mit Grund und Planstand."""

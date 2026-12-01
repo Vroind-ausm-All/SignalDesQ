@@ -1,7 +1,7 @@
 """Open-Intelligence-Plan (R0–R7): Planquelle prüfen und Dokumente daraus erzeugen.
 
     python tools/plan_status.py            # prüfen und Zusammenfassung ausgeben
-    python tools/plan_status.py --write    # docs/MASTERPLAN_OPEN_INTELLIGENCE.md und den Plan-Abschnitt in docs/ROADMAP.md erzeugen
+    python tools/plan_status.py --write    # docs/MASTERPLAN_OPEN_INTELLIGENCE.md, docs/STATUS_UND_ROADMAP.md und den Plan-Abschnitt in docs/ROADMAP.md erzeugen
     python tools/plan_status.py --check    # Fehler, wenn die Planquelle ungültig oder ein erzeugtes Dokument veraltet ist
 
 Quelle: docs/plan/open_intelligence.json (einzige Stelle, an der Status, Abhängigkeiten und Abnahmen gepflegt werden).
@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'docs' / 'plan' / 'open_intelligence.json'
 MASTERPLAN = ROOT / 'docs' / 'MASTERPLAN_OPEN_INTELLIGENCE.md'
 ROADMAP = ROOT / 'docs' / 'ROADMAP.md'
+STATUS_DOC = ROOT / 'docs' / 'STATUS_UND_ROADMAP.md'
+SERVER = ROOT / 'sales_tool' / 'server.py'
 BEGIN, END = '<!-- plan:roadmap:begin (erzeugt von tools/plan_status.py) -->', '<!-- plan:roadmap:end -->'
 
 PHASE_ORDER = {'R0': 0, 'R1': 1, 'R2': 2, 'R3': 2, 'R4': 3, 'R5': 4, 'R6': 5, 'R7': 6}  # R3 parallel zu R2; R6 schließt vor R7
@@ -31,6 +33,9 @@ PATH_PREFIXES = ('sales_tool/', 'tools/', 'tests/', 'docs/', '.claude/', '.githu
 # 2.0.0-dev72: UX-Programm U1–U10 neben R1–R7 (Auftrag „Product Design & UX Architecture 2.0“)
 UX_IDS = [f'U{i}' for i in range(1, 11)]
 UX_KEYS = {'id', 'titel', 'status', 'inhalt', 'basis', 'bezug', 'abnahme'}
+# 01.12.2026: Arbeitsplan – größere Arbeitspakete AP01… je etwa ein Arbeitsfenster von fünf Stunden, mit Bezug auf R-, U-, F- und D-Pakete
+AP_KEYS = {'id', 'titel', 'status', 'fenster', 'bezug', 'abhaengig_von', 'skills', 'ziel', 'aufgaben', 'abnahme'}
+D_IDS = [f'D{i}' for i in range(5)]
 
 
 def load(path=SOURCE):
@@ -185,6 +190,60 @@ def validate(plan):
         if any(x not in known and x not in PHASE_ORDER for x in r.get('jetzt', [])):
             err.append(f"Roadmap-Bezug {r.get('bisher')}: unbekanntes Ziel")
     err += validate_ux(plan.get('ux_programm', {}), known)
+    err += validate_arbeitsplan(plan)
+    return err
+
+
+def validate_arbeitsplan(plan):
+    """Arbeitspakete: Felder, Status wie oben, Bezüge und Abhängigkeiten bekannt, keine Zyklen, jedes offene R-/U-Paket des
+    Engineerings oder Betriebs ist einem Arbeitspaket zugeordnet."""
+    ap = plan.get('arbeitsplan')
+    if not ap:
+        return ['Arbeitsplan fehlt']
+    err = []
+    pkgs = ap.get('pakete', [])
+    ids = [p.get('id') for p in pkgs]
+    if ids != [f'AP{i:02d}' for i in range(1, len(pkgs) + 1)]:
+        err.append('Arbeitspakete müssen AP01, AP02, … lückenlos in dieser Reihenfolge sein')
+    if [d.get('id') for d in ap.get('datenbasis', {}).get('phasen', [])] != D_IDS:
+        err.append(f'Datenbasis muss genau {D_IDS[0]}–{D_IDS[-1]} enthalten')
+    r_ids = {p['id'] for p in plan['pakete']}
+    u_ids = {p['id'] for p in plan.get('ux_programm', {}).get('pakete', [])}
+    f_ids = {f['id'] for f in plan.get('sicherheitsbefunde', [])}
+    e_ids = {d['id'] for d in plan.get('entscheidungen', [])}
+    skills = {s['name'] for s in plan.get('skills', [])}
+    known_ref = r_ids | u_ids | f_ids | set(D_IDS)
+    for p in pkgs:
+        pid = p.get('id', '?')
+        missing, extra = AP_KEYS - set(p), set(p) - AP_KEYS - {'nachweis'}
+        if missing or extra:
+            err.append(f'{pid}: fehlende Felder {sorted(missing)} / unbekannte Felder {sorted(extra)}')
+            continue
+        if p['status'] not in STATUS:
+            err.append(f"{pid}: Status {p['status']!r} unbekannt")
+        if not isinstance(p['fenster'], int) or not 1 <= p['fenster'] <= 3:
+            err.append(f'{pid}: fenster muss 1–3 sein (größere Pakete teilen)')
+        if not p['abnahme'] or not p['aufgaben']:
+            err.append(f'{pid}: keine Abnahme oder keine Aufgaben')
+        if p['status'] in ('erledigt', 'teilweise') and not p.get('nachweis'):
+            err.append(f"{pid}: Status {p['status']} ohne Nachweis")
+        if p['status'] == 'erledigt' and not re.search(r'\d+\.\d+\.\d+-dev\d+', p.get('nachweis', '')):
+            err.append(f'{pid}: erledigt ohne Version im Nachweis')
+        for ref in p['bezug']:
+            if ref not in known_ref:
+                err.append(f'{pid}: Bezug {ref} unbekannt')
+        for dep in p['abhaengig_von']:
+            if dep not in e_ids and dep not in ids:
+                err.append(f'{pid}: Abhängigkeit {dep} unbekannt')
+            elif dep in ids and ids.index(dep) >= ids.index(pid):
+                err.append(f'{pid}: hängt von {dep} ab, das später kommt')
+        for s in p['skills']:
+            if s not in skills:
+                err.append(f'{pid}: Skill {s} unbekannt')
+    covered = {r for p in pkgs for r in p.get('bezug', [])}
+    for p in plan['pakete'] + plan.get('ux_programm', {}).get('pakete', []):
+        if p['status'] != 'erledigt' and p.get('verantwortlich', 'Engineering') in ('Engineering', 'Betrieb') and p['id'] not in covered:
+            err.append(f"{p['id']}: offen, aber keinem Arbeitspaket zugeordnet")
     return err
 
 
@@ -386,7 +445,122 @@ def render_roadmap_section(plan):
           '**Wartet auf Entscheidungen oder Nachweise außerhalb des Engineerings:** '
           + '; '.join(f"{p['id']} ({p['verantwortlich']})" for p in blocked) + '.', '',
           f"**UX-Programm U1–U10 (ab 2.0.0-dev72):** {_count_text(counts(plan['ux_programm']['pakete']))} – Pakete und Abnahmen im "
-          '[Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).', '', END]
+          '[Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).', '',
+          f"**Arbeitspakete für die nächsten Sitzungen:** {_count_text(counts(plan['arbeitsplan']['pakete']))} – Status quo, offene Aufgaben "
+          'und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).', '', END]
+    return '\n'.join(L)
+
+
+def _decided(plan):
+    return {d['id'] for d in plan['entscheidungen'] if d.get('entschieden') or 'entschieden' in d.get('thema', '')}
+
+
+def ap_ready(plan):
+    """Startbereite Arbeitspakete: nicht erledigt, alle Arbeitspakete davor erledigt, Entscheidungen getroffen. Reihenfolge wie im Plan."""
+    pkgs = plan['arbeitsplan']['pakete']
+    done = {p['id'] for p in pkgs if p['status'] == 'erledigt'} | _decided(plan)
+    return [p for p in pkgs if p['status'] != 'erledigt' and all(d in done for d in p['abhaengig_von'])]
+
+
+def _code_state():
+    """Version und Schema aus dem Code – nicht aus der Planquelle, damit es nur eine Versionswahrheit gibt."""
+    version = re.search(r"__version__ = ['\"]([^'\"]+)['\"]", (ROOT / 'sales_tool' / '__init__.py').read_text(encoding='utf-8'))
+    schema = re.search(r'^SCHEMA_VERSION = (\d+)', SERVER.read_text(encoding='utf-8'), re.M)
+    return (version.group(1) if version else '?'), (schema.group(1) if schema else '?')
+
+
+def _open_note(p):
+    """Was an einem Paket noch offen ist: Text nach „Offen:“ im Nachweis, sonst die erste Abnahme."""
+    m = re.search(r'Offen:\s*(.+?)(?:\. 2\.0\.0-dev|$)', p.get('nachweis', ''), re.S)
+    return m.group(1).strip().rstrip('.') if m else p['abnahme'][0]
+
+
+def render_status(plan):
+    ap = plan['arbeitsplan']
+    aps = ap['pakete']
+    version, schema = _code_state()
+    by_ref = {}
+    for p in aps:
+        for r in p['bezug']:
+            by_ref.setdefault(r, []).append(p['id'])
+    ready = ap_ready(plan)
+    L = ['# Status, offene Aufgaben und Arbeitspakete', '',
+         '> **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** '
+         'Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); '
+         'Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).', '',
+         f"Code-Stand: **{version}**, Schema **{schema}** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). "
+         f"Arbeitsplan Stand {ap['stand']}.", '',
+         '## Inhalt', '',
+         '1. [So arbeitet eine Sitzung](#so-arbeitet-eine-sitzung)', '2. [Status quo](#status-quo)',
+         '3. [Offene Aufgaben](#offene-aufgaben)', '4. [Restliche Roadmap](#restliche-roadmap)',
+         '5. [Arbeitspakete](#arbeitspakete)', '6. [Was nur der Eigentümer liefern kann](#was-nur-der-eigentümer-liefern-kann)', '',
+         '## So arbeitet eine Sitzung', '',
+         f"{_cell(ap['fenster'])}", '',
+         '1. Diese Datei lesen und das erste **startbereite** Arbeitspaket nehmen (Tabelle unten). Startbereit heißt: alle Arbeitspakete, '
+         'von denen es abhängt, sind erledigt und nötige Entscheidungen getroffen.',
+         '2. Die genannten Skills laden, auf dem eigenen Branch arbeiten, die Abnahme erfüllen; vor dem Commit `qa-release-gate`.',
+         '3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, '
+         'dann `python tools/plan_status.py --write`.',
+         '4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. '
+         'Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.', '',
+         '**Jetzt startbereit:** ' + ('; '.join(f"{p['id']} {_cell(p['titel'])}" for p in ready) or '– (alles wartet auf Eingaben)') + '.', '',
+         '## Status quo', '']
+    L += [f'- {_cell(x)}' for x in ap['lage']]
+    L += ['', '| Phase | Name | Pakete | Gate |', '|---|---|---|---|']
+    for ph in plan['phasen']:
+        mine = [p for p in plan['pakete'] if phase_of(p['id']) == ph['id']]
+        L.append(f"| **{ph['id']}** | {_cell(ph['name'])} | {_count_text(counts(mine))} | {_cell(ph['abnahme'][0])} |")
+    L += ['', f"Alle {len(plan['pakete'])} R-Pakete: {_count_text(counts(plan['pakete']))}. "
+          f"UX-Programm: {_count_text(counts(plan['ux_programm']['pakete']))}. "
+          f"Arbeitspakete: {_count_text(counts(aps))}.", '',
+          '**Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):', '',
+          '| Befund | Offen | Pakete | Arbeitspaket |', '|---|---|---|---|']
+    for f in plan['sicherheitsbefunde']:
+        L.append(f"| **{f['id']}** | {_cell(f['offen'])} | {', '.join(f['pakete'])} | {', '.join(by_ref.get(f['id'], [])) or '–'} |")
+    L += ['', '## Offene Aufgaben', '',
+          'Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbeitspaket, das sie abarbeitet.', '',
+          '| ID | Paket | Status | Verantwortlich | Was fehlt | Arbeitspaket |', '|---|---|---|---|---|---|']
+    for p in plan['pakete'] + plan['ux_programm']['pakete']:
+        if p['status'] == 'erledigt':
+            continue
+        L.append(f"| **{p['id']}** | {_cell(p['titel'])} | {p['status']} | {p.get('verantwortlich', 'Engineering')} | "
+                 f"{_cell(_open_note(p))} | {', '.join(by_ref.get(p['id'], [])) or '–'} |")
+    db = ap['datenbasis']
+    L += ['', '## Restliche Roadmap', '',
+          'Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öffentlicher Start vor bestandener unabhängiger Nachprüfung (R6.10).', '',
+          '| Phase | Name | Noch offen | Startbereit |', '|---|---|---|---|']
+    for ph in plan['phasen']:
+        mine = [p for p in plan['pakete'] if phase_of(p['id']) == ph['id']]
+        rest = [p for p in mine if p['status'] != 'erledigt']
+        if not rest:
+            continue
+        nxt = ', '.join(p['id'] for p in _ready(plan['pakete'], mine)) or '–'
+        L.append(f"| **{ph['id']}** | {_cell(ph['name'])} | {', '.join(p['id'] for p in rest)} | {nxt} |")
+    L += ['', f"**Datenbasis und USP (D0–D4).** Quelle: {_cell(db['quelle'])}. {_cell(db['kernaussage'])}", '',
+          '| Phase | Name | Wochen | Inhalt | Gate | Arbeitspakete |', '|---|---|---|---|---|---|']
+    for d in db['phasen']:
+        L.append(f"| **{d['id']}** | {_cell(d['name'])} | {d['wochen']} | {_cell(d['inhalt'])} | {_cell(d['gate'])} | {', '.join(d['pakete'])} |")
+    L += ['', '## Arbeitspakete', '',
+          'Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit können auch parallel in getrennten Sitzungen laufen.', '',
+          '| AP | Titel | Status | Fenster | Bezug | Hängt ab von | Startbereit |', '|---|---|---|---|---|---|---|']
+    ready_ids = {p['id'] for p in ready}
+    for p in aps:
+        L.append(f"| **{p['id']}** | {_cell(p['titel'])} | {p['status']} | {p['fenster']} | {', '.join(p['bezug'])} | "
+                 f"{', '.join(p['abhaengig_von']) or '–'} | {'ja' if p['id'] in ready_ids else '–'} |")
+    for p in aps:
+        L += ['', f"### {p['id']} – {_cell(p['titel'])}", '',
+              f"**Status:** {p['status']} · **Fenster:** {p['fenster']} · **Bezug:** {', '.join(p['bezug'])} · "
+              f"**Hängt ab von:** {', '.join(p['abhaengig_von']) or '–'} · **Skills:** {', '.join(p['skills'])}", '',
+              f"**Ziel.** {_cell(p['ziel'])}", '', '**Aufgaben**', '']
+        L += [f'- {_cell(x)}' for x in p['aufgaben']]
+        L += ['', '**Abnahme**', '']
+        L += [f'- {_cell(x)}' for x in p['abnahme']]
+        if p.get('nachweis'):
+            L += ['', f"**Stand:** {_cell(p['nachweis'])}"]
+    L += ['', '## Was nur der Eigentümer liefern kann', '']
+    L += [f'- {_cell(x)}' for x in ap['fragen_an_eigentuemer']]
+    open_dec = [d for d in plan['entscheidungen'] if d['id'] not in _decided(plan)]
+    L += ['', 'Offene Entscheidungen: ' + '; '.join(f"{d['id']} {_cell(d['thema'])} ({d['verantwortlich']})" for d in open_dec) + '.', '']
     return '\n'.join(L)
 
 
@@ -412,14 +586,15 @@ def main(argv=None):
         for e in errors:
             print(' -', e)
         return 1
-    master = render_masterplan(plan)
-    roadmap = apply_roadmap(ROADMAP.read_text(encoding='utf-8'), render_roadmap_section(plan))
+    outputs = ((MASTERPLAN, render_masterplan(plan)),
+               (ROADMAP, apply_roadmap(ROADMAP.read_text(encoding='utf-8'), render_roadmap_section(plan))),
+               (STATUS_DOC, render_status(plan)))
     if a.write:
-        MASTERPLAN.write_text(master, encoding='utf-8')
-        ROADMAP.write_text(roadmap, encoding='utf-8')
-        print('geschrieben:', MASTERPLAN.relative_to(ROOT), ROADMAP.relative_to(ROOT))
+        for path, text in outputs:
+            path.write_text(text, encoding='utf-8')
+        print('geschrieben:', ', '.join(str(p.relative_to(ROOT)) for p, _ in outputs))
     elif a.check:
-        stale = [str(p.relative_to(ROOT)) for p, want in ((MASTERPLAN, master), (ROADMAP, roadmap))
+        stale = [str(p.relative_to(ROOT)) for p, want in outputs
                  if not p.exists() or p.read_text(encoding='utf-8') != want]
         if stale:
             print('veraltet:', ', '.join(stale), '– python tools/plan_status.py --write')
@@ -427,6 +602,7 @@ def main(argv=None):
     c = counts(plan['pakete'])
     print(f"{len(plan['pakete'])} Pakete in {len(plan['phasen'])} Phasen: {_count_text(c)}")
     print(f"UX-Programm: {len(plan['ux_programm']['pakete'])} Pakete: {_count_text(counts(plan['ux_programm']['pakete']))}")
+    print('Startbereite Arbeitspakete:', ', '.join(p['id'] for p in ap_ready(plan)) or '–')
     return 0
 
 
