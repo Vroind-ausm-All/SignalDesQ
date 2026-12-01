@@ -2,6 +2,7 @@
 Buying Center mit vier getrennten Bewertungen (R4.4) und Kontaktstrategie (R4.5). Nur erfundene Daten, kein Netz."""
 import json
 import shutil
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -120,12 +121,14 @@ class ModelTests(Base):
 
     def test_migration_from_old_database_and_restore_of_backup_copy(self):
         old = Path(self.tmp.name) / 'alt.sqlite3'
-        with sqlite3.connect(old) as raw:
+        with closing(sqlite3.connect(old)) as raw:  # Windows: Datei erst nach close() löschbar
             raw.executescript((ROOT / 'tests' / 'fixtures' / 'migration' / 'v1_6.sql').read_text(encoding='utf-8'))
-        before = {r[0] for r in sqlite3.connect(old).execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            raw.commit()
+        with closing(sqlite3.connect(old)) as raw:
+            before = {r[0] for r in raw.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         backup = prepare_database(str(old))
         self.assertTrue(backup and Path(backup).exists(), 'Sicherung vor der Migration')
-        with connect(old) as conn:
+        with closing(connect(old)) as conn:
             self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], SCHEMA_VERSION)
             self.assertEqual(og.audit(conn), {'unbelegt_bestaetigt': 0, 'zyklen': [], 'berichtslinie_ohne_wortlaut': 0})
             lid = conn.execute('SELECT id FROM leads LIMIT 1').fetchone()[0]
@@ -133,12 +136,12 @@ class ModelTests(Base):
         # Rücksicherung an einer Kopie: die Sicherung ist der alte Stand ohne Graph-Tabellen und lässt sich erneut migrieren
         copy = Path(self.tmp.name) / 'rueck.sqlite3'
         shutil.copy(backup, copy)
-        with sqlite3.connect(copy) as raw:
+        with closing(sqlite3.connect(copy)) as raw:
             restored = {r[0] for r in raw.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertFalse(restored & set(og.TABLES))
         self.assertTrue(before <= restored | {'sqlite_sequence'})
         prepare_database(str(copy))
-        with connect(copy) as conn:
+        with closing(connect(copy)) as conn:
             self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], SCHEMA_VERSION)
 
 
