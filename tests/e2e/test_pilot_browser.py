@@ -57,7 +57,8 @@ class PilotBrowserTests(unittest.TestCase):
                             page.wait_for_load_state('networkidle')
                         page.locator('[data-pl-metric="website_precision"]', has_text='100 %').wait_for()
                         self.assertIn('1 von 1', page.locator('[data-pl-metric="website_precision"]').inner_text())
-                        self.assertIn('pl-done', page.locator(f'[data-pl-row="{rid}"]').get_attribute('class'))
+                        # Die Quote kann schon stehen, bevor die letzte Antwort gespeichert und die Zeile neu gezeichnet ist: auf die Zeile warten
+                        page.locator(f'[data-pl-row="{rid}"].pl-done').wait_for(timeout=10000)
                         # zweite Firma: kein Zielbetrieb → Fragen zur Website entfallen
                         second = page.locator('[data-pl-row]').nth(1).get_attribute('data-pl-row')
                         page.locator(f'[data-pl-row="{second}"] input[data-pl-key="target"][value="nein"]').check()
