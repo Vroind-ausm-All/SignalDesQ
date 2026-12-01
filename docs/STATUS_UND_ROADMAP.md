@@ -200,7 +200,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - CI-Matrix 3.11–3.14, Installation unter 3.10 mit klarer Meldung abgewiesen
 - Baseline-Bericht ohne übersprungene Browser-Tests
 
-**Stand:** 2.0.0-dev75: Ursache des seltenen Fehlers in test_company_file_page in nav.js behoben (verschlucktes Verlaufsereignis nach „← Firmen“), neuer Browser-Test vorher rot/jetzt grün, 30 Wiederholungen ohne Fehler; T01–T15 nach Schema 52 grün (R5.4 erledigt); Python 3.10 gestrichen (MIN_PYTHON 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu, unter 3.10 klare Meldung); Baseline docs/BASELINE_2.0.0-dev75.md ohne übersprungene Browser-Tests. CI-Lauf auf Windows steht mit dem PR aus
+**Stand:** 2.0.0-dev75: Ursache des seltenen Fehlers in test_company_file_page in nav.js behoben (verschlucktes Verlaufsereignis nach „← Firmen“), neuer Browser-Test vorher rot/jetzt grün, 30 Wiederholungen ohne Fehler; T01–T15 nach Schema 52 grün (R5.4 erledigt); Python 3.10 gestrichen (MIN_PYTHON 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu, unter 3.10 klare Meldung); zweiter seltener Fehler (test_sdq021_two_factor_browser, net::ERR_ABORTED nach Abmeldung) im Test behoben, 40 Wiederholungen grün; Baseline docs/BASELINE_2.0.0-dev75.md: Unit 1223 unter 3.13 und 3.11, Browser 67, nichts nicht bestanden, kein Browser-Test übersprungen. CI-Lauf auf Windows steht mit dem PR aus
 
 ### AP03 – Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten
 

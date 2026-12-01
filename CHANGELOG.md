@@ -21,7 +21,12 @@
   `frostwork` 0.2.2 (Apache-2.0, Scrapy-Projekt, Abhängigkeit von w3lib 2.6.0 in der Variante „research“). pip-audit über alle vier
   Lockdateien ohne Fund; Probeinstallation unter 3.11 und 3.14. Rückbau: `w3lib<2.6` in `requirements-research.txt` und Lock neu
   erzeugen – dann entfällt frostwork.
-- **Neue Baseline** `docs/BASELINE_2.0.0-dev75.md` (Unit unter 3.13 und 3.11, alle Browser-Tests ohne Überspringen).
+- **Browser-Test Zwei-Faktor stabil:** `test_sdq021_two_factor_browser` scheiterte selten mit `net::ERR_ABORTED` (erster
+  Baseline-Lauf, 1 von 20 Wiederholungen): Nach dem Löschen der Cookies bekam eine noch laufende Anfrage der Startseite 401, die
+  App leitete richtigerweise nach `/anmelden` um und brach damit den Seitenaufruf des Tests ab. Der Test verlässt die App jetzt vor
+  dem Abmelden; 40 von 40 Wiederholungen grün. Am Programm ändert sich nichts.
+- **Neue Baseline** `docs/BASELINE_2.0.0-dev75.md`: Unit-Suite 1223 Tests unter Python 3.13 und 3.11, 67 Browser-Tests, nichts
+  nicht bestanden, kein Browser-Test übersprungen.
 
 ## 2.0.0-dev74 – R4: Organisationsgraph mit Beleg, Buying Center mit vier getrennten Bewertungen, geprüfte Kontaktstrategie
 
