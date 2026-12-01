@@ -1,0 +1,531 @@
+# Status, offene Aufgaben und Arbeitspakete
+
+> **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
+
+Code-Stand: **2.0.0-dev73**, Schema **51** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 01.12.2026.
+
+## Inhalt
+
+1. [So arbeitet eine Sitzung](#so-arbeitet-eine-sitzung)
+2. [Status quo](#status-quo)
+3. [Offene Aufgaben](#offene-aufgaben)
+4. [Restliche Roadmap](#restliche-roadmap)
+5. [Arbeitspakete](#arbeitspakete)
+6. [Was nur der Eigentümer liefern kann](#was-nur-der-eigentümer-liefern-kann)
+
+## So arbeitet eine Sitzung
+
+Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.
+
+1. Diese Datei lesen und das erste **startbereite** Arbeitspaket nehmen (Tabelle unten). Startbereit heißt: alle Arbeitspakete, von denen es abhängt, sind erledigt und nötige Entscheidungen getroffen.
+2. Die genannten Skills laden, auf dem eigenen Branch arbeiten, die Abnahme erfüllen; vor dem Commit `qa-release-gate`.
+3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
+4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
+
+**Jetzt startbereit:** AP01 R4 zusammenführen und Plan nachziehen; AP04 D0 Messbar machen: Referenzliste einlesen und auswerten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations.
+
+## Status quo
+
+- R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5) und der Rest von R3.2 (PDFs mit eingebetteten Schriften oder Hex-Kodierung, Tabellen).
+- R4 (Organisationsgraph, Buying Center, Kontaktstrategie) liegt als PR #57 offen: 2.0.0-dev74, Schema 52; laut PR 1221 Unit- und 66 Browser-Tests grün. In der Planquelle steht R4 bis zum Merge weiter als offen bzw. teilweise.
+- Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft, UX-Test der Graph-Ansicht mit Pilotnutzern (R4.3, E3), seltener Fehler im Browser-Test test_company_file_page (R5.4).
+- Python 3.10 ist seit 2.0.0-dev68 abgekündigt (E5) und soll im nächsten Release gestrichen werden; das ist noch nicht geschehen.
+- Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
+- Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
+- Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.
+
+| Phase | Name | Pakete | Gate |
+|---|---|---|---|
+| **R0** | Baseline & Governance | 8 erledigt | Reproduzierbare Baseline (Unit, Browser, Python 3.10/3.13, CI-Matrix) mit Commit dokumentiert |
+| **R1** | Quellen, Discovery & Identität | 1 teilweise · 5 erledigt · 1 blockiert | Source Registry sperrt ungeprüfte Quellen |
+| **R2** | Extraktion & Kandidaten-Sichtung | 3 teilweise · 3 erledigt | Präzision und Recall der Rollen auf der Referenzliste gemessen |
+| **R3** | Dokumente & Konzernbeziehungen | 1 teilweise · 4 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
+| **R4** | Organisationsgraph, Buying Center & Dossier | 5 offen · 2 teilweise | Null unbelegte bestätigte Kanten |
+| **R5** | Lokaler Pilot (M21) | 1 offen · 2 teilweise · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
+| **R6** | Staging & Sicherheit | 2 offen · 8 teilweise · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
+| **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
+
+Alle 56 R-Pakete: 9 offen · 18 teilweise · 20 erledigt · 9 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 18 offen · 1 teilweise.
+
+**Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
+
+| Befund | Offen | Pakete | Arbeitspaket |
+|---|---|---|---|
+| **F01** | unabhängige Regression (R6.10) | R0.6, R6.10 | – |
+| **F02** | unabhängige Regression (R6.10) | R0.6, R6.10 | – |
+| **F03** | kryptografische Zielbindung prüfen lassen (R6.10) | R0.6, R6.10 | – |
+| **F04** | unabhängige Prüfung der Mandantenisolation (R6.10) | R0.6, R0.7, R6.10 | – |
+| **F05** | Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1) | R6.1 | AP14 |
+| **F06** | Quarantäne von Sitzungen/Aufträgen nach Restore (R6.2); Manifest-Signatur Ed25519 seit dev68 (Entscheidung 26.11.2026) | R6.2 | AP12 |
+| **F07** | Release-Signatur/Attestierung; Python 3.10 seit dev68 angekündigt, Streichung im folgenden Release (E5, R6.3); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 | AP02, AP14 |
+| **F08** | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 | AP14 |
+| **F09** | MFA-Pflicht für die Verwaltung (offen); seit dev68: Passwortregel 12 Zeichen mit Groß/Klein und Sonderzeichen, zweiter Faktor empfohlen, TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt | R6.5 | AP12 |
+| **F10** | Kontingente je Mandant, Lasttest mit Profil (R6.6) | R6.6 | AP13 |
+| **F11** | DATEV-Probeimport (R5.6), Formeltests weiterer Exporte (R6.7) | R5.6, R6.7 | AP12 |
+| **F12** | externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8) | R6.8 | AP15 |
+
+## Offene Aufgaben
+
+Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbeitspaket, das sie abarbeitet.
+
+| ID | Paket | Status | Verantwortlich | Was fehlt | Arbeitspaket |
+|---|---|---|---|---|---|
+| **R1.5** | Firmenidentität: Rechtsträger, Marke, Domain | teilweise | Engineering | Company Match Precision ≥ 95 % auf der Referenzliste | AP04, AP06, AP19 |
+| **R1.6** | Referenzliste und Recherche-Benchmark (≥ 100 Firmen) | blockiert | Eigentümer | Zähler/Nenner, Fehlklassifikationen und Stichprobenunsicherheit dokumentiert | AP04 |
+| **R2.1** | Strukturierte Personendaten (JSON-LD, Microdata, Karten, Tabellen) | teilweise | Engineering | Referenz-Fälle (R1.6, E3); person_jsonld-Prototyp liegt nicht vor – eigene Implementierung | AP19 |
+| **R2.2** | Rollen normalisieren, Arbeitgeber belegen | teilweise | Engineering | Präzision ≥ 95 %/Recall ≥ 70 % auf der Referenzliste (R1.6) – auf erfundenen Seiten gemessen, siehe docs/bench/r2-persons.json | AP04, AP08 |
+| **R2.5** | Optionale lokale NLP (spaCy/GLiNER) im Vergleich | teilweise | Engineering | Messung auf der Referenzliste (R1.6); Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen Einsatz (E8) | AP19 |
+| **R3.2** | PDF, XML und CSV mit Fundstellen | teilweise | Engineering | Texte mit eingebetteten Schriften/Hex-Kodierung (pypdf im Parser-Prozess, neue Abhängigkeit), Tabellen (pdfplumber) | AP03 |
+| **R4.1** | Datenmodell Claims und Beziehungen | offen | Engineering | Migration und Rücksicherung an Kopie geprüft | AP01 |
+| **R4.2** | Beziehungstypen und Invarianten | offen | Engineering | Property-Tests (Hypothesis) für Zyklen und Belegpflicht | AP01, AP03 |
+| **R4.3** | Graph-Ansicht in der Firmenakte | offen | Engineering | Browser-Test 1280/390 px, keine Abrufe nach außen | AP19 |
+| **R4.4** | Buying Center und vier getrennte Bewertungen | teilweise | Engineering | Test: hoher Fit gleicht schlechte Belegqualität nicht aus | AP01, AP10, AP11 |
+| **R4.5** | Sales-Dossier aus Bericht und Graph | teilweise | Engineering | Dossier zeigt je Aussage Beleg oder „Hypothese“ | AP01, AP09 |
+| **R4.6** | Löschung, Sperre und Export im Graph | offen | Engineering | Negativtests je Weg (siehe R0.7) | AP01 |
+| **R4.7** | Skill organization-graph | offen | Engineering | Prüfpunkte mit Invarianten aus R4.2 | AP01 |
+| **R5.1** | Referenzmessung an 100 Firmen | blockiert | Eigentümer | Alle Kennzahlen mit Zähler/Nenner | AP04, AP19 |
+| **R5.2** | Pilot mit echten Aufgaben | blockiert | Eigentümer | ≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste | AP19 |
+| **R5.3** | Fehlerbehebung aus Messung und Pilot | offen | Engineering | Jede Korrektur mit Test, der vorher rot war | AP19 |
+| **R5.4** | Regression Export, Angebot, Rechnung, Restore | teilweise | Engineering | test_ui_akte_browser.test_company_file_page schlägt selten fehl („← Firmen“ zeigt die Liste nicht; 2 von 4 Baseline-Läufen, 1 von 6 Einzelläufen, 0 in CI); Test gibt seit dev67 den Zustand aus | AP02 |
+| **R5.5** | Effizienz und Kosten je geprüftem Kontakt | teilweise | Engineering | Baseline → Verbesserung dokumentiert | AP08 |
+| **R5.6** | Fachprüfung Abrechnung | blockiert | Steuerberatung | Validator- und Importprotokoll abgelegt | – |
+| **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Staging-Test: Abruf interner Ziele scheitert auf Netzebene | AP14 |
+| **R6.2** | Signierte Restore-Manifeste und Quarantäne (F06) | teilweise | Engineering | Manipuliertes Manifest wird abgelehnt (Test) | AP12 |
+| **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Signatur in CI erzeugt und bei der Installation geprüft | AP02, AP14 |
+| **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe hinter dem Proxy zeigt Limits je Client | AP14 |
+| **R6.5** | Auth härten (F09) | teilweise | Engineering | Tests für Pflicht, Regeln und verschlüsselte Seeds | AP12 |
+| **R6.6** | Kontingente und Lasttests (F10) | teilweise | Engineering | Überschreitung wird je Mandant abgewiesen (Test) | AP07, AP13 |
+| **R6.7** | Exportsicherheit (F11) | teilweise | Engineering | Formeltest für jeden CSV-/Tabellen-Export | AP12 |
+| **R6.8** | Audit und Recovery (F12) | teilweise | Betrieb | Geübter Restore mit Protokoll | AP15 |
+| **R6.9** | Angriffsflächen der Intelligence Engine | offen | Engineering | Ein Negativtest je Angriffsfläche | AP13 |
+| **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
+| **R6.11** | Skill saas-operations | offen | Engineering | Prüfpunkte mit Restore- und Mandantentest | AP13 |
+| **R6.12** | Geschlossene Beta | blockiert | Eigentümer | Freigabe dokumentiert | – |
+| **R7.1** | Support, Incident- und Rollbackplan | offen | Betrieb | Übung mit Protokoll | AP15 |
+| **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | – |
+| **R7.3** | Rechtliche Freigabe | blockiert | Recht | Schriftliche Freigabe | – |
+| **R7.4** | Beobachtbarkeit | teilweise | Betrieb | Alarmkette getestet | AP15 |
+| **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
+| **U2** | Designsystem Professional Light / Research Dark | teilweise | Engineering | Tokens der Vorgabe in hell und dunkel, Kontrast AA je Theme | AP16 |
+| **U3** | Application Shell | teilweise | Engineering | Panel und Navigation per Tastatur bedienbar, Fokus kehrt zurück | AP16 |
+| **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Contact Explorer und Company Compare vorhanden | AP17 |
+| **U5** | Persönliche Ansichten je Nutzer und Workspace | teilweise | Engineering | Einstellungen eines Kontos wirken nicht bei einem anderen | AP17 |
+| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Jede Dimension mit Begründung und Lücken | AP10, AP11 |
+| **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Feld ohne Fundstelle wird nicht angezeigt | AP09 |
+| **U8** | Suche und Akquise-Ablauf | teilweise | Engineering | Jeder erkannte Filter ist sichtbar und entfernbar | AP06 |
+| **U9** | Zustände, Barrierefreiheit, Leistung und Sicherheit | offen | Engineering | Firmenliste mit 5.000 Firmen in Seiten | AP16 |
+| **U10** | Tests und Bewertung je Ansicht | offen | Engineering | Jede Ansicht mit Bewertung und Nachweis | AP17 |
+
+## Restliche Roadmap
+
+Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öffentlicher Start vor bestandener unabhängiger Nachprüfung (R6.10).
+
+| Phase | Name | Noch offen | Startbereit |
+|---|---|---|---|
+| **R1** | Quellen, Discovery & Identität | R1.5, R1.6 | R1.5 |
+| **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
+| **R3** | Dokumente & Konzernbeziehungen | R3.2 | R3.2 |
+| **R4** | Organisationsgraph, Buying Center & Dossier | R4.1, R4.2, R4.3, R4.4, R4.5, R4.6, R4.7 | R4.1, R4.7 |
+| **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.4, R5.5, R5.6 | – |
+| **R6** | Staging & Sicherheit | R6.1, R6.2, R6.3, R6.4, R6.5, R6.6, R6.7, R6.8, R6.9, R6.10, R6.11, R6.12 | R6.1, R6.2, R6.4 |
+| **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | – |
+
+**Datenbasis und USP (D0–D4).** Quelle: Strategiepapier „Mehr Firmen, belegte Ansprechpartner, ein echtes Alleinstellungsmerkmal“ vom 26.11.2026 (Projektdateien, Ordner datenbasis). Nicht um die größte Firmenzahl konkurrieren, sondern um die meisten belegten und rechtssicher ansprechbaren Firmen: lokaler Grundbestand aus OpenStreetMap und GLEIF, gedrosselter Impressum-Abgleich mit Fundstelle, vier USP-Funktionen. Laufende Datenkosten 0 €; einmalig Rechtsprüfung (E8).
+
+| Phase | Name | Wochen | Inhalt | Gate | Arbeitspakete |
+|---|---|---|---|---|---|
+| **D0** | Messbar machen | W1 | Referenzliste (E3, ≥ 100 Firmen) füllen; OSM-Auszug Deutschland zählen; Rechtsprüfung E8 beauftragen; Bedingungen optionaler Lizenzanbieter anfragen | Referenzliste da, Ausgangswerte gemessen | AP04, AP05 |
+| **D1** | Offener Bestand | W2–3 | OSM ganz Deutschland einlesen (Leistungstest 4,6 GB); GLEIF DE als Bestand; Abgleich über LEI, Register, Domain; Zähler je Quelle und Region | Company Match Precision ≥ 95 % | AP05, AP06 |
+| **D2** | Impressum in der Breite | W4–7 | Warteschlange mit Drosselung je Host; Rechtsform, Register, Geschäftsführung mit Beleg; Kandidaten mit Löschfrist | Rollenpräzision ≥ 95 %, Recall ≥ 70 % | AP07, AP08 |
+| **D3** | USP-Funktionen | W6–10 | Belegte Firmenakte mit Prüfsiegel, Kanal-Ampel und Art.-14-Hinweis, Abdeckungsanzeige, Frische beim Öffnen, Bedarfssignale | Pilot: ≥ 80 % der Aufgaben ohne Hilfe | AP06, AP09, AP10, AP11 |
+| **D4** | Anschlüsse | W9–12 | Adapter für die HVD-Schnittstelle des Registerportals (sobald live), eigene Lizenz je Organisation, Versuch mit Common Crawl | Freigabe E2 je neuer Quelle | AP18 |
+
+## Arbeitspakete
+
+Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit können auch parallel in getrennten Sitzungen laufen.
+
+| AP | Titel | Status | Fenster | Bezug | Hängt ab von | Startbereit |
+|---|---|---|---|---|---|---|
+| **AP01** | R4 zusammenführen und Plan nachziehen | teilweise | 1 | R4.1, R4.2, R4.4, R4.5, R4.6, R4.7 | – | ja |
+| **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | offen | 1 | R5.4, R6.3, F07 | AP01, E5 | – |
+| **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | offen | 1 | R3.2, R3.4, R4.2 | AP01 | – |
+| **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | offen | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | ja |
+| **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | offen | 1 | D0, D1 | – | ja |
+| **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | offen | 1 | D1, D3, R1.5, U8 | AP05 | – |
+| **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | – |
+| **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
+| **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | offen | 1 | D3, U7, R4.5 | AP01 | – |
+| **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | offen | 1 | D3, U6, R4.4 | AP01 | – |
+| **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | – |
+| **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | offen | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | ja |
+| **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | offen | 1 | R6.6, R6.9, R6.11, F10 | – | ja |
+| **AP14** | Lieferkette und Staging-Bausteine | offen | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
+| **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
+| **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | offen | 1 | U2, U3, U9 | AP01 | – |
+| **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | – |
+| **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
+| **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
+
+### AP01 – R4 zusammenführen und Plan nachziehen
+
+**Status:** teilweise · **Fenster:** 1 · **Bezug:** R4.1, R4.2, R4.4, R4.5, R4.6, R4.7 · **Hängt ab von:** – · **Skills:** qa-release-gate, organization-graph
+
+**Ziel.** Der Organisationsgraph aus PR #57 ist auf main, die Planquelle zeigt R4 mit Nachweis.
+
+**Aufgaben**
+
+- PR #57 mit main abgleichen (Planquelle und erzeugte Dokumente mit plan_status --write neu erzeugen), CI auf allen Plattformen grün
+- Nach Freigabe durch den Eigentümer mergen
+- Planquelle: R4.1, R4.2, R4.6, R4.7 mit Nachweis 2.0.0-dev74; R4.3, R4.4, R4.5 je nach Abnahme teilweise oder erledigt; Skill organization-graph als vorhanden
+- Lage in diesem Arbeitsplan aktualisieren
+
+**Abnahme**
+
+- main steht auf 2.0.0-dev74 mit Schema 52
+- python tools/plan_status.py --check grün
+- Unit- und Browser-Tests nach dem Merge grün
+
+**Stand:** PR #57 (2.0.0-dev74, Schema 52) offen; CI am 01.12.2026 bis auf laufende Windows-Jobs grün
+
+### AP02 – Stabile Basis: Regression, Python 3.10 streichen, neue Baseline
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R5.4, R6.3, F07 · **Hängt ab von:** AP01, E5 · **Skills:** qa-release-gate, dependency-security
+
+**Ziel.** Nach den R4-Migrationen ist der Kern regressionsgeprüft, die Testsuite stabil und Python 3.10 gestrichen.
+
+**Aufgaben**
+
+- Seltenen Fehler in tests/e2e test_company_file_page reproduzieren (Wiederholungslauf) und die Ursache beheben, nicht den Test lockern
+- Abnahmefälle T01–T15 (Export, Angebot, Rechnung, Restore) nach Schema 52 laufen lassen
+- Python 3.10 streichen (E5): MIN_PYTHON 3.11 in sales_tool/python_support.py, CI-Matrix, Lockdateien mit tools/make_lock.py, README und EINSCHRAENKUNGEN
+- Neue Baseline mit tools/baseline.py als docs/BASELINE_<version>.md
+
+**Abnahme**
+
+- 20 Wiederholungen von test_company_file_page ohne Fehler
+- T01–T15 grün nach der letzten Migration (R5.4 erledigt)
+- CI-Matrix 3.11–3.14, Installation unter 3.10 mit klarer Meldung abgewiesen
+- Baseline-Bericht ohne übersprungene Browser-Tests
+
+### AP03 – Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R3.2, R3.4, R4.2 · **Hängt ab von:** AP01 · **Skills:** document-intelligence, dependency-security, organization-graph
+
+**Ziel.** Registerdokumente liefern auch bei eingebetteten Schriften Text mit Seitenbeleg, und gemeldete Mütter aus Uploads erscheinen als Hypothesen im Graphen.
+
+**Aufgaben**
+
+- PDF-Text mit eingebetteten Schriften, ToUnicode und Hex-Kodierung im isolierten Parser-Prozess (z. B. pypdf, nur nach Prüfung von Lizenz, Advisories und Hashes)
+- Tabellen (pdfplumber) nur einbauen, wenn eine Messung auf Testdokumenten Nutzen zeigt; sonst als bewusst offen dokumentieren
+- Gesellschafterliste bzw. Registerauszug: Gesellschafter mit Firma und Registernummer als Mutter-Hypothese über den Graphen, mit Seitenbeleg, nie automatisch bestätigt
+- GLEIF-Level-2-Spaltennamen an einer echten Relationship-Datei (Golden Copy, CC0) prüfen und tools/make_gleif_sample.py angleichen; Dateistand dokumentieren
+
+**Abnahme**
+
+- Testdokumente mit eingebetteten Schriften ergeben korrekte Seitenbelege
+- Angriffsbeispiele (XXE, Bombe, Pfad) weiter abgewiesen
+- Mutter aus Upload erscheint als Hypothese mit Seite; gesperrte Firma ohne Upload
+- Spaltenabgleich mit Datum der geprüften Datei im Nachweis von R3.3
+- R3.2 erledigt
+
+### AP04 – D0 Messbar machen: Referenzliste einlesen und auswerten
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D0, R1.6, R1.5, R2.2, R5.1 · **Hängt ab von:** – · **Skills:** research-benchmark, contact-entity-evidence
+
+**Ziel.** Sobald die Referenzliste da ist, liefert ein Befehl alle Kennzahlen mit Zähler, Nenner und Vertrauensbereich.
+
+**Aufgaben**
+
+- tools/research_benchmark.py liest die ausgefüllte Vorlage (XLSX oder CSV) von einem Pfad außerhalb des Repositorys
+- Feste Trennung in Abstimm- und Testmenge (fester Seed), Schichtung nach Handwerk, Dienstleistung, Industrie und Größe
+- Company Match Precision, Rollenpräzision, Recall und Evidenzabdeckung mit Wilson-Intervall; Fehlklassifikationen als Liste nur lokal
+- Bericht für das Repository enthält nur Zahlen, keine Namen; Probelauf mit erfundener Liste als Test
+- Kurze Anleitung für den Eigentümer, wie die Liste zu füllen ist
+
+**Abnahme**
+
+- Lauf mit erfundener Liste reproduzierbar (gleicher Seed, gleiche Zahlen)
+- Kein Personenname im erzeugten Repository-Bericht (Test)
+- Anleitung verlinkt aus docs/RECHERCHE_BENCHMARK.md
+
+### AP05 – D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D0, D1 · **Hängt ab von:** – · **Skills:** research-source-policy, research-benchmark
+
+**Ziel.** Die wichtigste fehlende Zahl des Strategiepapiers ist gemessen, und ganz Deutschland lässt sich offline durchsuchen.
+
+**Aufgaben**
+
+- Zählwerkzeug über einen .osm.pbf-Auszug: Betriebe mit Name, mit Website, mit Rechtsform im Namen, je Bundesland
+- Einlesen des Deutschland-Auszugs (rund 4,6 GB) im Streaming mit Speichergrenze, Fortschritt, Abbruch und Fortsetzen
+- Leistungsprofil (Dauer, Spitzen-RAM, DB-Größe) dokumentieren; Zahlen als docs/bench/d0-osm.json ohne Personendaten
+- Synthetischer PBF-Test immer; Lauf auf dem echten Auszug nur, wenn die Sitzung ihn laden darf, sonst Anleitung für den Eigentümer
+
+**Abnahme**
+
+- Test mit synthetischem Auszug grün
+- Einlesen bricht bei Speichergrenze sauber ab und setzt fort
+- Zahl je Bundesland dokumentiert oder als „nicht gemessen“ gekennzeichnet
+
+### AP06 – D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D1, D3, R1.5, U8 · **Hängt ab von:** AP05 · **Skills:** research-source-policy, research-benchmark
+
+**Ziel.** OSM, GLEIF-Katalog und CRM werden belegt zusammengeführt, und je Region steht offen, wie viel bekannt ist.
+
+**Aufgaben**
+
+- Abgleich über LEI, Registergericht+Nummer und Domain+Adresse mit den Identitätsstufen aus research/identity.py; Konflikte bleiben getrennt
+- Zähler je Quelle und Region in Einstellungen → Datenquellen
+- Abdeckungsanzeige „bekannt x von etwa y Betrieben laut Statistik“ mit Regionalzahlen des Unternehmensregisters (Datei mit Quelle, Lizenz und Stand; Freigabe E2)
+- Fehlende Branchen sichtbar; Suche und Startseite zeigen den lokalen Bestand statt einer leeren Liste
+
+**Abnahme**
+
+- Regressionstests für Konfliktfälle (gleiche Domain, anderer Rechtsträger; gleiche Nummer, anderes Gericht)
+- Anzeige nennt Quelle und Stand der Statistik
+- Browser-Test 1280/390 px
+
+### AP07 – D2 Impressum in der Breite: Warteschlange mit Drosselung
+
+**Status:** offen · **Fenster:** 2 · **Bezug:** D2, R1.4, R6.6 · **Hängt ab von:** AP06 · **Skills:** research-source-policy, contact-entity-evidence, privacy-and-contact-guardrails
+
+**Ziel.** Für jede Firma mit Website werden Rechtsform, Registernummer und Geschäftsführung mit Fundstelle gezogen, gedrosselt und fortsetzbar.
+
+**Aufgaben**
+
+- sales_tool/imprint_batch.py von 100 Domains auf große Bestände erweitern: Warteschlange in der Datenbank, Drosselung je Host, 1–2 Seiten je Domain, robots.txt, Tagesbudget je Organisation
+- Fortsetzen nach Neustart; Fehler als Teilergebnis
+- Werte als Feldbelege, Personen nur als Kandidaten mit Löschfrist; Sperre vor und nach jedem Abruf
+
+**Abnahme**
+
+- Attrappen-Test mit 1.000 Domains: Budget, Drosselung und Fortsetzen
+- Gesperrte Firma wird nie abgerufen (Test)
+- Kein Kandidat gelangt ohne Freigabe ins CRM (Test)
+
+### AP08 – D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D2, R5.5, R2.2 · **Hängt ab von:** AP07, AP04 · **Skills:** research-benchmark
+
+**Ziel.** Der Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ ist messbar und im Leistungsbericht sichtbar.
+
+**Aufgaben**
+
+- Stichprobenansicht: n zufällige Funde zur Prüfung durch den Eigentümer, Ergebnis fließt in den Benchmark
+- Leistungsbericht: p50/p95 Zeit, Abrufe, Bytes, CPU/RAM je geprüftem Kontakt
+- Hochrechnung für 300.000 Domains gegen die Annahmen des Strategiepapiers
+
+**Abnahme**
+
+- Kennzahl im Leistungsbericht mit Zähler und Nenner
+- R5.5 mit Nachweis „Baseline → Verbesserung“
+
+### AP09 – D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D3, U7, R4.5 · **Hängt ab von:** AP01 · **Skills:** contact-entity-evidence, research-source-policy
+
+**Ziel.** Jede Angabe in der Firmenakte führt mit einem Klick zur Fundstelle, ein Siegel zeigt belegte Identität und Ansprechpartner, und veraltete Daten fallen beim Öffnen auf.
+
+**Aufgaben**
+
+- Prüfsiegel je Firma: Identität belegt (Register, LEI oder Domain) und Ansprechpartner belegt
+- Je Feld Quelle, Datum, Prüfsumme und Fundstelle (U7)
+- Beim Öffnen Impressum und Website im Budget neu prüfen; Umfirmierung, Geschäftsführerwechsel und tote Website als Hinweis; Datenalter sichtbar
+
+**Abnahme**
+
+- Siegel nur bei vollständigem Beleg (Test)
+- Neuabruf respektiert Sperre, robots.txt und Budget (Test)
+- Browser-Test 1280/390 px
+
+### AP10 – D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D3, U6, R4.4 · **Hängt ab von:** AP01 · **Skills:** privacy-and-contact-guardrails
+
+**Ziel.** Je Kontakt zeigt SignalDesQ den zulässigen Weg, und der erste Brief enthält den Hinweis mit Quelle.
+
+**Aufgaben**
+
+- Ampel aus vorhandenem Rechtsstatus und Einwilligung: Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne Einwilligung
+- Art.-14-Hinweis mit Quelle als Textbaustein im ersten Briefentwurf; Wortlaut vorläufig bis E8
+- Ampel hebt nie eine Sperre auf; kein Versand
+
+**Abnahme**
+
+- Sperre schlägt jede Ampel (Test über alle Kontaktwege)
+- Anteil Erstkontakte mit Hinweis messbar
+- Kein neuer Versandweg (tests/test_claude_rules.py)
+
+### AP11 – D3 Bedarfssignale aus eigener Prüfung
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D3, U6, R4.4 · **Hängt ab von:** AP03 · **Skills:** research-source-policy, privacy-and-contact-guardrails
+
+**Ziel.** Konkrete Anlässe für den Brief werden belegt gesammelt und getrennt von der Passung bewertet.
+
+**Aufgaben**
+
+- Signale: Website-Mängel, offene Stellen auf der eigenen Karriereseite, Ausschreibungen (TED), neue LEIs, Konzernwechsel aus GLEIF Level 2
+- Je Signal Beleg, Datum und Bezug zum Angebot; Signalrelevanz als eigene Bewertung
+- Filter und Liste in Finden bzw. Firmenakte
+
+**Abnahme**
+
+- Jedes Signal mit Beleg (Test)
+- Hohe Signalrelevanz gleicht schlechte Belegqualität nicht aus (Test)
+- Signal setzt nie die Kontakterlaubnis
+
+### AP12 – Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R6.2, R6.5, R6.7, F06, F09, F11 · **Hängt ab von:** – · **Skills:** privacy-and-contact-guardrails, qa-release-gate
+
+**Ziel.** Die im Code lösbaren Reste von F06, F09 und F11 sind geschlossen.
+
+**Aufgaben**
+
+- Nach einer Wiederherstellung: Sitzungen ungültig, wartende Aufträge in Quarantäne bis zur Freigabe
+- MFA-Pflicht für Verwaltungskonten im Server für mehrere Organisationen, mit Übergangsfrist
+- Inventar aller CSV- und Tabellen-Exporte, Formelschutz und Test je Export
+
+**Abnahme**
+
+- Manipuliertes Manifest abgelehnt, Quarantäne greift (Test)
+- Verwaltung ohne zweiten Faktor nach Frist gesperrt (Test)
+- Formeltest für jeden Export
+
+### AP13 – Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R6.6, R6.9, R6.11, F10 · **Hängt ab von:** – · **Skills:** research-source-policy, document-intelligence
+
+**Ziel.** Mandanten können sich gegenseitig nicht ausbremsen, und jede Angriffsfläche der Recherche hat einen Negativtest.
+
+**Aufgaben**
+
+- Kontingente je Mandant für Import, Speicher und Aufträge; Lasttest-Skript mit dokumentiertem Profil
+- Negativtest je Angriffsfläche: Anweisungen in Webseiten und Dokumenten, übergroße Sitemaps und Feeds, Weiterleitungsketten, Unicode-Tricks in Belegen
+- Skill saas-operations (Deployment, SBOM, Restore, Mandantentests)
+
+**Abnahme**
+
+- Überschreitung je Mandant abgewiesen (Test)
+- Ein Negativtest je Angriffsfläche
+- Skill im Register und in der Planquelle
+
+### AP14 – Lieferkette und Staging-Bausteine
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R6.3, R6.1, R6.4, F05, F07, F08 · **Hängt ab von:** AP02 · **Skills:** dependency-security, qa-release-gate
+
+**Ziel.** Releases sind signiert, und Egress-Sperre sowie TLS-Proxy sind als prüfbare Konfiguration vorbereitet.
+
+**Aufgaben**
+
+- Release-Signatur bzw. Attestierung in der CI, Prüfung bei der Installation
+- Egress Default-Deny als Deploy-Konfiguration: nur das Fetch-Gateway darf nach außen; Containertest, dass interne Ziele scheitern
+- Staging-Vorlage hinter TLS-Proxy mit Rate-Limit je Client und Lastprobe
+
+**Abnahme**
+
+- Signatur in der CI erzeugt und bei der Installation geprüft
+- Containertest: Abruf interner Ziele scheitert auf Netzebene
+- Nachweis im echten Staging bleibt beim Betrieb (E6)
+
+### AP15 – Betrieb: Recovery, Alarm, Incident- und Rollbackplan
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R6.8, R7.1, R7.4, F12 · **Hängt ab von:** AP14 · **Skills:** qa-release-gate
+
+**Ziel.** Ein Restore auf leerem System ist geübt, Alarme kommen an, und es gibt einen geübten Incident- und Rollbackplan.
+
+**Aufgaben**
+
+- Externer Ablageort für Protokoll-Anker (konfigurierbar), Alarm bei ausbleibender Sicherung
+- Restore auf leerem System als Skript mit Protokoll
+- Alarmkette über Health-Endpunkte und Webhook bzw. Protokoll; kein Mailversand aus dem Programm
+- Incident- und Rollbackplan als Dokument, Übung mit Protokoll
+
+**Abnahme**
+
+- Geübter Restore mit Protokoll
+- Alarmkette getestet
+- Übungsprotokoll im Repository
+
+### AP16 – UX I: Designsystem bereinigen, Zustände, Barrierefreiheit
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** U2, U3, U9 · **Hängt ab von:** AP01 · **Skills:** qa-release-gate
+
+**Ziel.** Das Designsystem gilt überall, und jede Ansicht hat alle Zustände und ist per Tastatur bedienbar.
+
+**Aufgaben**
+
+- Altwerte im CSS auf Tokens: Schriften unter 11 px, 9 Radien, 22 Schatten, 3 Animationen
+- Detailpanel (472 px) als Schnellansicht neben Listen; Firmenakte bleibt Vollansicht
+- Je Ansicht Lade-, Leer-, Teil-, Fehler-, Offline-, Rechte- und Veraltet-Zustand; Fokus, Kontrast AA, 390 px ohne seitliches Scrollen
+
+**Abnahme**
+
+- Keine Schrift unter 11 px, Radien und Schatten nur über Tokens (Test)
+- Browser-Tests 1280/390 px, Tastaturbedienung
+
+### AP17 – UX II: Contact Explorer, Company Compare, Ansichten je Nutzer
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** U4, U5, U10 · **Hängt ab von:** AP16 · **Skills:** contact-entity-evidence, qa-release-gate
+
+**Ziel.** Die zwei fehlenden Arbeitsansichten sind da, und Ansichten gelten je Konto statt je Installation.
+
+**Aufgaben**
+
+- Contact Explorer (bestätigte Kontakte und Kandidaten getrennt) und Company Compare
+- Ansichtszustand je Konto: Spalten, Sortierung, Filter, Dichte, Theme; geteilte Ansicht nur mit Filtern und Spalten
+- Tests und Bewertung je Ansicht (U10)
+
+**Abnahme**
+
+- Einstellungen eines Kontos wirken nicht bei einem anderen (Test)
+- Geteilte Ansicht enthält keine Daten (Test)
+- Browser-Tests für beide neuen Ansichten
+
+### AP18 – D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** D4, R1.1 · **Hängt ab von:** AP06, E2 · **Skills:** research-source-policy, dependency-security
+
+**Ziel.** Organisationen können eigene Datenlizenzen anbinden, und das Registerportal ist vorbereitet, sobald seine Schnittstelle live ist.
+
+**Aufgaben**
+
+- Lizenz-Anschluss je Organisation mit eigenem Schlüssel; Anbieter-ID statt Kopie, Speicherrecht je Anbieter in der Source Registry
+- Adapter für die HVD-Schnittstelle des Registerportals hinter der Registry-Sperre, aus, solange nicht live
+- Common Crawl nur als Messversuch
+
+**Abnahme**
+
+- Ohne Schlüssel keine Abrufe (Test)
+- Registry sperrt nicht freigegebene Anbieter (Test)
+- Messergebnis Common Crawl dokumentiert
+
+### AP19 – R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung
+
+**Status:** offen · **Fenster:** 2 · **Bezug:** R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 · **Hängt ab von:** AP04, AP08, E3, E4 · **Skills:** research-benchmark, contact-entity-evidence
+
+**Ziel.** Die Kennzahlen sind an echten Firmen gemessen, Pilotaufgaben ausgewertet und die gefundenen Fehler behoben.
+
+**Aufgaben**
+
+- Referenzmessung an ≥ 100 Firmen mit AP04; Company Match Precision, Rollenpräzision und Recall gegen die Zielwerte (E4)
+- UX-Test der Graph-Ansicht und der Kernabläufe mit Pilotaufgaben (R4.3, R5.2)
+- Entscheidung zum NLP-Profil (R2.5) nach Messung
+- Jede Korrektur mit einem Test, der vorher rot war
+
+**Abnahme**
+
+- Alle Kennzahlen mit Zähler und Nenner
+- R5.3: jede Korrektur mit vorher rotem Test
+- R1.5, R2.1, R2.2 mit Messwert im Nachweis
+
+## Was nur der Eigentümer liefern kann
+
+- E3: Referenzliste mit ≥ 100 Firmen füllen (Vorlage freigaben/referenzliste-vorlage.xlsx in den Projektdateien, nicht ins Repository) und fünf Pilotnutzer benennen. Blockiert AP19 und alle Zielwert-Messungen.
+- E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.
+- E2 erweitern: Statistik-Regionalzahlen (Unternehmensregister) und optionale Lizenzanbieter als Quellen freigeben, bevor AP06 bzw. AP18 sie nutzen.
+- D0–D4 als verbindliche Pakete in die Planquelle übernehmen (dann als eigene Phase oder als Pakete in R1/R2/R4) – bis dahin führt nur dieser Arbeitsplan sie.
+- E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport und XRechnung-Validator.
+
+Offene Entscheidungen: E1 Zielgruppen, Tarif und Zahlungsweg (Eigentümer); E3 Referenz- und Pilotliste (≥ 100 Firmen, ≥ 5 Pilotnutzer) (Eigentümer); E4 Nutzen-Gates: Zielwerte der Kennzahlen bestätigen (Eigentümer); E7 Unabhängige Security-Nachprüfung F01–F12 je Artefaktdigest (Extern); E8 Datenschutz und Wettbewerbsrecht (Art. 14/21 DSGVO, § 7 UWG, AVV, Quellen-/Exportrechte) – dazu Rechte an den Trainingsdaten des NLP-Modells de_core_news_sm (TIGER, WikiNER) vor gewerblichem Einsatz (R2.5) (Recht); E9 DATEV-Probeimport, offizieller XRechnung-Validator (Steuerberatung).
