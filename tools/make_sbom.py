@@ -99,6 +99,15 @@ def build(version=None):
                     'description': f"{f['package']} {f['version']}, {f['source_path']}", 'scope': 'required',
                     'licenses': [{'expression': f['license']}], 'hashes': [{'alg': 'SHA-256', 'content': f['sha256']}],
                     'externalReferences': [{'type': 'distribution', 'url': f"https://www.npmjs.com/package/{f['package']}/v/{f['version']}"}]})
+    vendor = ROOT / 'sales_tool' / 'public' / 'vendor' / 'VENDOR.json'  # R4.3: lokal gebündelte JS-Bibliotheken
+    for v in (json.loads(vendor.read_text(encoding='utf-8'))['components'] if vendor.exists() else []):
+        data = (vendor.parent / v['file']).read_bytes()
+        out.append({'type': 'library', 'bom-ref': f"pkg:npm/{v['name']}@{v['version']}", 'name': v['name'], 'version': v['version'],
+                    'purl': f"pkg:npm/{v['name']}@{v['version']}", 'scope': 'required', 'description': v.get('purpose', ''),
+                    'licenses': [{'expression': v['license']}], 'hashes': [{'alg': 'SHA-256', 'content': hashlib.sha256(data).hexdigest()}],
+                    'properties': [{'name': 'signaldesk:bundled', 'value': f"sales_tool/public/vendor/{v['file']}"},
+                                   {'name': 'signaldesk:released', 'value': v.get('released', '')}],
+                    'externalReferences': [{'type': 'distribution', 'url': v['source']}, {'type': 'vcs', 'url': v['repository']}]})
     out += [comps[k] for k in sorted(comps)]
     refs = [c['bom-ref'] for c in out]
     lic_text = (ROOT / 'LICENSE').read_text(encoding='utf-8')
@@ -130,11 +139,17 @@ def markdown(bom):
     for c in bom['components']:
         if c['type'] in ('platform', 'application', 'data', 'machine-learning-model', 'file'):
             rows.append(f"| {c['name']} | {c['version']} | {lic(c)} | {'ja' if c['scope'] == 'required' else 'optional'} | {c.get('description', '')} |")
+    js = [c for c in bom['components'] if c.get('purl', '').startswith('pkg:npm/')]
+    if js:
+        rows += ['', '## Gebündelte JavaScript-Bibliotheken', '', 'Lokal im Paket (kein CDN), Prüfsumme in `sales_tool/public/vendor/VENDOR.json`.', '',
+                 '| Bibliothek | Version | Lizenz | Datei | Zweck |', '|---|---|---|---|---|']
+        for c in js:
+            rows.append(f"| {c['name']} | {c['version']} | {lic(c)} | {c['properties'][0]['value']} | {c.get('description', '')} |")
     rows += ['', '## Python-Pakete je Installationsvariante', '',
              'Feste Versionen mit SHA-256-Prüfsummen in `requirements-lock-*.txt`; installiert nur, wenn die Variante es verlangt.', '',
              '| Paket | Version | Lizenz | Variante(n) | veröffentlicht |', '|---|---|---|---|---|']
     for c in bom['components']:
-        if c['type'] == 'library':
+        if c['type'] == 'library' and c.get('purl', '').startswith('pkg:pypi/'):
             props = {}
             for p in c['properties']:
                 props.setdefault(p['name'], []).append(p['value'])
@@ -159,7 +174,7 @@ def main(argv=None):
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(bom, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     Path(a.md).write_text(markdown(bom), encoding='utf-8')
-    libs = [c for c in bom['components'] if c['type'] == 'library']
+    libs = [c for c in bom['components'] if c['type'] == 'library' and c.get('purl', '').startswith('pkg:pypi/')]
     unknown = [c['name'] for c in libs if c['licenses'][0].get('license', {}).get('name') == 'NOASSERTION']
     print(f"SBOM: {len(bom['components'])} Bestandteile ({len(libs)} Python-Pakete), {len(bom['services'])} Online-Quellen"
           + (f" · Lizenz unbekannt: {', '.join(unknown)}" if unknown else ''))

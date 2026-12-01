@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 9 offen · 18 teilweise · 20 erledigt · 9 blockiert.
+**Stand aller 56 Arbeitspakete:** 4 offen · 16 teilweise · 26 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -69,7 +69,7 @@ flowchart LR
 | **R1** | Quellen, Discovery & Identität | 2–3 Wochen | R0 | Nur erlaubte Quellen, gezielte Seitensuche auf bekannten Websites, verlässliche Firmenidentität und eine unabhängige Referenzliste. | Source Registry sperrt ungeprüfte Quellen<br>Domain-Referenztest auf der Referenzliste gemessen (Company Match Precision)<br>Keine Regression im Abruf (Benchmark tools/bench_fetch.py) | 1 teilweise · 5 erledigt · 1 blockiert |
 | **R2** | Extraktion & Kandidaten-Sichtung | 2–3 Wochen | R1 | Personen und Rollen aus strukturierten und unstrukturierten Seiten mit vollständigem Beleg; Sichtung ohne automatische CRM-Übernahme. | Präzision und Recall der Rollen auf der Referenzliste gemessen<br>Sperren erreichen Kandidaten<br>Kein Kandidat gelangt ohne menschliche Freigabe ins CRM | 3 teilweise · 3 erledigt |
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 1 teilweise · 4 erledigt |
-| **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 5 offen · 2 teilweise |
+| **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
 | **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 2 teilweise · 3 blockiert |
 | **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 2 offen · 8 teilweise · 2 blockiert |
 | **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 1 offen · 1 teilweise · 3 blockiert |
@@ -241,32 +241,37 @@ flowchart LR
 
 | ID | Paket | Prio | Status | Verantwortlich | Abhängig von | Abnahme |
 |---|---|---|---|---|---|---|
-| **R4.1** | Datenmodell Claims und Beziehungen | P0 | offen | Engineering | R2.3, R2.4 | Migration und Rücksicherung an Kopie geprüft<br>Keine zweite CRM- oder Evidence-Datenbank |
-| **R4.2** | Beziehungstypen und Invarianten | P0 | offen | Engineering | R4.1, (R3.3, weich) | Property-Tests (Hypothesis) für Zyklen und Belegpflicht<br>0 unbelegte bestätigte Kanten |
-| **R4.3** | Graph-Ansicht in der Firmenakte | P1 | offen | Engineering | R4.2 | Browser-Test 1280/390 px, keine Abrufe nach außen<br>UX-Test mit Pilotaufgabe |
-| **R4.4** | Buying Center und vier getrennte Bewertungen | P1 | teilweise | Engineering | R4.2 | Test: hoher Fit gleicht schlechte Belegqualität nicht aus |
-| **R4.5** | Sales-Dossier aus Bericht und Graph | P1 | teilweise | Engineering | R4.4 | Dossier zeigt je Aussage Beleg oder „Hypothese“ |
-| **R4.6** | Löschung, Sperre und Export im Graph | P0 | offen | Engineering | R4.1 | Negativtests je Weg (siehe R0.7) |
-| **R4.7** | Skill organization-graph | P1 | offen | Engineering | R0.4 | Prüfpunkte mit Invarianten aus R4.2 |
+| **R4.1** | Datenmodell Claims und Beziehungen | P0 | erledigt | Engineering | R2.3, R2.4 | Migration und Rücksicherung an Kopie geprüft<br>Keine zweite CRM- oder Evidence-Datenbank |
+| **R4.2** | Beziehungstypen und Invarianten | P0 | erledigt | Engineering | R4.1, (R3.3, weich) | Property-Tests (Hypothesis) für Zyklen und Belegpflicht<br>0 unbelegte bestätigte Kanten |
+| **R4.3** | Graph-Ansicht in der Firmenakte | P1 | blockiert | Engineering | R4.2 | Browser-Test 1280/390 px, keine Abrufe nach außen<br>UX-Test mit Pilotaufgabe |
+| **R4.4** | Buying Center und vier getrennte Bewertungen | P1 | erledigt | Engineering | R4.2 | Test: hoher Fit gleicht schlechte Belegqualität nicht aus |
+| **R4.5** | Sales-Dossier aus Bericht und Graph | P1 | erledigt | Engineering | R4.4 | Dossier zeigt je Aussage Beleg oder „Hypothese“ |
+| **R4.6** | Löschung, Sperre und Export im Graph | P0 | erledigt | Engineering | R4.1 | Negativtests je Weg (siehe R0.7) |
+| **R4.7** | Skill organization-graph | P1 | erledigt | Engineering | R0.4 | Prüfpunkte mit Invarianten aus R4.2 |
 
 - **R4.1 Datenmodell Claims und Beziehungen.** organization_ref, person_candidate, role_claim, relation_claim, source_document, evidence_ref, review_event, research_run – tatsächliche Tabellennamen erst nach Abgleich mit company_facts, decision_contacts, contact_candidates, research_tasks; FKs, Indizes, eindeutige Claim-Schlüssel, atomare Migration mit Rollback.
   Baut auf: `sales_tool/company_data.py`, `sales_tool/public_contacts.py`, `sales_tool/research/jobs.py`, `sales_tool/server.py` (SCHEMA_VERSION).
   Neu: Schema-Migration, Migrationstest gegen tests/fixtures/migration.
+  Stand: 2.0.0-dev74: Abgleich mit dem Bestand statt neuer Personentabellen – organization_ref = leads + org_refs (LEI), person_candidate = contact_candidates, role_claim = works_for mit Rolle, relation_claim = relation_claims, evidence_ref = Beleg v2 in evidence_json, review_event = claim_reviews, research_run = research_jobs/contact_research_runs; source_document = source_documents (R3.4). Fremdschlüssel mit ON DELETE CASCADE, CHECK genau ein Endpunkt je Seite, eindeutiger claim_key, Indizes; Migration Schema 52 atomar (SAVEPOINT, Rollback-Test), Migration von v1.6 und Rücksicherung der automatischen Sicherung an einer Kopie geprüft (tests/test_r4_org_graph.py::ModelTests).
 - **R4.2 Beziehungstypen und Invarianten.** works_for, member_of, reports_to (nur mit Berichtslinienbeleg), direct_parent/ultimate_parent (nur aus Meldung); historisch und aktuell getrennt; Zyklen nur bei Hierarchien verboten; keine Berichtslinie aus Titeln.
   Neu: `sales_tool/org_graph.py`.
+  Stand: 2.0.0-dev74: sales_tool/org_graph.py – works_for, member_of, reports_to (nur mit Wortlaut der Berichtslinie, der beide Personen nennt), direct_parent/ultimate_parent (nur Herkunft gleif_rr/registerdokument mit Fundstelle, Meldeausnahme als Ausnahme); neue Kanten sind Hypothesen, bestätigt nur durch review mit vollständigem Beleg, zusätzlich DB-Trigger; aktuell/historisch getrennt; Zyklen nur in Hierarchien verboten; derive legt nie Berichtslinien an. Property-Tests tests/test_r4_graph_properties.py (Hypothesis im CI-Job „audit“, Standardbibliothek-Fassung in jeder Variante); audit(): 0 unbelegte bestätigte Kanten. Konzernkanten aus R3.3 (register_docs.parent_reports) über org_graph.sync_parents als Hypothesen, nicht mehr gemeldete Mütter werden historisch (tests/test_r4_org_graph.py::GleifLevel2BridgeTests).
 - **R4.3 Graph-Ansicht in der Firmenakte.** cytoscape.js lokal gebündelt; solide = bestätigt, gestrichelt = Hypothese, offen = unbekannt; Knoten und Kanten einzeln prüfbar; keine neue Hauptnavigation.
   Baut auf: `sales_tool/public/akte.js`, `sales_tool/public/uikit.js`.
   Neu: `sales_tool/public/orggraph.js`, vendor cytoscape.js mit Prüfsumme.
+  Stand: 2.0.0-dev74: Graph-Ansicht im Reiter „Recherche“ der Firmenakte (sales_tool/public/orggraph.js, cytoscape.js 3.35.0 lokal unter public/vendor mit SHA-256 in VENDOR.json, erst beim Öffnen geladen), durchgezogen/gestrichelt/hohl/grau, Knoten und Kanten einzeln prüfbar, Liste als Zugang ohne Grafik; Browser-Test 1280/390 px ohne Abrufe nach außen und ohne CSP-Verstoß (tests/e2e/test_r4_org_graph_browser.py). Offen: UX-Test mit Pilotaufgabe – braucht Pilotnutzer (E3).
 - **R4.4 Buying Center und vier getrennte Bewertungen.** Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf – getrennt; kein Score erteilt Kontaktberechtigung.
   Baut auf: `sales_tool/qualification.py`, `sales_tool/chances.py`, `sales_tool/focus.py`.
-  Stand: Passung A/B/C und bestätigter Bedarf getrennt seit dev13/dev19.
+  Stand: 2.0.0-dev74: sales_tool/buying_center.py – Buying Center (Entscheidung, Fachbereich, Technik, Budget; belegt/Hypothese/offen) und vier getrennte Bewertungen Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf; kein Gesamtwert (combined=None), keine Kontakterlaubnis; nächster Schritt in der Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen. Test: hoher Fit gleicht schlechte Belegqualität nicht aus (tests/test_r4_org_graph.py::BuyingCenterTests).
 - **R4.5 Sales-Dossier aus Bericht und Graph.** Firmen-Bericht und Dossier → geprüfte Kontaktstrategie: Fakten, Gegenindizien, Hypothese, neutrale Frage, nächster Schritt; Lücken sichtbar.
   Baut auf: `sales_tool/report.py` (Auf einen Blick, dev66), `sales_tool/research_center.py` (dossier), `sales_tool/briefing.py`.
-  Stand: dev66: Kurzfazit mit Kernfakten, Lücken, Kontaktstatus (tests/test_v2_report_glance.py).
+  Stand: 2.0.0-dev74: buying_center.contact_strategy – Fakten (mit Beleg), Gegenindizien, Hypothesen, neutrale Frage, nächster Schritt, Lücken; jede Aussage trägt Beleg oder das Etikett Hypothese/Vorschlag/Lücke, ein Fakt nie ohne Beleg. Im Dossier (research_center.dossier, Markdown/JSON) und in der Firmenakte; Test tests/test_r4_org_graph.py::BuyingCenterTests::test_every_strategy_statement_has_evidence_or_is_marked.
 - **R4.6 Löschung, Sperre und Export im Graph.** Löschfristen, Sperrliste und Exportrechte erreichen Kandidaten, Claims, Kanten und Hintergrundjobs.
   Baut auf: `sales_tool/quality.py`, `sales_tool/company_data.py` (check_suppressed).
+  Stand: 2.0.0-dev74: Sperre (Phase, Widerspruch, Sperrliste, gesperrte E-Mail, Wiederherstellung) löscht Personenkanten und verhindert neue (candidates.purge_locked/purge_lead → org_graph.purge_locked/purge_lead_people); Hintergrundjobs: Personen-Recherche einer gesperrten Firma legt keine Kanten an (Sperrprüfung beim Ausführen); Löschfrist eines Kontakts und Ablauf eines Kandidaten löschen Kanten (Fremdschlüssel); Export nur bestätigte Kanten ohne Kandidaten, Recht nur Verwaltung/Vertrieb (auth.EXPORT_PATTERNS). Negativtests tests/test_r4_org_graph.py::LockAndDeletionTests.
 - **R4.7 Skill organization-graph.** Beziehung → Typ, Beleg, Status, Zyklen, Export.
   Neu: `.claude/skills/organization-graph/SKILL.md`.
+  Stand: 2.0.0-dev74: .claude/skills/organization-graph/SKILL.md mit elf Prüfpunkten aus den Invarianten von R4.2, eingetragen in docs/SKILLS_REGISTRY.md.
 
 ### R5 – Lokaler Pilot (M21)
 
@@ -475,7 +480,7 @@ Skills steuern die Arbeit von Claude Code; sie sind keine Laufzeitfunktion und k
 | contact-entity-evidence | vorhanden | Person/Rolle → Identität, Beleg, Kandidatenstatus, Sperren | R2.6 |
 | ponytail | vorhanden | Code-Änderung, Fehlerbehebung, Paketwahl → kleinste vollständige Änderung (externes Original, gepinnt, ohne Hooks) | R0.4 |
 | document-intelligence | vorhanden | PDF/XML/CSV → Isolation, Limits, Fundstellen | R3.5 |
-| organization-graph | offen | Beziehung → Typ, Beleg, Status, Zyklen, Export | R4.7 |
+| organization-graph | vorhanden | Beziehung → Typ, Beleg, Status, Zyklen, Export | R4.7 |
 | saas-operations | offen | Deployment → SBOM, Security, Restore, Mandantentests | R6.11 |
 
 ## Entscheidungen außerhalb des Engineerings

@@ -270,6 +270,10 @@ def dossier(conn, lead_id):
         'offers': [{'key': o, 'title': PACKAGES[o]['title']} for o in offers if o in PACKAGES][:3],
         'generated_at': dt.datetime.now().strftime('%d.%m.%Y %H:%M'),
     }
+    from .buying_center import contact_strategy
+    strat = contact_strategy(conn, lead_id)  # R4.5: geprüfte Kontaktstrategie aus Bericht und Graph
+    data['strategy'] = strat['statements']
+    data['assessments'] = strat['assessments']
     data['markdown'] = _dossier_md(data)
     return data
 
@@ -309,6 +313,17 @@ def _dossier_md(d):
     if d['discovery']:
         L += ['', '## Bereits im Gespräch bestätigt']
         L += [f"- {k}: {_md(v)}" for k, v in d['discovery'].items() if v and v != 'offen'] or ['- Noch nichts bestätigt.']
+    L += ['', '## Vier getrennte Bewertungen (nicht verrechnet, keine Kontakterlaubnis)']
+    for a in d.get('assessments', []):
+        val = a.get('grade') or ('ja' if a.get('confirmed') else None) if a['key'] in ('passung', 'bedarf') else a.get('score')
+        L.append(f"- {a['label']}: {a['level']}{f' ({val})' if val not in (None, '') else ''} – {_md('; '.join(a.get('detail', [])))}")
+    L += ['', '## Kontaktstrategie (je Aussage Beleg oder Hypothese)']
+    names = {'fakt': 'Fakt', 'gegenindiz': 'Gegenindiz', 'hypothese': 'Hypothese', 'frage': 'Neutrale Frage', 'naechster_schritt': 'Nächster Schritt',
+             'luecke': 'Lücke'}
+    for st in d.get('strategy', []):
+        ev = st['evidence'][0] if st['evidence'] else None
+        src = f" – Beleg: {_md(ev['source_url'])}{(' „' + _md(ev.get('quote', ''))[:160] + '“') if ev.get('quote') else ''}" if ev else ''
+        L.append(f"- **{names.get(st['kind'], st['kind'])}** [{st['label']}]: {_md(st['text'])}{src}")
     L += ['', '## Fragen fürs Erstgespräch'] + [f"{i}. {_md(q)}" for i, q in enumerate(d['questions'], 1)]
     L += ['', '## Mögliche Pakete (unverbindlich bis zur Bedarfsklärung)'] + ([f"- {_md(o['title'])}" for o in d['offers']] or ['- Noch keine Zuordnung.'])
     L += ['', '---', 'Hinweis: Rechercheergebnisse sind keine Einwilligung in Werbung (§ 7 UWG) und keine Aussage über Kaufbereitschaft oder Budget. Hypothesen im Gespräch bestätigen oder verwerfen.']

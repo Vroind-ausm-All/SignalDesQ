@@ -1224,6 +1224,44 @@ body.nav-open .sidebar :focus-visible{outline:2px solid var(--on-dark-accent);ou
 .lf-agreed-d>span+span::before{content:'· ';color:var(--faint)}
 .warn-text{color:var(--warn-fg);font-size:12px;display:block;margin:4px 0}
 
+/* 2.0.0-dev74 (R4.3): Organisationsgraph in der Firmenakte */
+.__________cytoscape_container{position:relative}
+.og-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;margin:10px 0}
+.og-canvas{position:relative;min-height:340px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:hidden}
+.og-detail{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);font-size:.9rem;overflow:auto;max-height:340px}
+.og-detail h4{margin:0 0 6px}
+.og-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.og-ev{margin:6px 0;padding-left:18px}
+.og-ev li{margin:3px 0;word-break:break-word}
+.og-legend{display:flex;flex-wrap:wrap;gap:14px;list-style:none;padding:0;margin:4px 0;font-size:.85rem;color:var(--muted)}
+.og-legend li::before{content:"";display:inline-block;width:22px;height:0;margin-right:6px;vertical-align:middle;border-top:2px solid var(--accent)}
+.og-legend .og-lg-hyp::before{border-top-style:dashed;border-top-color:var(--line-3)}
+.og-legend .og-lg-unk::before{width:10px;height:10px;border:2px dotted var(--line-3);border-radius:50%}
+.og-legend .og-lg-hist::before{border-top-style:dotted;border-top-color:var(--muted)}
+.og-list{list-style:none;padding:0;margin:6px 0}
+.og-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.og-row small{display:block;color:var(--muted)}
+.og-row.og-st-hypothese{border-left:3px dashed var(--line-3);padding-left:8px}
+.og-row.og-st-bestaetigt{border-left:3px solid var(--accent);padding-left:8px}
+.og-row.og-st-historisch,.og-row.og-st-verworfen{opacity:.65;padding-left:11px}
+.og-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.og-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.og-card small{display:block;color:var(--muted)}
+.og-card b{display:block;margin:2px 0}
+.og-card span{display:block;font-size:.82rem;color:var(--ink-2)}
+.og-lv-gut,.og-lv-bestaetigt{border-color:var(--accent-line)}
+.og-lv-schwach,.og-lv-ausschluss{border-color:var(--danger-line)}
+.og-slots{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.og-slot{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.og-slot small{display:block;color:var(--muted)}
+.og-slot-offen{border-style:dotted}
+.og-slot-hypothese{border-style:dashed}
+.og-stmt{padding:5px 0;border-top:1px solid var(--line)}
+.og-stmt small{display:block;color:var(--muted);word-break:break-word}
+.og-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.og-form .field-wide,.og-form .form-actions,.og-form p{grid-column:1/-1}
+@media (max-width:760px){.og-wrap{grid-template-columns:1fr}.og-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.og-slots,.og-form{grid-template-columns:1fr}.og-canvas{min-height:280px}.og-detail{max-height:none}}
+
 /* 2.0.0-dev72 (UX-Programm U2): Theme „Professionell“ – Schrift, Ziffern, Ecken, Tabellenzeilen. Gilt nur dort; die übrigen Themes
    bleiben unverändert. Schriften liegen lokal (public/fonts, Lizenz OFL-1.1, Prüfsummen in fonts.json) – kein Abruf nach außen.
    Grundschrift 13 px; in Tabellenzellen 13/16 px. Zeilenhöhe der Tabellen: kompakt 32, normal 40, komfort 52 px. */

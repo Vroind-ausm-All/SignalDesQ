@@ -52,6 +52,12 @@
     "targets": 4,
     "license": "MIT"
    },
+   "hypothesis": {
+    "version": "6.170.15",
+    "uploaded": "2026-11-06",
+    "targets": 4,
+    "license": "MPL-2.0"
+   },
    "idna": {
     "version": "3.20",
     "uploaded": "2026-09-17",
@@ -200,7 +206,9 @@
     "cachecontrol": "<0.15.0",
     "certifi": "<2026.11.20",
     "charset-normalizer": "<3.5.3",
+    "cyclonedx-python-lib": "<11.13.0",
     "filelock": "<4.3.1",
+    "hypothesis": "<6.170.17",
     "packaging": "<26.4",
     "platformdirs": "<4.14.8",
     "ruff": "<0.17.6"
@@ -213,7 +221,9 @@
     "cachecontrol": "<0.15.0",
     "certifi": "<2026.11.20",
     "charset-normalizer": "<3.5.3",
+    "cyclonedx-python-lib": "<11.13.0",
     "filelock": "<4.3.0",
+    "hypothesis": "<6.170.16",
     "packaging": "<26.4",
     "platformdirs": "<4.14.7",
     "ruff": "<0.17.5"
@@ -226,7 +236,9 @@
     "cachecontrol": "<0.15.0",
     "certifi": "<2026.11.20",
     "charset-normalizer": "<3.5.3",
+    "cyclonedx-python-lib": "<11.13.0",
     "filelock": "<4.2.12",
+    "hypothesis": "<6.170.16",
     "packaging": "<26.4",
     "platformdirs": "<4.14.6",
     "ruff": "<0.17.5"
@@ -239,7 +251,9 @@
     "cachecontrol": "<0.15.0",
     "certifi": "<2026.11.20",
     "charset-normalizer": "<3.5.3",
+    "cyclonedx-python-lib": "<11.13.0",
     "filelock": "<4.2.11",
+    "hypothesis": "<6.170.16",
     "packaging": "<26.4",
     "platformdirs": "<4.14.6",
     "ruff": "<0.17.5"
@@ -252,7 +266,9 @@
     "cachecontrol": "<0.15.0",
     "certifi": "<2026.11.20",
     "charset-normalizer": "<3.5.3",
+    "cyclonedx-python-lib": "<11.13.0",
     "filelock": "<4.2.11",
+    "hypothesis": "<6.170.16",
     "packaging": "<26.4",
     "platformdirs": "<4.14.6",
     "ruff": "<0.17.5"

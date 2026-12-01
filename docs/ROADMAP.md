@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand 2.0.0-dev73. **Ab dev66 gilt für die Weiterentwicklung der Open-Intelligence-Plan mit den Phasen R0–R7** (Architektur- und
+Stand 2.0.0-dev74. **Ab dev66 gilt für die Weiterentwicklung der Open-Intelligence-Plan mit den Phasen R0–R7** (Architektur- und
 Masterplan vom 25.11.2026, [`MASTERPLAN_OPEN_INTELLIGENCE.md`](MASTERPLAN_OPEN_INTELLIGENCE.md)); sein Status wird in
 [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt und unten als Abschnitt erzeugt. Die Maßnahmen M01–M39
 stammen aus dem externen Produktreview vom 13.11.2026 (geprüft auf dev11, Etappen A–E) und seinen zwei Ergänzungen
@@ -39,7 +39,7 @@ bestehen; neue Funktionen dürfen weder die Zahl der Menüpunkte noch die Länge
 
 ## Open-Intelligence-Plan R0–R7 (ab 2.0.0-dev66)
 
-Phasenplan aus dem Architektur- und Masterplan vom 25.11.2026. Vollständige Pakete, Abnahmen und Zuordnungen: [MASTERPLAN_OPEN_INTELLIGENCE.md](MASTERPLAN_OPEN_INTELLIGENCE.md); Status wird in [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt. Stand aller 56 Pakete: 9 offen · 18 teilweise · 20 erledigt · 9 blockiert.
+Phasenplan aus dem Architektur- und Masterplan vom 25.11.2026. Vollständige Pakete, Abnahmen und Zuordnungen: [MASTERPLAN_OPEN_INTELLIGENCE.md](MASTERPLAN_OPEN_INTELLIGENCE.md); Status wird in [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt. Stand aller 56 Pakete: 4 offen · 16 teilweise · 26 erledigt · 10 blockiert.
 
 | Phase | Name | Beginnt nach | Pakete | Startbereit (Abhängigkeiten erledigt, P0 zuerst) | Gate |
 |---|---|---|---|---|---|
@@ -47,14 +47,14 @@ Phasenplan aus dem Architektur- und Masterplan vom 25.11.2026. Vollständige Pak
 | **R1** | Quellen, Discovery & Identität | R0 | 1 teilweise · 5 erledigt · 1 blockiert | R1.5 Firmenidentität: Rechtsträger, Marke, Domain | Source Registry sperrt ungeprüfte Quellen |
 | **R2** | Extraktion & Kandidaten-Sichtung | R1 | 3 teilweise · 3 erledigt | R2.1 Strukturierte Personendaten (JSON-LD, Microdata, Karten, Tabellen) | Präzision und Recall der Rollen auf der Referenzliste gemessen |
 | **R3** | Dokumente & Konzernbeziehungen | R1 | 1 teilweise · 4 erledigt | R3.2 PDF, XML und CSV mit Fundstellen | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
-| **R4** | Organisationsgraph, Buying Center & Dossier | R2 | 5 offen · 2 teilweise | R4.1 Datenmodell Claims und Beziehungen, R4.7 Skill organization-graph | Null unbelegte bestätigte Kanten |
-| **R5** | Lokaler Pilot (M21) | R4 | 1 offen · 2 teilweise · 3 blockiert | – (wartet auf Vorphasen) | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
+| **R4** | Organisationsgraph, Buying Center & Dossier | R2 | 6 erledigt · 1 blockiert | – (wartet auf Vorphasen) | Null unbelegte bestätigte Kanten |
+| **R5** | Lokaler Pilot (M21) | R4 | 1 offen · 2 teilweise · 3 blockiert | R5.4 Regression Export, Angebot, Rechnung, Restore | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
 | **R6** | Staging & Sicherheit | R0 | 2 offen · 8 teilweise · 2 blockiert | R6.1 Egress Default-Deny und Fetch-Gateway (F05), R6.2 Signierte Restore-Manifeste und Quarantäne (F06), R6.4 Staging hinter TLS-Proxy (F08) | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | R5, R6 | 1 offen · 1 teilweise · 3 blockiert | – (wartet auf Vorphasen) | Alle Gates erfüllt |
 
 Kritischer Pfad: R0 → R1 → R2 → R4 → R5 → Freigabe. R3 läuft nach R1 parallel, R6-Betriebsmaßnahmen beginnen früh. Kein öffentlicher Start vor bestandener R6-Nachprüfung.
 
-**Wartet auf Entscheidungen oder Nachweise außerhalb des Engineerings:** R1.6 (Eigentümer); R5.1 (Eigentümer); R5.2 (Eigentümer); R5.6 (Steuerberatung); R6.10 (Extern); R6.12 (Eigentümer); R7.2 (Eigentümer); R7.3 (Recht); R7.5 (Eigentümer).
+**Wartet auf Entscheidungen oder Nachweise außerhalb des Engineerings:** R1.6 (Eigentümer); R4.3 (Engineering); R5.1 (Eigentümer); R5.2 (Eigentümer); R5.6 (Steuerberatung); R6.10 (Extern); R6.12 (Eigentümer); R7.2 (Eigentümer); R7.3 (Recht); R7.5 (Eigentümer).
 
 **UX-Programm U1–U10 (ab 2.0.0-dev72):** 2 offen · 7 teilweise · 1 erledigt – Pakete und Abnahmen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).
 

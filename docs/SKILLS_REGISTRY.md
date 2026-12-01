@@ -27,7 +27,7 @@ Skill unter `.claude/skills/` hier steht und das vorgeschriebene Format hat.
 | `document-intelligence` | PDF/XML/CSV/ZIP lesen, Werte aus Dokumenten | `tests/test_r3_documents.py` (isolierter Parser, Fundstellen) | R3.5 | vorhanden (dev71) |
 | `ponytail` | jede Code-Änderung, Fehlerbehebung, Paketwahl; „einfachste Lösung“ | `tests/test_skills_registry.py` (Format, Pin des Originals); Regeln selbst über die Gate-Tests aus `CLAUDE.md` | R0.4 | vorhanden (dev70, externes Original) |
 | `document-intelligence` | PDF/XML/CSV | isolierter Parser | R3.5 | geplant |
-| `organization-graph` | Beziehungen, Graph | Invarianten R4.2 | R4.7 | geplant |
+| `organization-graph` | Beziehung → Typ, Beleg, Status, Zyklen, Export | `tests/test_r4_org_graph.py`, `tests/test_r4_graph_properties.py` | R4.7 | vorhanden (dev74) |
 | `saas-operations` | Deployment, Betrieb | Restore-, Mandanten-, Sicherheitstests | R6.11 | geplant |
 
 ## Entwicklungswerkzeuge (in Gebrauch)
@@ -39,6 +39,7 @@ Skill unter `.claude/skills/` hier steht und das vorgeschriebene Format hat.
 | Gitleaks | github.com/gitleaks/gitleaks | 8.28.0, SHA-256 im Workflow | MIT | Geheimnisse in Code und Historie (`.gitleaks.toml`) | CI-Job „audit“ |
 | Playwright | github.com/microsoft/playwright-python | `requirements-lock-browser.txt` (Hashes) | Apache-2.0 | Browser-Tests, Variante „browser“ | CI-Job „e2e“ |
 | Graphify | github.com/Graphify-Labs/graphify | 0.9.106, `tools/requirements-lock-graphify.txt` (Hashes) | Apache-2.0 | Code-Graph: Aufrufer, Auswirkungen, Pfade (nur Quelltext, ohne KI) | lokal, nur über `tools/code_graph.py` |
+| Hypothesis | github.com/HypothesisWorks/hypothesis | `tools/requirements-lock-dev.txt` (Hashes) | MPL-2.0 | Property-Tests Organisationsgraph (R4.2) | CI-Job „audit“ |
 
 ## Externe Originale (Ausführungsrechte)
 
@@ -61,7 +62,6 @@ Aus dem Architektur- und Masterplan (Kapitel 10). Aufnahme nur nach den Regeln o
 | github.com/obra/superpowers | writing-plans, test-driven-development, systematic-debugging | Workflow prüfen | nicht installiert |
 | github.com/trailofbits/skills | audit-context-building, differential-review, testing-handbook-skills, supply-chain-risk-auditor | vor R6.10 | nicht installiert |
 | github.com/anthropics/claude-plugins-official | kuratierten Katalog prüfen, keine Komplettinstallation | bei Bedarf | nicht installiert |
-| github.com/HypothesisWorks/hypothesis | Property-Tests für Parser, Identität, Graph | R4.2 | nicht installiert |
 | github.com/google/osv-scanner | zweite Advisory-Quelle neben pip-audit | bei Bedarf | nicht installiert |
 | github.com/zaproxy/zaproxy | nur gegen eigene Staging-Systeme | R6.4/R6.9 | nicht installiert |
 

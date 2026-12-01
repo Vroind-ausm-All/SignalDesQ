@@ -957,6 +957,26 @@
   <details class="dc-facts-details"><summary>Alle Feldbelege anzeigen</summary><div id="leadFacts" class="sales-list"></div></details>
 </section>
 
+<section class="ui-card og-card-main" id="orgGraphCard" aria-labelledby="ogTitle">
+  <div class="audit-title"><div><h3 id="ogTitle">Organisation &amp; Buying Center</h3><small class="muted">Beziehungen nur mit Beleg · durchgezogen bestätigt · gestrichelt Hypothese · hohl unbekannt · grau historisch</small></div><button type="button" class="btn btn-ghost" id="ogDerive">Aus Recherche ableiten ↻</button></div>
+  <div id="ogStatus" class="audit-status" role="status" aria-live="polite">Noch nicht geladen.</div>
+  <div id="ogAssess"></div>
+  <div class="og-wrap"><div id="ogCanvas" class="og-canvas" role="img" aria-label="Organisationsgraph der Firma – alle Beziehungen auch als Liste unten"></div><aside id="ogDetail" class="og-detail" aria-live="polite"></aside></div>
+  <ul class="og-legend" aria-label="Legende"><li class="og-lg-ok">bestätigt (mit Beleg)</li><li class="og-lg-hyp">Hypothese</li><li class="og-lg-unk">unbekannt</li><li class="og-lg-hist">historisch</li></ul>
+  <p id="ogNotice" class="muted"></p>
+  <details class="og-more" open><summary>Alle Beziehungen prüfen (Liste)</summary><div id="ogList"></div></details>
+  <details class="og-more"><summary>Kontaktstrategie (je Aussage Beleg oder Hypothese)</summary><div id="ogStrategy"></div></details>
+  <details class="og-more"><summary>Beziehung von Hand ergänzen (mit Fundstelle)</summary>
+    <form id="ogForm" class="og-form"><label>Art<select name="kind"><option value="works_for">arbeitet für</option><option value="member_of">gehört zu (Abteilung)</option><option value="reports_to">berichtet an (nur mit Berichtslinien-Beleg)</option></select></label>
+    <label>Person<select name="source" required></select></label>
+    <label data-og-for="target" class="hidden">berichtet an<select name="target"></select></label>
+    <label data-og-for="unit" class="hidden">Abteilung<input name="unit" maxlength="80" placeholder="z. B. Marketing"></label>
+    <label class="field-wide">Quelle (Adresse)<input name="source_url" type="url" required maxlength="500" placeholder="https://firma.example/team"></label>
+    <label class="field-wide">Wortlaut der Fundstelle<textarea name="quote" rows="2" required maxlength="600" placeholder="Zitat, das Name bzw. Abteilung oder Berichtslinie enthält"></textarea></label>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Als Hypothese anlegen</button></div>
+    <p class="muted">Neue Beziehungen sind immer Hypothesen. Berichtslinien nur mit ausdrücklichem Wortlaut („berichtet an …“), nie aus Titeln. Konzernbeziehungen nur aus einer Meldung (GLEIF, Registerdokument).</p></form></details>
+  <p><a id="ogExport" class="text-button" href="#" download>Export (JSON) – nur bestätigte Beziehungen, ohne Kandidaten</a></p>
+</section>
 <section class="ui-card" aria-labelledby="scoreTitle">
   <div class="audit-title"><div><h3 id="scoreTitle">Website-Bewertung</h3></div><button type="button" class="btn btn-ghost" id="leadScoreBtn">Website bewerten ↗</button></div>
   <div id="leadScoreStatus" class="audit-status" role="status" aria-live="polite">Noch keine Bewertung.</div>
@@ -1027,6 +1047,7 @@
 <script src="/fachreview.js" defer></script>
 <script src="/studies.js" defer></script>
 <script src="/sources.js" defer></script>
+<script src="/orggraph.js" defer></script>
 <script src="/einstellungen.js" defer></script>
 <script src="/nav.js" defer></script>
 <dialog id="lostDialog" class="lost-dialog"><form id="lostForm" class="sales-form"><h3>Warum verloren?</h3><p class="muted">Firma: <b id="lostCompany"></b>. Der Grund hilft dir später zu sehen, woran Chancen scheitern.</p>

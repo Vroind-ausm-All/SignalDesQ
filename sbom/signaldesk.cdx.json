@@ -1,7 +1,7 @@
 {
  "bomFormat": "CycloneDX",
  "specVersion": "1.5",
- "serialNumber": "urn:uuid:c0dcc518-1c1f-5694-8c3b-5d4a50f9acb8",
+ "serialNumber": "urn:uuid:560044b2-19ea-5254-a478-f2e775195c92",
  "version": 1,
  "metadata": {
   "tools": {
@@ -9,7 +9,7 @@
     {
      "type": "application",
      "name": "tools/make_sbom.py",
-     "version": "2.0.0-dev73"
+     "version": "2.0.0-dev74"
     }
    ]
   },
@@ -17,7 +17,7 @@
    "type": "application",
    "bom-ref": "signaldesk",
    "name": "SignalDesk",
-   "version": "2.0.0-dev73",
+   "version": "2.0.0-dev74",
    "licenses": [
     {
      "license": {
@@ -221,6 +221,46 @@
     {
      "type": "distribution",
      "url": "https://www.npmjs.com/package/@fontsource/jetbrains-mono/v/5.3.0"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/cytoscape@3.35.0",
+   "name": "cytoscape",
+   "version": "3.35.0",
+   "purl": "pkg:npm/cytoscape@3.35.0",
+   "scope": "required",
+   "description": "Graph-Ansicht der Firmenakte (Organisation, Buying Center)",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "71fa9ebec21a7ca2c40cff6aacc30d1f6464e363662ad4b2c197e1adc770cd94"
+    }
+   ],
+   "properties": [
+    {
+     "name": "signaldesk:bundled",
+     "value": "sales_tool/public/vendor/cytoscape.min.js"
+    },
+    {
+     "name": "signaldesk:released",
+     "value": "2026-11-10"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/cytoscape/-/cytoscape-3.35.0.tgz"
+    },
+    {
+     "type": "vcs",
+     "url": "https://github.com/cytoscape/cytoscape.js"
     }
    ]
   },
@@ -10104,6 +10144,7 @@
     "font:geist-600.woff2",
     "font:jetbrains-mono-400.woff2",
     "font:jetbrains-mono-500.woff2",
+    "pkg:npm/cytoscape@3.35.0",
     "pkg:pypi/annotated-doc@0.0.6",
     "pkg:pypi/annotated-types@0.8.0",
     "pkg:pypi/anyio@4.16.0",

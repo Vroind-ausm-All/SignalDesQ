@@ -144,6 +144,9 @@ def store_all(conn, run_id, lead_id, people):
         else:
             key = why.split(':')[0]
             skipped[key] = skipped.get(key, 0) + 1
+    if stored:
+        from .org_graph import derive
+        derive(conn, lead_id)  # R4: Hypothesen im Organisationsgraph (prüft die Sperre beim Ausführen erneut)
     return {'stored': stored, 'skipped': skipped}
 
 
@@ -180,6 +183,9 @@ def review(conn, candidate_id, decision, confirm_conflict=False):
                       r['business_phone'], r['phone_type'], 'eigene_recherche', r['business_email'], quote, r['evidence_json']))
     status = DECISIONS[decision]
     conn.execute("UPDATE contact_candidates SET status=?, reviewed_at=datetime('now') WHERE id=?", (status, candidate_id))
+    if lead is not None:
+        from .org_graph import derive
+        derive(conn, r['lead_id'])  # R4: Kante hängt nach Übernahme am CRM-Kontakt; verworfen → Kanten weg
     return {'status': status}
 
 
@@ -193,6 +199,8 @@ def purge_expired(conn, now=None):
 
 
 def purge_lead(conn, lead_id, why='Sperre'):
+    from .org_graph import purge_lead_people
+    purge_lead_people(conn, lead_id, why)  # R4.6: Sperre erreicht auch Personenkanten (CRM-Kontakte und Kandidaten)
     n = conn.execute('DELETE FROM contact_candidates WHERE lead_id=?', (lead_id,)).rowcount
     if n:
         _audit(conn, lead_id, 'kandidaten_geloescht', f'{n} Kandidat(en) gelöscht: {why}')
@@ -210,6 +218,8 @@ def purge_locked(conn):
     for r in conn.execute("SELECT id, business_email FROM contact_candidates WHERE business_email<>''").fetchall():
         if check_suppressed(conn, email=r['business_email']):
             removed += conn.execute('DELETE FROM contact_candidates WHERE id=?', (r['id'],)).rowcount
+    from .org_graph import purge_locked as purge_graph
+    purge_graph(conn)  # R4.6: Personenkanten gesperrter Firmen und gesperrter E-Mail-Adressen
     return removed
 
 
