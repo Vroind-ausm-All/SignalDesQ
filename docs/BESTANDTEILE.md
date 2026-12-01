@@ -1,6 +1,6 @@
 # Bestandteile und Lizenzen (SBOM)
 
-Automatisch erzeugt mit `tools/make_sbom.py` für SignalDesk 2.0.0-dev73 (maschinenlesbar: `sbom/signaldesk.cdx.json`, CycloneDX 1.5). Nicht von Hand ändern.
+Automatisch erzeugt mit `tools/make_sbom.py` für SignalDesk 2.0.0-dev74 (maschinenlesbar: `sbom/signaldesk.cdx.json`, CycloneDX 1.5). Nicht von Hand ändern.
 
 **SignalDesk selbst:** MIT-Lizenz, Kern ohne Fremdpakete (nur Python-Standardbibliothek).
 
@@ -17,6 +17,14 @@ Automatisch erzeugt mit `tools/make_sbom.py` für SignalDesk 2.0.0-dev73 (maschi
 | Geist 600 (geist-600.woff2) | 5.3.0 | OFL-1.1 | ja | @fontsource/geist-sans 5.3.0, files/geist-sans-latin-600-normal.woff2 |
 | JetBrains Mono 400 (jetbrains-mono-400.woff2) | 5.3.0 | OFL-1.1 | ja | @fontsource/jetbrains-mono 5.3.0, files/jetbrains-mono-latin-400-normal.woff2 |
 | JetBrains Mono 500 (jetbrains-mono-500.woff2) | 5.3.0 | OFL-1.1 | ja | @fontsource/jetbrains-mono 5.3.0, files/jetbrains-mono-latin-500-normal.woff2 |
+
+## Gebündelte JavaScript-Bibliotheken
+
+Lokal im Paket (kein CDN), Prüfsumme in `sales_tool/public/vendor/VENDOR.json`.
+
+| Bibliothek | Version | Lizenz | Datei | Zweck |
+|---|---|---|---|---|
+| cytoscape | 3.35.0 | MIT | sales_tool/public/vendor/cytoscape.min.js | Graph-Ansicht der Firmenakte (Organisation, Buying Center) |
 
 ## Python-Pakete je Installationsvariante
 

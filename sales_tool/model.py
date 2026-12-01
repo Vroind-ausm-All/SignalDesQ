@@ -231,6 +231,8 @@ def init_db(conn: sqlite3.Connection):
     init_jobs(conn)  # v1.16: persistente Recherche-Aufträge
     from .candidates import init_candidates
     init_candidates(conn)  # 2.0.0-dev70 (R2.4): Kandidatenstatus, Frist, Belege v2
+    from .org_graph import init_org_graph
+    init_org_graph(conn)  # 2.0.0-dev74 (R4.1): Beziehungen mit Beleg, Abteilungen, fremde Organisationen, Prüfprotokoll
     init_sweep(conn)
     init_report(conn)
     from .duplicates import init_duplicates

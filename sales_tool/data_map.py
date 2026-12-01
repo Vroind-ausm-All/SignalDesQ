@@ -72,6 +72,10 @@ einvoice_documents    | organisation | Rechnung und Steuer    | nein | gobd
 number_sequences      | organisation | Rechnung und Steuer    | nein | gobd
 company_settings      | organisation | Rechnung und Steuer    | ja   | gobd
 company_facts         | organisation | Recherche              | nein | fachlich
+relation_claims       | organisation | Recherche              | ja   | fachlich
+claim_reviews         | organisation | Recherche              | nein | fachlich
+org_units             | organisation | Recherche              | nein | fachlich
+org_refs              | organisation | Recherche              | nein | fachlich
 company_reports       | organisation | Recherche              | nein | kurz
 change_events         | organisation | Recherche              | nein | fachlich
 register_events       | organisation | Recherche              | nein | fachlich

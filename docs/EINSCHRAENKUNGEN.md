@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev73)
+# Bekannte Einschränkungen (Stand 2.0.0-dev74)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -95,7 +95,7 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Gespeichert werden nur Beziehungen von Firmen im Level-1-Katalog; eine Mutter außerhalb des Katalogs erscheint nur mit ihrer LEI.
   Die Spaltennamen folgen dem GLEIF-CSV-Format; ein Abgleich mit einer echten Golden-Copy-Datei steht noch aus.
 - „Mutter“ heißt gemeldete Konsolidierung im Konzernabschluss, nicht Eigentum oder Weisungsrecht. In den Organisationsgraphen gelangen
-  die Meldungen erst mit R4.
+  die Meldungen als Hypothesen (2.0.0-dev74, R4).
 
 ## Eingabeschutz und Bewertung (2.0.0-dev13)
 
@@ -481,3 +481,16 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Der Prüf-Hook im Parser-Prozess ist eine zusätzliche Bremse, keine vollständige Sandbox.
 - CSV/ZIP-Kataloge (Leadquellen-Import) laufen noch nicht über den isolierten Parser.
 - Ein Upload von Registerdokumenten in die Firmenakte (R3.4) und Konzernbeziehungen aus GLEIF Level 2 (R3.3) fehlen noch.
+
+## Organisationsgraph und Buying Center (2.0.0-dev74, Plan R4)
+
+- Die Graph-Ansicht ist nur automatisch geprüft (Browser-Test 1280/390 px); der UX-Test mit einer Pilotaufgabe steht aus (E3).
+- Abteilungen werden aus dem Titel abgeleitet und bleiben Hypothesen, bis du sie bestätigst; Personen ohne Titel-Abteilung erscheinen nur unter „arbeitet für“.
+- Berichtslinien entstehen nie automatisch, nur von Hand mit Wortlaut („berichtet an …“). Die Erkennung des Wortlauts kennt deutsche
+  und englische Standardformulierungen; ungewöhnliche Formulierungen werden abgewiesen.
+- Konzernkanten kommen nur aus GLEIF Level 2 (R3.3) und erst mit „Aus Recherche übernehmen“; Mütter aus hochgeladenen
+  Registerdokumenten (R3.4) werden noch nicht erkannt. Meldeausnahmen erscheinen in der Firmenakte, nicht als Kante.
+- Die Identität einer Person im Graph ist ihr Name innerhalb der Firmenakte; zwei Personen gleichen Namens in derselben Firma werden zusammengelegt.
+- Das Buying Center kennt feste Rollen für Website- und Digitalangebote (Entscheidung, Fachbereich, Technik, Budget); eigene Rollen je Angebot sind nicht einstellbar.
+- Die Quellenqualität zählt geprüfte Kernfakten und Beziehungen; Alter und Herkunft der Quelle gehen noch nicht ein.
+- Der Graph ist für eine Firma gebaut; bei sehr vielen Personen (über etwa 60) wird die Darstellung unübersichtlich – die Liste bleibt vollständig.

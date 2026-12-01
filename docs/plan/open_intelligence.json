@@ -723,7 +723,7 @@
       "id": "R4.1",
       "titel": "Datenmodell Claims und Beziehungen",
       "prio": "P0",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "organization_ref, person_candidate, role_claim, relation_claim, source_document, evidence_ref, review_event, research_run – tatsächliche Tabellennamen erst nach Abgleich mit company_facts, decision_contacts, contact_candidates, research_tasks; FKs, Indizes, eindeutige Claim-Schlüssel, atomare Migration mit Rollback.",
       "basis": [
@@ -743,13 +743,14 @@
       "abnahme": [
         "Migration und Rücksicherung an Kopie geprüft",
         "Keine zweite CRM- oder Evidence-Datenbank"
-      ]
+      ],
+      "nachweis": "2.0.0-dev74: Abgleich mit dem Bestand statt neuer Personentabellen – organization_ref = leads + org_refs (LEI), person_candidate = contact_candidates, role_claim = works_for mit Rolle, relation_claim = relation_claims, evidence_ref = Beleg v2 in evidence_json, review_event = claim_reviews, research_run = research_jobs/contact_research_runs; source_document = source_documents (R3.4). Fremdschlüssel mit ON DELETE CASCADE, CHECK genau ein Endpunkt je Seite, eindeutiger claim_key, Indizes; Migration Schema 52 atomar (SAVEPOINT, Rollback-Test), Migration von v1.6 und Rücksicherung der automatischen Sicherung an einer Kopie geprüft (tests/test_r4_org_graph.py::ModelTests)"
     },
     {
       "id": "R4.2",
       "titel": "Beziehungstypen und Invarianten",
       "prio": "P0",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "works_for, member_of, reports_to (nur mit Berichtslinienbeleg), direct_parent/ultimate_parent (nur aus Meldung); historisch und aktuell getrennt; Zyklen nur bei Hierarchien verboten; keine Berichtslinie aus Titeln.",
       "basis": [],
@@ -765,13 +766,14 @@
       "abnahme": [
         "Property-Tests (Hypothesis) für Zyklen und Belegpflicht",
         "0 unbelegte bestätigte Kanten"
-      ]
+      ],
+      "nachweis": "2.0.0-dev74: sales_tool/org_graph.py – works_for, member_of, reports_to (nur mit Wortlaut der Berichtslinie, der beide Personen nennt), direct_parent/ultimate_parent (nur Herkunft gleif_rr/registerdokument mit Fundstelle, Meldeausnahme als Ausnahme); neue Kanten sind Hypothesen, bestätigt nur durch review mit vollständigem Beleg, zusätzlich DB-Trigger; aktuell/historisch getrennt; Zyklen nur in Hierarchien verboten; derive legt nie Berichtslinien an. Property-Tests tests/test_r4_graph_properties.py (Hypothesis im CI-Job „audit“, Standardbibliothek-Fassung in jeder Variante); audit(): 0 unbelegte bestätigte Kanten. Konzernkanten aus R3.3 (register_docs.parent_reports) über org_graph.sync_parents als Hypothesen, nicht mehr gemeldete Mütter werden historisch (tests/test_r4_org_graph.py::GleifLevel2BridgeTests)"
     },
     {
       "id": "R4.3",
       "titel": "Graph-Ansicht in der Firmenakte",
       "prio": "P1",
-      "status": "offen",
+      "status": "blockiert",
       "verantwortlich": "Engineering",
       "inhalt": "cytoscape.js lokal gebündelt; solide = bestätigt, gestrichelt = Hypothese, offen = unbekannt; Knoten und Kanten einzeln prüfbar; keine neue Hauptnavigation.",
       "basis": [
@@ -788,13 +790,14 @@
       "abnahme": [
         "Browser-Test 1280/390 px, keine Abrufe nach außen",
         "UX-Test mit Pilotaufgabe"
-      ]
+      ],
+      "nachweis": "2.0.0-dev74: Graph-Ansicht im Reiter „Recherche“ der Firmenakte (sales_tool/public/orggraph.js, cytoscape.js 3.35.0 lokal unter public/vendor mit SHA-256 in VENDOR.json, erst beim Öffnen geladen), durchgezogen/gestrichelt/hohl/grau, Knoten und Kanten einzeln prüfbar, Liste als Zugang ohne Grafik; Browser-Test 1280/390 px ohne Abrufe nach außen und ohne CSP-Verstoß (tests/e2e/test_r4_org_graph_browser.py). Offen: UX-Test mit Pilotaufgabe – braucht Pilotnutzer (E3)"
     },
     {
       "id": "R4.4",
       "titel": "Buying Center und vier getrennte Bewertungen",
       "prio": "P1",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf – getrennt; kein Score erteilt Kontaktberechtigung.",
       "basis": [
@@ -809,13 +812,13 @@
       "abnahme": [
         "Test: hoher Fit gleicht schlechte Belegqualität nicht aus"
       ],
-      "nachweis": "Passung A/B/C und bestätigter Bedarf getrennt seit dev13/dev19"
+      "nachweis": "2.0.0-dev74: sales_tool/buying_center.py – Buying Center (Entscheidung, Fachbereich, Technik, Budget; belegt/Hypothese/offen) und vier getrennte Bewertungen Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf; kein Gesamtwert (combined=None), keine Kontakterlaubnis; nächster Schritt in der Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen. Test: hoher Fit gleicht schlechte Belegqualität nicht aus (tests/test_r4_org_graph.py::BuyingCenterTests)"
     },
     {
       "id": "R4.5",
       "titel": "Sales-Dossier aus Bericht und Graph",
       "prio": "P1",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Firmen-Bericht und Dossier → geprüfte Kontaktstrategie: Fakten, Gegenindizien, Hypothese, neutrale Frage, nächster Schritt; Lücken sichtbar.",
       "basis": [
@@ -830,13 +833,13 @@
       "abnahme": [
         "Dossier zeigt je Aussage Beleg oder „Hypothese“"
       ],
-      "nachweis": "dev66: Kurzfazit mit Kernfakten, Lücken, Kontaktstatus (tests/test_v2_report_glance.py)"
+      "nachweis": "2.0.0-dev74: buying_center.contact_strategy – Fakten (mit Beleg), Gegenindizien, Hypothesen, neutrale Frage, nächster Schritt, Lücken; jede Aussage trägt Beleg oder das Etikett Hypothese/Vorschlag/Lücke, ein Fakt nie ohne Beleg. Im Dossier (research_center.dossier, Markdown/JSON) und in der Firmenakte; Test tests/test_r4_org_graph.py::BuyingCenterTests::test_every_strategy_statement_has_evidence_or_is_marked"
     },
     {
       "id": "R4.6",
       "titel": "Löschung, Sperre und Export im Graph",
       "prio": "P0",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Löschfristen, Sperrliste und Exportrechte erreichen Kandidaten, Claims, Kanten und Hintergrundjobs.",
       "basis": [
@@ -849,13 +852,14 @@
       ],
       "abnahme": [
         "Negativtests je Weg (siehe R0.7)"
-      ]
+      ],
+      "nachweis": "2.0.0-dev74: Sperre (Phase, Widerspruch, Sperrliste, gesperrte E-Mail, Wiederherstellung) löscht Personenkanten und verhindert neue (candidates.purge_locked/purge_lead → org_graph.purge_locked/purge_lead_people); Hintergrundjobs: Personen-Recherche einer gesperrten Firma legt keine Kanten an (Sperrprüfung beim Ausführen); Löschfrist eines Kontakts und Ablauf eines Kandidaten löschen Kanten (Fremdschlüssel); Export nur bestätigte Kanten ohne Kandidaten, Recht nur Verwaltung/Vertrieb (auth.EXPORT_PATTERNS). Negativtests tests/test_r4_org_graph.py::LockAndDeletionTests"
     },
     {
       "id": "R4.7",
       "titel": "Skill organization-graph",
       "prio": "P1",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Beziehung → Typ, Beleg, Status, Zyklen, Export.",
       "basis": [],
@@ -867,7 +871,8 @@
       ],
       "abnahme": [
         "Prüfpunkte mit Invarianten aus R4.2"
-      ]
+      ],
+      "nachweis": "2.0.0-dev74: .claude/skills/organization-graph/SKILL.md mit elf Prüfpunkten aus den Invarianten von R4.2, eingetragen in docs/SKILLS_REGISTRY.md"
     },
     {
       "id": "R5.1",
@@ -2056,7 +2061,7 @@
     },
     {
       "name": "organization-graph",
-      "status": "offen",
+      "status": "vorhanden",
       "paket": "R4.7",
       "ausloeser": "Beziehung → Typ, Beleg, Status, Zyklen, Export"
     },

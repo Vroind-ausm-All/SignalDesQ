@@ -34,6 +34,8 @@ class CiGateTests(unittest.TestCase):
         self.assertRegex(audit, r'ruff check --select E9,F63,F7,F82 .*sales_tool tools tests')
         self.assertIn('gitleaks" git . --config .gitleaks.toml', audit)
         self.assertIn('gitleaks" dir . --config .gitleaks.toml', audit)
+        self.assertIn('SIGNALDESK_REQUIRE_HYPOTHESIS: "1"', audit, 'R4.2: Property-Tests laufen mit Hypothesis, nicht übersprungen')
+        self.assertIn('python -m unittest -v tests.test_r4_graph_properties', audit)
         self.assertNotIn('|| true', audit, 'Funde dürfen den Job nicht still bestehen lassen')
         self.assertNotIn('continue-on-error', audit)
 

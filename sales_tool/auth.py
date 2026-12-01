@@ -40,6 +40,8 @@ ADMIN_WRITE = {('POST', '/api/caldav'), ('POST', '/api/imap')}
 # R1.1 (2.0.0-dev69): Quellen ein- oder ausschalten nur durch die Verwaltung; ansehen dürfen alle angemeldeten Rollen.
 ADMIN_WRITE_PATTERNS = (r'/api/sources/.+',)
 ACCOUNTING = r'/api/accounting/.*|/rechnung/.*'
+# R4.6 (2.0.0-dev74): Exporte mit Personenbezug (Organisationsgraph) nur für Verwaltung und Vertrieb – nicht „lesen“/„buchhaltung“
+EXPORT_PATTERNS = (r'/api/leads/\d+/graph/export',)
 SELF_SERVICE = {('POST', '/api/auth/logout'), ('POST', '/api/auth/password')}
 
 
@@ -362,6 +364,8 @@ def allowed(role, method, route):
         return False
     if method not in ('GET', 'HEAD') and any(re.fullmatch(p, route) for p in ADMIN_WRITE_PATTERNS):
         return False
+    if any(re.fullmatch(p, route) for p in EXPORT_PATTERNS):
+        return role == 'vertrieb'
     if method in ('GET', 'HEAD'):
         return True
     if role == 'lesen':

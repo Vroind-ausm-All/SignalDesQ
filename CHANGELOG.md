@@ -1,5 +1,41 @@
 # Changelog
 
+## 2.0.0-dev74 – R4: Organisationsgraph mit Beleg, Buying Center mit vier getrennten Bewertungen, geprüfte Kontaktstrategie
+
+- **Neu – Datenmodell für Beziehungen (Plan R4.1):** Tabellen `relation_claims` (Beziehung mit Art, Status, Zeitraum, Herkunft und
+  Beleg v2), `org_units` (Abteilungen), `org_refs` (fremde Organisationen mit LEI) und `claim_reviews` (jede Prüfentscheidung).
+  Keine zweite Personen- oder Belegdatenbank: Personen bleiben in `decision_contacts` und `contact_candidates`, der Graph verweist
+  per Fremdschlüssel. Schema 52, Migration atomar (alles oder nichts), vorher automatische Sicherung wie bisher.
+- **Neu – Beziehungsarten und Regeln (Plan R4.2, `sales_tool/org_graph.py`):** „arbeitet für“ (mit Rolle), „gehört zu“ (Abteilung),
+  „berichtet an“ (nur mit Wortlaut der Berichtslinie, der beide Personen nennt – nie aus Titeln), „direkte/oberste Mutter“ (nur aus
+  einer Meldung: GLEIF Level 2 oder Registerdokument, Meldeausnahmen als Ausnahme). Neue Beziehungen sind Hypothesen; bestätigt nur
+  durch dich und nur mit vollständigem Beleg (zusätzlich gesperrt in der Datenbank). Aktuell und historisch getrennt; Zyklen in
+  Hierarchien abgewiesen. Personen mit Beleg aus der Recherche werden automatisch als Hypothesen eingetragen; die Übernahme ins CRM
+  hängt die Beziehung samt Prüfung an den Kontakt.
+- **Neu – Graph-Ansicht in der Firmenakte (Plan R4.3):** Reiter „Recherche“ → „Organisation & Buying Center“: durchgezogen bestätigt,
+  gestrichelt Hypothese, hohl unbekannt, grau historisch; jede Beziehung mit Beleg einzeln prüfbar, auch als Liste; Beziehung von Hand
+  mit Fundstelle ergänzen. cytoscape.js 3.35.0 (MIT) liegt lokal im Paket (`sales_tool/public/vendor`, SHA-256 in `VENDOR.json`) und
+  wird erst beim Öffnen geladen. Entfernen: Datei und Eintrag löschen – die Liste bleibt nutzbar.
+- **Neu – Buying Center und vier getrennte Bewertungen (Plan R4.4, `sales_tool/buying_center.py`):** Rollen Entscheidung, Fachbereich,
+  Technik, Budget (bestätigt besetzt / Hypothese / offen); Unternehmenspassung, Quellenqualität, Rollenrelevanz und bestätigter Bedarf
+  stehen nebeneinander und werden nie verrechnet. Keine Bewertung ist eine Kontakterlaubnis.
+- **Neu – Kontaktstrategie im Dossier (Plan R4.5):** Fakten mit Beleg, Gegenindizien, Hypothesen, neutrale Frage, nächster Schritt
+  und Lücken; jede Aussage trägt einen Beleg oder das Etikett Hypothese, Vorschlag oder Lücke. Der nächste Schritt folgt der
+  Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen – ein hoher Fit überspringt nichts.
+- **Neu – Sperre, Löschung, Export im Graph (Plan R4.6):** Eine Sperre (auch per E-Mail oder aus einer Wiederherstellung) löscht
+  Personenbeziehungen der Firma und verhindert neue; Löschfrist und Kandidaten-Frist löschen Beziehungen mit. Export des Graphen
+  (JSON) nur mit bestätigten Beziehungen ohne Kandidaten und nur für die Rollen Verwaltung und Vertrieb.
+- **Skill `organization-graph` (Plan R4.7)** mit Prüfpunkten zu Art, Beleg, Status, Zyklen, Sperre und Export.
+- **Prüfwerkzeug Hypothesis** (MPL-2.0, nur Entwicklung/CI, `tools/requirements-lock-dev.txt` mit Prüfsummen, pip-audit ohne Fund):
+  Property-Tests für Zyklenfreiheit und Belegpflicht im CI-Job „audit“; dieselben Eigenschaften laufen ohne Hypothesis mit festem
+  Zufallsgenerator in jeder Variante.
+- **Neu – Konzernkanten aus GLEIF Level 2 (R3.3 → R4):** „Aus Recherche übernehmen“ trägt die gemeldeten Mütter aus
+  `register_docs.parent_reports` als Hypothesen mit Fundstelle ein (`org_graph.sync_parents`); eine nicht mehr gemeldete Mutter wird
+  historisch, die Prüfung bleibt. Meldeausnahmen ergeben keine Kante. Die eigene Firma bleibt ein Knoten, die LEI wird nachgetragen.
+- **Schema 52** (R4.1-Tabellen), Migration atomar.
+- **Offen:** UX-Test der Graph-Ansicht mit einer Pilotaufgabe (braucht Pilotnutzer, E3); Mütter aus hochgeladenen Registerdokumenten
+  (R3.4 liefert nur Registerfelder); manuelle Graph-Gegenprüfung an echten Firmen (Kennzahl „Hierarchiefehler“) gehört zur Pilotmessung R5.
+
 ## 2.0.0-dev73 – R3.4 Registerdokumente per Upload, R3.3 Konzernbeziehungen aus GLEIF Level 2
 
 - **Neu – Registerdokumente in der Firmenakte (R3.4):** Recherche → „Registerdokumente & Konzern“ nimmt selbst bezogene PDF, XML,
