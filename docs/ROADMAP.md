@@ -58,7 +58,7 @@ Kritischer Pfad: R0 → R1 → R2 → R4 → R5 → Freigabe. R3 läuft nach R1 
 
 **UX-Programm U1–U10 (ab 2.0.0-dev72):** 2 offen · 7 teilweise · 1 erledigt – Pakete und Abnahmen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).
 
-**Arbeitspakete für die nächsten Sitzungen:** 18 offen · 1 teilweise – Status quo, offene Aufgaben und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).
+**Arbeitspakete für die nächsten Sitzungen:** 18 offen · 1 erledigt – Status quo, offene Aufgaben und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).
 
 <!-- plan:roadmap:end -->
 
