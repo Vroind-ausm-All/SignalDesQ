@@ -938,7 +938,7 @@
       "id": "R5.4",
       "titel": "Regression Export, Angebot, Rechnung, Restore",
       "prio": "P0",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Abnahmefälle T01–T15 und Restore-Szenario nach allen Schemaänderungen aus R1–R4.",
       "basis": [
@@ -952,7 +952,7 @@
       "abnahme": [
         "T01–T15 grün nach der letzten Migration"
       ],
-      "nachweis": "T01–T15 bestanden (ROADMAP), vor den R4-Migrationen. Offen: test_ui_akte_browser.test_company_file_page schlägt selten fehl („← Firmen“ zeigt die Liste nicht; 2 von 4 Baseline-Läufen, 1 von 6 Einzelläufen, 0 in CI); Test gibt seit dev67 den Zustand aus"
+      "nachweis": "2.0.0-dev75 (AP02): T01–T15 nach Schema 52 grün (Unit-Suite unter 3.13 und 3.11, alle 68 Browser-Tests ohne Überspringen, docs/BASELINE_2.0.0-dev75.md). Seltener Fehler in test_company_file_page behoben: nav.js verschluckte bei „← Firmen“ das Verlaufsereignis einer zwischenzeitlich aufgerufenen Adresse und öffnete die frühere Akte wieder (vorher 1 von 30 bzw. 3 von 25 Wiederholungen); Verlaufseinträge tragen jetzt eine Kennung. tests/e2e/test_ap02_back_race_browser.py vorher rot, jetzt grün; 30 Wiederholungen von test_company_file_page ohne Fehler"
     },
     {
       "id": "R5.5",
@@ -1050,7 +1050,7 @@
       "abnahme": [
         "Signatur in CI erzeugt und bei der Installation geprüft"
       ],
-      "nachweis": "SDQ-038: Lock-Pflicht und gepinnte Actions; Signatur offen"
+      "nachweis": "SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. Offen: Release-Signatur"
     },
     {
       "id": "R6.4",
@@ -1682,7 +1682,7 @@
         "tests/test_sdq033_pruefbericht.py::SupplyChainTests::test_team_lock_has_fixed_cryptography",
         "tests/test_sdq033_pruefbericht.py::SupplyChainTests::test_missing_lock_refuses_install"
       ],
-      "offen": "Release-Signatur/Attestierung; Python 3.10 seit dev68 angekündigt, Streichung im folgenden Release (E5, R6.3); Advisory-Prüfung in CI (R0.5)"
+      "offen": "Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5)"
     },
     {
       "id": "F08",
@@ -2135,8 +2135,8 @@
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5) und der Rest von R3.2 (PDFs mit eingebetteten Schriften oder Hex-Kodierung, Tabellen).",
       "R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).",
-      "Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft, seltener Fehler im Browser-Test test_company_file_page (R5.4).",
-      "Python 3.10 ist seit 2.0.0-dev68 abgekündigt (E5) und soll im nächsten Release gestrichen werden; das ist noch nicht geschehen.",
+      "Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft. Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
+      "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
       "Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar."
@@ -2246,7 +2246,7 @@
       {
         "id": "AP02",
         "titel": "Stabile Basis: Regression, Python 3.10 streichen, neue Baseline",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "R5.4",
@@ -2273,7 +2273,8 @@
           "T01–T15 grün nach der letzten Migration (R5.4 erledigt)",
           "CI-Matrix 3.11–3.14, Installation unter 3.10 mit klarer Meldung abgewiesen",
           "Baseline-Bericht ohne übersprungene Browser-Tests"
-        ]
+        ],
+        "nachweis": "2.0.0-dev75: Ursache des seltenen Fehlers in test_company_file_page in nav.js behoben (verschlucktes Verlaufsereignis nach „← Firmen“), neuer Browser-Test vorher rot/jetzt grün, 30 Wiederholungen ohne Fehler; T01–T15 nach Schema 52 grün (R5.4 erledigt); Python 3.10 gestrichen (MIN_PYTHON 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu, unter 3.10 klare Meldung); Baseline docs/BASELINE_2.0.0-dev75.md ohne übersprungene Browser-Tests. CI-Lauf auf Windows steht mit dem PR aus"
       },
       {
         "id": "AP03",

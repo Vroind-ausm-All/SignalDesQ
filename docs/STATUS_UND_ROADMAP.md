@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev74**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 01.12.2026.
+Code-Stand: **2.0.0-dev75**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 01.12.2026.
 
 ## Inhalt
 
@@ -22,14 +22,14 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP02 Stabile Basis: Regression, Python 3.10 streichen, neue Baseline; AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP04 D0 Messbar machen: Referenzliste einlesen und auswerten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP09 D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen; AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP04 D0 Messbar machen: Referenzliste einlesen und auswerten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP09 D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen; AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
 
 ## Status quo
 
 - R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5) und der Rest von R3.2 (PDFs mit eingebetteten Schriften oder Hex-Kodierung, Tabellen).
 - R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).
-- Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft, seltener Fehler im Browser-Test test_company_file_page (R5.4).
-- Python 3.10 ist seit 2.0.0-dev68 abgekündigt (E5) und soll im nächsten Release gestrichen werden; das ist noch nicht geschehen.
+- Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft. Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
+- Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
 - Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.
@@ -41,11 +41,11 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R2** | Extraktion & Kandidaten-Sichtung | 3 teilweise · 3 erledigt | Präzision und Recall der Rollen auf der Referenzliste gemessen |
 | **R3** | Dokumente & Konzernbeziehungen | 1 teilweise · 4 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 6 erledigt · 1 blockiert | Null unbelegte bestätigte Kanten |
-| **R5** | Lokaler Pilot (M21) | 1 offen · 2 teilweise · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
+| **R5** | Lokaler Pilot (M21) | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
 | **R6** | Staging & Sicherheit | 2 offen · 8 teilweise · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 4 offen · 16 teilweise · 26 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 18 offen · 1 erledigt.
+Alle 56 R-Pakete: 4 offen · 15 teilweise · 27 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 17 offen · 2 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -57,7 +57,7 @@ Alle 56 R-Pakete: 4 offen · 16 teilweise · 26 erledigt · 10 blockiert. UX-Pro
 | **F04** | unabhängige Prüfung der Mandantenisolation (R6.10) | R0.6, R0.7, R6.10 | – |
 | **F05** | Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1) | R6.1 | AP14 |
 | **F06** | Quarantäne von Sitzungen/Aufträgen nach Restore (R6.2); Manifest-Signatur Ed25519 seit dev68 (Entscheidung 26.11.2026) | R6.2 | AP12 |
-| **F07** | Release-Signatur/Attestierung; Python 3.10 seit dev68 angekündigt, Streichung im folgenden Release (E5, R6.3); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 | AP02, AP14 |
+| **F07** | Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 | AP02, AP14 |
 | **F08** | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 | AP14 |
 | **F09** | MFA-Pflicht für die Verwaltung (offen); seit dev68: Passwortregel 12 Zeichen mit Groß/Klein und Sonderzeichen, zweiter Faktor empfohlen, TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt | R6.5 | AP12 |
 | **F10** | Kontingente je Mandant, Lasttest mit Profil (R6.6) | R6.6 | AP13 |
@@ -80,12 +80,11 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R5.1** | Referenzmessung an 100 Firmen | blockiert | Eigentümer | Alle Kennzahlen mit Zähler/Nenner | AP04, AP19 |
 | **R5.2** | Pilot mit echten Aufgaben | blockiert | Eigentümer | ≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste | AP19 |
 | **R5.3** | Fehlerbehebung aus Messung und Pilot | offen | Engineering | Jede Korrektur mit Test, der vorher rot war | AP19 |
-| **R5.4** | Regression Export, Angebot, Rechnung, Restore | teilweise | Engineering | test_ui_akte_browser.test_company_file_page schlägt selten fehl („← Firmen“ zeigt die Liste nicht; 2 von 4 Baseline-Läufen, 1 von 6 Einzelläufen, 0 in CI); Test gibt seit dev67 den Zustand aus | AP02 |
 | **R5.5** | Effizienz und Kosten je geprüftem Kontakt | teilweise | Engineering | Baseline → Verbesserung dokumentiert | AP08 |
 | **R5.6** | Fachprüfung Abrechnung | blockiert | Steuerberatung | Validator- und Importprotokoll abgelegt | – |
 | **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Staging-Test: Abruf interner Ziele scheitert auf Netzebene | AP14 |
 | **R6.2** | Signierte Restore-Manifeste und Quarantäne (F06) | teilweise | Engineering | Manipuliertes Manifest wird abgelehnt (Test) | AP12 |
-| **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Signatur in CI erzeugt und bei der Installation geprüft | AP02, AP14 |
+| **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Signatur | AP02, AP14 |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe hinter dem Proxy zeigt Limits je Client | AP14 |
 | **R6.5** | Auth härten (F09) | teilweise | Engineering | Tests für Pflicht, Regeln und verschlüsselte Seeds | AP12 |
 | **R6.6** | Kontingente und Lasttests (F10) | teilweise | Engineering | Überschreitung wird je Mandant abgewiesen (Test) | AP07, AP13 |
@@ -120,7 +119,7 @@ Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öf
 | **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
 | **R3** | Dokumente & Konzernbeziehungen | R3.2 | R3.2 |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R4.3 | – |
-| **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.4, R5.5, R5.6 | R5.4 |
+| **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.5, R5.6 | – |
 | **R6** | Staging & Sicherheit | R6.1, R6.2, R6.3, R6.4, R6.5, R6.6, R6.7, R6.8, R6.9, R6.10, R6.11, R6.12 | R6.1, R6.2, R6.4 |
 | **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | – |
 
@@ -141,7 +140,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | AP | Titel | Status | Fenster | Bezug | Hängt ab von | Startbereit |
 |---|---|---|---|---|---|---|
 | **AP01** | R4 zusammenführen und Plan nachziehen | erledigt | 1 | R4.1, R4.2, R4.4, R4.5, R4.6, R4.7 | – | – |
-| **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | offen | 1 | R5.4, R6.3, F07 | AP01, E5 | ja |
+| **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | erledigt | 1 | R5.4, R6.3, F07 | AP01, E5 | – |
 | **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | offen | 1 | R3.2, R3.4, R4.2 | AP01 | ja |
 | **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | offen | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | ja |
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | offen | 1 | D0, D1 | – | ja |
@@ -153,7 +152,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | – |
 | **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | offen | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | ja |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | offen | 1 | R6.6, R6.9, R6.11, F10 | – | ja |
-| **AP14** | Lieferkette und Staging-Bausteine | offen | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
+| **AP14** | Lieferkette und Staging-Bausteine | offen | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | ja |
 | **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
 | **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | offen | 1 | U2, U3, U9 | AP01 | ja |
 | **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | – |
@@ -183,7 +182,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP02 – Stabile Basis: Regression, Python 3.10 streichen, neue Baseline
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** R5.4, R6.3, F07 · **Hängt ab von:** AP01, E5 · **Skills:** qa-release-gate, dependency-security
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** R5.4, R6.3, F07 · **Hängt ab von:** AP01, E5 · **Skills:** qa-release-gate, dependency-security
 
 **Ziel.** Nach den R4-Migrationen ist der Kern regressionsgeprüft, die Testsuite stabil und Python 3.10 gestrichen.
 
@@ -200,6 +199,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - T01–T15 grün nach der letzten Migration (R5.4 erledigt)
 - CI-Matrix 3.11–3.14, Installation unter 3.10 mit klarer Meldung abgewiesen
 - Baseline-Bericht ohne übersprungene Browser-Tests
+
+**Stand:** 2.0.0-dev75: Ursache des seltenen Fehlers in test_company_file_page in nav.js behoben (verschlucktes Verlaufsereignis nach „← Firmen“), neuer Browser-Test vorher rot/jetzt grün, 30 Wiederholungen ohne Fehler; T01–T15 nach Schema 52 grün (R5.4 erledigt); Python 3.10 gestrichen (MIN_PYTHON 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu, unter 3.10 klare Meldung); Baseline docs/BASELINE_2.0.0-dev75.md ohne übersprungene Browser-Tests. CI-Lauf auf Windows steht mit dem PR aus
 
 ### AP03 – Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten
 

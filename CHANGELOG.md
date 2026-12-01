@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.0.0-dev75 – AP02 Stabile Basis: seltener Fehler bei „← Firmen“ behoben, Python 3.10 gestrichen, neue Baseline
+
+- **Behoben – „← Firmen“ öffnete selten die vorige Akte wieder (Plan R5.4):** Schließt „← Firmen“ eine per Adresse geöffnete Akte,
+  geht die Navigation mit `history.back()` einen Schritt zurück. Das läuft erst später; bisher wurde einfach das nächste
+  Verlaufsereignis übergangen. Kam vorher eine andere Adresse (Link, eingegebene Adresse), wurde deren Ereignis verschluckt und
+  danach die frühere Akte wieder geöffnet – die Firmenliste blieb unsichtbar. Ursache des seltenen Fehlers in
+  `test_company_file_page` (reproduziert in 1 von 30 bzw. 3 von 25 Wiederholungen). Jetzt tragen Verlaufseinträge eine Kennung, und
+  nur der Eintrag, auf dem dieses „Zurück“ landen soll, wird übergangen (`sales_tool/public/nav.js`). Neuer Browser-Test
+  `tests/e2e/test_ap02_back_race_browser.py` stellt die Reihenfolge fest her (vorher rot, jetzt grün); 30 Wiederholungen von
+  `test_company_file_page` ohne Fehler. Der Test selbst ist unverändert.
+- **Python 3.10 gestrichen (Entscheidung E5, Plan R6.3, F07):** Mindestversion 3.11 in `sales_tool/python_support.py` und im Starter;
+  `start.sh` und `SignalDesk_starten.bat` suchen Python 3.11+. Unter Python 3.10 bricht der Start mit einer klaren Meldung ab
+  (geprüft mit einem echten Python 3.10.20). CI-Matrix jetzt 3.11, 3.13 und 3.14 unter Windows und Linux.
+- **Lockdateien neu aufgelöst für Python 3.11–3.14** (NLP 3.11–3.13) mit `tools/make_lock.py`, Wartezeit 14 Tage wie bisher, Stichtage
+  der Varianten unverändert (browser 24.10., team/nlp/research 12.11.2026). Weggefallen, weil nur für 3.10 nötig: `exceptiongroup`,
+  `typing-extensions` (team, browser), `six`. Angehoben, weil die bisherigen Stände nur wegen 3.10 festgehalten waren oder neue
+  Stände vor dem Stichtag erschienen: numpy 2.4.6, pycparser 3.12, rapidfuzz 3.14.6, python-dateutil 4.0.0, cssselect 1.6.0,
+  dateparser 1.5.0, w3lib 2.6.0, regex 2026.11.9, lxml-html-clean 0.4.6, pytz/tzdata 2026.6, smart-open 9.0.4. **Neu (transitiv):**
+  `frostwork` 0.2.2 (Apache-2.0, Scrapy-Projekt, Abhängigkeit von w3lib 2.6.0 in der Variante „research“). pip-audit über alle vier
+  Lockdateien ohne Fund; Probeinstallation unter 3.11 und 3.14. Rückbau: `w3lib<2.6` in `requirements-research.txt` und Lock neu
+  erzeugen – dann entfällt frostwork.
+- **Neue Baseline** `docs/BASELINE_2.0.0-dev75.md` (Unit unter 3.13 und 3.11, alle Browser-Tests ohne Überspringen).
+
 ## 2.0.0-dev74 – R4: Organisationsgraph mit Beleg, Buying Center mit vier getrennten Bewertungen, geprüfte Kontaktstrategie
 
 - **Neu – Datenmodell für Beziehungen (Plan R4.1):** Tabellen `relation_claims` (Beziehung mit Art, Status, Zeitraum, Herkunft und

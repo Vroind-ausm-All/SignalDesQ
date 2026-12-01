@@ -2,7 +2,7 @@
 # Ohne diese Pakete arbeitet SignalDesk mit dem eingebauten Parser – gleiche Ergebnisse im Testgelände.
 # Bewusst NUR der Kern von Scrapling (kein „scrapling[fetchers]“): dessen Abruf tarnt sich als Chrome,
 # setzt einen Google-Referer und zieht patchright/browserforge/Playwright nach (≈ 362 MB) – nicht eingebaut.
-# Gemessene Hauptversionen fest; Abhängigkeiten als Bereich – die genaue, auf Windows/Linux und Python 3.10–3.13
+# Gemessene Hauptversionen fest; Abhängigkeiten als Bereich – die genaue, auf Windows/Linux und Python 3.11–3.14
 # installierbare Version mit Prüfsumme steht in requirements-lock-research.txt (tools/make_lock.py, v1.19).
 # Lizenzen siehe docs/BESTANDTEILE.md.
 scrapling==0.5.1          # BSD-3-Clause
@@ -21,6 +21,6 @@ trafilatura==2.3.1        # Apache-2.0 (zieht htmldate, justext, courlan, lxml_h
 
 # Optional ab v1.17: RapidFuzz für den Dubletten-Abgleich (Namensähnlichkeit). Ohne RapidFuzz rechnet SignalDesk mit difflib –
 # gleiche Ergebnisse in allen Tests, RapidFuzz ist etwa doppelt so schnell (1,5 statt 2,9 ms je Abgleich bei 20 000 Firmen).
-rapidfuzz>=3.9,<4          # MIT (3.14.6 gemessen; ältere 3.x für Python 3.10)
+rapidfuzz>=3.9,<4          # MIT (3.14.6 gemessen)
 # DuckDB (Plan: großer Katalog) wurde gemessen und NICHT eingebaut: Import 14× schneller, aber 343 statt 31 MB Arbeitsspeicher
 # und 58 MB Zusatzpaket – der Katalog nutzt SQLite mit FTS5 (in Python enthalten). Messung: docs/bench/v1.17-catalog.json.

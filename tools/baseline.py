@@ -3,7 +3,7 @@
     python tools/baseline.py [--no-browser] [--python PFAD ...] [--ci TEXT] [--hinweis TEXT ...] [--out docs/BASELINE_<version>.md]
 
 - Unit-Suite (`tests/`) und Browser-Suite (`tests/e2e/`) laufen je in einem eigenen Prozess; gezählt wird, was wirklich lief.
-- `--python` (mehrfach): Unit-Suite zusätzlich mit weiteren Interpretern, z. B. der ältesten zugesagten Version 3.10.
+- `--python` (mehrfach): Unit-Suite zusätzlich mit weiteren Interpretern, z. B. der ältesten zugesagten Version 3.11.
 - `--ci`: Ergebnis der CI für denselben Commit (z. B. „Lauf 220: 11/11 Jobs grün“) – wird nur übernommen, nicht geprüft.
 - Ohne Netz; keine Daten außer Zählern, Testnamen und Gründen gelangen in den Bericht.
 Beendet sich mit Code 1, wenn ein Test fehlschlug oder ein Browser-Test übersprungen wurde.

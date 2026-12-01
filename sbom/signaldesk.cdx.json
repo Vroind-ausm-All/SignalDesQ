@@ -1,7 +1,7 @@
 {
  "bomFormat": "CycloneDX",
  "specVersion": "1.5",
- "serialNumber": "urn:uuid:560044b2-19ea-5254-a478-f2e775195c92",
+ "serialNumber": "urn:uuid:1772e8c1-75a5-52de-9266-eb785ad517f1",
  "version": 1,
  "metadata": {
   "tools": {
@@ -9,7 +9,7 @@
     {
      "type": "application",
      "name": "tools/make_sbom.py",
-     "version": "2.0.0-dev74"
+     "version": "2.0.0-dev75"
     }
    ]
   },
@@ -17,7 +17,7 @@
    "type": "application",
    "bom-ref": "signaldesk",
    "name": "SignalDesk",
-   "version": "2.0.0-dev74",
+   "version": "2.0.0-dev75",
    "licenses": [
     {
      "license": {
@@ -39,7 +39,7 @@
    "type": "platform",
    "bom-ref": "runtime:cpython",
    "name": "CPython",
-   "version": "3.10–3.14",
+   "version": "3.11–3.14",
    "scope": "required",
    "description": "Python-Laufzeit (vom Nutzer installiert bzw. per winget/python.org)",
    "licenses": [
@@ -2411,10 +2411,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/cssselect@1.5.0",
+   "bom-ref": "pkg:pypi/cssselect@1.6.0",
    "name": "cssselect",
-   "version": "1.5.0",
-   "purl": "pkg:pypi/cssselect@1.5.0",
+   "version": "1.6.0",
+   "purl": "pkg:pypi/cssselect@1.6.0",
    "scope": "optional",
    "licenses": [
     {
@@ -2424,17 +2424,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "1d1aded98e82bdde447ded990a191fd6916177c4f0c914fb62eccd58e2ffcdcc"
+     "content": "6df6eab9b264c0f2092a6e386b33610e1684a25e27925ecebe25e3d97cbf3525"
     },
     {
      "alg": "SHA-256",
-     "content": "3cbe82dd7acbee9ba9e5723b5f9e4749826912f1fb31cd7f92aabed5fde15b15"
+     "content": "8c83a7139e97b93aa5ebdc0f46e785f7056a08a8bf201e597a6a2629d7eb11db"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-07-27"
+     "value": "2026-10-09"
     },
     {
      "name": "signaldesk:variant",
@@ -2444,7 +2444,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/cssselect/1.5.0/"
+     "url": "https://pypi.org/project/cssselect/1.6.0/"
     }
    ]
   },
@@ -2773,10 +2773,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/dateparser@1.4.3",
+   "bom-ref": "pkg:pypi/dateparser@1.5.0",
    "name": "dateparser",
-   "version": "1.4.3",
-   "purl": "pkg:pypi/dateparser@1.4.3",
+   "version": "1.5.0",
+   "purl": "pkg:pypi/dateparser@1.5.0",
    "scope": "optional",
    "licenses": [
     {
@@ -2786,17 +2786,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "bab8c43a746266e68142f4926e69438ce551441aa88e54e78bb6410bf3ee7000"
+     "content": "08d62f2c00d3a1e806fc59d40c79e7554e31d84d3b8c6145820af051c92e7292"
     },
     {
      "alg": "SHA-256",
-     "content": "cbce86c64e0cea5c54c84c015d34c903d46c51bfad50632bf2f05a6141d10c05"
+     "content": "7c4e088f25458f57db391510035af0878439a6df71d159318dcdb0a7553932e3"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-09-03"
+     "value": "2026-11-04"
     },
     {
      "name": "signaldesk:variant",
@@ -2806,50 +2806,106 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/dateparser/1.4.3/"
+     "url": "https://pypi.org/project/dateparser/1.5.0/"
     }
    ]
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/exceptiongroup@1.3.1",
-   "name": "exceptiongroup",
-   "version": "1.3.1",
-   "purl": "pkg:pypi/exceptiongroup@1.3.1",
+   "bom-ref": "pkg:pypi/frostwork@0.2.2",
+   "name": "frostwork",
+   "version": "0.2.2",
+   "purl": "pkg:pypi/frostwork@0.2.2",
    "scope": "optional",
    "licenses": [
     {
-     "expression": "MIT"
+     "expression": "Apache-2.0"
     }
    ],
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219"
+     "content": "0e4d32156f366b20c7ffafc0f8d4413ddab9a952f6d990b7429810d9f518532b"
     },
     {
      "alg": "SHA-256",
-     "content": "a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598"
+     "content": "13a84aa5cc734c9f83dad7b4a61e823e91d59acc415255658d629fe8afdefde7"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "35ca9a828ee8c584bb087457d55cc6306d930d49d0acf28f25dce69aca8b4cd8"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "3b0314b8d5bb696e268cfceef2e72cbe766874e124bc8cd6ae70f00c6d7b7092"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "67c5a59aeb88ab27d9381503903ac559abb4f6138e97069af2cf17e03179dfe3"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "73c2fde0a0a34d58c124de315c6dd1356f42ab1131ac7e494d4678b9d735595e"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "76f27de29a6e1bd903e55e6619b60e905f6f0abf7bbe73a34b022ae96359fa80"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "7f57a1fc96324ce2bab7a30acf10cfad264688ba65c99eeffaf532c154ec16a2"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "806ad0ef6ce55cb5fac735adb6022c9a5b513a20587f5e2ddbb99fe7351a4243"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "98f0a24eaacffddac21abfa0ea060cc170f65cd4570f0c7fbea3eeb11230e643"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "9bbb7014559b8773271866321f5dd89f36a29c4a90547df080f0013653fd33a3"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "a4f0956321c95139353916036bbf4a94e4c5d82a43c22833da3d4a05da8a1780"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "b35c09f5a951cdc4cde831e546db8dbf53050bf4edc2aa266ea3881fb66d4525"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "c9f0c569d5bb373983286cf47006e0f4ace259482da3a1fc2b611b6f3f38a1d1"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "da4ac35a703b68a6fd1ad92dba53abeed4d38bcfaa5125b6f7f50b4405de7066"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e77620bd1bb4216a0b8ed48b30910aeade21d3a71053d7ceb067ddc8a66aa378"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f989422f0e14872dd58081d431d588f55fecf0f0e7faa77a619eb844404bd994"
     }
    ],
    "properties": [
     {
-     "name": "signaldesk:marker",
-     "value": "python_version < \"3.11\""
-    },
-    {
      "name": "signaldesk:released",
-     "value": "2025-11-21"
+     "value": "2026-11-05"
     },
     {
      "name": "signaldesk:variant",
-     "value": "nlp"
+     "value": "research"
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/exceptiongroup/1.3.1/"
+     "url": "https://pypi.org/project/frostwork/0.2.2/"
     }
    ]
   },
@@ -3443,7 +3499,7 @@
    "scope": "optional",
    "licenses": [
     {
-     "expression": "BSD-3-Clause"
+     "expression": "BSD-2-Clause"
     }
    ],
    "hashes": [
@@ -3475,10 +3531,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/lxml-html-clean@0.4.5",
+   "bom-ref": "pkg:pypi/lxml-html-clean@0.4.6",
    "name": "lxml-html-clean",
-   "version": "0.4.5",
-   "purl": "pkg:pypi/lxml-html-clean@0.4.5",
+   "version": "0.4.6",
+   "purl": "pkg:pypi/lxml-html-clean@0.4.6",
    "scope": "optional",
    "licenses": [
     {
@@ -3488,17 +3544,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "c76fcadd1e5bfb9b8bafc2200d51e4e78eb0dad67f56881c21dfb6484c7e7746"
+     "content": "cc037270ba500a65e7235409dcddcae8ef37300f26dea826b61d917bf0236880"
     },
     {
      "alg": "SHA-256",
-     "content": "e2a4c7d5beedd17cd7b484d848a0571e54baa239a4f9df5546e3acba7f990560"
+     "content": "ea9db067c3053854fd87f8d5a1cf01221dc893b54dbf6019c689052e05c64f22"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-05-20"
+     "value": "2026-10-26"
     },
     {
      "name": "signaldesk:variant",
@@ -3508,7 +3564,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/lxml-html-clean/0.4.5/"
+     "url": "https://pypi.org/project/lxml-html-clean/0.4.6/"
     }
    ]
   },
@@ -5285,10 +5341,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/numpy@2.2.6",
+   "bom-ref": "pkg:pypi/numpy@2.4.6",
    "name": "numpy",
-   "version": "2.2.6",
-   "purl": "pkg:pypi/numpy@2.2.6",
+   "version": "2.4.6",
+   "purl": "pkg:pypi/numpy@2.4.6",
    "scope": "optional",
    "licenses": [
     {
@@ -5298,229 +5354,297 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "038613e9fb8c72b0a41f025a7e4c3f0b7a1b5d768ece4796b674c8f3fe13efff"
+     "content": "001fbb8e08d942dd57599e781f2472269ee7f2755fae407b4f67b2f0b17da3f1"
     },
     {
      "alg": "SHA-256",
-     "content": "0678000bb9ac1475cd454c6b8c799206af8107e310843532b04d49649c717a47"
+     "content": "0280e0356c0829a18d9de1cb7eee50ec22ca639878d7240307ca0943d73cd2c4"
     },
     {
      "alg": "SHA-256",
-     "content": "0811bb762109d9708cca4d0b13c4f67146e3c3b7cf8d34018c722adb2d957c84"
+     "content": "043191bfa8eab18c776647b62723ac9dddece59743b13f49b2016094129c2b3f"
     },
     {
      "alg": "SHA-256",
-     "content": "0b605b275d7bd0c640cad4e5d30fa701a8d59302e127e5f79138ad62762c3e3d"
+     "content": "06ca2f61ec4385a07a6977c55ba998a4466c123642b4a32694d3128fce18c079"
     },
     {
      "alg": "SHA-256",
-     "content": "0bca768cd85ae743b2affdc762d617eddf3bcf8724435498a1e80132d04879e6"
+     "content": "0a041d3d761dc3c35cc56ce0351506a02bcbc25f7b169f652435141a17db9096"
     },
     {
      "alg": "SHA-256",
-     "content": "1bc23a79bfabc5d056d106f9befb8d50c31ced2fbc70eedb8155aec74a45798f"
+     "content": "0ab0a9c4ffb1a6d95ef519fe4247dba8eb6b18ad93999f76b7f657039acabd47"
     },
     {
      "alg": "SHA-256",
-     "content": "287cc3162b6f01463ccd86be154f284d0893d2b3ed7292439ea97eafa8170e0b"
+     "content": "0c9136e14ed34a9e343a31c533d78a9813a69a3148332bce5e9821cb2f996e66"
     },
     {
      "alg": "SHA-256",
-     "content": "37c0ca431f82cd5fa716eca9506aefcabc247fb27ba69c5062a6d3ade8cf8f49"
+     "content": "110f8b71aacb688ec69062bb7f6938a0f8acb01b7c1c4beb453c65b6d234584d"
     },
     {
      "alg": "SHA-256",
-     "content": "37e990a01ae6ec7fe7fa1c26c55ecb672dd98b19c3d0e1d1f326fa13cb38d163"
+     "content": "112b06a867b235ef466ed3508ddf0238050df9c727cafb5301ac385b899189a1"
     },
     {
      "alg": "SHA-256",
-     "content": "389d771b1623ec92636b0786bc4ae56abafad4a4c513d36a55dce14bd9ce8571"
+     "content": "17f9ade344e7d9b464a084d69bcf18fc691cb1db67c62ed80820bf4926d78f0e"
     },
     {
      "alg": "SHA-256",
-     "content": "3d70692235e759f260c3d837193090014aebdf026dfd167834bcba43e30c2a42"
+     "content": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147"
     },
     {
      "alg": "SHA-256",
-     "content": "41c5a21f4a04fa86436124d388f6ed60a9343a6f767fced1a8a71c3fbca038ff"
+     "content": "1e978ec1e8bd0e0e4de6bb75de9d30cbb74db6b6a2bb727618613703ca0167dd"
     },
     {
      "alg": "SHA-256",
-     "content": "481b49095335f8eed42e39e8041327c05b0f6f4780488f61286ed3c01368d491"
+     "content": "25c692919ac5a01f170a3bfcd62d745b24fd095c353d50812637d6fcab442e75"
     },
     {
      "alg": "SHA-256",
-     "content": "4eeaae00d789f66c7a25ac5f34b71a7035bb474e679f410e5e1a94deb24cf2d4"
+     "content": "260a5d70215b61ab4fadf5c7baacd64821842975eea312125ed3c39a6391b063"
     },
     {
      "alg": "SHA-256",
-     "content": "55a4d33fa519660d69614a9fad433be87e5252f4b03850642f88993f7b2ca566"
+     "content": "2803abfebfc990042cd494d8ce2d5f82e9d847af6d35ec486923aa19dbad5e73"
     },
     {
      "alg": "SHA-256",
-     "content": "5a6429d4be8ca66d889b7cf70f536a397dc45ba6faeb5f8c5427935d9592e9cf"
+     "content": "29a287e0cf63ff528da061de6b9f64a4618da591ca1046aafc54062e40ca7eab"
     },
     {
      "alg": "SHA-256",
-     "content": "5bd4fc3ac8926b3819797a7c0e2631eb889b4118a9898c84f585a54d475b7e40"
+     "content": "29cb7f67d10b479ff07c17d33e39f78c07f71c40ef30d63c153d340e96cd3fb4"
     },
     {
      "alg": "SHA-256",
-     "content": "5beb72339d9d4fa36522fc63802f469b13cdbe4fdab4a288f0c441b74272ebfd"
+     "content": "3213d622a0283a39a93d188f3cf72b26862df52fbb4ca3697f51705016523d41"
     },
     {
      "alg": "SHA-256",
-     "content": "6031dd6dfecc0cf9f668681a37648373bddd6421fff6c66ec1624eed0180ee06"
+     "content": "33111801a01c12a8a1e3721f0a9232f8cfc8ae2c6b7098167e6f623c6073f402"
     },
     {
      "alg": "SHA-256",
-     "content": "71594f7c51a18e728451bb50cc60a3ce4e6538822731b2933209a1f3614e9282"
+     "content": "357cc07a6d7b0b182ff02249616a03742827ebb1277546b5c7cd7f7620a45698"
     },
     {
      "alg": "SHA-256",
-     "content": "74d4531beb257d2c3f4b261bfb0fc09e0f9ebb8842d82a7b4209415896adc680"
+     "content": "38efbc8de75c7a0fc1ac190162d892787f3f47b57cc291231aafee36b80982b7"
     },
     {
      "alg": "SHA-256",
-     "content": "7befc596a7dc9da8a337f79802ee8adb30a552a94f792b9c9d18c840055907db"
+     "content": "4081eb135ac24158bd51cdfbef16f1c64df7063b1143f24731387137c092bec8"
     },
     {
      "alg": "SHA-256",
-     "content": "894b3a42502226a1cac872f840030665f33326fc3dac8e57c607905773cdcde3"
+     "content": "40fdc1ae7125e518ea98e53e69a4ebc27e1fd50510c47b7ea130cf21e5e1d42b"
     },
     {
      "alg": "SHA-256",
-     "content": "8e41fd67c52b86603a91c1a505ebaef50b3314de0213461c7a6e99c9a3beff90"
+     "content": "4cfe66903cc32a9921a6733d96b19bb6abf310397581bbad89c228f5abaf0ee8"
     },
     {
      "alg": "SHA-256",
-     "content": "8e9ace4a37db23421249ed236fdcdd457d671e25146786dfc96835cd951aa7c1"
+     "content": "511dbaf848decaaaf4b4ca48032619fb3138710c4bf7da7617765edad1ef96b0"
     },
     {
      "alg": "SHA-256",
-     "content": "8fc377d995680230e83241d8a96def29f204b5782f371c532579b4f20607a289"
+     "content": "55cced7c52e981362f708ad635198e97a752dfba412cc03c23bbf3bd8d5cd662"
     },
     {
      "alg": "SHA-256",
-     "content": "9551a499bf125c1d4f9e250377c1ee2eddd02e01eac6644c080162c0c51778ab"
+     "content": "56b39e5e0622a09a25bf5baf62f4bcf0cb8a41ae6e2819cf49bbc5a74c083f91"
     },
     {
      "alg": "SHA-256",
-     "content": "b0544343a702fa80c95ad5d3d608ea3599dd54d4632df855e4c8d24eb6ecfa1c"
+     "content": "5dbbdb29840ca3d91ee0fece42fc29278886d908280bfec0a5846c6f901a3eb0"
     },
     {
      "alg": "SHA-256",
-     "content": "b093dd74e50a8cba3e873868d9e93a85b78e0daf2e98c6797566ad8044e8363d"
+     "content": "5f9fb9157b4ce2971008323afe46053787b526ef624fea915b261468a8421a0f"
     },
     {
      "alg": "SHA-256",
-     "content": "b412caa66f72040e6d268491a59f2c43bf03eb6c96dd8f0307829feb7fa2b6fb"
+     "content": "6180d8b35af935aed8ece3a85e0a43f87393ae0ac87c8d2c8bd2c993f7270ef3"
     },
     {
      "alg": "SHA-256",
-     "content": "b4f13750ce79751586ae2eb824ba7e1e8dba64784086c98cdbbcc6a42112ce0d"
+     "content": "68a5124b13fa6cc2086764a20005d30bc0548146f7f5322f02fce212ca14317f"
     },
     {
      "alg": "SHA-256",
-     "content": "b64d8d4d17135e00c8e346e0a738deb17e754230d7e0810ac5012750bbd85a5a"
+     "content": "68bb27509ac1b9a3443094260f6326150663b06abe40b73a2f81160623da5b67"
     },
     {
      "alg": "SHA-256",
-     "content": "ba10f8411898fc418a521833e014a77d3ca01c15b0c6cdcce6a0d2897e6dbbdf"
+     "content": "6f41ae150c4e32db4f3310cdaf64b1593a03dbabe29eec77fc9b50fe64061df6"
     },
     {
      "alg": "SHA-256",
-     "content": "bd48227a919f1bafbdda0583705e547892342c26fb127219d60a5c36882609d1"
+     "content": "7265a2f3d436e54ef9f2b52b5c937e6be778781bd97a590319d7348f1c1ca997"
     },
     {
      "alg": "SHA-256",
-     "content": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2"
+     "content": "72fbe16c6fac95aedf5937fa873445cec2110be35d8a4e9433d7501fd98dae6b"
     },
     {
      "alg": "SHA-256",
-     "content": "c820a93b0255bc360f53eca31a0e676fd1101f673dda8da93454a12e23fc5f7a"
+     "content": "7d92c3819208a60205a12a245c91ad70cb0a85336659b19b834205573ac8456e"
     },
     {
      "alg": "SHA-256",
-     "content": "ce47521a4754c8f4593837384bd3424880629f718d87c5d44f8ed763edd63543"
+     "content": "8155154c7c691289fe18f510b5d4657c68c67989f293f0535a91360392ff6538"
     },
     {
      "alg": "SHA-256",
-     "content": "d042d24c90c41b54fd506da306759e06e568864df8ec17ccc17e9e884634fd00"
+     "content": "81a1cca95ed5bb92aa8b10dd2cdc9a0d3853a50fad926c28b5d7e8ea54389627"
     },
     {
      "alg": "SHA-256",
-     "content": "de749064336d37e340f640b05f24e9e3dd678c57318c7289d222a8a2f543e90c"
+     "content": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93"
     },
     {
      "alg": "SHA-256",
-     "content": "e1dda9c7e08dc141e0247a5b8f49cf05984955246a327d4c48bda16821947b2f"
+     "content": "8ad03c0965fb3c692200e74d458ca28c1dbb4ce96f9a479a8aa041ad5fabca02"
     },
     {
      "alg": "SHA-256",
-     "content": "e29554e2bef54a90aa5cc07da6ce955accb83f21ab5de01a62c8478897b264fd"
+     "content": "90f9849678c75fe7afa2d348ac842c168b0a4d3d61919687216dfc547976d853"
     },
     {
      "alg": "SHA-256",
-     "content": "e3143e4451880bed956e706a3220b4e5cf6172ef05fcc397f6f36a550b1dd868"
+     "content": "948424b06129ce883307e8cff868c31396d8dc7630a59c61d70d98dbe70f222c"
     },
     {
      "alg": "SHA-256",
-     "content": "e8213002e427c69c45a52bbd94163084025f533a55a59d6f9c5b820774ef3303"
+     "content": "9cd5ffd25db4e7ba6a375693b3fc0fc1791ec636c17db3720da19bde7180ec43"
     },
     {
      "alg": "SHA-256",
-     "content": "efd28d4e9cd7d7a8d39074a4d44c63eda73401580c5c76acda2ce969e0a38e83"
+     "content": "a0df0043bdb289bde1f62da130d20df23d58b45429f752bc7a8fc5325a225ecd"
     },
     {
      "alg": "SHA-256",
-     "content": "f0fd6321b839904e15c46e0d257fdd101dd7f530fe03fd6359c1ea63738703f3"
+     "content": "a2c306dea656c12c68f51f4cea133cbe78ca7435eb28c735eac1d3ebe73be6e8"
     },
     {
      "alg": "SHA-256",
-     "content": "f1372f041402e37e5e633e586f62aa53de2eac8d98cbfb822806ce4bbefcb74d"
+     "content": "a7830bab239b79cda9c08c2da014761cafb48da6150e1da17ac06283f43b6089"
     },
     {
      "alg": "SHA-256",
-     "content": "f2618db89be1b4e05f7a1a847a9c1c0abd63e63a1607d892dd54668dd92faf87"
+     "content": "a7c711e21628b52034bb5ab8d1bce291f752fcc5e92accc615778acee1ff4778"
     },
     {
      "alg": "SHA-256",
-     "content": "f447e6acb680fd307f40d3da4852208af94afdfab89cf850986c3ca00562f4fa"
+     "content": "aaf159caa35993cb1f56fb9b8e4610d35758e7ca005412eb1daa856a78c9c4b1"
     },
     {
      "alg": "SHA-256",
-     "content": "f92729c95468a2f4f15e9bb94c432a9229d0d50de67304399627a943201baa2f"
+     "content": "ae506e6902902557576a26ff33eda8695e7ecb3cb36c3b573a0765dee114ebdb"
     },
     {
      "alg": "SHA-256",
-     "content": "f9f1adb22318e121c5c69a09142811a201ef17ab257a1e66ca3025065b7f53ae"
+     "content": "b507f5c4c1d508876d1819b6bf9a49d365b96320b5d4993426b33a23ca4b8261"
     },
     {
      "alg": "SHA-256",
-     "content": "fc0c5673685c508a142ca65209b4e79ed6740a4ed6b2267dbba90f34b0b3cfda"
+     "content": "bf162abab1c1a736333192707cef898e735a5ca00f38f27eeedf44b39d9e85eb"
     },
     {
      "alg": "SHA-256",
-     "content": "fc7b73d02efb0e18c000e9ad8b83480dfcd5dfd11065997ed4c6747470ae8915"
+     "content": "c1a2af6c6ef86344a6b0db6b97834208bf598db514f2b155042439b62605601a"
     },
     {
      "alg": "SHA-256",
-     "content": "fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249"
+     "content": "c2d37ab77531417474168eb79d6d80b14f821a966818505d03013d0833edb7a8"
     },
     {
      "alg": "SHA-256",
-     "content": "fe27749d33bb772c80dcd84ae7e8df2adc920ae8297400dabec45f0dedb3f6de"
+     "content": "c4fc99836233ea196540b17ab0983aff60ed07941751930f5f4d05bc3b3b7359"
     },
     {
      "alg": "SHA-256",
-     "content": "fee4236c876c4e8369388054d02d0e9bb84821feb1a64dd59e137e6511a551f8"
+     "content": "d581b735e177fdcdce6fed8e7e8880a3fb6ee4e3653a3ac6af01c6f4c03effc5"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "d6da64deb6b8ed903e7560180a92f2d804ee1ba5eeb849ac2748b8c1aba1f6d7"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "d8e8286dd7cea7895157318d1b91cdacac64c479f3cbc8dce548331728484751"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ddea102b48f9e339f3948bf22040944184627a30fdf7f858667673b9c5f033c8"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "dfa20cc6ca228e6b155b11da03825975ce66aea520985dbbddf0f2a5a495c605"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e3e5193ef5a3dc73bceee50f7fdc2c90dbb76c42df8d8fae3d1067a583df579e"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e3eeb0aabd6bd5ce64faae67e9935203a6991b4bc2a485a767fbafb2c5125f45"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e5805d5a22fd19c8ccff10a9561f9df94436b0545619ea579db2d3c35294bce2"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e85b752a1e912b70eaad4fafbd4d1238007ab221de2009b9a2f5ae7461239895"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "eaf7fa2de5c0be8ae6ff8e9bea2ccd725e980541244521d8d4b5f3354a27babe"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ebfb099f8dcf083deef3ac1ca4c1503f387cf76296fcb3816b66f5ecb5f54fdb"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ece3d2cfe132e7d51f44a832b303895e6f2d499c5e74dfbdb06ee246147a304a"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ed9749eef4cbd126da3dc1d6bcb3a57f5eb7ac6a6484146bdbf743f552dfc577"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ede83e07a75dd06bc501566c1eca2afc0d61677c1472ac9ad93fdee6e638a48d"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ef4aea96ce4d3b074422cb4f2f64e216bf9e213004bb58ecfdf50ea02ea8eb9a"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f3a3570c4a2a16746ac2c31a7c7c7b0c186b95ce902e33db6f28094ed7387dda"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f407cb6b8e9d6d8c626bc73c945db1706035af8fd632295547bf1c9e46d092d6"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f74a575920ab21fe304421a3fc28793d82e299cae9eccb37084e9fc7f3617c20"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2025-05-17"
+     "value": "2026-05-18"
     },
     {
      "name": "signaldesk:variant",
@@ -5530,7 +5654,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/numpy/2.2.6/"
+     "url": "https://pypi.org/project/numpy/2.4.6/"
     }
    ]
   },
@@ -5889,7 +6013,7 @@
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-10-22"
+     "value": "2026-11-11"
     },
     {
      "name": "signaldesk:variant",
@@ -6228,10 +6352,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/pycparser@3.11",
+   "bom-ref": "pkg:pypi/pycparser@3.12",
    "name": "pycparser",
-   "version": "3.11",
-   "purl": "pkg:pypi/pycparser@3.11",
+   "version": "3.12",
+   "purl": "pkg:pypi/pycparser@3.12",
    "scope": "optional",
    "licenses": [
     {
@@ -6241,17 +6365,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80"
+     "content": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
     },
     {
      "alg": "SHA-256",
-     "content": "d875f09c3507d00e1aba0eecc6dcadc1352f30fff09dc6bff2f1c2935e97c2bc"
+     "content": "f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-10-09"
+     "value": "2026-10-22"
     },
     {
      "name": "signaldesk:variant",
@@ -6261,7 +6385,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/pycparser/3.11/"
+     "url": "https://pypi.org/project/pycparser/3.12/"
     }
    ]
   },
@@ -6919,10 +7043,6 @@
    ],
    "properties": [
     {
-     "name": "signaldesk:released",
-     "value": "2026-02-14"
-    },
-    {
      "name": "signaldesk:variant",
      "value": "browser"
     }
@@ -6975,10 +7095,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/python-dateutil@3.0.0",
+   "bom-ref": "pkg:pypi/python-dateutil@4.0.0",
    "name": "python-dateutil",
-   "version": "3.0.0",
-   "purl": "pkg:pypi/python-dateutil@3.0.0",
+   "version": "4.0.0",
+   "purl": "pkg:pypi/python-dateutil@4.0.0",
    "scope": "optional",
    "licenses": [
     {
@@ -6988,17 +7108,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd"
+     "content": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
     },
     {
      "alg": "SHA-256",
-     "content": "7ebcb3c29a92f3ceafe79a7a48a5c45677e9e004bbeec5742ac0bbb00560b7a2"
+     "content": "d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-10-21"
+     "value": "2026-11-01"
     },
     {
      "name": "signaldesk:variant",
@@ -7008,16 +7128,16 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/python-dateutil/3.0.0/"
+     "url": "https://pypi.org/project/python-dateutil/4.0.0/"
     }
    ]
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/pytz@2026.5",
+   "bom-ref": "pkg:pypi/pytz@2026.6",
    "name": "pytz",
-   "version": "2026.5",
-   "purl": "pkg:pypi/pytz@2026.5",
+   "version": "2026.6",
+   "purl": "pkg:pypi/pytz@2026.6",
    "scope": "optional",
    "licenses": [
     {
@@ -7027,17 +7147,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "e658af3757f9e26a9d25dd2aff38335acd92bc9104f890a894b2c1ba28311b03"
+     "content": "3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284"
     },
     {
      "alg": "SHA-256",
-     "content": "fa23724b9c486543b9ff54a327ee7569ac83ade54bb9afd0fc18676620401c86"
+     "content": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-10-04"
+     "value": "2026-10-29"
     },
     {
      "name": "signaldesk:variant",
@@ -7047,16 +7167,16 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/pytz/2026.5/"
+     "url": "https://pypi.org/project/pytz/2026.6/"
     }
    ]
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/rapidfuzz@3.14.5",
+   "bom-ref": "pkg:pypi/rapidfuzz@3.14.6",
    "name": "rapidfuzz",
-   "version": "3.14.5",
-   "purl": "pkg:pypi/rapidfuzz@3.14.5",
+   "version": "3.14.6",
+   "purl": "pkg:pypi/rapidfuzz@3.14.6",
    "scope": "optional",
    "licenses": [
     {
@@ -7066,341 +7186,421 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "0084b687b02b4e569b46d8d6d4ad25659528e6081cd6d067ca453a69035f07e4"
+     "content": "07c7aa0b1e4b9999a54f9e73317d6743ff85442c8ef7b7fbbe6b190fd37d9e75"
     },
     {
      "alg": "SHA-256",
-     "content": "01550fe5f60fd176aa66b7611289d46dc4aa4b1b904874c7b6d1d54e581c5ec1"
+     "content": "0844066900cdc9909ce4ab4fb5ba1d8e0c021252d770f2ea476f3443df1d22ef"
     },
     {
      "alg": "SHA-256",
-     "content": "0298d357e2bc59d572da4db0bc631009b6f8f6c9bc8c11e99a12b833f16b6575"
+     "content": "08bc63b88048376114d1e66cf8fa6926495d03bb873eb87854fa74cf6848a70b"
     },
     {
      "alg": "SHA-256",
-     "content": "068b3e965ca9d9ee4debe40001ae7c3938ba646308afd33cf0c66618147db65c"
+     "content": "0b34b7ee4f4f760690d6477163aabbec05705b5dd764cb6c3a6ba95aa1fffc42"
     },
     {
      "alg": "SHA-256",
-     "content": "071d96b957a33b9296b9284b6350a0fb6d030b154a04efd7c15e56b98b79a517"
+     "content": "0c61cade182f130c9903231946bd1074539121721693a918e7b70382ae802bd8"
     },
     {
      "alg": "SHA-256",
-     "content": "09d6c9ba091854f07817055d795d604179c12a8f308ba4c7d56f3719dfea1646"
+     "content": "0debb5f43662ea84d2f0228a0c7407ff647f9c3d13f3b692efff0cde46eebce0"
     },
     {
      "alg": "SHA-256",
-     "content": "0d3378f471ef440473a396ce2f8e97ee12f89a78b495540e0a5617bbfe895638"
+     "content": "0f8d6718e7edacdb16455c0472e7552fd518decb91e91250c58784fd6163f54f"
     },
     {
      "alg": "SHA-256",
-     "content": "0ebd1a18e2e47bc0b292a07e6ed9c3642f8aaa672d12253885f599b50807a4f9"
+     "content": "10576c39fe6a49fad0bf1069371a77300ce166a3f36d2900d2d0bae08f297104"
     },
     {
      "alg": "SHA-256",
-     "content": "0f23e37019ec07712d58976b1ab2b889f8649a7f7c2f626a2f34ea9139e79279"
+     "content": "11d76bb2b2cd038df708ae18f521fb3a50af477cc5a0dffce812da43a2f1beb3"
     },
     {
      "alg": "SHA-256",
-     "content": "11bfc2ed8fbe4ab86bd516fadefab126f90e6dcadffa761739fcb304707dfd35"
+     "content": "1398bd2c197b79bfc40b615999fd3599dc60265fdd5b59edc18156ae048c4cde"
     },
     {
      "alg": "SHA-256",
-     "content": "13cb79c23ef5516e4c4e3830877be8b19aa75203636be1163d690d37803f6504"
+     "content": "15da2b258908eb38853c1a6a58a1d09d9aad9c721e03a68c8ba691cd31dff739"
     },
     {
      "alg": "SHA-256",
-     "content": "17a34330cd2a538c1ce5d400b61ba358c5b72c654b928ff87b362e88f8b864c7"
+     "content": "17081a0e904c12bb4ed49619a2bbb6528f6af00fe850e7ace22487bfd2aea455"
     },
     {
      "alg": "SHA-256",
-     "content": "1a31cc6d7d03e7318a0974c038959c59e19c752b81115f2e9138b3331cd64d45"
+     "content": "178557c7a50c8c8d65369ede7f3d845bf23590a951c9a368caf166b105d58cf3"
     },
     {
      "alg": "SHA-256",
-     "content": "1e910eebca9fd0eba245c0555e764597e8a0cccb673a92da2dc2397050725f48"
+     "content": "189ce2bf14938bfa003fbbe7e6da7584ed6ebbc4c560686255dbc20e2829f470"
     },
     {
      "alg": "SHA-256",
-     "content": "1e989f86113be66574113b9c7bdf4793f3f863d248e47d911b355e05ca6b6b10"
+     "content": "1901414b135afb1a7f4b1ef940b95523b49cc5642aecf02af740f37567e98137"
     },
     {
      "alg": "SHA-256",
-     "content": "2e83cd2e25bb4edd97b689d9979d9c3acccdaaf26ceac08212ceece202febcfa"
+     "content": "19c1cda8198cc57ffd4ff69a1c02cbe4297e9ca7b506bca03ec584da0a9fe1ff"
     },
     {
      "alg": "SHA-256",
-     "content": "39ef8658aaf67d51667e7bdaf7096f432333377d8302ac43c70b5df8a4cf89b8"
+     "content": "1b0a9546a7328d3cfc2f1385501db7c4c374fb566dc1a3b22ad56092846c0134"
     },
     {
      "alg": "SHA-256",
-     "content": "3d50e5861872935fece391351cbb5ba21d1bced277cf5e1143d207a0a35f1925"
+     "content": "1c0dd0d765184366b6e213a8af3b0b3bb39dad27943bbfb193515d4ff96ac82a"
     },
     {
      "alg": "SHA-256",
-     "content": "3e91dcd2549b8f8d843f98ba03a17e01f3d8b72ce942adbbb6761bc58ffce813"
+     "content": "1d253e1fe44648242a0029b42ba23adf238ed2a7eb3d8ed0a03731a23f074ae0"
     },
     {
      "alg": "SHA-256",
-     "content": "419e4397a36e2665ec992d8d64c20ba4b2a42500c76ecadeca78a4f19cb9cc32"
+     "content": "1e6911e3a14971719ddc35af98f181d2e5369ab273a5a3488ab7685d23c31ad5"
     },
     {
      "alg": "SHA-256",
-     "content": "440d30faaf682ca496170a7f0cc5453ec942e3e079f0fd802c9a7f938dfb50a3"
+     "content": "28e9ce91bd41a8203185887ef9b1541a891aa61c5c1cb2e46f1689cd4288d372"
     },
     {
      "alg": "SHA-256",
-     "content": "46b92a9970dcc34f0096901c792644094cab49554ac3547f35e3aebbdf0a3610"
+     "content": "2bc7af3a699371a941aac86dc8a79ac92adeb3c2add2aab02230e76068a0029e"
     },
     {
      "alg": "SHA-256",
-     "content": "478b59bb018a6780d73f33e38d0b3ec5e968a6c1ed42876b993dd456b7aa20e8"
+     "content": "2cc9b5dde0ac89f7856f997ef917cac8e18e9dea473e9b3090a84bd600de6a91"
     },
     {
      "alg": "SHA-256",
-     "content": "48bee0b91bebfaec41e1081e351000659ab7570cc4598d617aa04d5bf827f9e6"
+     "content": "32352a3ed1aad9c097d31fd4f2eece3030169e2de3dedde7a2fadc2652b768ad"
     },
     {
      "alg": "SHA-256",
-     "content": "4900143d82071bdda533b00300c40b14b963ff826b3642cc463b6dd0f036585e"
+     "content": "33a2f7faedaa3608c4876c41b448fc786d54e6cd7c6e732f7de466319b5a73c2"
     },
     {
      "alg": "SHA-256",
-     "content": "4a60f0057231188e3bd30216f7b4e0f279b11fa4ec818bb6c1d9f014d1562fbc"
+     "content": "35db2670f69fa3a4eb4741055581477ff92f2cf39e7e06f43ebcb97c2192fe7c"
     },
     {
      "alg": "SHA-256",
-     "content": "56227a61fd3d17b0cd9793132431f3a3d07c8654be96794ba9f89fe0fc8b2d09"
+     "content": "36710ff214b7a8049d26a9c81d99948026593cacb47663742c4119072b651ecd"
     },
     {
      "alg": "SHA-256",
-     "content": "578e6051f6d5e6200c259b47a103cf06bb875ab5814d17333fc0b5c290b22f4c"
+     "content": "36a37ddc729c33618d89fa221d3333b9b956dc38cf15d31301e6169d962399a3"
     },
     {
      "alg": "SHA-256",
-     "content": "593c00dac4e30231c35bf3b4f1da8ec0998762e9e94425586a5d636fcd57f9d0"
+     "content": "3781cf14f9fc933d7198c2b25a8bbbd1a62b752746d5cd26de14957edc0e802f"
     },
     {
      "alg": "SHA-256",
-     "content": "59b3dba758661a318995655435c6ab20a04ade79fa51e75bc8dc107cac8df280"
+     "content": "3c2444f5cd757ded2c3ba8b1734253b801b9b2ba9ecb3ee40cd505cebbfa7341"
     },
     {
      "alg": "SHA-256",
-     "content": "5ab449c9abd0d4e1f8145dce0798a4c822a1a1933d613c764a641bea88b8bdab"
+     "content": "3d502769263318690d4f6638b08483979d1b88cdc7c6f087482eea935fde4031"
     },
     {
      "alg": "SHA-256",
-     "content": "5dfa89d78f22cd773054caff44827b846161a29f2dcf7e78b8f90d086621e502"
+     "content": "3d5b1cfa67bbe6239a643bca1d986f8a07e0a045286c674946e1648c132baa46"
     },
     {
      "alg": "SHA-256",
-     "content": "649712823f3abcdc48427147a5384fac15623ba435d0013959b52e6462521397"
+     "content": "3d5d90bae3c6fb7ea34da968c9f23070e8440edb827a28b242580e0108110b14"
     },
     {
      "alg": "SHA-256",
-     "content": "667f40fe9c81ad129b198d236881b00dd9e8314d9cc72d03c3e16bdfe5879051"
+     "content": "408b2e8e8c1ac71b57f0923cf964d6932539725e07b69e70ec66f22c4a403891"
     },
     {
      "alg": "SHA-256",
-     "content": "6737b35d5af7479c5bf9710f7b17edd9d2c43128d974d25fb4ea653e42c64609"
+     "content": "40c2753e2d4dc96b25f8a25adc23ab0bb6cfd8bc8125a1753ac4b037d6ff6511"
     },
     {
      "alg": "SHA-256",
-     "content": "67f3f9d2b444268ab53e47d31bab89954888d23c04c6789f2c727e51fe4b1d13"
+     "content": "40d0cd9c82083aeb30bae8dee265ae571e6748d0d7b222ddd777f33d95a3b712"
     },
     {
      "alg": "SHA-256",
-     "content": "7092a216728f80c960bd6b3807275d1ee318b168986bd5dc523349581d4890b8"
+     "content": "41ee893c4d7d0fb1844f6cad966540a833784b3bad2c239a0d80195d9231cef4"
     },
     {
      "alg": "SHA-256",
-     "content": "738c96944d076deeaff70e92b65696ab4f7ecb8081d7791c5403a3257dfaf8ff"
+     "content": "4406b2517b85febcf9419f8fbcdfbd534872ea32608050f9562224933ca49a4c"
     },
     {
      "alg": "SHA-256",
-     "content": "77eac0526899b3c3ad1454bb2b03cdb491d67358ec8ef0c9c48bd61b632b431d"
+     "content": "44f1cddbc2010700e2d88063d0ab64183efe2578d9b52770ce1cd283dda230c5"
     },
     {
      "alg": "SHA-256",
-     "content": "7d5ca9c7832e6879a707296d1463685f7c243a27846227044504741640caec66"
+     "content": "46ddb42af4cad3ac9d5e0c97ee1e687500c529a1ad5cbf9c949ce35f6edd4537"
     },
     {
      "alg": "SHA-256",
-     "content": "7e580cb04ad849ae9b786fa21383c6b994b6e6c1444ad1cb9f22392759d72741"
+     "content": "50cd6718bcda7ec5293635a9d0b3fb5906251013d3b99ca403ba9dfa8965f661"
     },
     {
      "alg": "SHA-256",
-     "content": "8166efddea49fdbc61185559f47593239e4794fd7c9044dd5a789d1a90af852d"
+     "content": "55dc9a55924b4ecfcf4a60a701bcfae7d9daf0129c41dc16139270d75be0996c"
     },
     {
      "alg": "SHA-256",
-     "content": "823b1b9d9230809d8edcc18872770764bfe8ef4357995e16744047c8ccf0e489"
+     "content": "5667c56fdc902fa1e12449b5c042e8b1c7e9b30040db20c396fbdb3d0a750866"
     },
     {
      "alg": "SHA-256",
-     "content": "88b7d31ff1cc5e9bc0e4406e6b1fa00b6d37163d50bb58091e9b976ff1129faa"
+     "content": "635f242f4bdf05d1477fa409815bd73e5f78896773ace84997bc472ffeef685f"
     },
     {
      "alg": "SHA-256",
-     "content": "8c90cdf8516d9057e502aa6003cea71cf5ec27cc44699ca52412b502a04761bb"
+     "content": "63b0e84faec3c5706cae8ae51246ff103407d54efa32a615a548b7b67392ebcf"
     },
     {
      "alg": "SHA-256",
-     "content": "8ce1d850b3c0178440efde9e884d98421b5e87ff925f364d6d79e23910d7593f"
+     "content": "659b41570fcc6e02631ac361c47cc8db9ad26d740e4be2177df1b63005a49174"
     },
     {
      "alg": "SHA-256",
-     "content": "8f4a8f5cc84c7ad6bffa0e9947b33eb343ad66e6b53e94fe54378a5508c5ed53"
+     "content": "66ece6f5e2586c742fc3e0b8487e06783d27c6c24adcdcfdd7f306afbd8b5737"
     },
     {
      "alg": "SHA-256",
-     "content": "93d8da883a35116d6813432177f35e570db5b0a5e30ecb0cbd7cb39c815735df"
+     "content": "6bb896f89a387219c671ebc33c4a636b222010cc3c5c83884a7fc8707bf0bbf9"
     },
     {
      "alg": "SHA-256",
-     "content": "95d937e74c1a7a1287dfb03b62a827be08ede10a155cf1af73bbf47f2b73ee6e"
+     "content": "6f9ad513e3a3e045b60b421d5cd3887ae0a33b38fc6c6db3ea5e27c0a2e0412c"
     },
     {
      "alg": "SHA-256",
-     "content": "9669753caef7fdc6529f6adcc5883ed98d65976445d9322e7dbdb6b697feee13"
+     "content": "71a5bbfd00da1963f27dd1432068929694cf0e00007ae2b9c1ad2a187ec29a16"
     },
     {
      "alg": "SHA-256",
-     "content": "97131ab2be39043054ee28d99e09efe316e6d53449b7e962dfcf3c2de8b2b246"
+     "content": "737a57cbca3e5c16decac86e205727bcd4b99c52f77c48bb44123078c5cd9a7a"
     },
     {
      "alg": "SHA-256",
-     "content": "97c6d85283629646fa87acc22c66b30ea9d4de7f6fdf887daa2e30fa041829b5"
+     "content": "760ee152af5e8b4d241a469f933ba2d7215248618ae19770fec7d80d9e149db6"
     },
     {
      "alg": "SHA-256",
-     "content": "9981d38a703b86f0e315a3cd229fd1906fe1d91c989ed121fb975b3c849f89f5"
+     "content": "76a122fc573df603deb5fb827df31bb5efbd0826b50bb7aeca8535a6e8c70cf9"
     },
     {
      "alg": "SHA-256",
-     "content": "9ad37a0be705b544af6296da8edddc260d10a8ae5462530fc9991f66498bb1f9"
+     "content": "7ca0f498bf771a87557e6d8b573aa6cf3daded58ae2eaeb6973618ce3e1615ad"
     },
     {
      "alg": "SHA-256",
-     "content": "a2ae6f53f99c9a0eca7a0afc5b4e45fc73bc1dd4ac74c00509031d76df80ed98"
+     "content": "864658e5a10d249a2277374e800f944fe990346d70eea6f3a51b712b6dd01984"
     },
     {
      "alg": "SHA-256",
-     "content": "aac0ad28c686a5e72b81668b906c030ee28050b244544b8af68e12fb32543895"
+     "content": "8683fefdd3484d64a191b3efbc8cbe9162c3eac891fd62d0a1b70e117ffcd434"
     },
     {
      "alg": "SHA-256",
-     "content": "af3b859726cd3374287e405e14b9634563c078c5531a4f62375508addebddad1"
+     "content": "8fa7d45388dec34a86038f2a38380f4922b74b5dd8991247f629a531178db10f"
     },
     {
      "alg": "SHA-256",
-     "content": "af6a90a4ed2a48fa1a2d17e9d824e6c7c950bea5bad0b707c77fd55751e6bfef"
+     "content": "9080a730fdcf3cb8a07464c90f9cf40c1b4ffc73a8375b56a8898aba619dda30"
     },
     {
      "alg": "SHA-256",
-     "content": "b002c7994cc9f2bc9d9856f0fbaee6e8072c983873846c92f25cefba5b2a925f"
+     "content": "96a548979cd939b2c69358a0f5088a408524fbf7454f04bf90939fa971e64310"
     },
     {
      "alg": "SHA-256",
-     "content": "b486b5218808f6f4dc471b114b1054e63553db69705c97da0271f47bd706aedd"
+     "content": "96bbd5a1c67d135334d02fae74f1d933fdda204ea03d544a59dab6b1cbfbf565"
     },
     {
      "alg": "SHA-256",
-     "content": "b9c6bd754d11f6e78ac54e3d86b4b11dc1ba2f13e5fc958899574532897f5a99"
+     "content": "9989280902b9c4ecf7de95fbb906e94df0d8c047290ed315c7aa1760cec9b3de"
     },
     {
      "alg": "SHA-256",
-     "content": "ba10ac57884ce82112f7ed910b67e7fb6072d8ef2c06e30dc63c0f604a112e0e"
+     "content": "9ddb0ddf3ee616fdc066add4ef05639c5cf59b58d83779b6023488e5435f6191"
     },
     {
      "alg": "SHA-256",
-     "content": "bf5018938208d4597b2e679a4f8cff9fd252f1df53583130ae56281a21801b64"
+     "content": "9e00c8c9500aacbc0c52b66369f54533ecbdcb92e5aa87e160fc8e293000a696"
     },
     {
      "alg": "SHA-256",
-     "content": "c0919d1f89ddf91129906705723118ea09754171e4116f5a5dbc667c7bc9b261"
+     "content": "9e974251a9833791bc557b46f975676a56c2d58946f795cd2964b095496dfdcc"
     },
     {
      "alg": "SHA-256",
-     "content": "c5801a89604c65ab4cc9e91b23bc4076d0ca80efd8c976fb63843d7879a85d7f"
+     "content": "a0c8bef04f6b1d9fdbb319576350af53151a64692d477db7d4844c220bc8e212"
     },
     {
      "alg": "SHA-256",
-     "content": "c84af70bcf34e99aee894e46a0f1ac77f17d0ef828179c387407642e2466d28a"
+     "content": "aaa83b633d877a05d549d2073629134998d1b3b9dbc114873d3ff4277984979f"
     },
     {
      "alg": "SHA-256",
-     "content": "cb2829fedd672dd7107267189dabe2bbe07972801d636014417c6861eb89e358"
+     "content": "ab4386ef7c2cb3e5eb46e815be49715dfcd301bb9f0a431f18da7aa0007de54f"
     },
     {
      "alg": "SHA-256",
-     "content": "d45e06f60729e07d9b20c205f7e5cff90b6ef2584e852eecf46e045aea69627d"
+     "content": "abe92a70134c8b40790bb5c78b2a0a790686c26e83b6e99a456127ca141fe06a"
     },
     {
      "alg": "SHA-256",
-     "content": "d7ca16637c0ede8243f84074044bd0b2335a0341421f8227c85756de2d18c819"
+     "content": "ad60297c001d15af24338440bca85dfee8710e9e3222733c906b33e89d986166"
     },
     {
      "alg": "SHA-256",
-     "content": "d8375e3da319593389727c3187ccaf3e0e84199accc530866b8e0f2b79af05e9"
+     "content": "adb160a100f6122aa45c78d686e198da3f9e815d4182e0c4fe730608479f7f9c"
     },
     {
      "alg": "SHA-256",
-     "content": "dfa552338f51aec280f17b02d28bace1e162d1a84ccd80e3339a57f98aedb56b"
+     "content": "b056ce19eaea2ea70c6a6fb387a605ca2af8979de5b9d507597e8012820ddb14"
     },
     {
      "alg": "SHA-256",
-     "content": "dfef96543ced67d9513a422755db422ae1dc34dade0a1485e0b43e7342ed3ebf"
+     "content": "b22ef7e5e2341efc6216b666491022027b984e5aef93446064742f43f3c1d926"
     },
     {
      "alg": "SHA-256",
-     "content": "e012177c8e8a8a0754ae0d6027d63042aa5ff036d9f40f07cb3466a6082e21b8"
+     "content": "b42536675c930cb76b7998bfc4d8e59cb35d8df47f2103020265743b6b2ccd2a"
     },
     {
      "alg": "SHA-256",
-     "content": "e251126d48615e1f02b4a178f2cd0cd4f0332b8a019c01a2e10480f7552554b4"
+     "content": "b46cecf27025e7a934332ade033e6a394da8a493f19fa1d835e3b2968a4ff7da"
     },
     {
      "alg": "SHA-256",
-     "content": "e52da10236aa6212de71b9e170bace65b64b129c0dea7fc243d6c9ce976f5074"
+     "content": "b82c21c30568e096ef2a9dda7d45c379e6141694e0472dac73bc4372ce13ccee"
     },
     {
      "alg": "SHA-256",
-     "content": "eacb434410b8d9ca99a8d42352ef085cf423e3c76c1f0b86be2fcba3bff2952c"
+     "content": "bba0e9fad4dbea80227cde9cef3aaa984a934a84aec5f7505532e19838b14769"
     },
     {
      "alg": "SHA-256",
-     "content": "ebd8fd343bf8492a1e60bcb6dc99f90f74f65d98d8241a6b3e1fed225b76ecd6"
+     "content": "bc3d74d18543ddfbc8babe1faadb19927a7999fd0d01181cce9e721c14c36ab6"
     },
     {
      "alg": "SHA-256",
-     "content": "f0b2af76b7e7060c09e1a0dfa9410eb19369cbe6164509bff2ef94094b54d2b6"
+     "content": "bf4fb0f19c9dfce7a908c3e309753602ce3edb83bb74e9ff997e278765bf89df"
     },
     {
      "alg": "SHA-256",
-     "content": "f2073495a7f9b75e57e600747ac09510d67683fd64d3228e009740b7ef88f9fe"
+     "content": "c53a269bdbd71ffbc856d3db9e609478251001ee272507578fa838bc2bd421fe"
     },
     {
      "alg": "SHA-256",
-     "content": "f4c1bca487a17fe4226b4ffb2d30e799d2b274d692cffa76bd0746f56235fca3"
+     "content": "c69fb0e064d10c79908dcda76d7ca8ecdf8393a39acbb74dbad3f709f2c60e95"
     },
     {
      "alg": "SHA-256",
-     "content": "f9fff308486bbd2c8c24f25e8e152c7594d3fe8db265a2d6a1ce24d58671127f"
+     "content": "c9d135fb93709d707577da8a7a8ffc7283525a5b6d0ce55aa3724be5639ed65b"
     },
     {
      "alg": "SHA-256",
-     "content": "fbf1b8bb2695415b347f3727da1addca2acb82c9b97ac86bebf8b1bead1eb12d"
+     "content": "cab4a932cec02d09471e2c9f1434049ef5bfe1f6e646ff10939c222dc610ad60"
     },
     {
      "alg": "SHA-256",
-     "content": "feedf219672eef83ea6be6f3bb093bba396a8560fc75be85ba225f082903df0a"
+     "content": "cbe6a62f71fcbca72acbf5a30e53380600369f257f951d664d81d30c0c598595"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "cfca36e4612208875e08611a779164b6cb8900ab8bbd3d82d4cfdfae9efbfac9"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "d4c5adb921b67dd79ffc0a14f92b9f8df3d012e66aab340b154ed87014229d93"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "d6b58daadbe6974884ec39aee30cfb8bd2e126f8d03503f0069f70d5e84656a3"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "d85a6e9180e53cde95c95dfeb05a2ac94ead4d9d803a8fd186d2719a678b8483"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "dbe3378db3ae0453accf6196e2ed943f43d416cfacdcb8883db105bc14a0130f"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "dd89abd1c4b3776c3471a817216830bd275441c8344bbda5d51a3bffe1e0fbdf"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e06c6050c9bf6cd72305e3e6a293918b2b92cf2a067007585a53898624902e3c"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e13a8160d017b499ec7a2fa9d0ce1ae2e7377080815785819f966fb235d4eb60"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e221366e24709b9d41d5f9cc99053b04cfc575d429e956a82cfbc4c4e9e8860a"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "e2fc748d1fde4109e5d0dab27f1e61f53b3136a235dfee5a4fb579da44808b6a"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "eab2d4680d7f438dbb1d484b187d59a943edea9c83f792c764a0c148a417a60a"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "eabaf06ca4896c59cfd9162480f0d37a15a2304ce2efe83ae2bbcfa1cf13534e"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "ecb45d616002751b58914d5b7c2e66acd39e12242be12717a1258148a1b36526"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f0d2d95c787d812b9106cfbcb94ad37a49f59df9287e00a75eb61afc246e8759"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f35723caef8cc31b6f34209708fb172fc88bab0077c12e9b36bbb829baaf1b16"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f9b0a501f37fb852c54469375baa25874246b3bbc8b6e21fb4cd186a32335868"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "f9d93e5424d1e4c103b57906b8beba270e680afda3ffdff7ea3bc6173b37083c"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "faebff9b9a287fb673f9a66465a7e03043601c9bfe5e71c3f91b3f2e7b8a37f6"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "fc166efa4ca2fc9cc52e43784a54cbea95fc0e03e533f8266ef66b1c04c7cb76"
+    },
+    {
+     "alg": "SHA-256",
+     "content": "fc950bb77105a2717d03d9f9c9e21e9ace7df2b8e864dd91edef7e32fa143be2"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-04-07"
+     "value": "2026-08-30"
     },
     {
      "name": "signaldesk:variant",
@@ -7410,16 +7610,16 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/rapidfuzz/3.14.5/"
+     "url": "https://pypi.org/project/rapidfuzz/3.14.6/"
     }
    ]
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/regex@2026.9.29",
+   "bom-ref": "pkg:pypi/regex@2026.11.9",
    "name": "regex",
-   "version": "2026.9.29",
-   "purl": "pkg:pypi/regex@2026.9.29",
+   "version": "2026.11.9",
+   "purl": "pkg:pypi/regex@2026.11.9",
    "scope": "optional",
    "licenses": [
     {
@@ -7429,529 +7629,465 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "01000ddf0e3ffef97f2413ceb514f6313040106b6d18a03ee00a4fe35c1eb1db"
+     "content": "022c80076ecb4a1e967c6ff9feeecfdfc364183281667056d1953cd345b0b9a8"
     },
     {
      "alg": "SHA-256",
-     "content": "0166844493626c5015c6088ee15c9ca2fd060ca15b7641d1657da6a58432ae33"
+     "content": "0447593c5f4e2b88446da7466c83fc913ddf191600bbb7aebc6c8856595ccfb1"
     },
     {
      "alg": "SHA-256",
-     "content": "044265d77d94f5e3cb2fd72c76723807c429cb8c533e9d4672d0334a6f14f588"
+     "content": "04e1c78cba5e3edd5400e9d7319a3036f652faa599bfabbf888fec584a9a4772"
     },
     {
      "alg": "SHA-256",
-     "content": "0476e5bcbe6e1ba3d1c4cc7bbb1c3ba78e3b979b5c8a88d0a6a8cdd4992b8c84"
+     "content": "063cfc54e91284d0d9808befba1b9624bf230c3d22c6dd32a539f7af81b391a5"
     },
     {
      "alg": "SHA-256",
-     "content": "066d0e3dbfdd739bce2bf8c2a41dd16f73e3d8adc2eb06dd803a36a307f56075"
+     "content": "0ac46eb63c366482a268121d873a08014304ea774d349b9bd2340a622b88a3d4"
     },
     {
      "alg": "SHA-256",
-     "content": "0b65c72739f981377c9c22e0c5c3cd7f42da7bd8a3c9209330fac772c7d893ed"
+     "content": "0c816b00198ddca1040fa2657619b1c6b4c861d158cbad9de77d01fdc44550cd"
     },
     {
      "alg": "SHA-256",
-     "content": "0c992c19cd45058a4b92f68f139c93db168b48fb1f322c9a7cd620806afb6b51"
+     "content": "0dbed59cc01d38778091845ac229dc24b909bc326b82d3043972b0acd1349bb6"
     },
     {
      "alg": "SHA-256",
-     "content": "0cc63b5e47c12a48d90c7e9d7de6a035dd14f62868aaedbb4e0ff8ba2b8bfe7b"
+     "content": "16165b67939c4fbaff46bb0380828d4fdda6936d92861baa47257399459145a4"
     },
     {
      "alg": "SHA-256",
-     "content": "0dd8af32e9f7b56b7f95cc1fd79b23054c3bdc172392ae560acc24d57b7ffe71"
+     "content": "18c2e3de5790cd5d1e1437f4805fda7f16b14931f86312d9542d6014434aa107"
     },
     {
      "alg": "SHA-256",
-     "content": "0def9fb6abac55492d6d51cddb7225d07d6f279e774e0adc08569a54a5fc8d46"
+     "content": "19c5affdda6dfe1bb2e5b0775cf5f4e71e664bcde2daafeec635d34d6f9704c8"
     },
     {
      "alg": "SHA-256",
-     "content": "0fd2c901cc307a745ad4bc87f20060d7a0825a3371d1e93488af22e7a387f78f"
+     "content": "19d36876d5783f157f280e67e51038a63a30630bd069528070d83a711f170e99"
     },
     {
      "alg": "SHA-256",
-     "content": "1043aedf5917caa861bcb25a9c11460049656bdf0017a90a309fa8f255467725"
+     "content": "1dd7fa70f8b4956acb3e34eb9bea1c7ae3d31509abf979393181eaaa0f00e63d"
     },
     {
      "alg": "SHA-256",
-     "content": "121a76a0985db80ceae9e171c337f8c927868e37d01b54e3ce87bc87f9c6a208"
+     "content": "1e2513028297550486dffc6e0799f24f194957418b75cd0ac2c7ad484e0d12a2"
     },
     {
      "alg": "SHA-256",
-     "content": "143533cc4b6fbc5b95aca0a5b8d541088d374831593def000ec89322c220221d"
+     "content": "1e8fe618fe5eeceb827db2b49750fad345be0e6145c5c41ed701ee27e081ff9d"
     },
     {
      "alg": "SHA-256",
-     "content": "14e953ff3607c92d7675bf79c4d4509ef6782aa8c08509f179f9b3d6d0679e86"
+     "content": "1f4c9e7edad6ed655c83741413b350db98b1234a4fa8739bc1ed7167e19ce98e"
     },
     {
      "alg": "SHA-256",
-     "content": "18ae8eed4526e35bdb754d61562b90bf5c00a67fdcf3cc1380dd59597486631b"
+     "content": "2062558aead9322ce54479b0ac356453d1455a30ec40d16b263b4cb0dcd5fd0d"
     },
     {
      "alg": "SHA-256",
-     "content": "19959129885356df0e97556856f77eb2888380dac18bed075a7c05c5128c618d"
+     "content": "224b73a26a1e64cf87fc8da9ee7a9994f152b92a728a7786b5c002fcebb205b8"
     },
     {
      "alg": "SHA-256",
-     "content": "1ba8c6a416569ce0d37e83e28a254a61dc99a419084dfb6476cea02d997f74fa"
+     "content": "2255e173ffb8da59f26ec3529bf7e8531320e71575b27c3fb062747eb3a12e1f"
     },
     {
      "alg": "SHA-256",
-     "content": "1c2a0026062abcc321a53db4a185ceba0b59a66b5d37b0808917a88b55a5257f"
+     "content": "2405a0e564a5a1226427b21ee02a70c64f33a10015a18e480039c8ddb46b4f00"
     },
     {
      "alg": "SHA-256",
-     "content": "1d9fe8091b2e89d470df68a9331111ed008ae8aae6bf1e8e1fba4086a495c84e"
+     "content": "24c9479dc1215a1ebc96fedc9a0cd026240209e9b69aa223df411c443bdf1d93"
     },
     {
      "alg": "SHA-256",
-     "content": "2089fe39c406784d90101c726755ffa1497bb74638fd434300d2b88006186de8"
+     "content": "26f5137412492f043d13903b8ee3bbc464a73c67ec9432e187f5a5eef25c398f"
     },
     {
      "alg": "SHA-256",
-     "content": "23ae6fdad9e63e54038f5ef78aba2933faca61e24d432786589e737bc5522ebb"
+     "content": "2bebc58114814ed6d78cc3d27b70d4f2dceb8a2e5d23dcc7d831809e86d3bc3c"
     },
     {
      "alg": "SHA-256",
-     "content": "26ec4ccce55aa533fbd603d08911b01101a8fcfec987845ac3ae2c7087b2bde3"
+     "content": "2d6a2d52cd32a7cdfef4b3e22417eb7bde912a5624128851bb96aef5dc657067"
     },
     {
      "alg": "SHA-256",
-     "content": "2f7f7aa47b229f2b39a2ae2596d2ad5625d77b5eb9856fac2dab3eb506cdd0a0"
+     "content": "2d8f8f23200309b13a48a43379890bcdd34db49dda203445d2c9e1ebc1919419"
     },
     {
      "alg": "SHA-256",
-     "content": "31b003f9a070335e2a8233ee9b14a3ca8e6d792012ae011f741bf0aaf11744c5"
+     "content": "2f1c997fcb7a74006e3c4f09199d9e835bb46eb12c1c909f8b8259627f7b5ec7"
     },
     {
      "alg": "SHA-256",
-     "content": "32ab11df9677ca80bcbb5fe4eb1da9109a5019239a054836efc6fa1c64e683cf"
+     "content": "2fd69109525129c1823765f34d650247bcd20065eb842832b99d3e512dec0ed7"
     },
     {
      "alg": "SHA-256",
-     "content": "33026515aebc0e70d1c89978e53e8d695d35d9e472f8d5b34465ba3c74028650"
+     "content": "316a70fbd70e999c9664681cb0eb5b4982b2cc0f623c7c86a8a112e1bd4c6277"
     },
     {
      "alg": "SHA-256",
-     "content": "34b6925af9853bf461950e6508910f179fd6e9b1a7ec8548e069606b7e51a26b"
+     "content": "32183c31b090e1ee2bbb60898d236addc0029bf04a6def37175c2bb5419dcfb5"
     },
     {
      "alg": "SHA-256",
-     "content": "352cf115a810b357caa35193ab656ecf5ef41056855e82f292c99e8514f8d954"
+     "content": "34087251368439c8238cbf2bde88a8e89fd865a2a61266a5c64b360414c7fe04"
     },
     {
      "alg": "SHA-256",
-     "content": "39ab5894d971f9ac68baa6eca5c50387db579cfcacf36ae8df3feceb1815e6d0"
+     "content": "346ac3b9664ca04dd9ff7f422a33d87015657b0674a2830d804d78e987cc1f4a"
     },
     {
      "alg": "SHA-256",
-     "content": "3a21a9509d0ee88e7a70e1ad228cd2f0e0fd1e187458db132e8a8d18c97daf9d"
+     "content": "38225e2f77e094c5a118e64af55655192eb16966b1e61ed8f4674ea94bedbb04"
     },
     {
      "alg": "SHA-256",
-     "content": "3c5c2ef13797466aa64170cbb66ad98a32351dd4127694cea7199f80f213750d"
+     "content": "38cd15cf8407a4220bf387657cbd38d961161d152c08c731fc2e05fb45a00ab9"
     },
     {
      "alg": "SHA-256",
-     "content": "3e778bfccd63075167709136afbc251c1f683758d5bf49c803c60ac3f894ce6b"
+     "content": "3c3886844cf8d2ce2b2cddb849eff6c404bfa951c77bd63fb4bd7ed270f135dc"
     },
     {
      "alg": "SHA-256",
-     "content": "3f1e6cb402a89457582cd696f982559217d13484a193202c394015297968c86d"
+     "content": "3dbccc60fa24fa1bab1cffe580c9bcd6467a885b6260d5e419f6d13db8c3596f"
     },
     {
      "alg": "SHA-256",
-     "content": "42e82e578c904445d4c8a35b8f28052cf567593215fa5db06266fbc6f77aaa2e"
+     "content": "401055fcdbef098c6054e80e52813f7c937f4209c8c727ec4135df6a6f585222"
     },
     {
      "alg": "SHA-256",
-     "content": "4408b2b27a95ca8cc48b7411945753773353b5c93b307754781086c99d3a576f"
+     "content": "422c3dd2f8ff069c1050d4f4048bc8fa26fa92df09fcedbe13f77c922f5f7dc8"
     },
     {
      "alg": "SHA-256",
-     "content": "446654b29bfaa30500d80947eda42cef1449dc8a87f4e3cf061cc8485d3a1f0b"
+     "content": "499313286c8ae346f19e6af6f78f45c356de293b37540fdea5f4309a5aa59b21"
     },
     {
      "alg": "SHA-256",
-     "content": "45010bcfe66df41522d56c9b6114e87ecc597a08970ff6a2ced24415c141ae5f"
+     "content": "49eecd9b855cc9e683fed1b258d4e22dcb8e7b3c82f09c5778ce154359607f09"
     },
     {
      "alg": "SHA-256",
-     "content": "49ee178ca31c94621294bf9b8b676a92a2e6bba8af0529591753719e57edb621"
+     "content": "4b9f3e8a40e00a8c46a23e780c06444fc19f048c44e0c533186bdd730a57eb92"
     },
     {
      "alg": "SHA-256",
-     "content": "4d7d93613b01b0199961330e49cfc52d479b3d5776c56c691db31130c0a07d91"
+     "content": "4cb820ff2fdcf610278c74dcfd45857b5177429e30bd0b7d1164855a011cd58d"
     },
     {
      "alg": "SHA-256",
-     "content": "4fb41211d2333eb930a51e0546a65999761cf1f572a4da56ef9b8a62966c06f2"
+     "content": "4d2bb485c68c8688201e5d56f6a7cd563ad9ee40ad2a700e77a13fceaac3a517"
     },
     {
      "alg": "SHA-256",
-     "content": "4fe97894d1b306c919b4e50def1e6f6c522f4d03a7283811f4d108f1ce5d3ac2"
+     "content": "569ec6f0f774caeef4e0bbc8161aff2b7f07b1051ebcfc9c2c9eccebe7320b06"
     },
     {
      "alg": "SHA-256",
-     "content": "554bffadcbcb6d5f4e5fb10a61cc52084b9a63d1dab5f10bcd2c4343972e8e2c"
+     "content": "5774579fca3431bd77518529d1ba54480d075396bdb0533daa0daa4db86e6594"
     },
     {
      "alg": "SHA-256",
-     "content": "59b49507f47479e299a9e1bc41b5cb83a7afda0540625f1dbae886615978acbf"
+     "content": "590831103234f8b044dde16352234b24a7966ed685a8f5735da48f4044f5cb55"
     },
     {
      "alg": "SHA-256",
-     "content": "5eeb8edc6110d9194a4d0d54610f64c37a31c605b5dbb7e407fc6ec7fa34a4a1"
+     "content": "5c31a4e92c02f5c9e85c37a3851b9f83a36d2afdaaa88368f0d29ac56d8c81b8"
     },
     {
      "alg": "SHA-256",
-     "content": "612b709381c0355b70d89cdb51b7f670591ed5cbbc0e3b5337488019dc667b65"
+     "content": "5f209033452abebfa65f0d388b1f6d4f2b4b2791b3a403bc744c03e80e996be9"
     },
     {
      "alg": "SHA-256",
-     "content": "61956f074ecd123f55adca68ee3eab46e6a07ad3f8e64e6db95dfacb444f55c4"
+     "content": "5f571e667b3a0af4a37e231c535bec1237f531433fbeea4efe7196aae04eb734"
     },
     {
      "alg": "SHA-256",
-     "content": "6398d5145689503412cc1748895242598d8846b8967b851133b20dc2ed1e21e8"
+     "content": "639d43b0898a2fd99e10eb5736f022c0fe8ee25bf60250061f8720c47a54483d"
     },
     {
      "alg": "SHA-256",
-     "content": "65b408d8fcb273e3499e7ef2ce796810da1becd208c7fb4373692a242d79d461"
+     "content": "6852035568af30020a538f945863d2dca3d5baadfe9d9387f9d54de2f1b30a45"
     },
     {
      "alg": "SHA-256",
-     "content": "686ac5350fceae63830bb98805fcb8039325bf4c06d9f6f048ff65229d5bffa5"
+     "content": "6a1ee54c1e237fee890ef7045951613147fcf77a2c898229de44f165e5650aff"
     },
     {
      "alg": "SHA-256",
-     "content": "6a1a824fbed817e0a891103886b68f063b1e83cc51bc97192a90a60195a9291f"
+     "content": "6dc0dd2d31bc0e2301345c3b20f64a6d864218196c7c9ea2b96788e76b964578"
     },
     {
      "alg": "SHA-256",
-     "content": "6abb75ab16bc3281714a5b99548a2225db70dba1f995f6d7f7419b76eb5a8fbe"
+     "content": "72770400851673eee68e9d6cfc45c18a20736894e3002506a987a244780df36c"
     },
     {
      "alg": "SHA-256",
-     "content": "6f7121a8914ed13fcfe2099f895341bfb789f004d4c5a0bdece8fa667da10849"
+     "content": "727989b08b98af7592eb86af12ca4227c017579094d5893a76fdd20b319cd8cd"
     },
     {
      "alg": "SHA-256",
-     "content": "7020ed44df30b3aa492c00ee3b52d0548c1f30c2c6c5bb13ae897680900d3413"
+     "content": "7f570129536763bce7bd06a24f555bfad989aca594459a09cd7d51e47b92e0b4"
     },
     {
      "alg": "SHA-256",
-     "content": "720537c7ea6f80dc61913184edb0ce2497a306b39ef19f28505b322553d52bdb"
+     "content": "7f854a607c31bc87b64d9ca13a9d25c6fb57f59f802d2fe871c48b205d06f566"
     },
     {
      "alg": "SHA-256",
-     "content": "724184b4aafed865e4f13ca313fdcb43024300c028ec67319cfa16847d84685e"
+     "content": "8088dcf06e237da99bdf1e802716ad29e9b4103b2b04f8dee87de3d6102a6c03"
     },
     {
      "alg": "SHA-256",
-     "content": "7c03031610e3e6ed1768a2b7a8fc84637c1257b50c5eacaf094c6e17a84fc563"
+     "content": "80c7f5a8236a751b9f0cfd160c68199db71860daa8609ec30ba79862926c6884"
     },
     {
      "alg": "SHA-256",
-     "content": "80a5ea3b4fd9d6a5b9a44f7976a9acaaab35aa3c1f6b29e5bd857dfabaded223"
+     "content": "83ee345b9feb7973c408187778fdf2f2498b54a51bc0b92d08b9b7468ddfb5dd"
     },
     {
      "alg": "SHA-256",
-     "content": "80c7cadd3fd2bfde5df8aa0787e315812cad0c313a753095d02f4c2b6c01677b"
+     "content": "85f327c6645bc0d924ef407d36aca97ed86bc41da28cabd77b347b1771b5eae1"
     },
     {
      "alg": "SHA-256",
-     "content": "80ea96f5c1a30bf09007d48466521d9c294bebe197c708c3359096e3e3691632"
+     "content": "86b0004630d82a7fa993a40c599d77180622ba356d68dc48eef8f47e8c836853"
     },
     {
      "alg": "SHA-256",
-     "content": "864e9b87ac33c3fb9fb4ad48166d4fdb579c351d5c77deb0d34bccb36a775cd9"
+     "content": "8cd7bda4894077adf35ec41df18d705e0f8028d40445066c870e517c754d78c2"
     },
     {
      "alg": "SHA-256",
-     "content": "87fb80cbe3557e27e7b28b995c2b2eedf689b8886f941ab93e0e288f0976518a"
+     "content": "8d5b856217efc33802ae7bbd1b5d98c3117dae9dd6a36b75027291e2b79f72cf"
     },
     {
      "alg": "SHA-256",
-     "content": "8873c4a11c50b9989168881aeb3f08859f469d809941866aa1feefd8be5431f6"
+     "content": "8d8225ae4aec6154a9c895fc5ea7a4cd9347c955432ee3cf277871518b4a78cc"
     },
     {
      "alg": "SHA-256",
-     "content": "888d60953908dcf761aa320c3e390ab8556efbdb551ace63921de90f6ae0848d"
+     "content": "9538d0bc19f87d273c2a5397a08fcd2646d02ace31ba7974483d997e36654dcf"
     },
     {
      "alg": "SHA-256",
-     "content": "8b5fcc4771732191b2b7d1dd68d8f0353f47f8d90b6150f6dce58bf1112442cb"
+     "content": "961fe37a9e52575360599a4099ebb6d983b71a88e4cb44aef24e230adcb592dd"
     },
     {
      "alg": "SHA-256",
-     "content": "8f39588af4731c8923c26810eb3b33f76f17633985e40f59c3cd45a33805a895"
+     "content": "9622c0306e0864fa2cce4e5de97b3f0b7cbb86054c781550fceeb9f9c9bec290"
     },
     {
      "alg": "SHA-256",
-     "content": "9173db3be74a35cb6731701094b98120f7ee4876a287882a59cdea1fa7da342f"
+     "content": "970201018e997ed4a2626ad894b657035397fa91c1c86eff1b0c8cb9eb03d478"
     },
     {
      "alg": "SHA-256",
-     "content": "92f05c9c42bde5785dc48770bc2194d9f7442544156f951e19cd31b096cec562"
+     "content": "992f562c10b100501d17abad5307cbe5049cecc9afe6f5bb58cc0c49be964a95"
     },
     {
      "alg": "SHA-256",
-     "content": "951733b1bbdb71e377cec567b409f1a7881b47cfcad84121aa74cb575fa425ea"
+     "content": "9bc2cb2aa025b89ebe26c8dc3c1edb1c6b22be9dadea030a89f3a477faf646e8"
     },
     {
      "alg": "SHA-256",
-     "content": "957bb708e8057ab1649ba566456429d691ec9b90d1c9ad1af1ba7ffbbeaf05f2"
+     "content": "9cb9d77c5c9101f1b6aa3d22f679f7a41a5af6ab536bc7290457e9bfc40eeeac"
     },
     {
      "alg": "SHA-256",
-     "content": "9916fda742cd4eede63b286f58c06718324265d727ce0856eb1aac86d0d150d6"
+     "content": "a1919cb74f076c93b3d7344ba8ec930e9aa6d70272801779ba0e9bb48eb12d4f"
     },
     {
      "alg": "SHA-256",
-     "content": "9e1d3a4cb7993b708f0ada8d0c84590efd853f169e7147d2202c9da503180242"
+     "content": "a5ac0114fa49c175803fce562ed243bfaf7f6943edf4b2a01ef82f0f61e7e397"
     },
     {
      "alg": "SHA-256",
-     "content": "9e4482589065c8ecd761cff522dcd85f2d39e62f551e37e025d1c7d54772def3"
+     "content": "a919f782789b9b3460bc51a1c69125551bb6164a0e401865a037397b219705b1"
     },
     {
      "alg": "SHA-256",
-     "content": "a5300757f8a68f5b6cc33f57338d72a0e3589c5cc9ad5f8504ea06f028be582a"
+     "content": "aa62357d0dd25abd66100369828d6e28b50a5c44001a0fd20f95117c4038c648"
     },
     {
      "alg": "SHA-256",
-     "content": "a540abfab208e1b7ef2df231c40ef3b6cbb30a0aad6204e9b6a81c10a6794628"
+     "content": "ab4a0c5cd3df4b93841ba4a419a5438b2a4c78a4e418682fc674e3f50d56b857"
     },
     {
      "alg": "SHA-256",
-     "content": "a5758353650079898dc1b2b0e95aa51fa23a30d020e06f62c430dd08ee56cdd8"
+     "content": "ad0795929a24ad49f096c464f0ff7fb4d66488c6f20c2b1da724e2067e3d5c2d"
     },
     {
      "alg": "SHA-256",
-     "content": "a64b85a4760337cfefdb27d42da6ed8b58e8cde3f2d57b6ef43e76ef6ea9ef47"
+     "content": "adce69b7696dec985977bc65d025c43dd7f2fa780f4f6e1d467d939884d7f918"
     },
     {
      "alg": "SHA-256",
-     "content": "a655d34b2a6943af32401f3d94f72e9d731f6ad16285815550bf2b4ee69d420a"
+     "content": "ae42ad9825cde4cd374abfce6bc82233b91099170c138b349554813e97da5100"
     },
     {
      "alg": "SHA-256",
-     "content": "a714befaacbd10092ffe4cea0d3c5f008fb9efe9bc322c715bcdfdee414b9a3d"
+     "content": "b10639d37913075b553ba9638be170a87f70c32bd9da0655c3093e7ebc4a8065"
     },
     {
      "alg": "SHA-256",
-     "content": "a760da040b47767b4b873adfb7c3b691e9ba2fc60f113f9d0b88f1a62f323e85"
+     "content": "b47bd645e6305d22a31dc063635de40796e93e72cfeb9a86108dfa806ce866fa"
     },
     {
      "alg": "SHA-256",
-     "content": "addd736a0547d553283adaf4e05d7104e7f2c7b0b092e9b4d28756825f14531f"
+     "content": "b4957fa9142e4850f454e7e76366245677cb917c608d7f8088b0105c9948db2f"
     },
     {
      "alg": "SHA-256",
-     "content": "ae4613d7d9dda60fcba95f846cc6f808017f1843f392cf9daad14a6534493d71"
+     "content": "b5ce8fd914c9eaedfefa444ed329fc5a80c723136bda90e9e69159c536854c52"
     },
     {
      "alg": "SHA-256",
-     "content": "b11b589e00095ec69cf79841a76360f9b079e95b0368a25b5ebb951ab0c157ff"
+     "content": "b7073a7a0134621c5cfcf2c63b55cfd569cd88a6417c08cf829babba200b989d"
     },
     {
      "alg": "SHA-256",
-     "content": "b3e445b66c80b4eb4234e855ce94d9adc183eedbd632816228d89930b91b2c5b"
+     "content": "b75ea29155c988eb375325a9fd9270a550ea3427acf275d350538c5f83571abc"
     },
     {
      "alg": "SHA-256",
-     "content": "b7b893976e7fe42053da64f2aa27239c24252fd2ec6df471e1be197c0addc3b1"
+     "content": "b886e1b7be6c392ea99d1c04de9b7adb4774038a1041514dfc6d0c5fb1bee6c5"
     },
     {
      "alg": "SHA-256",
-     "content": "b84f186a7f0536fe4ff9a9fa12d06d007b9b71d4b5352ddcc41f59ad6522a312"
+     "content": "b8d6cc5be22e9c839547d6ffc88b515845cbf47604c74d293955eea96281adbc"
     },
     {
      "alg": "SHA-256",
-     "content": "b89efc38431793d28b7cd91227e2f952ad7c48df19132b17f43a5fec3c14143b"
+     "content": "b9c9746f25607eabe931c42f25535c9461589e25a80879a361f9c02f7abb6dce"
     },
     {
      "alg": "SHA-256",
-     "content": "b97a38fb4c732b6832db6bf108963adbcd82ef1268ba2025dce390f45af75efa"
+     "content": "bc0414bae708e91fa635af848ea1fdc13e442f30497077da562014f88ac67436"
     },
     {
      "alg": "SHA-256",
-     "content": "b9d74e4eee9ddb64c2e92d5d61472c59c21684c059eb7b68767be9628e977859"
+     "content": "bd66446f042de0b2fdc4870f590eed990285d7c5d677545dc5aa8fd0dcf5f0e9"
     },
     {
      "alg": "SHA-256",
-     "content": "bb90e7177944b6684738c1fc36aabd2dd00d1de3be7dbe09f91e196f1bc0dc81"
+     "content": "c5e3b575067d381f59cd6896a0126aef5dfb80a16b03594e8fc86bdc9dcf1cec"
     },
     {
      "alg": "SHA-256",
-     "content": "bec37990e3d6121f29ecfb594bd8f1bf009e9f7926daba2e50e3b27d3892a783"
+     "content": "c68ed3497146b830d27642193612bb6ac51cb70dd73b5f35f07b37cec915b795"
     },
     {
      "alg": "SHA-256",
-     "content": "bf3c49863c23a1ad6da9c30351aed6cff8d5ddbeb63c5c8420ae54e98c7d0138"
+     "content": "c876a5e3992b5f14709c7260188929174247485ed3f940bd94d4beb70abbfed3"
     },
     {
      "alg": "SHA-256",
-     "content": "bf48516e35cf848390ea68850aba53e7c333720d2945b4d2c25b69fc5171723f"
+     "content": "c88a1749323036f3b3f67c32c1df4c6f2889f1ad5508eb3b66032019e0acb14b"
     },
     {
      "alg": "SHA-256",
-     "content": "bfc71e6d970419c1309b3640305298643e2a734cad3f7cfb6d2ddee4175ab53d"
+     "content": "cb152514d21e3a0440e4c30ff2323f3bbc48de3c1d1aaffe0494470cf5566a42"
     },
     {
      "alg": "SHA-256",
-     "content": "c0094897d7d01f184b2d7fe8c56c66d64efe01b31f4b7d34205b391387df1111"
+     "content": "cf8ba77a8d23fac7912cd9890a49d8f006106147bb80312c9954558b24ec7f95"
     },
     {
      "alg": "SHA-256",
-     "content": "c03c6eb6ece86dfdcbb34799efaa339b093132e1aceed491ba5e08fe06cdf699"
+     "content": "d0517aff825aaa7a242ce85938ff4a51fa73633ec14a0b6639f658b29a78e6f2"
     },
     {
      "alg": "SHA-256",
-     "content": "c1a9a6651197fbed6f0212591418b9def774fc3f8324f78d1bf0e6a63e5f8aa1"
+     "content": "d1627410afc3f5a4b0c4d81dd1bdd1ed3de6407eda6d93524e643cf3891126d2"
     },
     {
      "alg": "SHA-256",
-     "content": "c3589f40749acce747510bf5d589d54e376cb0930ea58b35effac97e5312b0c1"
+     "content": "d6bf83cfc92e7f6402cc10b8542fc562d4183929bdf126a0ccea1c15b55a109f"
     },
     {
      "alg": "SHA-256",
-     "content": "c4e38dd8f39c43a91d2410ad2b85610701b0979342c3df1d69eaf8e838c757d8"
+     "content": "d77014fe27bfc3565a0ef706ced0f7d5471937bce9b7ce38c46deeaa9f4b3963"
     },
     {
      "alg": "SHA-256",
-     "content": "c6c8fabf1dafc1f1ddcbb67896d3f93efb092e8c4b6322d7389b944e76a484e5"
+     "content": "dd0777e5cfa8508b0c1a903bfeb3b5859c1842c0b01f3ff39064c6bce3297e6b"
     },
     {
      "alg": "SHA-256",
-     "content": "c90fcf7804ea0a54b896ce0f2b9565350220b8d4890fd0db461a476a4c687963"
+     "content": "dd679c8172c94291ccee40e17b03b6e34c553ad855a57dc52e811c3bb83403f1"
     },
     {
      "alg": "SHA-256",
-     "content": "c9b602fae1e00b7c035d661ce85575365719192a7b46784bd71cf64c68053aa0"
+     "content": "e3fe4474aeaa34535077bd3cdee6294756e99f4ed498b09712b5f3dc0b2947a5"
     },
     {
      "alg": "SHA-256",
-     "content": "ccb64d887a9db1cd76dbc0f92051a1a478a2a67e7f56c62d915cb881d7734704"
+     "content": "e4498f31d71819a16b32e1a965bb587c7aaf153848c451d1e384ede77dc6a134"
     },
     {
      "alg": "SHA-256",
-     "content": "d06fcdecc10fc7954d7c8f27a03c96055fe525274dc84a7b0dbdc3d6b9e03dab"
+     "content": "e68a02b7ff911d611c43457b029c76d6bbccf3c1a4f7e336e086a3b6afa1d19c"
     },
     {
      "alg": "SHA-256",
-     "content": "d0c3082bf79bcd6a614d55916590ad4b8f93200e10b97f463ea5d9d07c9b5f23"
+     "content": "e6f945b6fcbf1a51760ab41b61159dba8bbcf3614ed921bd175d62529be5ec26"
     },
     {
      "alg": "SHA-256",
-     "content": "d49c18f1ea294cf4adde2e5ac256e98c82ea9d708462ce4bf799dffa7cfe8a2c"
+     "content": "e886209417f98c2b8b817d531e72731c3fb78f990a402759f4a4c7714f9c5415"
     },
     {
      "alg": "SHA-256",
-     "content": "d60030baaa7bfbb02d650c126cdcddcb6e33dbff14d819434c8fa2fdcaeeeba5"
+     "content": "e8e8fd96057e04660a655f2f7fbc9a9eff6ffe2970ff01c0145a0d425f2d1bf6"
     },
     {
      "alg": "SHA-256",
-     "content": "d7cab119d0df0b9413f106b4d7fc34f2872d3574ed3806fb48959c830b1537da"
+     "content": "eb7c95df50b4132f938599f39758da9ee7c73ee66a8f40974160f07567e7301c"
     },
     {
      "alg": "SHA-256",
-     "content": "d9b77b25b4f395f92de6099ab08e8ae2bc7e51dfe157f22900902243a5cc90c7"
+     "content": "f026e602009c42175f5d7ab5ae0dc34884b09e5c1bb9c540e37f5f60c330173d"
     },
     {
      "alg": "SHA-256",
-     "content": "dabee8f4935e731fb46b2a3091bdda0d3d94b3bbfb907d2b4f12eefce4009619"
+     "content": "f1ec6903dc8054129ccc9404a5aaf19e4fab9af98b03604c69db903da3c045a4"
     },
     {
      "alg": "SHA-256",
-     "content": "db5e82ba15c142425b8406690032df89e39cca4a2e8afbbb9a3d84edc2373ac3"
+     "content": "f1ed6b50f54b8467bb3085fb6d701f3eb77c9ad81071da498cdc7725b4867f92"
     },
     {
      "alg": "SHA-256",
-     "content": "dc79d36d0618752265f0d575915bdc5c5130ecb9c9f6b3bcefeae32e4bdfafcf"
+     "content": "f4c1141775f79b742d9ad2d33e058cf06e7219030aadff8d4a132450cc7539dd"
     },
     {
      "alg": "SHA-256",
-     "content": "ddfa987262763c3c22a8367d2a49c244b018a74c3a8e3ab1a864119ad45c5633"
+     "content": "fb91fc79a06d276f7811b840840440c6a35178396bfab288a4814b9a05d08245"
     },
     {
      "alg": "SHA-256",
-     "content": "e1172147d28d8fbcf8cb8d26c41506169f5ad8fe9ec969cb116835a19d4d8eca"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e11edba5bc344a32b029a7af9d4b3173982dd79eeafa0b9dbd787364414b0509"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e2c89e9b762c57f59d5e99ee8b20202adb892e35f8d3485741340999ca55058e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e31f72490b7c12f7790e1e25c3afffd20503ee1bfb43461d7838b871ff244b19"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e8c65ef3862a8ad6e86492b6ed9327805dd66904c012bd3649dc67d822ed6c34"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "ebb8912f565b8cdbbf27debfe00df04202c20e2f651b9e32767930c5eace3621"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "ed511a0708e2297e1d6431e7fb217e3402791e491e02da800658ace4973df1bb"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "edf06545875f3efa31560d94121e95c7fd70d98b1dfedc0157097d79b13b52ea"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f0fe9834e5aeccaf19a0d8feb296d66a24be1a7c9922002f842a682cd5abb787"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f1a0d5117230dd46b399a30a38afa44f79c99f3168988fdc4f425c3f928b39df"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f37964e4a5e993d2fd45147741e9dff7f34a2d8c00ab94c4ea0514a4677f959e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f57dc6b8fef170f105d2cf5cdce254f47b137d7755086cf7050f47e16582abba"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f93bc1c3486ef3747e07c9d7c1d0a147b8fbaab975f80e348aed6f71309dfaca"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "fb00027a09a8f9f08028b40dce4c933cf73e4833240ed356583fdc9cfa721566"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "fb99cc9d45f48895d9d67f6a0b8a57f08d39c174d9f25ad97a313e0470267b1c"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "fdd88ed5e20b1bcdd234421e454962c971aa44b653bdb7f1ea9ef683e90fb649"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "fe3fa1dd453ed5c7f5ea23a26218329790ed7197a99b90e94330e313959a7f52"
+     "content": "ff675c20d54564cb2b6c480c2e4b362dcc3ce74887ee2d2e63037658a0f01ab5"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-09-29"
+     "value": "2026-11-09"
     },
     {
      "name": "signaldesk:variant",
@@ -7961,7 +8097,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/regex/2026.9.29/"
+     "url": "https://pypi.org/project/regex/2026.11.9/"
     }
    ]
   },
@@ -8157,45 +8293,6 @@
     {
      "type": "distribution",
      "url": "https://pypi.org/project/shellingham/1.5.4/"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "bom-ref": "pkg:pypi/six@1.17.0",
-   "name": "six",
-   "version": "1.17.0",
-   "purl": "pkg:pypi/six@1.17.0",
-   "scope": "optional",
-   "licenses": [
-    {
-     "expression": "MIT"
-    }
-   ],
-   "hashes": [
-    {
-     "alg": "SHA-256",
-     "content": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"
-    }
-   ],
-   "properties": [
-    {
-     "name": "signaldesk:released",
-     "value": "2024-12-04"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://pypi.org/project/six/1.17.0/"
     }
    ]
   },
@@ -9265,10 +9362,6 @@
    ],
    "properties": [
     {
-     "name": "signaldesk:marker",
-     "value": "python_version < \"3.11\""
-    },
-    {
      "name": "signaldesk:released",
      "value": "2026-07-02"
     },
@@ -9283,10 +9376,6 @@
     {
      "name": "signaldesk:variant",
      "value": "research"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "team"
     }
    ],
    "externalReferences": [
@@ -9337,10 +9426,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/tzdata@2026.5",
+   "bom-ref": "pkg:pypi/tzdata@2026.6",
    "name": "tzdata",
-   "version": "2026.5",
-   "purl": "pkg:pypi/tzdata@2026.5",
+   "version": "2026.6",
+   "purl": "pkg:pypi/tzdata@2026.6",
    "scope": "optional",
    "licenses": [
     {
@@ -9350,17 +9439,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "8cc73c0a0bfca7dbfa59235d60b2eff82231dee33f53d206db1acd9173cfc0a7"
+     "content": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
     },
     {
      "alg": "SHA-256",
-     "content": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac"
+     "content": "85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-10-03"
+     "value": "2026-10-28"
     },
     {
      "name": "signaldesk:variant",
@@ -9370,7 +9459,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/tzdata/2026.5/"
+     "url": "https://pypi.org/project/tzdata/2026.6/"
     }
    ]
   },
@@ -9458,10 +9547,10 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/w3lib@2.5.0",
+   "bom-ref": "pkg:pypi/w3lib@2.6.0",
    "name": "w3lib",
-   "version": "2.5.0",
-   "purl": "pkg:pypi/w3lib@2.5.0",
+   "version": "2.6.0",
+   "purl": "pkg:pypi/w3lib@2.6.0",
    "scope": "optional",
    "licenses": [
     {
@@ -9471,17 +9560,17 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "136fd5edfe64b53b8579838e2a7e803495bbbe6b69ddfaeed3c29a794b44f6ba"
+     "content": "821f78cfdeb9e675c736ffe0b874bd1e50e9e02997e675ce046b373c009f27be"
     },
     {
      "alg": "SHA-256",
-     "content": "a7ddf714508ddc1b8563bd19ace2feb28080bbaca39326cbc964359f6754f615"
+     "content": "e62ce6b7f845b5e8588223d44e64990673a0fefd6815d6b3f2e6d39bf9ef308c"
     }
    ],
    "properties": [
     {
      "name": "signaldesk:released",
-     "value": "2026-09-30"
+     "value": "2026-11-05"
     },
     {
      "name": "signaldesk:variant",
@@ -9491,7 +9580,7 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://pypi.org/project/w3lib/2.5.0/"
+     "url": "https://pypi.org/project/w3lib/2.6.0/"
     }
    ]
   },
@@ -10160,10 +10249,10 @@
     "pkg:pypi/confection@1.3.4",
     "pkg:pypi/courlan@1.4.0",
     "pkg:pypi/cryptography@50.0.2",
-    "pkg:pypi/cssselect@1.5.0",
+    "pkg:pypi/cssselect@1.6.0",
     "pkg:pypi/cymem@2.0.16",
-    "pkg:pypi/dateparser@1.4.3",
-    "pkg:pypi/exceptiongroup@1.3.1",
+    "pkg:pypi/dateparser@1.5.0",
+    "pkg:pypi/frostwork@0.2.2",
     "pkg:pypi/greenlet@3.5.6",
     "pkg:pypi/h11@0.16.0",
     "pkg:pypi/htmldate@1.11.0",
@@ -10172,32 +10261,31 @@
     "pkg:pypi/idna@3.20",
     "pkg:pypi/jinja2@3.1.6",
     "pkg:pypi/justext@3.0.2",
-    "pkg:pypi/lxml-html-clean@0.4.5",
+    "pkg:pypi/lxml-html-clean@0.4.6",
     "pkg:pypi/lxml@6.1.3",
     "pkg:pypi/markdown-it-py@4.3.0",
     "pkg:pypi/markupsafe@3.0.4",
     "pkg:pypi/mdurl@0.1.2",
     "pkg:pypi/murmurhash@1.0.16",
-    "pkg:pypi/numpy@2.2.6",
+    "pkg:pypi/numpy@2.4.6",
     "pkg:pypi/orjson@3.13.0",
     "pkg:pypi/packaging@26.3",
     "pkg:pypi/playwright@1.64.1",
     "pkg:pypi/preshed@3.0.15",
-    "pkg:pypi/pycparser@3.11",
+    "pkg:pypi/pycparser@3.12",
     "pkg:pypi/pydantic-core@2.50.4",
     "pkg:pypi/pydantic@2.14.3",
     "pkg:pypi/pyee@13.0.1",
     "pkg:pypi/pygments@2.21.0",
-    "pkg:pypi/python-dateutil@3.0.0",
-    "pkg:pypi/pytz@2026.5",
-    "pkg:pypi/rapidfuzz@3.14.5",
-    "pkg:pypi/regex@2026.9.29",
+    "pkg:pypi/python-dateutil@4.0.0",
+    "pkg:pypi/pytz@2026.6",
+    "pkg:pypi/rapidfuzz@3.14.6",
+    "pkg:pypi/regex@2026.11.9",
     "pkg:pypi/requests@2.34.2",
     "pkg:pypi/rich@15.0.0",
     "pkg:pypi/scrapling@0.5.1",
     "pkg:pypi/setuptools@84.2.1",
     "pkg:pypi/shellingham@1.5.4",
-    "pkg:pypi/six@1.17.0",
     "pkg:pypi/smart-open@9.0.3",
     "pkg:pypi/spacy-legacy@3.0.12",
     "pkg:pypi/spacy-loggers@1.0.5",
@@ -10210,10 +10298,10 @@
     "pkg:pypi/typer@0.29.1",
     "pkg:pypi/typing-extensions@4.16.0",
     "pkg:pypi/typing-inspection@0.4.5",
-    "pkg:pypi/tzdata@2026.5",
+    "pkg:pypi/tzdata@2026.6",
     "pkg:pypi/tzlocal@5.4.5",
     "pkg:pypi/urllib3@2.8.0",
-    "pkg:pypi/w3lib@2.5.0",
+    "pkg:pypi/w3lib@2.6.0",
     "pkg:pypi/wasabi@1.1.3",
     "pkg:pypi/weasel@1.0.1",
     "pkg:pypi/wrapt@2.5.2"

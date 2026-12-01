@@ -1,5 +1,5 @@
 # SignalDesk – Installationsvariante „browser“ (erzeugt mit tools/make_lock.py, nicht von Hand ändern)
-# Quelle: requirements-ai.txt · Ziele: Windows x64 und Linux x64, Python 3.10–3.13
+# Quelle: requirements-ai.txt · Ziele: Windows x64 und Linux x64, Python 3.11–3.14
 # Nur Versionen, die vor 2026-10-24 veröffentlicht wurden. Installation: pip install --require-hashes -r <diese Datei>
 
 greenlet==3.5.6 \

@@ -2,7 +2,7 @@
 
 python tools/make_lock.py [--cooldown-days 14] [--variants browser,team,research]
 
-Je Installationsvariante wird mit pip für alle Zielsysteme aufgelöst (Windows x64 und Linux x64, Python 3.10–3.14).
+Je Installationsvariante wird mit pip für alle Zielsysteme aufgelöst (Windows x64 und Linux x64, Python 3.11–3.14).
 Gewählt wird je Paket eine Version, die auf ALLEN Zielen installierbar ist, und nur Versionen, die mindestens
 `--cooldown-days` Tage alt sind (Schutz vor frisch kompromittierten Releases). In die Lockdatei kommen die
 SHA-256-Prüfsummen aller Dateien dieser Version (pip prüft beim Installieren mit --require-hashes).
@@ -11,7 +11,7 @@ Ergebnis: requirements-lock-<variante>.txt im Projektordner + docs/bench/lock-re
 2.0.0-dev67: Jede Python-Version wird mit einem Interpreter GENAU dieser Version aufgelöst. pip wertet Bedingungen wie
 `python_version < "3.11"` für den laufenden Interpreter aus, nicht für `--python-version` – unter 3.13 aufgelöst fehlte
 z. B. typing-extensions, das cryptography unter Python 3.10 braucht (Variante „team“ war dort nicht installierbar).
-Interpreter: `--interpreter 3.10=/pfad/python` oder automatisch über `uv python find` (mit pip versorgt per `uv venv --seed`).
+Interpreter: `--interpreter 3.11=/pfad/python` oder automatisch über `uv python find` (mit pip versorgt per `uv venv --seed`).
 
 2.0.0-dev70: Plattform-Bedingungen (`platform_system == "Windows"`) werden zusätzlich für das Zielsystem geprüft und fehlende
 Abhängigkeiten nachgezogen (z. B. colorama für tqdm/click unter Windows).
@@ -36,9 +36,9 @@ VARIANTS = {'browser': ['requirements-ai.txt'], 'team': ['requirements-team.txt'
 DEV_VARIANTS = {'dev', 'graphify'}
 
 
-# Prüfwerkzeuge laufen nur in der CI (Python 3.12) und bei der Entwicklung – nicht bei Nutzern mit Python 3.10.
-# Sonst erzwänge 3.10 alte, verwundbare Versionen (z. B. filelock < 4.2.1, gefunden von pip-audit).
-VARIANT_PYTHONS = {'dev': ('3.12', '3.13'), 'graphify': ('3.12', '3.13'), 'nlp': ('3.10', '3.11', '3.12', '3.13')}  # R2.5: spaCy ohne Pakete für 3.14
+# Prüfwerkzeuge laufen nur in der CI (Python 3.12) und bei der Entwicklung – nicht bei Nutzern mit älterem Python.
+# Sonst erzwänge ein altes Python (früher 3.10) alte, verwundbare Versionen (z. B. filelock < 4.2.1, gefunden von pip-audit).
+VARIANT_PYTHONS = {'dev': ('3.12', '3.13'), 'graphify': ('3.12', '3.13'), 'nlp': ('3.11', '3.12', '3.13')}  # R2.5: spaCy ohne Pakete für 3.14
 
 
 def pythons_for(name):
@@ -51,7 +51,7 @@ def lock_path(name):
 
 def resolution_path(name):
     return ROOT / 'tools' / f'lock-resolution-{name}.json' if name in DEV_VARIANTS else ROOT / 'docs' / 'bench' / 'lock-resolution.json'
-PYTHONS = ('3.10', '3.11', '3.12', '3.13', '3.14')
+PYTHONS = ('3.11', '3.12', '3.13', '3.14')  # AP02 (dev75): Python 3.10 gestrichen
 PLATFORMS = {'windows': ['win_amd64'],
              'linux': ['manylinux_2_28_x86_64', 'manylinux_2_17_x86_64', 'manylinux2014_x86_64', 'manylinux1_x86_64', 'linux_x86_64']}
 _PYPI = {}
@@ -270,7 +270,7 @@ def main(argv=None):
     ap.add_argument('--cooldown-days', type=int, default=14)
     ap.add_argument('--variants', default=','.join(v for v in VARIANTS if v not in DEV_VARIANTS))
     ap.add_argument('--today', default=dt.date.today().isoformat())
-    ap.add_argument('--interpreter', action='append', default=[], help='VERSION=PFAD, z. B. 3.10=/usr/bin/python3.10 (mit pip)')
+    ap.add_argument('--interpreter', action='append', default=[], help='VERSION=PFAD, z. B. 3.11=/usr/bin/python3.11 (mit pip)')
     a = ap.parse_args(argv)
     for item in a.interpreter:
         ver, _, path = item.partition('=')

@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand 2.0.0-dev74. **Ab dev66 gilt für die Weiterentwicklung der Open-Intelligence-Plan mit den Phasen R0–R7** (Architektur- und
+Stand 2.0.0-dev75. **Ab dev66 gilt für die Weiterentwicklung der Open-Intelligence-Plan mit den Phasen R0–R7** (Architektur- und
 Masterplan vom 25.11.2026, [`MASTERPLAN_OPEN_INTELLIGENCE.md`](MASTERPLAN_OPEN_INTELLIGENCE.md)); sein Status wird in
 [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt und unten als Abschnitt erzeugt. Die Maßnahmen M01–M39
 stammen aus dem externen Produktreview vom 13.11.2026 (geprüft auf dev11, Etappen A–E) und seinen zwei Ergänzungen
@@ -9,8 +9,8 @@ M22 → R1.1/R1.5). Rollen der Dokumente: **diese Datei** zusammen mit der Planq
 beschreibt Änderungen, [`SELF_REVIEW_LOG.md`](SELF_REVIEW_LOG.md) die Nachweise, [`LAUNCH_AUDIT.md`](LAUNCH_AUDIT.md) ist eine
 **historische** Bestandsaufnahme von dev1.
 
-Die Suche bleibt grundsätzlich ohne festgelegte Branche. Jede Stufe endet mit einem lauffähigen Stand, Tests unter Python 3.10
-und 3.13 und Browser-Tests. **Regel nach jeder Etappe (aus dem Review):** nur erweitern, wenn die vereinbarten Abnahmefälle
+Die Suche bleibt grundsätzlich ohne festgelegte Branche. Jede Stufe endet mit einem lauffähigen Stand, Tests unter der ältesten
+und der neuesten zugesagten Python-Version (seit dev75: 3.11 und 3.14) und Browser-Tests. **Regel nach jeder Etappe (aus dem Review):** nur erweitern, wenn die vereinbarten Abnahmefälle
 bestehen; neue Funktionen dürfen weder die Zahl der Menüpunkte noch die Länge der Firmenakte unkontrolliert wachsen lassen.
 
 ## Abgleich mit dem Review
@@ -39,7 +39,7 @@ bestehen; neue Funktionen dürfen weder die Zahl der Menüpunkte noch die Länge
 
 ## Open-Intelligence-Plan R0–R7 (ab 2.0.0-dev66)
 
-Phasenplan aus dem Architektur- und Masterplan vom 25.11.2026. Vollständige Pakete, Abnahmen und Zuordnungen: [MASTERPLAN_OPEN_INTELLIGENCE.md](MASTERPLAN_OPEN_INTELLIGENCE.md); Status wird in [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt. Stand aller 56 Pakete: 4 offen · 16 teilweise · 26 erledigt · 10 blockiert.
+Phasenplan aus dem Architektur- und Masterplan vom 25.11.2026. Vollständige Pakete, Abnahmen und Zuordnungen: [MASTERPLAN_OPEN_INTELLIGENCE.md](MASTERPLAN_OPEN_INTELLIGENCE.md); Status wird in [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt. Stand aller 56 Pakete: 4 offen · 15 teilweise · 27 erledigt · 10 blockiert.
 
 | Phase | Name | Beginnt nach | Pakete | Startbereit (Abhängigkeiten erledigt, P0 zuerst) | Gate |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Phasenplan aus dem Architektur- und Masterplan vom 25.11.2026. Vollständige Pak
 | **R2** | Extraktion & Kandidaten-Sichtung | R1 | 3 teilweise · 3 erledigt | R2.1 Strukturierte Personendaten (JSON-LD, Microdata, Karten, Tabellen) | Präzision und Recall der Rollen auf der Referenzliste gemessen |
 | **R3** | Dokumente & Konzernbeziehungen | R1 | 1 teilweise · 4 erledigt | R3.2 PDF, XML und CSV mit Fundstellen | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R2 | 6 erledigt · 1 blockiert | – (wartet auf Vorphasen) | Null unbelegte bestätigte Kanten |
-| **R5** | Lokaler Pilot (M21) | R4 | 1 offen · 2 teilweise · 3 blockiert | R5.4 Regression Export, Angebot, Rechnung, Restore | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
+| **R5** | Lokaler Pilot (M21) | R4 | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert | – (wartet auf Vorphasen) | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
 | **R6** | Staging & Sicherheit | R0 | 2 offen · 8 teilweise · 2 blockiert | R6.1 Egress Default-Deny und Fetch-Gateway (F05), R6.2 Signierte Restore-Manifeste und Quarantäne (F06), R6.4 Staging hinter TLS-Proxy (F08) | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | R5, R6 | 1 offen · 1 teilweise · 3 blockiert | – (wartet auf Vorphasen) | Alle Gates erfüllt |
 
@@ -58,7 +58,7 @@ Kritischer Pfad: R0 → R1 → R2 → R4 → R5 → Freigabe. R3 läuft nach R1 
 
 **UX-Programm U1–U10 (ab 2.0.0-dev72):** 2 offen · 7 teilweise · 1 erledigt – Pakete und Abnahmen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).
 
-**Arbeitspakete für die nächsten Sitzungen:** 18 offen · 1 erledigt – Status quo, offene Aufgaben und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).
+**Arbeitspakete für die nächsten Sitzungen:** 17 offen · 2 erledigt – Status quo, offene Aufgaben und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).
 
 <!-- plan:roadmap:end -->
 

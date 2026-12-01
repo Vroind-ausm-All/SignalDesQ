@@ -1,6 +1,6 @@
 # SignalDesk – Kunden finden, bewerten, erreichen, abrechnen (lokal)
 
-> **Stand 2.0.0-dev74: Entwicklungsstand, kein fertiges Release.** Geprüft mit automatischen Tests unter Linux und Windows (Python 3.10, 3.13, 3.14) und im Browser. Weiterentwicklung nach Phasen R0–R7: [`docs/MASTERPLAN_OPEN_INTELLIGENCE.md`](docs/MASTERPLAN_OPEN_INTELLIGENCE.md); Oberfläche nach dem UX-Programm U1–U10 ([`docs/UX_BESTANDSAUFNAHME.md`](docs/UX_BESTANDSAUFNAHME.md)). Erste Messung an echten Quellen: [`docs/PRAXISTEST_70191.md`](docs/PRAXISTEST_70191.md); Website-Zuordnung noch ungemessen. Vor der Nutzung vorhandener Daten eine Sicherung erstellen.
+> **Stand 2.0.0-dev75: Entwicklungsstand, kein fertiges Release.** Geprüft mit automatischen Tests unter Linux und Windows (Python 3.11, 3.13, 3.14) und im Browser. Weiterentwicklung nach Phasen R0–R7: [`docs/MASTERPLAN_OPEN_INTELLIGENCE.md`](docs/MASTERPLAN_OPEN_INTELLIGENCE.md); Oberfläche nach dem UX-Programm U1–U10 ([`docs/UX_BESTANDSAUFNAHME.md`](docs/UX_BESTANDSAUFNAHME.md)). Erste Messung an echten Quellen: [`docs/PRAXISTEST_70191.md`](docs/PRAXISTEST_70191.md); Website-Zuordnung noch ungemessen. Vor der Nutzung vorhandener Daten eine Sicherung erstellen.
 
 SignalDesk ist ein Vertriebsarbeitsplatz für Soloselbstständige und kleine Dienstleister. Es läuft auf deinem Rechner, speichert alles in einer lokalen Datei und versendet nichts.
 
@@ -14,7 +14,7 @@ SignalDesk ist ein Vertriebsarbeitsplatz für Soloselbstständige und kleine Die
    - **macOS:** `SignalDesk_starten.command` (beim ersten Mal Rechtsklick → „Öffnen“, weil die Datei nicht von Apple signiert ist)
    - **Linux:** `./start.sh`
 
-Beim **ersten Start** richtet SignalDesk alles selbst ein: Es sucht Python 3.10+ (unter Windows wird bei Bedarf die automatische Installation über winget angeboten), legt eine eigene Umgebung an, installiert den Website-Crawler und erstellt unter Windows eine **Desktop-Verknüpfung „SignalDesk“**. Danach **öffnet sich die Oberfläche automatisch im Browser**. Das dauert einmalig 1–3 Minuten.
+Beim **ersten Start** richtet SignalDesk alles selbst ein: Es sucht Python 3.11+ (unter Windows wird bei Bedarf die automatische Installation über winget angeboten), legt eine eigene Umgebung an, installiert den Website-Crawler und erstellt unter Windows eine **Desktop-Verknüpfung „SignalDesk“**. Danach **öffnet sich die Oberfläche automatisch im Browser**. Das dauert einmalig 1–3 Minuten.
 
 **Ab dem zweiten Start** öffnet sich SignalDesk in wenigen Sekunden – per Desktop-Verknüpfung oder Startdatei. Läuft SignalDesk schon, öffnet ein weiterer Doppelklick nur das Browserfenster. Ist Port 8765 belegt, weicht SignalDesk auf den nächsten freien Port aus.
 
@@ -57,7 +57,7 @@ python -m sales_tool
 python -m unittest discover -s tests
 ```
 
-- Der Kern braucht nur die Python-Standardbibliothek (3.10 bis 3.14). Zusatzpakete je Variante stehen mit Prüfsummen in `requirements-lock-*.txt`.
+- Der Kern braucht nur die Python-Standardbibliothek (3.11 bis 3.14; Python 3.10 wird seit 2.0.0-dev75 mit klarer Meldung abgewiesen). Zusatzpakete je Variante stehen mit Prüfsummen in `requirements-lock-*.txt`.
 - Daten liegen außerhalb des Programmordners in `~/.akquise-tool/`.
 - SignalDesk bindet nur `127.0.0.1`. Nicht ohne TLS-Proxy und Login öffentlich betreiben, siehe [`docs/BETRIEB_UND_TEAM.md`](docs/BETRIEB_UND_TEAM.md).
 - Prüfverfahren vor jedem Commit: `.claude/skills/qa-release-gate/SKILL.md`.

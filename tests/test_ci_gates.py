@@ -43,7 +43,8 @@ class CiGateTests(unittest.TestCase):
         """dev67: Variante „team“ war unter Python 3.10 nicht installierbar (typing-extensions fehlte) – die CI prüfte nur 3.12."""
         unit = job('unit')
         self.assertIn('os: [windows-latest, ubuntu-latest]', unit)
-        self.assertIn('python: ["3.10", "3.13", "3.14"]', unit)  # älteste, bisher neueste und neueste zugesagte Version (dev68)
+        self.assertIn('python: ["3.11", "3.13", "3.14"]', unit)  # älteste, bisher neueste und neueste zugesagte Version (AP02/dev75)
+        self.assertNotIn('"3.10"', unit, 'Python 3.10 ist seit dev75 gestrichen (E5)')
         self.assertRegex(unit, r'for f in requirements-lock-\*\.txt; do')
         self.assertIn('pip install --dry-run --ignore-installed --require-hashes', unit)
         self.assertLess(unit.index('--dry-run'), unit.index('unittest discover'))

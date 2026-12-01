@@ -29,9 +29,51 @@
   const AREA_OF = Object.fromEntries(AREAS.flatMap(a => a.views.map(v => [v, a.key])));
   const ANALYSEN = ['center', 'research', 'scoring', 'signals', 'report'];  // 2.0.0-dev51: Unteransichten des Reiters „Analysen“
   const scrollOf = {};
-  let fromHistory = false, pushedLead = false, ignorePop = 0, restoringOffer = null;
+  let fromHistory = false, pushedLead = false, restoringOffer = null;
   let navSeq = 0;  // zählt Adresswechsel durch den Browser (Zurück/Vor, Link, eingegebene Adresse)
   window.addEventListener('popstate', () => { navSeq++; });
+
+  // AP02 (R5.4): Verlaufseinträge tragen eine Kennung. Schließt „← Firmen“ eine Akte, geht nav.js mit history.back() einen
+  // Schritt zurück – das läuft aber erst später. Bisher wurde einfach das nächste popstate übergangen (Zähler). Kam vorher eine
+  // andere Adresse (Link, eingegebene Adresse, Test mit page.goto), wurde deren popstate verschluckt und danach die frühere
+  // Akte wieder geöffnet – die Liste blieb unsichtbar (seltener Fehler in test_company_file_page). Jetzt wird nur der Eintrag
+  // übergangen, auf dem dieses „Zurück“ landen soll, erkannt an seiner Kennung.
+  let entrySeq = 0, backPending = null;
+  const ENTRY_PREFIX = Math.round(performance.timeOrigin) + ':';
+  function stampEntry() {  // Kennung des aktuellen Verlaufseintrags (vergibt eine, wenn er noch keine hat)
+    const st = history.state && typeof history.state === 'object' ? history.state : {};
+    if (st.sdEntry) return st.sdEntry;
+    const id = ENTRY_PREFIX + (++entrySeq);
+    history.replaceState(Object.assign({}, st, {sdEntry: id}), '', location.href);
+    return id;
+  }
+  function pushAkte(id) {  // eigene Adresse der Akte; merkt sich den Eintrag davor als Ziel von „← Zurück“
+    const before = stampEntry();
+    history.pushState({sdEntry: ENTRY_PREFIX + (++entrySeq), sdBefore: before}, '', akteHash(id));
+    pushedLead = true;
+  }
+  function backFromAkte() {
+    const expect = history.state && history.state.sdBefore;
+    if (backPending) clearTimeout(backPending.timer);
+    // Sicherheitsnetz: kommt das „Zurück“ nie an, gilt der nächste Eintrag nach 3 s wieder als gewöhnliche Navigation
+    backPending = {expect, overtaken: null, timer: setTimeout(() => { backPending = null; }, 3000)};
+    history.back();
+  }
+  // true: dieses popstate gehört zum eigenen „Zurück“ und wird nicht angewendet
+  function ownBack(e) {
+    const p = backPending;
+    if (!p) return false;
+    const st = e.state && typeof e.state === 'object' ? e.state : {};
+    if (p.expect ? st.sdEntry === p.expect : !p.overtaken) {
+      clearTimeout(p.timer);
+      backPending = null;
+      // Kam inzwischen eine andere Adresse, zeigt die Seite schon sie – die Adresszeile wieder darauf stellen
+      if (p.overtaken) history.replaceState(p.overtaken.state, '', p.overtaken.url);
+      return true;
+    }
+    p.overtaken = {url: location.href, state: history.state};
+    return false;
+  }
 
   const areaOf = view => AREA_OF[view] || 'heute';
   const modalOpen = () => !!document.getElementById('modal') && !document.getElementById('modal').classList.contains('hidden');
@@ -116,10 +158,7 @@
     const r = await plainShow(id, offer);
     if (id && modalOpen() && !fromHistory) {
       const {params} = parse(location.hash);
-      if (params.get('firma') !== String(id)) {
-        history.pushState(null, '', akteHash(id));  // 2.0.0-dev40: eigene Adresse der Akte
-        pushedLead = true;
-      }
+      if (params.get('firma') !== String(id)) pushAkte(id);  // 2.0.0-dev40: eigene Adresse der Akte
     }
     return r;
   };
@@ -135,7 +174,7 @@
       // SDQ-005: Kam inzwischen schon eine neue Adresse (Zurück/Vor, Link, eingegebene Adresse – z. B. wieder eine Akte),
       // gehört die Adresse nicht mehr zu diesem Schließen. Sonst stünde dort „#/firmen“, während die Akte offen ist.
       if (seq !== navSeq || !params.has('firma') || modalOpen()) return;
-      if (pushedLead) { pushedLead = false; ignorePop++; history.back(); }
+      if (pushedLead) { pushedLead = false; backFromAkte(); }
       else { params.delete('firma'); history.replaceState(null, '', build(view || currentView, params)); }  // direkt geöffnete Akte → Liste
     }, 0);
     return r;
@@ -170,10 +209,7 @@
         else if (typeof toast === 'function') toast('Diese Firma gibt es nicht (mehr).', true);
       } else if (!firma && modalOpen()) {
         if (window.leadGuard) window.leadGuard.requestClose(); else closeModal();
-        if (modalOpen()) {  // Rückfrage offen: Adresse wieder auf die Firma stellen
-          history.pushState(null, '', akteHash(currentLeadId));
-          pushedLead = true;
-        }
+        if (modalOpen()) pushAkte(currentLeadId);  // Rückfrage offen: Adresse wieder auf die Firma stellen
       }
       // 2.0.0-dev38 (M07): geöffnetes Angebot als Adresse (#/angebote?angebot=ID)
       const offer = Number(route.params.get('angebot')) || null;
@@ -194,8 +230,8 @@
     } finally { fromHistory = false; }
   }
 
-  window.addEventListener('popstate', () => {
-    if (ignorePop) { ignorePop--; return; }
+  window.addEventListener('popstate', e => {
+    if (ownBack(e)) return;
     apply(parse(location.hash));
   });
 
