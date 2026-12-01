@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev72)
+# Bekannte Einschränkungen (Stand 2.0.0-dev73)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -82,6 +82,20 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Schriften nur Zeichensatz „latin“** (Fontsource 5.3.0; enthält ä, ö, ü, ß). Andere Schriftsysteme fallen auf die Systemschrift zurück.
 - **Der im Auftrag genannte Explorer-Designprompt liegt nicht vor.** Visuelle Vorgaben stammen nur aus dem Auftrag selbst; Ansichten werden nicht gegen ein Zielbild geprüft.
 - **Keine visuelle Regression mit Bildvergleich** und keine automatische WCAG-Prüfung; Kontraste werden je Theme aus den Tokens berechnet (`tests/test_v2_appearance.py`), Bildschirmfotos werden von Hand angesehen.
+
+## Registerdokumente und Konzernbeziehungen (2.0.0-dev73, R3.3/R3.4)
+
+- Registerdokumente lädst du selbst hoch; SignalDesk ruft keine Registerportale ab. Gespeichert werden nur Prüfsumme, Art, Seitenzahl
+  und die belegten Angaben – nicht die Datei. Zum erneuten Nachsehen die Datei selbst aufbewahren.
+- Vorgeschlagen werden nur Registergericht, Registernummer, Firmenname (mit Rechtsform, nach „Firma:“ bzw. im XML-Element „firma“/
+  „bezeichnung“), USt-IdNr. und LEI (je mit Prüfziffer). Personen, Gesellschafter, Kapital und Gegenstand werden nicht übernommen.
+- PDF-Texte mit eingebetteten Schriften oder Hex-Kodierung (häufig bei gescannten oder signierten Auszügen) liest der Parser noch nicht
+  (R3.2, offen) – dann gibt es keinen Vorschlag und einen Hinweis, keinen negativen Befund.
+- Konzernbeziehungen kommen nur aus dem lokalen GLEIF-Katalog: zuerst LEI-CDF (Level 1), dann RR-CDF und Reporting Exceptions laden.
+  Gespeichert werden nur Beziehungen von Firmen im Level-1-Katalog; eine Mutter außerhalb des Katalogs erscheint nur mit ihrer LEI.
+  Die Spaltennamen folgen dem GLEIF-CSV-Format; ein Abgleich mit einer echten Golden-Copy-Datei steht noch aus.
+- „Mutter“ heißt gemeldete Konsolidierung im Konzernabschluss, nicht Eigentum oder Weisungsrecht. In den Organisationsgraphen gelangen
+  die Meldungen erst mit R4.
 
 ## Eingabeschutz und Bewertung (2.0.0-dev13)
 

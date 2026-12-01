@@ -425,6 +425,9 @@ def make_handler(db_path, allowed_hosts=None):
                     return
                 if route_catalog(self, conn, method, route, query, db_path):
                     return
+                from . import register_docs
+                if register_docs.route(self, conn, method, route, query, db_path):  # 2.0.0-dev73 (R3.3/R3.4): Registerdokumente, Konzern
+                    return
                 from .calendar_feed import route_calendar
                 if route_calendar(self, conn, method, route):  # 2.0.0-dev41: Kalender-Abo und Export
                     return
@@ -996,7 +999,7 @@ def make_handler(db_path, allowed_hosts=None):
     return Handler
 
 
-SCHEMA_VERSION = 50  # 2.0.0-dev70 – bei Schemaänderungen erhöhen (R2.4: Kandidatenstatus, Frist, Belege v2)
+SCHEMA_VERSION = 51  # 2.0.0-dev73 – bei Schemaänderungen erhöhen (R3.4: source_documents – hochgeladene Registerdokumente)
 
 
 def backup_before_migration(db):

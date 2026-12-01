@@ -75,6 +75,7 @@ company_facts         | organisation | Recherche              | nein | fachlich
 company_reports       | organisation | Recherche              | nein | kurz
 change_events         | organisation | Recherche              | nein | fachlich
 register_events       | organisation | Recherche              | nein | fachlich
+source_documents      | organisation | Recherche              | nein | fachlich
 job_signals           | organisation | Recherche              | nein | fachlich
 buying_signals        | organisation | Recherche              | nein | fachlich
 signal_correlations   | organisation | Recherche              | nein | fachlich
@@ -165,7 +166,8 @@ def check_register(conn):
 
 # Tabellen des Offline-Firmenkatalogs (GLEIF) – eigene Datei neben der Hauptdatenbank (`<name>.katalog.sqlite3`),
 # öffentliche Daten (CC0), von mehreren Organisationen teilbar.
-CATALOG_TABLES = {'entities': 'installation', 'imports': 'installation', 'entities_fts': 'installation'}
+CATALOG_TABLES = {'entities': 'installation', 'imports': 'installation', 'entities_fts': 'installation',
+                  'relationships': 'installation', 'reporting_exceptions': 'installation'}  # R3.3: GLEIF Level 2
 
 # Tabellen des Mandantenverzeichnisses (SDQ-011, 014, 021, 022) – eigene Datei `organisationen.sqlite3` im Wurzelordner
 # einer Mehrmandanten-Installation, nicht in der Datenbank einer Organisation.

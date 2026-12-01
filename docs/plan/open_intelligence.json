@@ -658,13 +658,13 @@
       "abnahme": [
         "Korrekte Seiten-/Feldbelege auf Testdokumenten"
       ],
-      "nachweis": "PDF-Impressum und große CSV/ZIP-Kataloge vorhanden (v1.14, v1.17). 2.0.0-dev71: Abschnitte mit Fundstelle (PDF-Seite über den Seitenbaum inkl. Objektströme, XML-Pfad mit Position und Attribut, CSV-Zeile und Spalte, ZIP-Eintrag); Beleg v2 über documents.document_ref, Gegenprüfung documents.verify_document_ref, neue Fundstellenarten xml/csv/doc_text in research.evidence.check_ref; tests/test_r3_documents.py::LocatorTests. Offen: Texte mit eingebetteten Schriften/Hex-Kodierung (pypdf im Parser-Prozess, neue Abhängigkeit), Tabellen (pdfplumber), Belege in der Firmenakte mit R3.4"
+      "nachweis": "PDF-Impressum und große CSV/ZIP-Kataloge vorhanden (v1.14, v1.17). 2.0.0-dev71: Abschnitte mit Fundstelle (PDF-Seite über den Seitenbaum inkl. Objektströme, XML-Pfad mit Position und Attribut, CSV-Zeile und Spalte, ZIP-Eintrag); Beleg v2 über documents.document_ref, Gegenprüfung documents.verify_document_ref, neue Fundstellenarten xml/csv/doc_text in research.evidence.check_ref; tests/test_r3_documents.py::LocatorTests. Offen: Texte mit eingebetteten Schriften/Hex-Kodierung (pypdf im Parser-Prozess, neue Abhängigkeit), Tabellen (pdfplumber). 2.0.0-dev73: Belege aus Dokumenten erreichen die Firmenakte (R3.4)"
     },
     {
       "id": "R3.3",
       "titel": "GLEIF Level 2 (direkte und oberste Mutter)",
       "prio": "P1",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "RR-CDF aus dem Golden-Copy-Download samt Meldeausnahmen; nur tatsächlich gemeldete Konsolidierung, kein vollständiges Eigentum unterstellen.",
       "basis": [
@@ -678,13 +678,14 @@
       ],
       "abnahme": [
         "Beziehungen mit Quelle und Stand; Ausnahmen sichtbar"
-      ]
+      ],
+      "nachweis": "2.0.0-dev73: research/catalog.py liest RR-CDF (Beziehungen) und Reporting Exceptions als Golden Copy/Delta über denselben Streaming-Import wie Level 1 (Art an den Spalten erkannt, nur Firmen aus dem Level-1-Katalog); IS_DIRECTLY/IS_ULTIMATELY_CONSOLIDATED_BY → direct_parent/ultimate_parent, andere Arten (Zweigniederlassung, Fonds) nicht; group_relations liefert je Mutter Quelle, Stand (LastUpdateDate), Prüfstufe, Status aktuell/nicht mehr aktuell und Beleg v2 (CSV-Datensatz und Spalte); Meldeausnahmen mit Grund sichtbar, solange keine Mutter gemeldet ist; Hinweis „nur gemeldete Konsolidierung, kein Rückschluss auf vollständiges Eigentum“; Firmenakte → Registerdokumente & Konzern (LEI aus Feldbeleg, Sichtung oder von Hand mit Prüfziffer); register_docs.parent_reports im Format von R4 (add_parent_from_report). tests/test_r3_register_group.py::GroupRelationTests. Offen: Abgleich der Spaltennamen mit einer echten GLEIF-Datei (Praxistest); Kanten im Organisationsgraphen mit R4"
     },
     {
       "id": "R3.4",
       "titel": "Registerdokumente per Upload",
       "prio": "P1",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Zulässig bezogene XML/PDF manuell hochladen; kein automatisches Portal-Scraping.",
       "basis": [],
@@ -696,7 +697,8 @@
       ],
       "abnahme": [
         "Upload landet nur im Parser-Prozess; Belege mit Seite"
-      ]
+      ],
+      "nachweis": "2.0.0-dev73: sales_tool/register_docs.py – Upload in der Firmenakte (Recherche → Registerdokumente & Konzern), Bytes nur an research.documents.parse (eigener Prozess), Datei wird nicht gespeichert (Tabelle source_documents: Prüfsumme, Art, Seiten, Belege); Vorschläge Registergericht, Registernummer, Firmenname, Rechtsform, USt-IdNr. (Prüfziffer), LEI (Prüfziffer) als ungeprüfte Feldbelege mit Beleg v2 und Fundstelle (PDF-Seite, XML-Pfad, CSV-Zeile/Spalte, ZIP-Eintrag), gegengeprüft am selben Dokument; keine Personen; gesperrte Firma ohne Upload, Sperrlisten-Treffer als Warnung; kein Portalabruf; Schema 51. tests/test_r3_register_group.py::RegisterUploadTests, ApiTests"
     },
     {
       "id": "R3.5",

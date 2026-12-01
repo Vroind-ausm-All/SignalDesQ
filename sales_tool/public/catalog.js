@@ -12,11 +12,11 @@
       const s = await api('/catalog');
       const last = s.last_import;
       $('#catSummary').textContent = s.exists && s.entities
-        ? `${num(s.active)} aktive Firmen im Katalog${last ? ` · Stand ${fmtDate(last.finished_at.slice(0, 10))}` : ''} · ${s.size_mb} MB`
+        ? `${num(s.active)} aktive Firmen im Katalog${last ? ` · Stand ${fmtDate(last.finished_at.slice(0, 10))}` : ''} · ${s.size_mb} MB · Konzern: ${s.relationships || s.exceptions ? `${num(s.relationships)} Beziehungen, ${num(s.exceptions)} Meldeausnahmen` : 'Level 2 noch nicht geladen'}`
         : 'Noch leer – GLEIF-Datei laden, dann alle deutschen Firmen mit LEI lokal durchsuchen (auch wenn die GLEIF-Schnittstelle ausfällt).';
       $('#catImports').innerHTML = (s.imports || []).length ? `<div class="sales-subhead">Importprotokoll</div>` + s.imports.map(i => `<div class="sw-src ${i.status === 'fertig' ? 'fertig' : i.status === 'fehler' ? 'fehler' : 'retry'}">
         <b>${esc(i.filename || 'Datei')} · ${i.kind === 'golden' ? 'Vollbestand' : 'Delta'}</b><span class="sw-st">${esc({laeuft: 'läuft', fertig: 'fertig', fehler: 'Fehler', abgebrochen: 'angehalten'}[i.status] || i.status)}</span>
-        <small>${i.error ? `<span class="late">${esc(i.error)}</span>` : `${num(i.rows)} Zeilen · ${num(i.inserted)} neu · ${num(i.updated)} geändert · ${num(i.unchanged)} unverändert · ${num(i.deactivated)} nicht mehr aktiv · ${num(i.skipped?.ausland)} außerhalb ${esc(i.countries)} · ${i.seconds} s`}
+        <small>${i.error ? `<span class="late">${esc(i.error)}</span>` : `${num(i.rows)} Zeilen · ${num(i.inserted)} neu · ${num(i.updated)} geändert · ${num(i.unchanged)} unverändert · ${num(i.deactivated)} nicht mehr aktiv · ${'nicht_im_katalog' in (i.skipped || {}) ? `${num(i.skipped.nicht_im_katalog)} ohne Firma im Katalog · ${num(i.skipped.andere_art)} andere Art` : `${num(i.skipped?.ausland)} außerhalb ${esc(i.countries)}`} · ${i.seconds} s`}
         · ${esc(i.source)} · Lizenz ${esc(i.license)} · ${esc((i.finished_at || i.started_at).slice(0, 16))}</small></div>`).join('') : '';
       const running = (s.jobs || []).some(j => ['queued', 'running'].includes(j.status)) || (s.imports || []).some(i => i.status === 'laeuft');
       clearTimeout(poll);

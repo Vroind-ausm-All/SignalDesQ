@@ -187,4 +187,72 @@
     });
   }
   init();
+
+  // ------------------------------------------------------------ 2.0.0-dev73 (R3.3/R3.4): Registerdokumente und Konzern in der Firmenakte
+  const FACT_STATE = {ungeprueft: 'ungeprüft', bestaetigt: 'bestätigt', verworfen: 'verworfen', veraltet: 'veraltet', entfernt: 'entfernt'};
+  const DOC_KIND = {pdf: 'PDF', xml: 'XML', csv: 'CSV', text: 'Text', zip: 'ZIP'};
+  let docTypes = null;
+
+  function docItem(d) {
+    const vals = d.values.length ? `<ul class="rd-values">${d.values.map(v => `<li><b>${esc(v.label)}: ${esc(v.value)}</b> <small class="muted">${esc(v.where)} · ${esc(FACT_STATE[v.status] || v.status)}</small></li>`).join('')}</ul>` : '';
+    const warn = d.warnings.length ? `<small class="late">${d.warnings.map(esc).join(' · ')}</small>` : '';
+    return `<div class="sales-item"><div><strong>${esc(d.doc_type_label)} · ${esc(d.filename)}</strong>
+      <small>${esc(DOC_KIND[d.kind] || d.kind)}${d.pages ? ` · ${d.pages} Seite(n)` : ''} · ${esc(fmtDate(String(d.uploaded_at).slice(0, 10)))} · Prüfsumme ${esc(d.content_hash.slice(7, 19))}…${d.uploaded_by ? ' · ' + esc(d.uploaded_by) : ''}</small>
+      ${vals}${warn}<small class="muted">Vorschläge stehen unter „Alle Feldbelege“ und werden erst mit „bestätigt“ in die Firma übernommen.</small></div>
+      <button type="button" class="btn btn-ghost" data-rd-del="${d.id}">Entfernen</button></div>`;
+  }
+
+  function groupItems(g) {
+    const ev = e => (e && e.locator ? `${esc(e.locator.member || '')}, Zeile ${e.locator.row}` : '');
+    const own = g.lei ? `<div class="sales-item"><div><strong>LEI ${esc(g.lei.lei)}${g.entity ? ' · ' + esc(g.entity.name) : ''}</strong><small>${esc(g.lei.source)}${g.entity ? ` · ${esc(g.entity.city)} ${esc(g.entity.country)} · GLEIF-Stand ${esc(String(g.entity.last_update).slice(0, 10))}` : ''}</small></div></div>` : '';
+    const parents = g.parents.map(p => `<div class="sales-item"><div><strong>${esc(p.label)}: ${esc(p.parent_name || 'Name nicht im Katalog')} <small>LEI ${esc(p.parent_lei)}</small></strong>
+      <small>${p.current ? 'gemeldet (konsolidiert durch)' : `<span class="late">nicht mehr aktuell (${esc(p.rel_status || p.reg_status)})</span>`} · Stand ${esc(String(p.as_of).slice(0, 10) || 'unbekannt')}${p.validation ? ' · Prüfung ' + esc(p.validation) : ''} · Quelle ${esc(p.source)} (${ev(p.evidence)})</small></div></div>`).join('');
+    const exc = g.exceptions.map(x => `<div class="sales-item"><div><strong>${esc(x.label)}: Meldeausnahme</strong><small>${esc(x.reason_label)}${x.reference ? ' · ' + esc(x.reference) : ''} · Quelle ${esc(x.source)}${x.evidence ? ` (${ev(x.evidence)})` : ''}</small></div></div>`).join('');
+    return own + parents + exc + `<small class="muted">${esc(g.notice)}</small>`;
+  }
+
+  window.loadRegisterDocs = async function (leadId) {
+    if (!$('#rdList')) return;
+    try {
+      const [d, g] = await Promise.all([api(`/leads/${leadId}/documents`), api(`/leads/${leadId}/group`)]);
+      if (!docTypes) {
+        docTypes = d.doc_types;
+        $('#rdType').innerHTML = Object.entries(docTypes).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+      }
+      $('#rdList').innerHTML = d.documents.length ? d.documents.map(docItem).join('') : `<div class="empty">Noch kein Registerdokument (bis ${d.max_mb} MB).</div>`;
+      $('#rdGroup').innerHTML = groupItems(g);
+      $('#rdLeiForm').classList.toggle('hidden', !!(g.lei && g.lei.source.startsWith('bestätigt')));
+    } catch (e) { $('#rdList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  };
+
+  async function uploadDoc(file) {
+    const note = $('#rdNote');
+    note.textContent = `${file.name} wird gelesen …`;
+    try {
+      const qs = new URLSearchParams({filename: file.name.slice(0, 120), doc_type: $('#rdType').value || 'registerauszug'});
+      const resp = await fetch(`/api/leads/${currentLeadId}/documents?` + qs, {method: 'POST', headers: {'Content-Type': file.type || 'application/octet-stream'}, body: file});
+      const r = await resp.json();
+      if (!resp.ok) throw Error(r.error || 'Upload fehlgeschlagen');
+      note.textContent = r.duplicate ? 'Dieses Dokument liegt schon in der Akte.' : `${r.values.length} Angabe(n) mit Fundstelle vorgeschlagen.`;
+      await window.loadRegisterDocs(currentLeadId);
+      if (window.loadCompanyFacts) window.loadCompanyFacts(currentLeadId);
+    } catch (e) { note.textContent = ''; toast(e.message, true); }
+  }
+
+  function initRegisterDocs() {
+    if (!$('#rdFile')) return;
+    $('#rdFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && currentLeadId) uploadDoc(f); });
+    $('#rdList').addEventListener('click', async e => {
+      const b = e.target.closest('[data-rd-del]');
+      if (!b || !confirm('Dokument aus der Akte entfernen? Noch ungeprüfte Vorschläge daraus entfallen, bestätigte Werte bleiben.')) return;
+      try { await api('/documents/' + b.dataset.rdDel, 'DELETE'); toast('Dokument entfernt'); window.loadRegisterDocs(currentLeadId); if (window.loadCompanyFacts) window.loadCompanyFacts(currentLeadId); }
+      catch (err) { toast(err.message, true); }
+    });
+    $('#rdLeiForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      try { await api(`/leads/${currentLeadId}/lei`, 'POST', {lei: e.target.elements.lei.value.trim()}); e.target.reset(); toast('LEI übernommen'); window.loadRegisterDocs(currentLeadId); if (window.loadCompanyFacts) window.loadCompanyFacts(currentLeadId); }
+      catch (err) { toast(err.message, true); }
+    });
+  }
+  initRegisterDocs();
 })();

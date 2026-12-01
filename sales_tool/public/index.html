@@ -807,7 +807,7 @@
     <button type="button" class="text-button hidden" id="osmClear">Lokalen Bestand löschen</button></div>
    <div id="osmHowto"></div><p class="muted" id="osmNotice"></p></div></details>
   <details class="ui-fold sw-check" id="catBox"><summary><b>Großer Firmenkatalog (GLEIF, offline)</b><span id="catSummary">Alle deutschen Firmen mit LEI lokal durchsuchen – auch wenn die GLEIF-Schnittstelle ausfällt.</span></summary><div class="ui-fold-body">
-   <p class="muted">Datei bei GLEIF laden: <i>gleif.org → LEI-Daten → Golden Copy</i>, Format <b>LEI-CDF, CSV</b> (ZIP direkt verwenden). „Vollbestand“ ersetzt den Stand, „Delta“ ergänzt nur Änderungen. Lizenz CC0 1.0. Die Datei wird zeilenweise gelesen – auch mehrere GB, ohne den Arbeitsspeicher zu füllen. Aus dem Katalog wird nichts automatisch eine Firma: Übernahmen gehen in die Sichtung, mit Dubletten-Abgleich.</p>
+   <p class="muted">Datei bei GLEIF laden: <i>gleif.org → LEI-Daten → Golden Copy</i>, Format <b>LEI-CDF, CSV</b> (ZIP direkt verwenden). Für Konzernbeziehungen zusätzlich <b>RR-CDF</b> (Beziehungen) und <b>Reporting Exceptions</b> (Meldeausnahmen) im CSV-Format laden – erst nach dem LEI-CDF-Bestand; die Art wird an den Spalten erkannt. „Vollbestand“ ersetzt den Stand, „Delta“ ergänzt nur Änderungen. Lizenz CC0 1.0. Die Datei wird zeilenweise gelesen – auch mehrere GB, ohne den Arbeitsspeicher zu füllen. Aus dem Katalog wird nichts automatisch eine Firma: Übernahmen gehen in die Sichtung, mit Dubletten-Abgleich.</p>
    <div class="cat-up"><select id="catKind" aria-label="Art der Datei"><option value="golden">Vollbestand (Golden Copy)</option><option value="delta">Änderungen (Delta)</option></select>
     <label class="btn btn-ghost">⇪ GLEIF-Datei laden (CSV oder ZIP)<input type="file" id="catFile" accept=".csv,.zip,text/csv,application/zip" hidden></label><span class="muted" id="catUpNote"></span></div>
    <div class="jb-panel" data-jobs-panel="catalog_import"></div>
@@ -965,6 +965,14 @@
 <section class="ui-card" aria-labelledby="sigTitle">
   <div class="audit-title"><div><h3 id="sigTitle">Kaufsignale & Hypothesen</h3></div><button type="button" class="btn btn-ghost" id="leadCorrelateBtn">Signale verknüpfen ↗</button></div>
   <div id="leadSignals"></div>
+</section>
+<section class="ui-card" aria-labelledby="rdTitle" id="regDocsCard">
+  <div class="audit-title"><div><h3 id="rdTitle">Registerdokumente &amp; Konzern</h3><small class="muted">Nur selbst bezogene Dokumente hochladen – SignalDesk ruft keine Registerportale ab. Gelesen wird in einem abgeschotteten Prozess; vorgeschlagen werden nur Firmenangaben mit Fundstelle, nie Personen.</small></div></div>
+  <div class="cat-up"><select id="rdType" aria-label="Dokumentart"></select><label class="btn btn-ghost">⇪ Registerdokument hochladen (PDF, XML, CSV, ZIP)<input type="file" id="rdFile" accept=".pdf,.xml,.csv,.txt,.zip,application/pdf,application/xml,text/xml,text/csv,text/plain,application/zip" hidden></label><span class="muted" id="rdNote" role="status" aria-live="polite"></span></div>
+  <div id="rdList" class="sales-list"></div>
+  <div class="sales-subhead">Konzernbeziehungen (GLEIF Level 2)</div>
+  <div id="rdGroup" class="sales-list"></div>
+  <form id="rdLeiForm" class="cat-up"><label>LEI der Firma<input name="lei" maxlength="20" placeholder="20 Zeichen, z. B. aus dem GLEIF-Katalog" spellcheck="false" autocomplete="off"></label><button type="submit" class="btn btn-ghost">LEI übernehmen</button></form>
 </section>
 <section class="ui-card" aria-labelledby="auditTitle">
   <div class="audit-title"><div><h3 id="auditTitle">Website- & KI-Bedarfsanalyse</h3></div><span class="audit-chip">Mit Quellenprüfung</span></div>

@@ -20,7 +20,7 @@ FACT_FIELDS = {
     'zip': 'PLZ', 'city': 'Ort', 'register_court': 'Registergericht', 'register_number': 'Registernummer',
     'vat_id': 'USt-IdNr.', 'business_phone': 'Allgemeine Telefonnummer', 'business_email': 'Allgemeine E-Mail',
     'representative': 'Vertretungsberechtigte Person', 'related_entity': 'Weitere Gesellschaft',
-    'imprint_url': 'Impressums-URL',
+    'imprint_url': 'Impressums-URL', 'lei': 'LEI',
 }
 LEAD_COMPANY_COLUMNS = ('legal_name', 'legal_form', 'street', 'zip', 'city', 'register_court', 'register_number',
                         'vat_id', 'business_phone', 'business_email', 'imprint_url', 'imprint_checked_at')

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.0-dev73 – R3.4 Registerdokumente per Upload, R3.3 Konzernbeziehungen aus GLEIF Level 2
+
+- **Neu – Registerdokumente in der Firmenakte (R3.4):** Recherche → „Registerdokumente & Konzern“ nimmt selbst bezogene PDF, XML,
+  CSV, Text oder ZIP (bis 10 MB) an. Die Bytes gehen nur an den isolierten Dokument-Parser (eigener Prozess); die Datei wird nicht
+  gespeichert, nur Prüfsumme, Art, Seiten und die Belege (Tabelle `source_documents`, Schema 51). Vorgeschlagen werden
+  Registergericht, Registernummer, Firmenname, Rechtsform, USt-IdNr. und LEI – jeweils mit Beleg v2 und Fundstelle (PDF-Seite,
+  XML-Pfad, CSV-Zeile/Spalte, ZIP-Eintrag), gegengeprüft am selben Dokument – als **ungeprüfte** Feldbelege; erst „bestätigt“ schreibt
+  sie in die Firma. Personen werden nie übernommen. Gesperrte Firma: kein Upload; ein Wert auf der Sperrliste erscheint als Warnung.
+  Entfernen löscht noch ungeprüfte Vorschläge, bestätigte Werte bleiben. Kein Abruf von Registerportalen.
+- **Neu – Konzernbeziehungen aus GLEIF Level 2 (R3.3):** Der GLEIF-Katalog liest zusätzlich RR-CDF (Beziehungen) und Reporting
+  Exceptions (Meldeausnahmen) als Golden Copy oder Delta – Art an den Spalten erkannt, Streaming wie Level 1, nur für Firmen im
+  Level-1-Katalog. Direkte und oberste Mutter erscheinen in der Firmenakte mit Quelle, Stand, Prüfstufe, Status (aktuell/nicht mehr
+  aktuell) und Fundstelle (Datensatz und Spalte der Datei); Meldeausnahmen mit Grund, solange keine Mutter gemeldet ist. Hinweis:
+  nur gemeldete Konsolidierung, kein Rückschluss auf vollständiges Eigentum. LEI der Firma aus bestätigtem Feldbeleg, aus der Sichtung
+  oder von Hand (Prüfziffer, Eintrag im Katalog). `register_docs.parent_reports` liefert die Meldungen im Format für den
+  Organisationsgraphen (R4).
+- **Tests:** `tests/test_r3_register_group.py` (Upload nur im Parser-Prozess, Seiten-/Pfad-/Eintragsbelege, keine Personen, XXE und
+  Übergröße abgewiesen, ohne Seite kein Vorschlag, Sperre, Dubletten, Löschen; Level 2 nur nach Level 1, Quelle/Stand/Beleg,
+  Ausnahmen, Golden Copy ersetzt, Delta ändert, Format für R4; Schnittstelle).
+- **Offen (ehrlich):** Spaltennamen der Level-2-Dateien nicht an einer echten GLEIF-Datei geprüft; R3.2 (eingebettete Schriften,
+  Tabellen) bleibt teilweise; Konzernkanten im Graphen kommen mit R4. Siehe `docs/EINSCHRAENKUNGEN.md`.
+
 ## 2.0.0-dev72 – UX-Programm U1/U2: Bestandsaufnahme mit Funktionsmatrix, Designsystem „Professionell“ (hell/dunkel), lokale Schriften, drei Dichten
 
 - **Neu – UX-Bestandsaufnahme (UX-Programm U1):** `docs/UX_BESTANDSAUFNAHME.md` zählt Ansichten, Skripte, Schriftgrößen, Radien,
