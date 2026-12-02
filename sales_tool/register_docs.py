@@ -9,6 +9,11 @@ Registerdokumente:
   jede mit Beleg v2 und Fundstelle (PDF-Seite, XML-Pfad, CSV-Zeile/Spalte, ZIP-Eintrag), gegengeprüft am selben Dokument.
   Vorschläge landen als ungeprüfte Feldbelege (``company_facts``); erst „bestätigt“ schreibt sie in die Firma.
 - Personen (Geschäftsführung, Gesellschafter) werden nie übernommen – auch nicht als Kandidaten (Regel 5).
+- Gesellschafterliste (2.0.0-dev76, AP03): Ein Gesellschafter mit Firma (Rechtsform), Registernummer und Mehrheitsbeteiligung
+  (> 50 % laut Liste) wird als Mutter-Hypothese (``direct_parent``, Herkunft ``registerdokument``) in den Organisationsgraphen
+  gelegt – mit Beleg v2 und Seite, nie bestätigt (bestätigen nur ``org_graph.review``). Ohne Prozentangabe oder mit höchstens
+  50 % entsteht keine Kante, nur ein Hinweis. Gesellschafter ohne Firma und Registernummer (natürliche Personen) werden weder
+  gespeichert noch genannt; der Hinweis zählt sie nicht einmal namentlich.
 - Gesperrte Firma: kein Upload, keine Recherche (Regel 1/2).
 
 Konzernbeziehungen: LEI der Firma (bestätigter Feldbeleg oder Treffer aus der Sichtung) → GLEIF Level 2 aus dem lokalen
@@ -44,6 +49,10 @@ MAX_PER_FIELD = 3  # mehrere Werte (z. B. Komplementär-GmbH im Auszug) → bis 
 LEI_RE = re.compile(r'\b([A-Z0-9]{18}[0-9]{2})\b')
 NAME_LABEL_RE = re.compile(r'^\s*(?:Firma|Firmenname|Name der Gesellschaft|Bezeichnung)\s*[:]\s*(.+?)\s*$', re.I)
 XML_NAME_TAGS = ('firma', 'bezeichnung', 'firmenname')
+PCT_RE = re.compile(r'(?<![\d.,])(\d{1,3}(?:,\d{1,4})?)\s?(?:%|Prozent\b)')
+ROW_RE = re.compile(r'\n[ \t]*\d{1,3}\.?\s+(?=[A-Za-zÄÖÜ])')  # nächste Zeile der Liste („2 Erika …“, „3.⏎Beispiel AG …“), nicht „1 – 600“
+PARENT_MIN_SHARE = 50.0  # Mutter-Hypothese nur bei Mehrheit (> 50 %); weniger ist eine Beteiligung, keine Mutter
+SHAREHOLDER_WINDOW = 400
 
 
 def init_register_docs(conn):
@@ -124,6 +133,90 @@ def extract(doc, source_url):
     return out
 
 
+# ---------------------------------------------------------------- Gesellschafter → Mutter-Hypothese (AP03)
+
+def _norm_name(name):
+    return re.sub(r'\s+', ' ', str(name or '')).strip().casefold()
+
+
+def _register_key(text):
+    m = imprint.REG_NUM_RE.search(text or '')
+    return f"{m.group(1)} {re.sub(r'[^0-9A-Z]', '', m.group(2))}" if m else ''
+
+
+def shareholders(doc, own_names=(), own_numbers=()):
+    """Gesellschafter mit Firma und Registernummer aus einer Gesellschafterliste (auch im Registerauszug-Paket):
+    [{'name', 'register', 'court', 'share' (float oder None), 'literal', 'segment'}] und die Zahl der Beteiligungen ohne Firma.
+    Gelesen wird nur, wenn das Dokument „Gesellschafterliste“ enthält. Die erste Registernummer im Dokument ist die Gesellschaft
+    selbst (Kopf der Liste) und wird – wie die eigene Firma – nie als Gesellschafter gezählt. Personen werden nicht ausgelesen."""
+    if 'gesellschafterliste' not in doc.text.lower():
+        return [], 0
+    first = next((k for k in (_register_key(s['text']) for s in doc.segments) if k), '')
+    skip_numbers = {k for k in (first, *(_register_key(n) for n in own_numbers)) if k}
+    skip_names = {_norm_name(n) for n in own_names if n}
+    found, used_pct, all_pct = [], set(), 0
+    for si, seg in enumerate(doc.segments):
+        text = seg['text']
+        all_pct += len(PCT_RE.findall(text))
+        for m in imprint.COMPANY_RE.finditer(text):
+            start, name = m.start(1), m.group(1)
+            row = re.match(r'\d{1,3}\.?\s+', name)
+            if row:
+                start, name = start + row.end(), name[row.end():]
+            if not imprint._legal_form(name) or _norm_name(name) in skip_names:
+                continue
+            stop = min(len(text), start + SHAREHOLDER_WINDOW)
+            nxt = ROW_RE.search(text, m.end(1), stop)
+            stop = nxt.start() if nxt else stop
+            later = imprint.COMPANY_RE.search(text, m.end(1), stop)
+            stop = later.start(1) if later else stop
+            window = text[start:stop]
+            reg = imprint.REG_NUM_RE.search(window)
+            if not reg or _register_key(reg.group(0)) in skip_numbers:
+                continue
+            pct = PCT_RE.search(window, reg.end())
+            end = pct.end() if pct else reg.end()
+            court = imprint.COURT_RE.search(window[:end])
+            share = float(pct.group(1).replace(',', '.')) if pct else None
+            if pct:
+                used_pct.add((si, start + pct.start()))
+            found.append({'name': re.sub(r'\s+', ' ', name).strip(), 'register': _register_key(reg.group(0)),
+                          'court': ('Amtsgericht ' + re.sub(r'\s+', ' ', court.group(1)).strip(' ,.;')) if court else '',
+                          'share': share, 'literal': window[:end].strip(), 'segment': si})
+    return found, max(0, all_pct - len(used_pct))
+
+
+def parent_hypotheses(conn, lead, doc, source_url):
+    """Mutter-Hypothesen aus einer Gesellschafterliste im Organisationsgraphen anlegen (nie bestätigt).
+    → (Einträge für refs_json, Hinweise). Die Sperrprüfung liegt vor dem Lesen (``add_document``)."""
+    from . import org_graph
+    rows, others = shareholders(doc, (lead['company'], lead['legal_name']), (lead['register_number'],))
+    refs, notes = [], []
+    for sh in rows:
+        label = sh['name'] + (f" ({sh['court']} {sh['register']})" if sh['court'] else f" ({sh['register']})")
+        if sh['share'] is None or sh['share'] <= PARENT_MIN_SHARE:
+            why = 'ohne Prozentangabe' if sh['share'] is None else f"mit {sh['share']:g} %"
+            notes.append(f'Gesellschafter {label} {why} – keine Mutter-Hypothese (erst ab mehr als 50 %), bitte selbst prüfen.')
+            continue
+        ref = documents.document_ref('parent', sh['literal'], doc, source_url, EXTRACTOR, normalized=sh['name'])
+        if not ref or ev.check_ref(ref) or not documents.verify_document_ref(ref, doc):
+            notes.append(f'Gesellschafter {label}: keine Fundstelle mit Seite – keine Mutter-Hypothese (Regel 6).')
+            continue
+        try:
+            claim_id, _created = org_graph.add_parent_from_report(
+                conn, lead['id'], 'direct_parent', {'name': sh['name'], 'lei': '', 'country': ''}, {'parent': ref}, origin=SOURCE_TYPE,
+                source=f"Registerdokument: {sh['court']} {sh['register']}".replace('  ', ' ').strip())
+        except org_graph.GraphError as exc:
+            notes.append(f'Gesellschafter {label}: {exc}')
+            continue
+        refs.append({'claim_id': claim_id, 'field': 'direct_parent', 'value': f"{label}, {sh['share']:g} %",
+                     'where': _where(ref['locator']), 'ref': ref})
+    if others:
+        notes.append(f'{others} weitere Beteiligung(en) ohne Firma und Registernummer – nicht übernommen (Personen werden nie '
+                     'automatisch angelegt).')
+    return refs, notes
+
+
 # ---------------------------------------------------------------- Hochladen, Liste, Löschen
 
 def _lead(conn, lead_id):
@@ -169,7 +262,10 @@ def add_document(conn, lead_id, data, filename='', doc_type='registerauszug', us
                            excerpt=f"{where}: {f['ref']['locator']['quote']}", method=f'Registerdokument ({DOC_TYPES[doc_type]})',
                            quality='hoch')
         refs.append({'fact_id': fact_id, 'field': f['field'], 'value': f['value'], 'where': where, 'ref': f['ref']})
-    if not found:
+    parents, notes = parent_hypotheses(conn, lead, doc, source_url)
+    refs += parents
+    warnings += notes
+    if not found and not parents:
         warnings.append('Keine Firmenangabe mit Fundstelle gefunden – kein negativer Befund, Dokument bitte selbst ansehen.')
     cur = conn.execute('''INSERT INTO source_documents (lead_id, doc_type, filename, kind, content_hash, bytes, pages, warnings_json,
                           refs_json, uploaded_by) VALUES (?,?,?,?,?,?,?,?,?,?)''',
@@ -186,10 +282,14 @@ def document_view(conn, doc_id):
     if not r:
         raise LookupError('Dokument nicht gefunden.')
     refs = json.loads(r['refs_json'] or '[]')
+    facts = [x['fact_id'] for x in refs if 'fact_id' in x]
+    claims = [x['claim_id'] for x in refs if 'claim_id' in x]
     status = {x['id']: x['status'] for x in conn.execute(
-        f"SELECT id, status FROM company_facts WHERE id IN ({','.join('?' * len(refs)) or 'NULL'})", [x['fact_id'] for x in refs])}
+        f"SELECT id, status FROM company_facts WHERE id IN ({','.join('?' * len(facts)) or 'NULL'})", facts)}
+    claim_status = {x['id']: x['status'] for x in conn.execute(
+        f"SELECT id, status FROM relation_claims WHERE id IN ({','.join('?' * len(claims)) or 'NULL'})", claims)}
     for x in refs:
-        x['status'] = status.get(x['fact_id'], 'entfernt')
+        x['status'] = claim_status.get(x['claim_id'], 'entfernt') if 'claim_id' in x else status.get(x['fact_id'], 'entfernt')
         x['label'] = FIELD_LABELS.get(x['field'], x['field'])
     return {'id': r['id'], 'lead_id': r['lead_id'], 'doc_type': r['doc_type'], 'doc_type_label': DOC_TYPES.get(r['doc_type'], r['doc_type']),
             'filename': r['filename'], 'kind': r['kind'], 'content_hash': r['content_hash'], 'bytes': r['bytes'], 'pages': r['pages'],
@@ -205,16 +305,25 @@ def documents_for_lead(conn, lead_id):
 def delete_document(conn, doc_id):
     """Dokument-Eintrag löschen; noch ungeprüfte Vorschläge daraus entfallen, bestätigte Werte bleiben (mit ihrem Beleg)."""
     d = document_view(conn, doc_id)
-    ids = [x['fact_id'] for x in d['values'] if x['status'] == 'ungeprueft']
+    ids = [x['fact_id'] for x in d['values'] if 'fact_id' in x and x['status'] == 'ungeprueft']
     if ids:
         conn.execute(f"DELETE FROM company_facts WHERE status='ungeprueft' AND id IN ({','.join('?' * len(ids))})", ids)
+    # Mutter-Hypothesen aus diesem Dokument entfallen, wenn kein anderes Dokument der Akte sie trägt; geprüfte bleiben.
+    other = {x.get('claim_id') for o in conn.execute('SELECT refs_json FROM source_documents WHERE lead_id=? AND id<>?',
+                                                     (d['lead_id'], doc_id)) for x in json.loads(o['refs_json'] or '[]')}
+    claims = [x['claim_id'] for x in d['values'] if 'claim_id' in x and x['status'] == 'hypothese' and x['claim_id'] not in other]
+    if claims:
+        from . import org_graph
+        for cid in claims:
+            org_graph.delete_claim(conn, cid)
+        ids += claims
     conn.execute('DELETE FROM source_documents WHERE id=?', (doc_id,))
     conn.commit()
     return {'deleted': doc_id, 'removed_proposals': len(ids)}
 
 
 FIELD_LABELS = {'register_number': 'Registernummer', 'register_court': 'Registergericht', 'legal_name': 'Firmenname',
-                'legal_form': 'Rechtsform', 'vat_id': 'USt-IdNr.', 'lei': 'LEI'}
+                'legal_form': 'Rechtsform', 'vat_id': 'USt-IdNr.', 'lei': 'LEI', 'direct_parent': 'Mutter-Hypothese (Gesellschafter)'}
 
 
 # ---------------------------------------------------------------- Konzernbeziehungen (R3.3)

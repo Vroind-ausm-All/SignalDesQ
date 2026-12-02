@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1599 SQL-Aufrufe in 76 Modulen: 1423 mit festem SQL-Text, 139 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1602 SQL-Aufrufe in 76 Modulen: 1425 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -89,7 +89,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `quick_scans` | Recherche | organisation | nein | kurz | research_center.py | quickscan.py, report.py, research/jobs.py, server.py |
 | `recurring_jobs` | Betrieb | organisation | nein | fachlich | – | quality.py |
 | `register_events` | Recherche | organisation | nein | fachlich | qualification.py, quality.py | buying_signals.py |
-| `relation_claims` | Recherche | organisation | ja | fachlich | buying_center.py | org_graph.py |
+| `relation_claims` | Recherche | organisation | ja | fachlich | buying_center.py, register_docs.py | org_graph.py |
 | `relationships` | Firmenkatalog (eigene Datei) | installation | nein | kurz | – | research/catalog.py |
 | `reporting_exceptions` | Firmenkatalog (eigene Datei) | installation | nein | kurz | – | research/catalog.py |
 | `research_jobs` | Betrieb | organisation | nein | kurz | – | research/jobs.py, sweep.py |
@@ -168,7 +168,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `offer_flow.py` | 23 | 0 | 4 |
 | `offer_print.py` | 3 | 0 | 2 |
 | `ops.py` | 11 | 0 | 1 |
-| `org_graph.py` | 66 | 0 | 7 |
+| `org_graph.py` | 67 | 0 | 7 |
 | `pilot.py` | 14 | 0 | 3 |
 | `postcalc.py` | 16 | 0 | 4 |
 | `profiles.py` | 12 | 0 | 1 |
@@ -177,7 +177,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `quality.py` | 59 | 0 | 18 |
 | `quickscan.py` | 11 | 0 | 5 |
 | `reach.py` | 15 | 0 | 5 |
-| `register_docs.py` | 13 | 0 | 5 |
+| `register_docs.py` | 15 | 0 | 6 |
 | `report.py` | 53 | 0 | 14 |
 | `research/benchmark.py` | 2 | 0 | 0 |
 | `research/budget.py` | 1 | 0 | 1 |

@@ -189,7 +189,8 @@
   init();
 
   // ------------------------------------------------------------ 2.0.0-dev73 (R3.3/R3.4): Registerdokumente und Konzern in der Firmenakte
-  const FACT_STATE = {ungeprueft: 'ungeprüft', bestaetigt: 'bestätigt', verworfen: 'verworfen', veraltet: 'veraltet', entfernt: 'entfernt'};
+  const FACT_STATE = {ungeprueft: 'ungeprüft', bestaetigt: 'bestätigt', verworfen: 'verworfen', veraltet: 'veraltet', entfernt: 'entfernt',
+    hypothese: 'Hypothese – im Organisationsgraph prüfen'};
   const DOC_KIND = {pdf: 'PDF', xml: 'XML', csv: 'CSV', text: 'Text', zip: 'ZIP'};
   let docTypes = null;
 
@@ -198,7 +199,7 @@
     const warn = d.warnings.length ? `<small class="late">${d.warnings.map(esc).join(' · ')}</small>` : '';
     return `<div class="sales-item"><div><strong>${esc(d.doc_type_label)} · ${esc(d.filename)}</strong>
       <small>${esc(DOC_KIND[d.kind] || d.kind)}${d.pages ? ` · ${d.pages} Seite(n)` : ''} · ${esc(fmtDate(String(d.uploaded_at).slice(0, 10)))} · Prüfsumme ${esc(d.content_hash.slice(7, 19))}…${d.uploaded_by ? ' · ' + esc(d.uploaded_by) : ''}</small>
-      ${vals}${warn}<small class="muted">Vorschläge stehen unter „Alle Feldbelege“ und werden erst mit „bestätigt“ in die Firma übernommen.</small></div>
+      ${vals}${warn}<small class="muted">Vorschläge stehen unter „Alle Feldbelege“ und werden erst mit „bestätigt“ in die Firma übernommen; eine Mutter-Hypothese bestätigt nur ein Mensch im Organisationsgraph.</small></div>
       <button type="button" class="btn btn-ghost" data-rd-del="${d.id}">Entfernen</button></div>`;
   }
 

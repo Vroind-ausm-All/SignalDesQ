@@ -26,7 +26,9 @@ und `research/evidence.py::check_ref`. Tests: `tests/test_r3_documents.py`.
    Abweisung mit Grund – nie einen Absturz und nie einen leeren „negativen Befund“ (CLAUDE.md, Regel 11).
 4. **Angriffsmuster:** XML mit DTD/Entitäten abweisen (XXE, Entitäten-Bombe); Flate- und ZIP-Bomben über Größe und Packrate;
    ZIP-Pfade mit `..`, absolutem Pfad, Laufwerk oder Steuerzeichen abweisen und nie auf die Platte entpacken; verschlüsselte
-   PDFs abweisen; JavaScript, Aktionen und eingebettete Dateien nie ausführen, nur melden.
+   PDFs abweisen; JavaScript, Aktionen und eingebettete Dateien nie ausführen, nur melden. Schriften: ToUnicode-Ströme laufen über
+   dieselbe Bombenbremse, CMap-Einträge und Schriften sind begrenzt (`MAX_CMAP_ENTRIES`, `MAX_FONTS`), Schriftprogramme werden nie
+   gelesen, und ohne ToUnicode wird aus Glyphennummern kein Text geraten (Hinweis statt Wert).
 5. **Fundstelle:** Jeder übernommene Wert hat einen Beleg v2 aus `documents.document_ref` – PDF nur mit Seite, XML mit Pfad,
    CSV mit Zeile und Spalte, ZIP zusätzlich mit Eintrag. Ohne Fundstelle wird der Wert verworfen (Regel 6).
 6. **Gegenprüfung:** `verify_document_ref` gegen dasselbe Dokument (gleicher SHA-256) ergibt `True`; ein anderes Dokument oder

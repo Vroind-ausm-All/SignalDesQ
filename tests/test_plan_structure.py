@@ -125,9 +125,12 @@ class ValidatorCatchesErrorsTests(unittest.TestCase):
         self.assertError(r'AP02: hängt von AP05 ab, das später kommt')
         self.assertError(r'AP03: fenster muss 1–3 sein')
         self.assertError(r'AP04: Skill gibt-es-nicht unbekannt')
-        for ap in aps:
-            ap['bezug'] = [r for r in ap['bezug'] if r != 'R3.2']
-        self.assertError(r'R3\.2: offen, aber keinem Arbeitspaket zugeordnet')
+        covered = {r for ap in aps for r in ap['bezug']}
+        open_pkg = next(p['id'] for p in self.plan['pakete'] if p['status'] != 'erledigt'
+                        and p.get('verantwortlich', 'Engineering') in ('Engineering', 'Betrieb') and p['id'] in covered)
+        for ap in aps:  # Beispiel aus der Planquelle statt fester ID: bleibt gültig, wenn ein Paket erledigt wird
+            ap['bezug'] = [r for r in ap['bezug'] if r != open_pkg]
+        self.assertError(re.escape(open_pkg) + r': offen, aber keinem Arbeitspaket zugeordnet')
         del aps[4]
         self.assertError(r'AP01, AP02, … lückenlos')
 

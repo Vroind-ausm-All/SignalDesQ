@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev75)
+# Bekannte Einschränkungen (Stand 2.0.0-dev76)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -88,12 +88,24 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Registerdokumente lädst du selbst hoch; SignalDesk ruft keine Registerportale ab. Gespeichert werden nur Prüfsumme, Art, Seitenzahl
   und die belegten Angaben – nicht die Datei. Zum erneuten Nachsehen die Datei selbst aufbewahren.
 - Vorgeschlagen werden nur Registergericht, Registernummer, Firmenname (mit Rechtsform, nach „Firma:“ bzw. im XML-Element „firma“/
-  „bezeichnung“), USt-IdNr. und LEI (je mit Prüfziffer). Personen, Gesellschafter, Kapital und Gegenstand werden nicht übernommen.
-- PDF-Texte mit eingebetteten Schriften oder Hex-Kodierung (häufig bei gescannten oder signierten Auszügen) liest der Parser noch nicht
-  (R3.2, offen) – dann gibt es keinen Vorschlag und einen Hinweis, keinen negativen Befund.
+  „bezeichnung“), USt-IdNr. und LEI (je mit Prüfziffer). Personen, Kapital und Gegenstand werden nicht übernommen.
+- Gesellschafter (seit 2.0.0-dev76, AP03): Nur aus einem Dokument, das „Gesellschafterliste“ enthält, und nur eine Gesellschaft mit
+  Rechtsform, Registernummer und **mehr als 50 %** laut Liste wird Mutter-Hypothese im Organisationsgraphen (mit Seite, nie
+  automatisch bestätigt). Ohne Prozentangabe (z. B. Listen vor 2017) oder mit höchstens 50 % gibt es nur einen Hinweis. Die erste
+  Registernummer im Dokument gilt als die Gesellschaft selbst. Persönlich haftende Gesellschafter im Registerauszug und Gesellschafter
+  ohne Registernummer (auch ausländische) werden nicht erkannt; natürliche Personen werden weder gespeichert noch genannt.
+- PDF-Text (seit 2.0.0-dev76, R3.2): eingebettete Schriften mit ToUnicode-Tabelle (Type0/Identity-H, TrueType- und Type1-Untermengen),
+  Hex-Strings und Zeichen-für-Zeichen-Satz werden gelesen; geprüft an PDFs aus Chromium und LibreOffice. **Nicht** gelesen werden:
+  Text in Formular-XObjects (Operator „Do“), Type3-Schriften, Schriften ohne ToUnicode mit eigener Kodierung (/Differences oder
+  Glyphennummern – dann Hinweis statt geratenem Text), gescannte Seiten (keine Texterkennung) und Formularfelder. Tabellen werden als
+  Text gelesen (Zellen einer Grundlinie bilden eine Zeile, umbrochene Zellen mehrere); eine Tabellenerkennung (pdfplumber) brachte in
+  der Messung keinen Zusatznutzen und ist bewusst nicht eingebaut.
 - Konzernbeziehungen kommen nur aus dem lokalen GLEIF-Katalog: zuerst LEI-CDF (Level 1), dann RR-CDF und Reporting Exceptions laden.
   Gespeichert werden nur Beziehungen von Firmen im Level-1-Katalog; eine Mutter außerhalb des Katalogs erscheint nur mit ihrer LEI.
-  Die Spaltennamen folgen dem GLEIF-CSV-Format; ein Abgleich mit einer echten Golden-Copy-Datei steht noch aus.
+  Die Spaltennamen folgen dem GLEIF-CSV-Format; ein Abgleich mit einer echten Golden-Copy-Datei steht noch aus (der Download war aus der
+  Entwicklungsumgebung gesperrt). Prüfen: Golden Copy (LEI2, RR, REPEX im CSV-Format) laden und
+  `python tools/make_gleif_sample.py --check <Dateien>` ausführen – das Werkzeug liest nur die Kopfzeilen und nennt Art, Stand und
+  fehlende Spalten.
 - „Mutter“ heißt gemeldete Konsolidierung im Konzernabschluss, nicht Eigentum oder Weisungsrecht. In den Organisationsgraphen gelangen
   die Meldungen als Hypothesen (2.0.0-dev74, R4).
 

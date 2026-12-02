@@ -5,12 +5,15 @@ Abnahme laut Plan:
 - R3.3: Beziehungen mit Quelle und Stand; Ausnahmen sichtbar; nur gemeldete Konsolidierung.
 Alle Firmen, LEIs und Dokumente sind erfunden und werden im Test erzeugt; keine Netzabfragen.
 """
+import contextlib
+import io
 import json
 import sqlite3
 import sys
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -312,6 +315,51 @@ class MigrationTests(unittest.TestCase):
             prepare_database(db)  # zweimal migrieren ändert nichts
             with connect(db) as conn:
                 self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], SCHEMA_VERSION)
+
+
+class GleifSampleToolTests(Base):
+    """AP03: tools/make_gleif_sample.py erzeugt Level 1 und Level 2 mit den gelesenen Spalten und gleicht echte Dateien ab."""
+
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
+        import make_gleif_sample as gs
+        self.gs = gs
+
+    def test_samples_import_with_level2(self):
+        tmp = Path(self.tmp.name)
+        self.gs.write(tmp / '20261201-0000-gleif-goldencopy-lei2-golden-copy.csv', 60)
+        self.gs.write_level2(tmp / '20261201-0000-gleif-goldencopy-rr-golden-copy.csv', 'rr', 60)
+        self.gs.write_level2(tmp / '20261201-0000-gleif-goldencopy-repex-golden-copy.csv', 'repex', 60)
+        for name in ('lei2', 'rr', 'repex'):
+            res = cat.import_file(self.cat, tmp / f'20261201-0000-gleif-goldencopy-{name}-golden-copy.csv', 'golden', ('DE', 'AT'))
+            self.assertEqual(res['status'], 'fertig', res.get('error'))
+        rel = cat.group_relations(self.cat, self.gs.lei(20))
+        self.assertEqual(sorted((p['kind'], p['parent_lei']) for p in rel['parents']),
+                         [('direct_parent', self.gs.lei(10)), ('ultimate_parent', self.gs.lei(0))])
+        self.assertEqual(rel['parents'][0]['start_date'][:10], '2020-01-01', 'Relationship.Period.1.startDate gelesen')
+        self.assertEqual([e['reason'] for e in cat.group_relations(self.cat, self.gs.lei(5))['exceptions']], ['NATURAL_PERSONS'])
+
+    def test_check_reports_kind_date_and_missing_columns(self):
+        tmp = Path(self.tmp.name)
+        good = self.gs.write_level2(tmp / '20261130-0800-gleif-goldencopy-rr-golden-copy.csv', 'rr', 30)
+        r = self.gs.check(good)
+        self.assertEqual((r['art'], r['stand'], r['ok']), ('rr', '2026-11-30', True))
+        bad = tmp / 'rr-alt.csv'
+        bad.write_text(RR_HEAD.replace('Registration.ValidationSources', 'Registration.Validation'), encoding='utf-8')
+        r = self.gs.check(bad)
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['stand'], 'unbekannt')
+        self.assertIn('Registration.ValidationSources', r['fehlt_gelesen'])
+        self.assertIn('Relationship.Period.1.startDate oder Relationship.Period1.startDate', r['fehlt_gelesen'])
+        packed = tmp / '20261201-0000-gleif-goldencopy-repex-golden-copy.csv.zip'
+        with zipfile.ZipFile(packed, 'w') as zf:
+            zf.writestr('20261201-0000-gleif-goldencopy-repex-golden-copy.csv', REPEX)
+        r = self.gs.check(packed)
+        self.assertEqual((r['art'], r['stand'], r['ok']), ('repex', '2026-12-01', True))
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            self.assertEqual(self.gs.main(['--check', str(bad)]), 1)
+        self.assertIn('FEHLT gelesen', shown.getvalue())
 
 
 if __name__ == '__main__':

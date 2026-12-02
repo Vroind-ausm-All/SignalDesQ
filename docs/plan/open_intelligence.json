@@ -643,7 +643,7 @@
       "id": "R3.2",
       "titel": "PDF, XML und CSV mit Fundstellen",
       "prio": "P0",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "pypdf für Text, pdfplumber nur bei Tabellen-Mehrwert, defusedxml für XML; jeder Wert mit Seite bzw. Feldpfad.",
       "basis": [
@@ -658,7 +658,7 @@
       "abnahme": [
         "Korrekte Seiten-/Feldbelege auf Testdokumenten"
       ],
-      "nachweis": "PDF-Impressum und große CSV/ZIP-Kataloge vorhanden (v1.14, v1.17). 2.0.0-dev71: Abschnitte mit Fundstelle (PDF-Seite über den Seitenbaum inkl. Objektströme, XML-Pfad mit Position und Attribut, CSV-Zeile und Spalte, ZIP-Eintrag); Beleg v2 über documents.document_ref, Gegenprüfung documents.verify_document_ref, neue Fundstellenarten xml/csv/doc_text in research.evidence.check_ref; tests/test_r3_documents.py::LocatorTests. Offen: Texte mit eingebetteten Schriften/Hex-Kodierung (pypdf im Parser-Prozess, neue Abhängigkeit), Tabellen (pdfplumber). 2.0.0-dev73: Belege aus Dokumenten erreichen die Firmenakte (R3.4)"
+      "nachweis": "PDF-Impressum und große CSV/ZIP-Kataloge vorhanden (v1.14, v1.17). 2.0.0-dev71: Abschnitte mit Fundstelle (PDF-Seite über den Seitenbaum inkl. Objektströme, XML-Pfad mit Position und Attribut, CSV-Zeile und Spalte, ZIP-Eintrag); Beleg v2 über documents.document_ref, Gegenprüfung documents.verify_document_ref, neue Fundstellenarten xml/csv/doc_text in research.evidence.check_ref; tests/test_r3_documents.py::LocatorTests. 2.0.0-dev73: Belege aus Dokumenten erreichen die Firmenakte (R3.4). 2.0.0-dev76 (AP03): eigener Parser (docparse.py, nur Standardbibliothek) liest eingebettete Schriften über ToUnicode (bfchar/bfrange, Codespace 1–4 Byte), Hex-Strings, Type0/Identity-H, Breiten (/W, /Widths) und Textmatrix – Wörter und Tabellenzeilen bleiben zusammen; ohne ToUnicode Hinweis statt geratenem Text. Messung an 6 erfundenen Registerdokumenten aus Chromium und LibreOffice (CID-TrueType, TrueType, Type1, eingebettet): vorher 0/32, jetzt 32/32 Werte mit richtiger Seite, Wortübereinstimmung mit pdftotext 1,0. pypdf nicht nötig (keine neue Abhängigkeit); pdfplumber ohne Zusatznutzen (Tabellen: 2/4 Mütter gegenüber 4/4 über den Text) und bewusst nicht eingebaut. Neue Angriffsbeispiele: Bombe im ToUnicode-Strom, riesige CMap, Schriftgrenze. tests/test_r3_pdf_fonts.py (14 von 16 vorher rot), Browser-Test mit echtem Chromium-PDF in tests/e2e/test_r3_register_docs_browser.py. Grenzen: Formular-XObjects, Type3, Schriften ohne ToUnicode mit eigener Kodierung, Scans (docs/EINSCHRAENKUNGEN.md)"
     },
     {
       "id": "R3.3",
@@ -679,7 +679,7 @@
       "abnahme": [
         "Beziehungen mit Quelle und Stand; Ausnahmen sichtbar"
       ],
-      "nachweis": "2.0.0-dev73: research/catalog.py liest RR-CDF (Beziehungen) und Reporting Exceptions als Golden Copy/Delta über denselben Streaming-Import wie Level 1 (Art an den Spalten erkannt, nur Firmen aus dem Level-1-Katalog); IS_DIRECTLY/IS_ULTIMATELY_CONSOLIDATED_BY → direct_parent/ultimate_parent, andere Arten (Zweigniederlassung, Fonds) nicht; group_relations liefert je Mutter Quelle, Stand (LastUpdateDate), Prüfstufe, Status aktuell/nicht mehr aktuell und Beleg v2 (CSV-Datensatz und Spalte); Meldeausnahmen mit Grund sichtbar, solange keine Mutter gemeldet ist; Hinweis „nur gemeldete Konsolidierung, kein Rückschluss auf vollständiges Eigentum“; Firmenakte → Registerdokumente & Konzern (LEI aus Feldbeleg, Sichtung oder von Hand mit Prüfziffer); register_docs.parent_reports im Format von R4 (add_parent_from_report). tests/test_r3_register_group.py::GroupRelationTests. Offen: Abgleich der Spaltennamen mit einer echten GLEIF-Datei (Praxistest); Kanten im Organisationsgraphen mit R4"
+      "nachweis": "2.0.0-dev73: research/catalog.py liest RR-CDF (Beziehungen) und Reporting Exceptions als Golden Copy/Delta über denselben Streaming-Import wie Level 1 (Art an den Spalten erkannt, nur Firmen aus dem Level-1-Katalog); IS_DIRECTLY/IS_ULTIMATELY_CONSOLIDATED_BY → direct_parent/ultimate_parent, andere Arten (Zweigniederlassung, Fonds) nicht; group_relations liefert je Mutter Quelle, Stand (LastUpdateDate), Prüfstufe, Status aktuell/nicht mehr aktuell und Beleg v2 (CSV-Datensatz und Spalte); Meldeausnahmen mit Grund sichtbar, solange keine Mutter gemeldet ist; Hinweis „nur gemeldete Konsolidierung, kein Rückschluss auf vollständiges Eigentum“; Firmenakte → Registerdokumente & Konzern (LEI aus Feldbeleg, Sichtung oder von Hand mit Prüfziffer); register_docs.parent_reports im Format von R4 (add_parent_from_report). tests/test_r3_register_group.py::GroupRelationTests. Kanten im Organisationsgraphen seit 2.0.0-dev74 (R4.2). Offen: Abgleich der Spaltennamen mit einer echten GLEIF-Datei (Praxistest) – am 01.12.2026 (AP03) aus der Entwicklungsumgebung nicht möglich, goldencopy.gleif.org von der Netzrichtlinie gesperrt; daher kein Dateistand geprüft. 2.0.0-dev76: tools/make_gleif_sample.py erzeugt RR-CDF und Reporting Exceptions mit den gelesenen Spalten (--rr, --repex) und gleicht echte Dateien ab (--check: Art, Stand aus dem Dateinamen, fehlende Spalten); tests/test_r3_register_group.py::GleifSampleToolTests"
     },
     {
       "id": "R3.4",
@@ -698,7 +698,7 @@
       "abnahme": [
         "Upload landet nur im Parser-Prozess; Belege mit Seite"
       ],
-      "nachweis": "2.0.0-dev73: sales_tool/register_docs.py – Upload in der Firmenakte (Recherche → Registerdokumente & Konzern), Bytes nur an research.documents.parse (eigener Prozess), Datei wird nicht gespeichert (Tabelle source_documents: Prüfsumme, Art, Seiten, Belege); Vorschläge Registergericht, Registernummer, Firmenname, Rechtsform, USt-IdNr. (Prüfziffer), LEI (Prüfziffer) als ungeprüfte Feldbelege mit Beleg v2 und Fundstelle (PDF-Seite, XML-Pfad, CSV-Zeile/Spalte, ZIP-Eintrag), gegengeprüft am selben Dokument; keine Personen; gesperrte Firma ohne Upload, Sperrlisten-Treffer als Warnung; kein Portalabruf; Schema 51. tests/test_r3_register_group.py::RegisterUploadTests, ApiTests"
+      "nachweis": "2.0.0-dev73: sales_tool/register_docs.py – Upload in der Firmenakte (Recherche → Registerdokumente & Konzern), Bytes nur an research.documents.parse (eigener Prozess), Datei wird nicht gespeichert (Tabelle source_documents: Prüfsumme, Art, Seiten, Belege); Vorschläge Registergericht, Registernummer, Firmenname, Rechtsform, USt-IdNr. (Prüfziffer), LEI (Prüfziffer) als ungeprüfte Feldbelege mit Beleg v2 und Fundstelle (PDF-Seite, XML-Pfad, CSV-Zeile/Spalte, ZIP-Eintrag), gegengeprüft am selben Dokument; keine Personen; gesperrte Firma ohne Upload, Sperrlisten-Treffer als Warnung; kein Portalabruf; Schema 51. tests/test_r3_register_group.py::RegisterUploadTests, ApiTests. 2.0.0-dev76 (AP03): Gesellschafterliste → Mutter-Hypothese (direct_parent, Herkunft registerdokument) mit Beleg v2 und Seite, nur Gesellschaft mit Rechtsform, Registernummer und > 50 %, nie automatisch bestätigt; natürliche Personen weder gespeichert noch genannt; gesperrte Firma: Dokument wird nicht gelesen; PDFs mit eingebetteten Schriften lesbar (R3.2). tests/test_r3_pdf_fonts.py::ParentHypothesisTests"
     },
     {
       "id": "R3.5",
@@ -767,7 +767,7 @@
         "Property-Tests (Hypothesis) für Zyklen und Belegpflicht",
         "0 unbelegte bestätigte Kanten"
       ],
-      "nachweis": "2.0.0-dev74: sales_tool/org_graph.py – works_for, member_of, reports_to (nur mit Wortlaut der Berichtslinie, der beide Personen nennt), direct_parent/ultimate_parent (nur Herkunft gleif_rr/registerdokument mit Fundstelle, Meldeausnahme als Ausnahme); neue Kanten sind Hypothesen, bestätigt nur durch review mit vollständigem Beleg, zusätzlich DB-Trigger; aktuell/historisch getrennt; Zyklen nur in Hierarchien verboten; derive legt nie Berichtslinien an. Property-Tests tests/test_r4_graph_properties.py (Hypothesis im CI-Job „audit“, Standardbibliothek-Fassung in jeder Variante); audit(): 0 unbelegte bestätigte Kanten. Konzernkanten aus R3.3 (register_docs.parent_reports) über org_graph.sync_parents als Hypothesen, nicht mehr gemeldete Mütter werden historisch (tests/test_r4_org_graph.py::GleifLevel2BridgeTests)"
+      "nachweis": "2.0.0-dev74: sales_tool/org_graph.py – works_for, member_of, reports_to (nur mit Wortlaut der Berichtslinie, der beide Personen nennt), direct_parent/ultimate_parent (nur Herkunft gleif_rr/registerdokument mit Fundstelle, Meldeausnahme als Ausnahme); neue Kanten sind Hypothesen, bestätigt nur durch review mit vollständigem Beleg, zusätzlich DB-Trigger; aktuell/historisch getrennt; Zyklen nur in Hierarchien verboten; derive legt nie Berichtslinien an. Property-Tests tests/test_r4_graph_properties.py (Hypothesis im CI-Job „audit“, Standardbibliothek-Fassung in jeder Variante); audit(): 0 unbelegte bestätigte Kanten. Konzernkanten aus R3.3 (register_docs.parent_reports) über org_graph.sync_parents als Hypothesen, nicht mehr gemeldete Mütter werden historisch (tests/test_r4_org_graph.py::GleifLevel2BridgeTests). 2.0.0-dev76: Konzernkanten auch aus hochgeladenen Gesellschafterlisten (register_docs.parent_hypotheses → add_parent_from_report, Herkunft registerdokument, Hypothese mit Seitenbeleg; review bestätigt; audit 0 unbelegte bestätigte Kanten); fremde Organisation ohne LEI über Name und Herkunft entdoppelt (tests/test_r3_pdf_fonts.py::ParentHypothesisTests)"
     },
     {
       "id": "R4.3",
@@ -2133,9 +2133,9 @@
     "stand": "01.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
-      "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5) und der Rest von R3.2 (PDFs mit eingebetteten Schriften oder Hex-Kodierung, Tabellen).",
+      "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
       "R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).",
-      "Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft. Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
+      "Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
@@ -2279,7 +2279,7 @@
       {
         "id": "AP03",
         "titel": "Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten",
-        "status": "offen",
+        "status": "teilweise",
         "fenster": 1,
         "bezug": [
           "R3.2",
@@ -2307,7 +2307,8 @@
           "Mutter aus Upload erscheint als Hypothese mit Seite; gesperrte Firma ohne Upload",
           "Spaltenabgleich mit Datum der geprüften Datei im Nachweis von R3.3",
           "R3.2 erledigt"
-        ]
+        ],
+        "nachweis": "2.0.0-dev76: PDF-Text aus eingebetteten Schriften (ToUnicode, Hex, Type0) im isolierten Parser mit eigenem Code, ohne neue Abhängigkeit; Messung 0/32 → 32/32 Werte mit Seite an Chromium- und LibreOffice-PDFs; Tabellen (pdfplumber) gemessen, kein Zusatznutzen (2/4 gegenüber 4/4), bewusst nicht eingebaut; Mutter-Hypothese aus Gesellschafterliste mit Seite, nie bestätigt, gesperrte Firma ohne Auswertung, keine Personen; Angriffsbeispiele (XXE, Bomben, Pfad, neu: ToUnicode-Bombe, riesige CMap) abgewiesen; R3.2 erledigt. Offen: GLEIF-Spaltenabgleich an einer echten Golden-Copy-Datei – Download aus der Entwicklungsumgebung gesperrt; Eigentümer lädt LEI2-, RR- und REPEX-Golden-Copy (CSV) und führt python tools/make_gleif_sample.py --check <Dateien> aus, Ergebnis und Dateistand in den Nachweis von R3.3"
       },
       {
         "id": "AP04",
