@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev76)
+# Bekannte Einschränkungen (Stand 2.0.0-dev77)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -505,3 +505,14 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Das Buying Center kennt feste Rollen für Website- und Digitalangebote (Entscheidung, Fachbereich, Technik, Budget); eigene Rollen je Angebot sind nicht einstellbar.
 - Die Quellenqualität zählt geprüfte Kernfakten und Beziehungen; Alter und Herkunft der Quelle gehen noch nicht ein.
 - Der Graph ist für eine Firma gebaut; bei sehr vielen Personen (über etwa 60) wird die Darstellung unübersichtlich – die Liste bleibt vollständig.
+
+## Referenzmessung (2.0.0-dev77, AP04)
+
+- Das Werkzeug (`research_benchmark.py measure`) ist nur an einer erfundenen Liste und Datenbank geprüft; Kennzahlen an echten
+  Firmen gibt es erst, wenn die Referenzliste vorliegt (E3).
+- Alle Suchen der Liste werden als ein Bestand gegen die ganze Datenbank gerechnet. Für die Vollständigkeit einzelner
+  Gebietssuchen braucht es je Suche eine eigene Datenbank (oder `export-run --since` und `evaluate`).
+- Kennzahlen je Schicht (Bereich, Größe) werden nicht ausgerechnet; der Bericht nennt nur die Anzahl je Schicht.
+- Personen gelten als gleich, wenn der Name ohne Titel und Satzzeichen übereinstimmt; andere Schreibweisen (Doppelnamen,
+  Spitznamen) zählen als Fehler. Belegt ist eine Website nur über ein Impressum auf derselben Domain oder einen belegten
+  Discovery-Eintrag – über „Bericht für Website“ angelegte Firmen ohne Impressum zählen als unbelegt.

@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1602 SQL-Aufrufe in 76 Modulen: 1425 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1606 SQL-Aufrufe in 76 Modulen: 1429 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -30,17 +30,17 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `care_contracts` | Angebote und Projekte | organisation | nein | fachlich | – | care.py |
 | `change_events` | Recherche | organisation | nein | fachlich | research_center.py | quality.py |
 | `claim_reviews` | Recherche | organisation | nein | fachlich | – | org_graph.py |
-| `company_facts` | Recherche | organisation | nein | fachlich | buying_center.py, research_center.py, workday.py | company_data.py, quality.py, register_docs.py |
+| `company_facts` | Recherche | organisation | nein | fachlich | buying_center.py, research/benchmark.py, research_center.py, workday.py | company_data.py, quality.py, register_docs.py |
 | `company_reports` | Recherche | organisation | nein | kurz | lead_imprint.py, research/homepage.py, research_center.py, today.py, workday.py | report.py |
 | `company_settings` | Rechnung und Steuer | organisation | ja | gobd | company_data.py, lead_finder.py | accounting.py |
-| `contact_candidates` | Firmen und Kontakt | organisation | ja | fachlich | buying_center.py, org_graph.py, public_contacts.py, report.py, research_center.py | candidates.py |
+| `contact_candidates` | Firmen und Kontakt | organisation | ja | fachlich | buying_center.py, org_graph.py, public_contacts.py, report.py, research/benchmark.py, research_center.py | candidates.py |
 | `contact_research_runs` | Firmen und Kontakt | organisation | nein | kurz | research_center.py | public_contacts.py, quickscan.py, report.py, research/jobs.py, server.py |
 | `customer_reports` | Angebote und Projekte | organisation | nein | fachlich | – | customer_report.py |
 | `day_closings` | Firmen und Kontakt | organisation | nein | fachlich | – | workday.py |
 | `decision_contacts` | Firmen und Kontakt | organisation | ja | fachlich | messages.py, org_graph.py, qualification.py, report.py, research_center.py | candidates.py, decision_finder.py, imprint_batch.py, quality.py, sales_integration.py, server.py |
 | `directory_settings` | Mandantenverzeichnis (eigene Datei) | installation | nein | fachlich | – | accounts.py |
 | `discovery` | Bedarf und Chancen | organisation | nein | fachlich | ai_lab.py, briefing.py, chances.py, qualification.py, research_center.py, sales_integration.py, today.py | server.py, workday.py |
-| `discovery_candidates` | Firmenfindung | organisation | nein | kurz | company_data.py, lead_imprint.py, pilot.py, qualification.py, register_docs.py, research/catalog.py, research/homepage.py, research_center.py, today.py, workday.py | lead_finder.py, quality.py, research/jobs.py, sweep.py |
+| `discovery_candidates` | Firmenfindung | organisation | nein | kurz | company_data.py, lead_imprint.py, pilot.py, qualification.py, register_docs.py, research/benchmark.py, research/catalog.py, research/homepage.py, research_center.py, today.py, workday.py | lead_finder.py, quality.py, research/jobs.py, sweep.py |
 | `discovery_dismissed` | Firmenfindung | organisation | nein | fachlich | – | sweep.py |
 | `discovery_keys` | Firmenfindung | organisation | nein | kurz | research/catalog.py | quality.py, sweep.py |
 | `discovery_not_same` | Firmenfindung | organisation | nein | fachlich | – | sweep.py |
@@ -179,7 +179,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `reach.py` | 15 | 0 | 5 |
 | `register_docs.py` | 15 | 0 | 6 |
 | `report.py` | 53 | 0 | 14 |
-| `research/benchmark.py` | 2 | 0 | 0 |
+| `research/benchmark.py` | 6 | 0 | 3 |
 | `research/budget.py` | 1 | 0 | 1 |
 | `research/catalog.py` | 35 | 0 | 8 |
 | `research/homepage.py` | 2 | 0 | 2 |

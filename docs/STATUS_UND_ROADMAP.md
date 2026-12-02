@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev76**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 01.12.2026.
+Code-Stand: **2.0.0-dev77**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 02.12.2026.
 
 ## Inhalt
 
@@ -22,13 +22,14 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP04 D0 Messbar machen: Referenzliste einlesen und auswerten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP09 D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen; AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP09 D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen; AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
 
 ## Status quo
 
 - R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).
 - R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).
 - Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
+- Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
@@ -45,7 +46,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 2 offen · 8 teilweise · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 16 offen · 1 teilweise · 2 erledigt.
+Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 15 offen · 1 teilweise · 3 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -140,7 +141,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP01** | R4 zusammenführen und Plan nachziehen | erledigt | 1 | R4.1, R4.2, R4.4, R4.5, R4.6, R4.7 | – | – |
 | **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | erledigt | 1 | R5.4, R6.3, F07 | AP01, E5 | – |
 | **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | teilweise | 1 | R3.2, R3.4, R4.2 | AP01 | ja |
-| **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | offen | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | ja |
+| **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | erledigt | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | – |
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | offen | 1 | D0, D1 | – | ja |
 | **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | offen | 1 | D1, D3, R1.5, U8 | AP05 | – |
 | **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | – |
@@ -225,7 +226,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP04 – D0 Messbar machen: Referenzliste einlesen und auswerten
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** D0, R1.6, R1.5, R2.2, R5.1 · **Hängt ab von:** – · **Skills:** research-benchmark, contact-entity-evidence
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** D0, R1.6, R1.5, R2.2, R5.1 · **Hängt ab von:** – · **Skills:** research-benchmark, contact-entity-evidence
 
 **Ziel.** Sobald die Referenzliste da ist, liefert ein Befehl alle Kennzahlen mit Zähler, Nenner und Vertrauensbereich.
 
@@ -242,6 +243,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Lauf mit erfundener Liste reproduzierbar (gleicher Seed, gleiche Zahlen)
 - Kein Personenname im erzeugten Repository-Bericht (Test)
 - Anleitung verlinkt aus docs/RECHERCHE_BENCHMARK.md
+
+**Stand:** 2.0.0-dev77: tools/research_benchmark.py measure liest die Vorlage (XLSX ohne Zusatzpaket über zipfile+xml mit den Schutzregeln des Dokumentlesers, CSV, JSON), lehnt echte Listen im Repository ab, trennt fest und geschichtet (Bereich × Größe, Seed 2026) in Abstimm- und Testmenge und rechnet Company Match Precision, Rollenpräzision, Rollen-Recall und Evidenzabdeckung mit Zähler, Nenner und Wilson-Bereich aus einer SignalDesk-Datenbank (Leads, Personen-Kandidaten, Impressum, Belege); Fehlklassifikationen mit Namen nur in --lokal außerhalb des Repositorys, Bericht nur mit Zahlen; Anleitung docs/REFERENZLISTE_ANLEITUNG.md, verlinkt aus docs/RECHERCHE_BENCHMARK.md; tests/test_ap04_reference_measurement.py (8 Tests, vorher rot) mit erfundener Liste: gleicher Seed, gleiche Zahlen; kein Name im Bericht. Offen außerhalb von AP04: Messung an der echten Liste, sobald der Eigentümer sie liefert (E3, R1.6, R5.1).
 
 ### AP05 – D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen
 

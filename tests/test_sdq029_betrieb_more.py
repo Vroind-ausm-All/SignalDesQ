@@ -112,16 +112,9 @@ class ReferenceTableTests(unittest.TestCase):
         self.assertFalse(out2.exists())
 
     def test_cli_xlsx(self):
-        try:
-            import openpyxl
-        except ImportError:
-            self.skipTest('openpyxl nicht installiert – xlsx-Weg übersprungen (CSV ist getestet)')
-        wb = openpyxl.Workbook()
-        ws = wb.active
-        for r in (HEADER, ROW_A, ROW_C):
-            ws.append(r)
+        from test_ap04_reference_measurement import write_xlsx  # seit AP04 ohne openpyxl (zipfile + xml)
         path = self.dir / 'liste.xlsx'
-        wb.save(path)
+        write_xlsx(path, [HEADER, ROW_A, ROW_C])
         out = self.dir / 'ref.json'
         with mock.patch('sys.stdout', new=StringIO()):
             self.assertEqual(research_benchmark.main(['import-table', str(path), '--out', str(out)]), 0)

@@ -158,11 +158,11 @@ flowchart LR
 - **R1.5 Firmenidentität: Rechtsträger, Marke, Domain.** Identität über LEI, Registergericht+Nummer, Domain+Adresse; Marke und Rechtsträger getrennt; kein Merge bei Konflikt; unbekannte Domain manuell klären.
   Baut auf: `sales_tool/research/identity.py`, `sales_tool/research/homepage.py`, `sales_tool/sweep.py` (counter_evidence), `sales_tool/duplicates.py`.
   Neu: organization_ref (siehe R4.1).
-  Stand: dev59 Identitätsstufen (SDQ-007); dev66 Mehr-Merkmal-Abgleich und Marke ↔ Firmenname (tests/test_v2_website_matching.py); 2.0.0-dev69 Konflikt-Regressionstests tests/test_r1_identity_conflicts.py: gleiche Registernummer an verschiedenen Registergerichten bleibt getrennt, gleiche Domain mit anderem Namen wird nur „möglich“, „AG“ (Amtsgericht) ist kein Nummernzusatz – drei Fehler gefunden und behoben; offen: Precision ≥ 95 % braucht die Referenzliste (R1.6).
+  Stand: dev59 Identitätsstufen (SDQ-007); dev66 Mehr-Merkmal-Abgleich und Marke ↔ Firmenname (tests/test_v2_website_matching.py); 2.0.0-dev69 Konflikt-Regressionstests tests/test_r1_identity_conflicts.py: gleiche Registernummer an verschiedenen Registergerichten bleibt getrennt, gleiche Domain mit anderem Namen wird nur „möglich“, „AG“ (Amtsgericht) ist kein Nummernzusatz – drei Fehler gefunden und behoben; offen: Precision ≥ 95 % braucht die Referenzliste (R1.6); 2.0.0-dev77 (AP04): Company Match Precision wird von research_benchmark.py measure gerechnet – Messung an der echten Liste steht aus (E3).
 - **R1.6 Referenzliste und Recherche-Benchmark (≥ 100 Firmen).** Stratifiziert: Handwerk, Dienstleistung, Industrie; klein/mittel/groß; bekannte und unbekannte Domains. Manuell erstellte Referenz, getrennte Abstimm- und Testmenge; keine echten Personendaten im öffentlichen Repo.
   Baut auf: `tools/research_benchmark.py` (SDQ-006, SDQ-029), `sales_tool/pilot.py` (M21-Stichprobe), `docs/RECHERCHE_BENCHMARK.md`.
   Neu: private Referenzliste außerhalb des Repos.
-  Stand: Werkzeug vorhanden (dev57/dev65); Liste muss vom Eigentümer erstellt werden.
+  Stand: Werkzeug vorhanden (dev57/dev65); Liste muss vom Eigentümer erstellt werden; 2.0.0-dev77 (AP04): Auswertung mit einem Befehl (measure), feste geschichtete Abstimm-/Testmenge, Zähler/Nenner/Wilson-Bereich, Fehlklassifikationen lokal, Anleitung docs/REFERENZLISTE_ANLEITUNG.md – an einer erfundenen Liste geprüft; die echte Liste (≥ 100 Firmen) fehlt weiter (E3).
 - **R1.7 Skill research-benchmark.** Neue Extraktion oder Zuordnung → reproduzierbarer Vergleich vor/nach auf derselben Testmenge.
   Baut auf: `tools/research_benchmark.py`.
   Neu: `.claude/skills/research-benchmark/SKILL.md`.
@@ -188,7 +188,7 @@ flowchart LR
 - **R2.2 Rollen normalisieren, Arbeitgeber belegen.** Titel → normalisierte Rolle und Abteilung; Name und Rolle müssen zusammen belegt und dem richtigen Rechtsträger zugeordnet sein; keine abgeleiteten E-Mail-Muster, keine privaten Nummern.
   Baut auf: `sales_tool/contacts.py` (ROLE_SUGGESTIONS), `sales_tool/public_contacts.py`, `sales_tool/decision_finder.py`.
   Neu: role_claim (siehe R4.1).
-  Stand: 2.0.0-dev70: sales_tool/research/roles.py – Titel → normalisierte Rolle, Abteilung und Ebene (19 Regeln, unbekannte Titel bleiben „unklar“), gespeichert je Kandidat (role_key, department); Arbeitgeber: worksFor bzw. umgebende Organization aus JSON-LD, sonst Website der Firma; anderer genannter Arbeitgeber → Status „widersprüchlich“ (Übernahme nur mit ausdrücklicher Bestätigung); Zitate/Kundenstimmen erzeugen keine Kandidaten; keine E-Mail-Muster, keine Mobil- oder Freemail-Angaben. tests/test_r2_persons.py (RoleTests), tests/test_r2_candidates.py. Offen: Präzision ≥ 95 %/Recall ≥ 70 % auf der Referenzliste (R1.6) – auf erfundenen Seiten gemessen, siehe docs/bench/r2-persons.json..
+  Stand: 2.0.0-dev70: sales_tool/research/roles.py – Titel → normalisierte Rolle, Abteilung und Ebene (19 Regeln, unbekannte Titel bleiben „unklar“), gespeichert je Kandidat (role_key, department); Arbeitgeber: worksFor bzw. umgebende Organization aus JSON-LD, sonst Website der Firma; anderer genannter Arbeitgeber → Status „widersprüchlich“ (Übernahme nur mit ausdrücklicher Bestätigung); Zitate/Kundenstimmen erzeugen keine Kandidaten; keine E-Mail-Muster, keine Mobil- oder Freemail-Angaben. tests/test_r2_persons.py (RoleTests), tests/test_r2_candidates.py. Offen: Präzision ≥ 95 %/Recall ≥ 70 % auf der Referenzliste (R1.6) – auf erfundenen Seiten gemessen, siehe docs/bench/r2-persons.json. 2.0.0-dev77 (AP04): Rollenpräzision und -Recall gegen die Referenzliste (Spalten Person/Funktion) rechnet research_benchmark.py measure; Messung an der echten Liste steht aus (E3)..
 - **R2.3 Evidence-Vertrag v2.** Originalwert, Textspanne bzw. JSON-Pfad bzw. PDF-Seite, URL, SHA-256 der Abrufbytes, Abruf- und Publikationsdatum, Extraktorversion, Rechtsträger, Prüfstatus. Normalisierte Werte getrennt; wörtliche Belege deterministisch gegen den Quellinhalt geprüft.
   Baut auf: `sales_tool/research/evidence.py`, `sales_tool/company_data.py` (company_facts).
   Neu: evidence_ref (siehe R4.1).
@@ -289,7 +289,7 @@ flowchart LR
 - **R5.1 Referenzmessung an 100 Firmen.** Messung gegen die Zielwerte (Kennzahlen); Ergebnis offenlegen, auch wenn Ziele verfehlt werden, mit Ursachen und Korrekturpaket.
   Baut auf: `tools/research_benchmark.py`, `sales_tool/pilot.py`.
   Neu: `docs/MESSUNG_<datum>.md` (ohne Personendaten).
-  Stand: wartet auf Referenzliste (R1.6) – entspricht M21.
+  Stand: wartet auf Referenzliste (R1.6) – entspricht M21; Auswertungswerkzeug seit 2.0.0-dev77 bereit (AP04: measure, Bericht nur mit Zahlen, docs/REFERENZLISTE_ANLEITUNG.md).
 - **R5.2 Pilot mit echten Aufgaben.** Mindestens 5 Pilotnutzer (Ziel): Firma finden, belegten Ansprechpartner prüfen, Bedarf notieren, Chance anlegen – ohne Anleitung; Zeit und Abbrüche messen; kein Kontakt ohne gesonderte Zulässigkeitsprüfung.
   Baut auf: `sales_tool/pilot.py`, `sales_tool/studies.py`.
 - **R5.3 Fehlerbehebung aus Messung und Pilot.** Korrekturpaket je Fehlerklasse mit Regressionstest.
