@@ -441,6 +441,11 @@ def ensure_org(conn, name, lei='', country='', lead_id=None, source=''):
             if lead_id:
                 conn.execute('UPDATE org_refs SET lead_id=COALESCE(lead_id, ?) WHERE id=?', (lead_id, row['id']))
             return row['id']
+    elif not lead_id and source:  # ohne LEI (z. B. Gesellschafter aus einem Registerdokument): gleicher Name und gleiche Herkunft = derselbe Knoten
+        row = conn.execute("SELECT id FROM org_refs WHERE lei='' AND lead_id IS NULL AND name=? AND source=?",
+                           (name, str(source)[:120])).fetchone()
+        if row:
+            return row['id']
     if lead_id:  # eigene Firmenakte: ein Knoten je Firma; eine später bekannte LEI wird nachgetragen statt doppelt angelegt
         row = conn.execute("SELECT id, lei FROM org_refs WHERE lead_id=? AND (lei='' OR lei=?) ORDER BY id LIMIT 1", (lead_id, lei)).fetchone()
         if row:
@@ -452,7 +457,7 @@ def ensure_org(conn, name, lei='', country='', lead_id=None, source=''):
     return cur.lastrowid
 
 
-def add_parent_from_report(conn, lead_id, kind, parent, evidence, origin='gleif_rr', exception='', own_lei=''):
+def add_parent_from_report(conn, lead_id, kind, parent, evidence, origin='gleif_rr', exception='', own_lei='', source=''):
     """Konzernkante aus einer Meldung (GLEIF Level 2 RR-CDF oder Registerdokument). ``parent``: {'name', 'lei', 'country'}.
     ``evidence``: {'parent': Beleg} oder wie ``register_docs.parent_reports`` {kind: Beleg}.
     Bei einer Meldeausnahme ohne gemeldete Mutter (``parent`` None) entsteht keine Kante → None; die Ausnahme zeigt die Firmenakte."""
@@ -465,7 +470,7 @@ def add_parent_from_report(conn, lead_id, kind, parent, evidence, origin='gleif_
         evidence['parent'] = evidence.pop(kind)
     lead = _lead(conn, lead_id)
     own = ensure_org(conn, lead['legal_name'] or lead['company'], lei=own_lei, lead_id=lead_id, source='Firmenakte')
-    parent_id = ensure_org(conn, parent.get('name'), parent.get('lei', ''), parent.get('country', ''), source=origin)
+    parent_id = ensure_org(conn, parent.get('name'), parent.get('lei', ''), parent.get('country', ''), source=source or origin)
     return add_claim(conn, lead_id, kind, ('org', own), ('org', parent_id), evidence=evidence, origin=origin, exception=exception)
 
 

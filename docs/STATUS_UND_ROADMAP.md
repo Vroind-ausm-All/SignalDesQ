@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev75**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 01.12.2026.
+Code-Stand: **2.0.0-dev76**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 01.12.2026.
 
 ## Inhalt
 
@@ -26,9 +26,9 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 
 ## Status quo
 
-- R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5) und der Rest von R3.2 (PDFs mit eingebetteten Schriften oder Hex-Kodierung, Tabellen).
+- R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).
 - R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).
-- Bekannte Lücken nach R4: Mütter aus hochgeladenen Registerdokumenten (R3.4 liest nur Registerfelder), GLEIF-Level-2-Spaltennamen nicht an einer echten Datei geprüft. Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
+- Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
@@ -39,13 +39,13 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R0** | Baseline & Governance | 8 erledigt | Reproduzierbare Baseline (Unit, Browser, Python 3.10/3.13, CI-Matrix) mit Commit dokumentiert |
 | **R1** | Quellen, Discovery & Identität | 1 teilweise · 5 erledigt · 1 blockiert | Source Registry sperrt ungeprüfte Quellen |
 | **R2** | Extraktion & Kandidaten-Sichtung | 3 teilweise · 3 erledigt | Präzision und Recall der Rollen auf der Referenzliste gemessen |
-| **R3** | Dokumente & Konzernbeziehungen | 1 teilweise · 4 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
+| **R3** | Dokumente & Konzernbeziehungen | 5 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 6 erledigt · 1 blockiert | Null unbelegte bestätigte Kanten |
 | **R5** | Lokaler Pilot (M21) | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
 | **R6** | Staging & Sicherheit | 2 offen · 8 teilweise · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 4 offen · 15 teilweise · 27 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 17 offen · 2 erledigt.
+Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 16 offen · 1 teilweise · 2 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -75,7 +75,6 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R2.1** | Strukturierte Personendaten (JSON-LD, Microdata, Karten, Tabellen) | teilweise | Engineering | Referenz-Fälle (R1.6, E3); person_jsonld-Prototyp liegt nicht vor – eigene Implementierung | AP19 |
 | **R2.2** | Rollen normalisieren, Arbeitgeber belegen | teilweise | Engineering | Präzision ≥ 95 %/Recall ≥ 70 % auf der Referenzliste (R1.6) – auf erfundenen Seiten gemessen, siehe docs/bench/r2-persons.json | AP04, AP08 |
 | **R2.5** | Optionale lokale NLP (spaCy/GLiNER) im Vergleich | teilweise | Engineering | Messung auf der Referenzliste (R1.6); Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen Einsatz (E8) | AP19 |
-| **R3.2** | PDF, XML und CSV mit Fundstellen | teilweise | Engineering | Texte mit eingebetteten Schriften/Hex-Kodierung (pypdf im Parser-Prozess, neue Abhängigkeit), Tabellen (pdfplumber) | AP03 |
 | **R4.3** | Graph-Ansicht in der Firmenakte | blockiert | Engineering | UX-Test mit Pilotaufgabe – braucht Pilotnutzer (E3) | AP19 |
 | **R5.1** | Referenzmessung an 100 Firmen | blockiert | Eigentümer | Alle Kennzahlen mit Zähler/Nenner | AP04, AP19 |
 | **R5.2** | Pilot mit echten Aufgaben | blockiert | Eigentümer | ≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste | AP19 |
@@ -117,7 +116,6 @@ Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öf
 |---|---|---|---|
 | **R1** | Quellen, Discovery & Identität | R1.5, R1.6 | R1.5 |
 | **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
-| **R3** | Dokumente & Konzernbeziehungen | R3.2 | R3.2 |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R4.3 | – |
 | **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.5, R5.6 | – |
 | **R6** | Staging & Sicherheit | R6.1, R6.2, R6.3, R6.4, R6.5, R6.6, R6.7, R6.8, R6.9, R6.10, R6.11, R6.12 | R6.1, R6.2, R6.4 |
@@ -141,7 +139,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 |---|---|---|---|---|---|---|
 | **AP01** | R4 zusammenführen und Plan nachziehen | erledigt | 1 | R4.1, R4.2, R4.4, R4.5, R4.6, R4.7 | – | – |
 | **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | erledigt | 1 | R5.4, R6.3, F07 | AP01, E5 | – |
-| **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | offen | 1 | R3.2, R3.4, R4.2 | AP01 | ja |
+| **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | teilweise | 1 | R3.2, R3.4, R4.2 | AP01 | ja |
 | **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | offen | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | ja |
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | offen | 1 | D0, D1 | – | ja |
 | **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | offen | 1 | D1, D3, R1.5, U8 | AP05 | – |
@@ -204,7 +202,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP03 – Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** R3.2, R3.4, R4.2 · **Hängt ab von:** AP01 · **Skills:** document-intelligence, dependency-security, organization-graph
+**Status:** teilweise · **Fenster:** 1 · **Bezug:** R3.2, R3.4, R4.2 · **Hängt ab von:** AP01 · **Skills:** document-intelligence, dependency-security, organization-graph
 
 **Ziel.** Registerdokumente liefern auch bei eingebetteten Schriften Text mit Seitenbeleg, und gemeldete Mütter aus Uploads erscheinen als Hypothesen im Graphen.
 
@@ -222,6 +220,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Mutter aus Upload erscheint als Hypothese mit Seite; gesperrte Firma ohne Upload
 - Spaltenabgleich mit Datum der geprüften Datei im Nachweis von R3.3
 - R3.2 erledigt
+
+**Stand:** 2.0.0-dev76: PDF-Text aus eingebetteten Schriften (ToUnicode, Hex, Type0) im isolierten Parser mit eigenem Code, ohne neue Abhängigkeit; Messung 0/32 → 32/32 Werte mit Seite an Chromium- und LibreOffice-PDFs; Tabellen (pdfplumber) gemessen, kein Zusatznutzen (2/4 gegenüber 4/4), bewusst nicht eingebaut; Mutter-Hypothese aus Gesellschafterliste mit Seite, nie bestätigt, gesperrte Firma ohne Auswertung, keine Personen; Angriffsbeispiele (XXE, Bomben, Pfad, neu: ToUnicode-Bombe, riesige CMap) abgewiesen; R3.2 erledigt. Offen: GLEIF-Spaltenabgleich an einer echten Golden-Copy-Datei – Download aus der Entwicklungsumgebung gesperrt; Eigentümer lädt LEI2-, RR- und REPEX-Golden-Copy (CSV) und führt python tools/make_gleif_sample.py --check <Dateien> aus, Ergebnis und Dateistand in den Nachweis von R3.3
 
 ### AP04 – D0 Messbar machen: Referenzliste einlesen und auswerten
 

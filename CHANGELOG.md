@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.0.0-dev76 – AP03 Dokumente vervollständigen: PDF-Text aus eingebetteten Schriften, Mütter aus Gesellschafterlisten
+
+- **PDF-Text mit eingebetteten Schriften (Plan R3.2):** Der isolierte Dokument-Parser (`sales_tool/docparse.py`, weiter nur
+  Standardbibliothek) liest jetzt ToUnicode-Tabellen (bfchar, bfrange mit Startwert oder Liste, Codespace 1–4 Byte, Ligaturen),
+  Hex-Strings und Type0-Schriften mit Identity-H, Breiten aus `/W`/`/DW` bzw. `/Widths` und die Textmatrix (Td, TD, Tm, T*, Tc, Tw,
+  Tz, TL). Zeilen entstehen beim Wechsel der Grundlinie, Leerzeichen aus Lücken (TJ-Abstand, Td, neues Textobjekt) – so bleiben
+  Wörter zusammen, auch wenn ein Programm jede Glyphe einzeln setzt (Chromium), und Tabellenzellen einer Zeile stehen in einer Zeile
+  (LibreOffice). Ressourcen werden über den Seitenbaum geerbt; Inline-Bilder werden übersprungen. Ohne ToUnicode wird aus
+  Glyphennummern kein Text geraten – es gibt einen Hinweis. Das Schriftprogramm wird nie gelesen.
+- **Messung** an sechs erfundenen Registerdokumenten (Gesellschafterlisten, Registerauszug; je aus Chromium und LibreOffice, Schriften
+  CID-TrueType/Identity-H, TrueType/WinAnsi und Type1, alle eingebettet mit ToUnicode): vorher 0 von 32 erwarteten Werten mit Seite
+  (kein Text), jetzt 32 von 32; Wortübereinstimmung mit pdftotext (Poppler) je Dokument 1,0.
+- **Keine neue Abhängigkeit:** pypdf ist nicht nötig, der eigene Weg trägt (Paketindex war erreichbar; entschieden nach Messung).
+  **Tabellen (pdfplumber) bewusst nicht eingebaut:** In derselben Messung fand der Textweg 4 von 4 Mehrheitsgesellschaftern, eine
+  Tabellenauswertung mit pdfplumber 0.11.4 nur 2 von 4 (die LibreOffice-Tabellen erkennt sie nicht) – kein Zusatznutzen.
+- **Mütter aus Gesellschafterlisten (Plan R3.4, R4.2):** Enthält ein hochgeladenes Dokument „Gesellschafterliste“, wird jede
+  Gesellschaft mit Rechtsform, Registernummer und mehr als 50 % Beteiligung zur Mutter-Hypothese (`direct_parent`, Herkunft
+  `registerdokument`) im Organisationsgraphen – mit Beleg v2 und Seite, nie automatisch bestätigt (`org_graph.review`). Ohne
+  Prozentangabe oder mit höchstens 50 % nur ein Hinweis. Die erste Registernummer im Dokument (die Gesellschaft selbst) und die eigene
+  Firma werden nie Mutter. Natürliche Personen als Gesellschafter werden weder gespeichert noch genannt; der Hinweis zählt sie nur
+  („1 weitere Beteiligung ohne Firma und Registernummer“). Gesperrte Firma: das Dokument wird gar nicht gelesen. Beim Entfernen des
+  Dokuments entfällt eine noch offene Hypothese, eine geprüfte bleibt. Fremde Organisationen ohne LEI werden über Name und Herkunft
+  nicht doppelt angelegt (`org_graph.ensure_org`). Die Firmenakte zeigt die Hypothese unter „Registerdokumente & Konzern“.
+- **GLEIF-Spaltenabgleich vorbereitet (Plan R3.3, offen):** Der Golden-Copy-Download (goldencopy.gleif.org) ist aus der
+  Entwicklungsumgebung gesperrt; der Abgleich an einer echten Datei steht deshalb weiter aus. `tools/make_gleif_sample.py` erzeugt
+  jetzt auch RR-CDF (`--rr`) und Reporting Exceptions (`--repex`) mit den Spalten, die `research/catalog.py` liest, und prüft echte
+  Dateien mit `--check` (nur Kopfzeile, CSV oder ZIP; nennt Art, Stand aus dem Dateinamen und fehlende Spalten).
+- **Tests:** `tests/test_r3_pdf_fonts.py` (16 Tests, davon 14 vorher rot: Schriften, CMaps, Hex, Seitenbelege, neue Angriffsbeispiele
+  Bombe im ToUnicode-Strom, riesige CMap, Schriftgrenze; Mutter-Hypothese, Personen, Sperre, Entfernen), `GleifSampleToolTests`,
+  Browser-Test mit einem echten Chromium-PDF (`tests/e2e/test_r3_register_docs_browser.py`). Kein Schemawechsel (Schema 52).
+
 ## 2.0.0-dev75 – AP02 Stabile Basis: seltener Fehler bei „← Firmen“ behoben, Python 3.10 gestrichen, neue Baseline
 
 - **Behoben – „← Firmen“ öffnete selten die vorige Akte wieder (Plan R5.4):** Schließt „← Firmen“ eine per Adresse geöffnete Akte,
