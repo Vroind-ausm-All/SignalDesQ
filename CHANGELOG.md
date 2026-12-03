@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0.0-dev77 – AP04 D0 Messbar machen: Referenzliste einlesen und auswerten
+
+- **Ein Befehl für alle Kennzahlen (Plan R1.6, R1.5, R2.2, R5.1):** `python tools/research_benchmark.py measure LISTE.xlsx --db
+  signaldesk.sqlite3 --menge abstimmung|test|alle` liest die ausgefüllte Vorlage (XLSX, CSV oder JSON), legt alle Suchen zu einem
+  Bestand zusammen und vergleicht ihn mit der Recherche in einer SignalDesk-Datenbank: Firmen (Leads), Personen-Kandidaten mit
+  normalisierter Rolle, Vertretungsberechtigte aus dem Impressum und je Wert, ob ein Beleg vorliegt. Neu gerechnet werden Company
+  Match Precision, Rollenpräzision, Rollen-Recall und Evidenzabdeckung, jeweils mit Zähler, Nenner und 95-%-Wilson-Bereich, neben
+  den bisherigen Recall-, Präzisions-, Website- und Registerwerten.
+- **Feste, geschichtete Trennung:** Abstimm- und Testmenge je Schicht Bereich (Handwerk, Dienstleistung, Industrie) × Größe (klein,
+  mittel, groß), sortiert nach SHA-256 aus Seed und Ref-Nr und abwechselnd verteilt (Seed 2026). Gleicher Seed, gleiche Liste,
+  gleiche Zahlen. Kandidaten einer Firma der anderen Menge zählen nicht mit.
+- **Keine Namen im Repository:** Der Bericht (`--out`, `--md`) enthält nur Zahlen und feste Begriffe; die Fehlklassifikationen mit
+  Firmen- und Personennamen schreibt das Werkzeug nur in einen Ordner außerhalb des Repositorys (`--lokal`, CSV mit Schutz vor
+  Formeln). Echte Listen im Repository lehnt es ab (`import-table` und `measure`; erfundene Testlisten mit `--synthetisch`).
+- **Vorlage erweitert:** Spalten „Bereich“, „Größe“ und paarweise „Person n“/„Funktion n“ (nur Name und Funktion; Spalten für
+  E-Mail oder Telefon werden weiter abgelehnt). Excel-Tageszahlen als Prüfdatum und PLZ ohne führende Null werden korrigiert.
+- **XLSX ohne Zusatzpaket:** `read_xlsx` liest das erste Blatt mit zipfile und xml der Standardbibliothek und den Schutzregeln des
+  Dokumentlesers (Pfadprüfung, Packrate, Größengrenze, keine DTD/Entitäten). openpyxl wird nicht mehr gebraucht; der bisher
+  übersprungene XLSX-Test läuft jetzt immer.
+- **Anleitung für den Eigentümer:** `docs/REFERENZLISTE_ANLEITUNG.md` (Spalten, Zusammensetzung, Ablauf in SignalDesk, Befehl),
+  verlinkt aus `docs/RECHERCHE_BENCHMARK.md`. Eine Messung an echten Firmen steht aus, bis die Liste vorliegt (E3).
+- **Tests:** `tests/test_ap04_reference_measurement.py` (8 Tests, alle vorher rot: XLSX gleich CSV, Angriffe, Kontaktspalten,
+  Repo-Pfad, feste Trennung, Kennzahlen mit erfundener Liste und Datenbank, Reproduzierbarkeit, keine Namen im Bericht);
+  erfundene Probeliste `tests/fixtures/research_benchmark/referenzliste-erfunden.csv`. Kein Schemawechsel (Schema 52).
+
 ## 2.0.0-dev76 – AP03 Dokumente vervollständigen: PDF-Text aus eingebetteten Schriften, Mütter aus Gesellschafterlisten
 
 - **PDF-Text mit eingebetteten Schriften (Plan R3.2):** Der isolierte Dokument-Parser (`sales_tool/docparse.py`, weiter nur

@@ -443,7 +443,7 @@
         "Company Match Precision ≥ 95 % auf der Referenzliste",
         "Konfliktfälle bleiben getrennt (Regressionstests)"
       ],
-      "nachweis": "dev59 Identitätsstufen (SDQ-007); dev66 Mehr-Merkmal-Abgleich und Marke ↔ Firmenname (tests/test_v2_website_matching.py); 2.0.0-dev69 Konflikt-Regressionstests tests/test_r1_identity_conflicts.py: gleiche Registernummer an verschiedenen Registergerichten bleibt getrennt, gleiche Domain mit anderem Namen wird nur „möglich“, „AG“ (Amtsgericht) ist kein Nummernzusatz – drei Fehler gefunden und behoben; offen: Precision ≥ 95 % braucht die Referenzliste (R1.6)"
+      "nachweis": "dev59 Identitätsstufen (SDQ-007); dev66 Mehr-Merkmal-Abgleich und Marke ↔ Firmenname (tests/test_v2_website_matching.py); 2.0.0-dev69 Konflikt-Regressionstests tests/test_r1_identity_conflicts.py: gleiche Registernummer an verschiedenen Registergerichten bleibt getrennt, gleiche Domain mit anderem Namen wird nur „möglich“, „AG“ (Amtsgericht) ist kein Nummernzusatz – drei Fehler gefunden und behoben; offen: Precision ≥ 95 % braucht die Referenzliste (R1.6); 2.0.0-dev77 (AP04): Company Match Precision wird von research_benchmark.py measure gerechnet – Messung an der echten Liste steht aus (E3)"
     },
     {
       "id": "R1.6",
@@ -464,7 +464,7 @@
       "abnahme": [
         "Zähler/Nenner, Fehlklassifikationen und Stichprobenunsicherheit dokumentiert"
       ],
-      "nachweis": "Werkzeug vorhanden (dev57/dev65); Liste muss vom Eigentümer erstellt werden"
+      "nachweis": "Werkzeug vorhanden (dev57/dev65); Liste muss vom Eigentümer erstellt werden; 2.0.0-dev77 (AP04): Auswertung mit einem Befehl (measure), feste geschichtete Abstimm-/Testmenge, Zähler/Nenner/Wilson-Bereich, Fehlklassifikationen lokal, Anleitung docs/REFERENZLISTE_ANLEITUNG.md – an einer erfundenen Liste geprüft; die echte Liste (≥ 100 Firmen) fehlt weiter (E3)"
     },
     {
       "id": "R1.7",
@@ -531,7 +531,7 @@
       "abnahme": [
         "Kontakt-/Rollenpräzision ≥ 95 %, Recall ≥ 70 % auf der Testmenge"
       ],
-      "nachweis": "2.0.0-dev70: sales_tool/research/roles.py – Titel → normalisierte Rolle, Abteilung und Ebene (19 Regeln, unbekannte Titel bleiben „unklar“), gespeichert je Kandidat (role_key, department); Arbeitgeber: worksFor bzw. umgebende Organization aus JSON-LD, sonst Website der Firma; anderer genannter Arbeitgeber → Status „widersprüchlich“ (Übernahme nur mit ausdrücklicher Bestätigung); Zitate/Kundenstimmen erzeugen keine Kandidaten; keine E-Mail-Muster, keine Mobil- oder Freemail-Angaben. tests/test_r2_persons.py (RoleTests), tests/test_r2_candidates.py. Offen: Präzision ≥ 95 %/Recall ≥ 70 % auf der Referenzliste (R1.6) – auf erfundenen Seiten gemessen, siehe docs/bench/r2-persons.json."
+      "nachweis": "2.0.0-dev70: sales_tool/research/roles.py – Titel → normalisierte Rolle, Abteilung und Ebene (19 Regeln, unbekannte Titel bleiben „unklar“), gespeichert je Kandidat (role_key, department); Arbeitgeber: worksFor bzw. umgebende Organization aus JSON-LD, sonst Website der Firma; anderer genannter Arbeitgeber → Status „widersprüchlich“ (Übernahme nur mit ausdrücklicher Bestätigung); Zitate/Kundenstimmen erzeugen keine Kandidaten; keine E-Mail-Muster, keine Mobil- oder Freemail-Angaben. tests/test_r2_persons.py (RoleTests), tests/test_r2_candidates.py. Offen: Präzision ≥ 95 %/Recall ≥ 70 % auf der Referenzliste (R1.6) – auf erfundenen Seiten gemessen, siehe docs/bench/r2-persons.json. 2.0.0-dev77 (AP04): Rollenpräzision und -Recall gegen die Referenzliste (Spalten Person/Funktion) rechnet research_benchmark.py measure; Messung an der echten Liste steht aus (E3)."
     },
     {
       "id": "R2.3",
@@ -896,7 +896,7 @@
       "abnahme": [
         "Alle Kennzahlen mit Zähler/Nenner"
       ],
-      "nachweis": "wartet auf Referenzliste (R1.6) – entspricht M21"
+      "nachweis": "wartet auf Referenzliste (R1.6) – entspricht M21; Auswertungswerkzeug seit 2.0.0-dev77 bereit (AP04: measure, Bericht nur mit Zahlen, docs/REFERENZLISTE_ANLEITUNG.md)"
     },
     {
       "id": "R5.2",
@@ -2130,12 +2130,13 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "01.12.2026",
+    "stand": "02.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
       "R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).",
       "Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
+      "Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).",
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
@@ -2313,7 +2314,7 @@
       {
         "id": "AP04",
         "titel": "D0 Messbar machen: Referenzliste einlesen und auswerten",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "D0",
@@ -2339,7 +2340,8 @@
           "Lauf mit erfundener Liste reproduzierbar (gleicher Seed, gleiche Zahlen)",
           "Kein Personenname im erzeugten Repository-Bericht (Test)",
           "Anleitung verlinkt aus docs/RECHERCHE_BENCHMARK.md"
-        ]
+        ],
+        "nachweis": "2.0.0-dev77: tools/research_benchmark.py measure liest die Vorlage (XLSX ohne Zusatzpaket über zipfile+xml mit den Schutzregeln des Dokumentlesers, CSV, JSON), lehnt echte Listen im Repository ab, trennt fest und geschichtet (Bereich × Größe, Seed 2026) in Abstimm- und Testmenge und rechnet Company Match Precision, Rollenpräzision, Rollen-Recall und Evidenzabdeckung mit Zähler, Nenner und Wilson-Bereich aus einer SignalDesk-Datenbank (Leads, Personen-Kandidaten, Impressum, Belege); Fehlklassifikationen mit Namen nur in --lokal außerhalb des Repositorys, Bericht nur mit Zahlen; Anleitung docs/REFERENZLISTE_ANLEITUNG.md, verlinkt aus docs/RECHERCHE_BENCHMARK.md; tests/test_ap04_reference_measurement.py (8 Tests, vorher rot) mit erfundener Liste: gleicher Seed, gleiche Zahlen; kein Name im Bericht. Offen außerhalb von AP04: Messung an der echten Liste, sobald der Eigentümer sie liefert (E3, R1.6, R5.1)."
       },
       {
         "id": "AP05",

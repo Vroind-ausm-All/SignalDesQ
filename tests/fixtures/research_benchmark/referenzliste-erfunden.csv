@@ -1,0 +1,13 @@
+Suche;Ref-Nr;Firmenname;Rechtsform;PLZ;Ort;"Website (oder ""keine"")";Registernummer;Status;Bereich;Größe;Person 1;Funktion 1;Person 2;Funktion 2;Beleg 1;Beleg 2;Prüfer 1;Prüfer 2;Prüfdatum;Notiz
+q1;r1;Holzwerk Fiktiv GmbH;GmbH;99901;Musterstadt;holzwerk-fiktiv.example;HRB 1001;aktiv;Handwerk;klein;Erika Fiktiv;Geschäftsführerin;Jonas Beispiel;Leitung Vertrieb;erfunden;;T1;T2;2026-11-20;
+q1;r2;Schreinerei Beispiel KG;KG;99901;Musterstadt;schreinerei-beispiel.example;;aktiv;Handwerk;klein;Paul Muster;Inhaber;;;erfunden;;T1;;2026-11-20;
+q1;r3;Elektro Erfunden GmbH;GmbH;99902;Beispielort;keine;HRB 1003;aktiv;Handwerk;mittel;;;;;erfunden;;T1;T2;2026-11-20;
+q1;r4;Kanzlei Fiktiv Partner mbB;PartG mbB;99903;Fiktivstadt;kanzlei-fiktiv.example;PR 104;aktiv;Dienstleistung;klein;Dr. Lena Erfunden;Geschäftsführung;;;erfunden;;T1;T2;2026-11-20;
+q1;r5;Agentur Beispiel GmbH;GmbH;99903;Fiktivstadt;agentur-beispiel.example;HRB 1005;aktiv;Dienstleistung;mittel;Mara Fiktiv;Leiterin Marketing;;;erfunden;;T1;;2026-11-20;
+q1;r6;Pflegedienst Muster GmbH;GmbH;99904;Probehausen;pflege-muster.example;;aktiv;Dienstleistung;groß;;;;;erfunden;;T2;;2026-11-20;
+q1;r7;Metallbau Fiktiv AG;AG;99905;Fabrikstadt;metallbau-fiktiv.example;HRB 1007;aktiv;Industrie;groß;Otto Beispiel;Vorstand;Ida Muster;CFO;erfunden;;T1;T2;2026-11-20;
+q1;r8;Kunststoff Erfunden GmbH;GmbH;99905;Fabrikstadt;kunststoff-erfunden.example;HRB 1008;aktiv;Industrie;mittel;;;;;erfunden;;T1;;2026-11-20;
+q1;r9;Maschinen Beispiel GmbH;GmbH;99906;Werkdorf;;;aktiv;Industrie;klein;;;;;erfunden;;T1;;2026-11-20;
+q1;r10;Bäckerei Geschlossen GmbH;GmbH;99901;Musterstadt;;;geschlossen;Handwerk;klein;;;;;erfunden;;T1;;2026-11-20;erfunden: aufgegeben
+q1;r11;Druckerei Fiktiv GmbH;GmbH;99902;Beispielort;druckerei-fiktiv.example;;aktiv;Dienstleistung;klein;;;;;erfunden;;T2;;2026-11-20;
+q1;r12;Getriebe Muster GmbH;GmbH;99906;Werkdorf;;;ausser_bereich;Industrie;mittel;;;;;erfunden;;T1;;2026-11-20;
