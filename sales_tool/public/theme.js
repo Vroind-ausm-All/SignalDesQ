@@ -85,6 +85,7 @@
   if(media){const onChange=()=>{if(current.mode==='system')apply()};media.addEventListener?media.addEventListener('change',onChange):media.addListener(onChange)}
 
   apply();
-  document.addEventListener('DOMContentLoaded',()=>{apply();request('GET').then(take).catch(()=>{/* Anmeldung nötig oder offline: lokale Kopie bleibt */})});
+  // AP12: Die zentrale Anmeldeseite hat noch keine Sitzung – dort nur die lokale Kopie (sonst 401 in der Konsole).
+  document.addEventListener('DOMContentLoaded',()=>{apply();if(location.pathname!=='/anmelden')request('GET').then(take).catch(()=>{/* Anmeldung nötig oder offline: lokale Kopie bleibt */})});
   window.SignalAppearance={get:()=>Object.assign({},current),set,isDark:dark};
 })();

@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev79**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 04.12.2026.
+Code-Stand: **2.0.0-dev80**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 04.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
 
 ## Status quo
 
@@ -45,10 +45,10 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R3** | Dokumente & Konzernbeziehungen | 5 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 6 erledigt · 1 blockiert | Null unbelegte bestätigte Kanten |
 | **R5** | Lokaler Pilot (M21) | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
-| **R6** | Staging & Sicherheit | 2 offen · 8 teilweise · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
+| **R6** | Staging & Sicherheit | 2 offen · 5 teilweise · 3 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 13 offen · 1 teilweise · 5 erledigt.
+Alle 56 R-Pakete: 4 offen · 11 teilweise · 31 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 12 offen · 1 teilweise · 6 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -59,12 +59,12 @@ Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Pro
 | **F03** | kryptografische Zielbindung prüfen lassen (R6.10) | R0.6, R6.10 | – |
 | **F04** | unabhängige Prüfung der Mandantenisolation (R6.10) | R0.6, R0.7, R6.10 | – |
 | **F05** | Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1) | R6.1 | AP14 |
-| **F06** | Quarantäne von Sitzungen/Aufträgen nach Restore (R6.2); Manifest-Signatur Ed25519 seit dev68 (Entscheidung 26.11.2026) | R6.2 | AP12 |
+| **F06** | Code-Teil erledigt seit 2.0.0-dev80 (AP12): Quarantäne nach Restore, Manifest-Prüfung; Manifest-Signatur Ed25519 seit dev68. Offen: unabhängige Nachprüfung (R6.10) | R6.2 | AP12 |
 | **F07** | Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 | AP02, AP14 |
 | **F08** | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 | AP14 |
-| **F09** | MFA-Pflicht für die Verwaltung (offen); seit dev68: Passwortregel 12 Zeichen mit Groß/Klein und Sonderzeichen, zweiter Faktor empfohlen, TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt | R6.5 | AP12 |
+| **F09** | Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10) | R6.5 | AP12 |
 | **F10** | Kontingente je Mandant, Lasttest mit Profil (R6.6) | R6.6 | AP13 |
-| **F11** | DATEV-Probeimport (R5.6), Formeltests weiterer Exporte (R6.7) | R5.6, R6.7 | AP12 |
+| **F11** | Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6) | R5.6, R6.7 | AP12 |
 | **F12** | externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8) | R6.8 | AP15 |
 
 ## Offene Aufgaben
@@ -85,12 +85,9 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R5.5** | Effizienz und Kosten je geprüftem Kontakt | teilweise | Engineering | Baseline → Verbesserung dokumentiert | AP08 |
 | **R5.6** | Fachprüfung Abrechnung | blockiert | Steuerberatung | Validator- und Importprotokoll abgelegt | – |
 | **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Staging-Test: Abruf interner Ziele scheitert auf Netzebene | AP14 |
-| **R6.2** | Signierte Restore-Manifeste und Quarantäne (F06) | teilweise | Engineering | Manipuliertes Manifest wird abgelehnt (Test) | AP12 |
 | **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Signatur | AP02, AP14 |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe hinter dem Proxy zeigt Limits je Client | AP14 |
-| **R6.5** | Auth härten (F09) | teilweise | Engineering | Tests für Pflicht, Regeln und verschlüsselte Seeds | AP12 |
 | **R6.6** | Kontingente und Lasttests (F10) | teilweise | Engineering | Überschreitung wird je Mandant abgewiesen (Test) | AP07, AP13 |
-| **R6.7** | Exportsicherheit (F11) | teilweise | Engineering | Formeltest für jeden CSV-/Tabellen-Export | AP12 |
 | **R6.8** | Audit und Recovery (F12) | teilweise | Betrieb | Geübter Restore mit Protokoll | AP15 |
 | **R6.9** | Angriffsflächen der Intelligence Engine | offen | Engineering | Ein Negativtest je Angriffsfläche | AP13 |
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
@@ -121,7 +118,7 @@ Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öf
 | **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R4.3 | – |
 | **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.5, R5.6 | – |
-| **R6** | Staging & Sicherheit | R6.1, R6.2, R6.3, R6.4, R6.5, R6.6, R6.7, R6.8, R6.9, R6.10, R6.11, R6.12 | R6.1, R6.2, R6.4 |
+| **R6** | Staging & Sicherheit | R6.1, R6.3, R6.4, R6.6, R6.8, R6.9, R6.10, R6.11, R6.12 | R6.1, R6.4, R6.9 |
 | **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | – |
 
 **Datenbasis und USP (D0–D4).** Quelle: Strategiepapier „Mehr Firmen, belegte Ansprechpartner, ein echtes Alleinstellungsmerkmal“ vom 26.11.2026 (Projektdateien, Ordner datenbasis). Nicht um die größte Firmenzahl konkurrieren, sondern um die meisten belegten und rechtssicher ansprechbaren Firmen: lokaler Grundbestand aus OpenStreetMap und GLEIF, gedrosselter Impressum-Abgleich mit Fundstelle, vier USP-Funktionen. Laufende Datenkosten 0 €; einmalig Rechtsprüfung (E8).
@@ -151,7 +148,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
 | **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
 | **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | – |
-| **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | offen | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | ja |
+| **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | erledigt | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | – |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | offen | 1 | R6.6, R6.9, R6.11, F10 | – | ja |
 | **AP14** | Lieferkette und Staging-Bausteine | offen | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | ja |
 | **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
@@ -381,7 +378,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP12 – Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** R6.2, R6.5, R6.7, F06, F09, F11 · **Hängt ab von:** – · **Skills:** privacy-and-contact-guardrails, qa-release-gate
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** R6.2, R6.5, R6.7, F06, F09, F11 · **Hängt ab von:** – · **Skills:** privacy-and-contact-guardrails, qa-release-gate
 
 **Ziel.** Die im Code lösbaren Reste von F06, F09 und F11 sind geschlossen.
 
@@ -396,6 +393,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Manipuliertes Manifest abgelehnt, Quarantäne greift (Test)
 - Verwaltung ohne zweiten Faktor nach Frist gesperrt (Test)
 - Formeltest für jeden Export
+
+**Stand:** 2.0.0-dev80: Wiederherstellung beendet alle Sitzungen der Organisation und stellt wartende Recherche-Aufträge und Sammelprüfungen in Quarantäne; Freigeben (prüft Sperren erneut, gesperrte Firmen werden übersprungen) oder Verwerfen nur durch die Verwaltung (GET /api/research/quarantaene, POST …/freigeben\|verwerfen, Einstellungen → Sicherung); manipuliertes Manifest (Prüfsumme, Format, Version, Schema, fremde Organisation nach Dateiname oder Inhalt) abgelehnt. MFA-Pflicht für Verwaltungskonten im Server für mehrere Organisationen mit Übergangsfrist (mfa_frist_tage, Standard 14 Tage ab Stichtag bzw. Ernennung); nach Ablauf nur Einrichtung möglich. Exportinventar docs/EXPORTE.md (8 Exporte), einheitlicher Formelschutz sales_tool/exports.py, Formeltest je Export, Inventartest. Tests: tests/test_ap12_sicherheit.py (14), tests/test_ap12_exports.py (12), 16 davon gegen den alten Code rot; Browser tests/e2e/test_ap12_sicherheit_browser.py (1280/390 px, keine Konsolenfehler, nur 127.0.0.1). Kein Schemawechsel (Schema 52). Offen: DATEV-Probeimport und Sichtprüfung in Excel/LibreOffice (R5.6), unabhängige Nachprüfung (R6.10)
 
 ### AP13 – Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations
 

@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0-dev80 – AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln
+
+- **Quarantäne nach jeder Wiederherstellung (F06, R6.2):** Wiederherstellen (Einzelplatz, `betreiber … zurueckspielen`,
+  `gesamt-wiederherstellen`) beendet alle Anmeldungen der betroffenen Organisation. Wartende Recherche-Aufträge und laufende
+  oder pausierte Sammelprüfungen aus der Sicherung laufen nicht von selbst weiter: Sie stehen in **Quarantäne**, bis die
+  Verwaltung sie unter Einstellungen → Sicherung → „Quarantäne nach Wiederherstellung“ **freigibt** oder **verwirft**
+  (`GET /api/research/quarantaene`, `POST /api/research/quarantaene/(auftrag|sammelpruefung)/{id}/(freigeben|verwerfen)`, nur
+  Verwaltung). Die Freigabe prüft jede Firma erneut gegen Sperrliste und Kontaktsperre; gesperrte Firmen werden übersprungen
+  und gezählt. Wiederholen und Fortsetzen sind in der Quarantäne gesperrt.
+- **Manipulierte Manifeste werden abgelehnt:** Neben Prüfsumme und Ed25519-Signatur prüft SignalDesk jetzt Format, Version,
+  Dateinamen (eine Datei darf nur zu ihrer Organisation gehören), Schema-Version (nicht neuer als das Programm, gleich der Datei)
+  und die in der Datenbank gespeicherte Organisationskennung – die Datenbank einer fremden Organisation wird auch unter
+  richtigem Dateinamen abgelehnt.
+- **Zweiter Faktor Pflicht für die Verwaltung (F09, R6.5):** Im Server für mehrere Organisationen braucht jedes Konto mit
+  Verwaltungsrolle einen zweiten Faktor. Übergangsfrist **14 Tage** ab Einführung bzw. ab Ernennung zur Verwaltung
+  (`betreiber … einstellung mfa_frist_tage N`, 0–90, 0 = sofort). Während der Frist zeigt die Anmeldung einen Hinweis mit
+  Datum; danach führt sie nur noch zur Einrichtung, keine Organisation ist erreichbar, und bestehende Sitzungen werden
+  zurückgestuft. Die Verwaltung kann den zweiten Faktor nicht abschalten. TOTP nach RFC 6238 aus der Standardbibliothek, Schlüssel
+  nur bei der Einrichtung sichtbar, Wiederherstellungscodes gehasht; keine neue Abhängigkeit.
+- **Exportformeln (F11, R6.7):** Inventar aller acht CSV- und Tabellen-Exporte in `docs/EXPORTE.md` und
+  `sales_tool/exports.py::INVENTORY`. Alle Exporte schreiben über `exports.csv_text`: Zellen, die mit `=`, `+`, `-`, `@`,
+  Tabulator oder Wagenrücklauf beginnen, bekommen ein Apostroph; reine Zahlen bleiben Zahlen. Neu geschützt: Recherchepilot und
+  Recherchezentrale. DATEV entfernt die Zeichen am Feldanfang wie bisher.
+- **Anmeldeseite:** fragt das Erscheinungsbild nicht mehr vor der Anmeldung beim Server ab (vorher ein 401 in der Konsole).
+- **Tests:** `tests/test_ap12_sicherheit.py` (14 Tests), `tests/test_ap12_exports.py` (12 Tests: ein Formeltest je Export und
+  ein Test, der bei einem neuen, nicht eingetragenen Export rot wird); 16 davon gegen den Stand vor der Änderung rot. Browser
+  `tests/e2e/test_ap12_sicherheit_browser.py` bei 1280 und 390 px (kein waagerechtes Scrollen, keine Konsolenfehler, nur
+  Anfragen an 127.0.0.1). Kein Schemawechsel (Schema 52).
+
 ## 2.0.0-dev79 – AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14
 
 - **Sicherheitsupdate lxml-html-clean 0.4.6 → 0.4.7 (Variante „research“):** pip-audit meldet CVE-2026-141555 in 0.4.6. 0.4.7 (26.11.2026) ist jünger als die Wartezeit von 14 Tagen und deshalb ausdrücklich gepinnt (`requirements-research.txt`, Lockdatei von Hand mit geprüften SHA-256, Vermerk im Auflösungsprotokoll); Lizenz unverändert BSD-3-Clause. Rückbau: Pin entfernen, sobald `make_lock.py` 0.4.7 regulär auflöst.

@@ -160,7 +160,10 @@ def backup_all(directory, target=None, password=None, actor=None):
     try:
         items = [('organisationen.sqlite3', None, directory.root / 'organisationen.sqlite3')]
         items += [(f"orgs/{o['slug']}.sqlite3", o['slug'], Path(o['db_path'])) for o in directory.list(include_archived=True)]
+        from .backup_restore import mark_organization
         for rel, slug, src in items:
+            if slug is not None:
+                mark_organization(src, slug)  # AP12 (F06): Kennung reist mit – Zurückspielen in eine andere Organisation scheitert
             out = work / rel
             version, counts = _snapshot(src, out)
             if password is not None:
@@ -234,8 +237,7 @@ def verify_backup(directory, name, target=None, password=None, actor=None, publi
     except SignatureError as exc:
         signature = {'status': 'fehler', 'problem': str(exc)}
     manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
-    if manifest.get('format') != BACKUP_FORMAT:
-        raise ValueError('Unbekanntes Format des Sicherungssatzes.')
+    _check_manifest(manifest)
     if manifest['encrypted'] and not password:
         raise ValueError('Verschlüsselter Satz: Passwort angeben.')
     results, started = [], time.monotonic()
@@ -244,6 +246,9 @@ def verify_backup(directory, name, target=None, password=None, actor=None, publi
         results.append(r)
         path = folder / f['file']
         try:
+            problem = _entry_problem(manifest, f)  # AP12: Zuordnung Datei ↔ Organisation und Schema
+            if problem:
+                raise ValueError(problem)
             if path.resolve().parent not in (folder.resolve(), (folder / 'orgs').resolve()):
                 raise ValueError('Pfad außerhalb des Satzes.')
             if not path.exists():
@@ -266,8 +271,8 @@ def verify_backup(directory, name, target=None, password=None, actor=None, publi
                         if missing:
                             raise ValueError('Verzeichnis kennt nicht alle Organisationen: ' + ', '.join(missing))
                     else:
-                        if c.execute('PRAGMA user_version').fetchone()[0] > _schema_version():
-                            raise ValueError('Schema neuer als dieses Programm.')
+                        if c.execute('PRAGMA user_version').fetchone()[0] != f['schema']:
+                            raise ValueError('Schema der Datei weicht vom Manifest ab.')
                 if f['slug'] is not None:  # Migration auf das aktuelle Schema an einer Kopie – wie beim Zurückspielen
                     from .model import connect
                     with connect(plain) as conn:
@@ -295,26 +300,62 @@ def last_verified_backup(directory, target=None):
     return None
 
 
+def _entry_problem(manifest, f):
+    """AP12 (F06): Eintrag eines Manifests gegen die festen Regeln prüfen – auch ohne Signatur (alter Satz, ``--unsigniert-zulassen``).
+    Datei und Organisation müssen zusammenpassen (sonst ließe sich die Sicherung einer fremden Organisation unterschieben),
+    das Schema muss eine Zahl sein, die dieses Programm kennt. Gibt den Grund zurück oder ''."""
+    if not isinstance(f, dict):
+        return 'Eintrag unlesbar'
+    slug, ext = f.get('slug'), '.sdenc' if manifest.get('encrypted') else '.sqlite3'
+    want = 'organisationen' + ext if slug is None else f'orgs/{slug}{ext}'
+    if f.get('file') != want:
+        return f"Datei „{f.get('file')}“ gehört nicht zu {'dem Verzeichnis' if slug is None else f'der Organisation „{slug}“'} (erwartet {want})"
+    schema = f.get('schema')
+    if not isinstance(schema, int) or isinstance(schema, bool) or not 0 <= schema <= _schema_version():
+        return f'Schema {schema!r} ungültig oder neuer als dieses Programm ({_schema_version()})'
+    return ''
+
+
+def _check_manifest(manifest):
+    """AP12 (F06): Format, Programmversion und Aufbau des Manifests."""
+    if manifest.get('format') != BACKUP_FORMAT:
+        raise ValueError(f"Abgelehnt: unbekanntes Format des Sicherungssatzes ({str(manifest.get('format'))[:60]!r}).")
+    if not isinstance(manifest.get('version'), str) or not re.fullmatch(r'\d+\.\d+\.\d+(-dev\d+)?', manifest['version']):
+        raise ValueError('Abgelehnt: Programmversion im Manifest fehlt oder ist ungültig.')
+    if not isinstance(manifest.get('files'), list) or not isinstance(manifest.get('encrypted'), bool):
+        raise ValueError('Abgelehnt: Manifest unvollständig.')
+
+
 def restore_org(directory, name, slug, target=None, password=None, confirm=False, actor=None, public_key_path=None,
                 allow_unsigned=False):
-    """Eine Organisation aus einem Sicherungssatz zurückspielen (der Satz wird vorher geprüft, dev68: auch seine Signatur)."""
+    """Eine Organisation aus einem Sicherungssatz zurückspielen (der Satz wird vorher geprüft, dev68: auch seine Signatur).
+
+    AP12 (F06): abgelehnt, wenn Format, Programmversion, Prüfsumme, Schema oder die Zuordnung Datei ↔ Organisation nicht
+    stimmen oder die Datenbank die Kennung einer anderen Organisation trägt. Danach sind alle Sitzungen der Organisation
+    ungültig und offene Aufträge in Quarantäne (``backup_restore.restore``)."""
     from .backup_restore import restore
     folder = _set_dir(directory, name, target)
     signature = _signature(directory.root, folder, public_key_path, allow_unsigned)
     manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
-    entry = next((f for f in manifest['files'] if f['slug'] == slug), None)
+    _check_manifest(manifest)
+    entry = next((f for f in manifest['files'] if isinstance(f, dict) and f.get('slug') == slug), None)
     if not entry:
         raise LookupError(f'Organisation „{slug}“ ist in diesem Satz nicht enthalten.')
+    problem = _entry_problem(manifest, entry)
+    if problem:
+        raise ValueError(f'Abgelehnt: {problem} – Manifest verändert. Satz nicht verwenden.')
     if confirm is not True:
         raise ValueError('Zurückspielen ersetzt den aktuellen Stand der Organisation – ausdrücklich bestätigen (--ja).')
     source = folder / entry['file']
     if _sha256(source) != entry['sha256']:
         raise ValueError('Prüfsumme stimmt nicht – Satz nicht verwenden.')
     org = directory.get(slug)
-    out = restore(org['db_path'], source, password=password, confirm=True)
+    out = restore(org['db_path'], source, password=password, confirm=True, organization=slug, expected_schema=entry['schema'])
+    held = out['quarantine']
     audit_trail.record(directory, actor or audit_trail.operator(), 'organisation_zurueckgespielt', slug,
                        f"aus {name}; Signatur: {signature['status']}; vorher gesichert: "
-                       f"{Path(out['safety_backup']).name if out.get('safety_backup') else '–'}")
+                       f"{Path(out['safety_backup']).name if out.get('safety_backup') else '–'}; "
+                       f"Quarantäne: {held['jobs']} Aufträge, {held['batches']} Sammelprüfungen; {held['sessions']} Sitzungen beendet")
     return {**out, 'signature': signature}
 
 
@@ -359,8 +400,7 @@ def restore_installation(set_path, new_root, password=None, confirm=False, publi
     if not (folder / 'manifest.json').exists():
         raise LookupError(f'Kein Sicherungssatz in „{folder}“ (manifest.json fehlt).')
     manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
-    if manifest.get('format') != BACKUP_FORMAT:
-        raise ValueError('Unbekanntes Format des Sicherungssatzes.')
+    _check_manifest(manifest)
     if manifest['encrypted'] and not password:
         raise ValueError('Verschlüsselter Satz: Passwort angeben (SIGNALDESK_SICHERUNG_PASSWORT).')
     if confirm is not True:
@@ -369,6 +409,9 @@ def restore_installation(set_path, new_root, password=None, confirm=False, publi
     if root.exists() and any(root.iterdir()):
         raise ValueError(f'Zielordner „{root}“ ist nicht leer – es wird nichts überschrieben.')
     for f in manifest['files']:
+        problem = _entry_problem(manifest, f)  # AP12: Datei muss zur Organisation passen
+        if problem:
+            raise ValueError(f'Abgelehnt: {problem} – Manifest verändert.')
         path = (folder / f['file']).resolve()
         if path.parent not in (folder, folder / 'orgs') or not path.exists() or _sha256(path) != f['sha256']:
             raise ValueError(f"Datei {f['file']} fehlt oder Prüfsumme stimmt nicht – Satz nicht verwenden.")
@@ -390,6 +433,18 @@ def restore_installation(set_path, new_root, password=None, confirm=False, publi
         diff = sorted(t for t, n in f['rows'].items() if counts.get(t) != n)
         if diff:
             raise ValueError(f"Zeilenzahlen weichen ab in {f['file']}: " + ', '.join(diff[:8]))
+        if f['slug'] is not None:  # AP12 (F06): Kennung prüfen, dann Sitzungen beenden und Aufträge in Quarantäne
+            from .backup_restore import inspect, quarantine
+            mark = inspect(dst)['organization']
+            if mark and mark != f['slug']:
+                raise ValueError(f"Abgelehnt: {f['file']} trägt die Kennung „{mark}“, nicht „{f['slug']}“.")
+            quarantine(dst)
+        else:
+            with contextlib.closing(sqlite3.connect(str(dst))) as c:  # zentrale Anmeldesitzungen aus der Sicherung gelten nicht
+                if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_sessions'").fetchone():
+                    from .accounts import end_all_central_sessions
+                    end_all_central_sessions(c)
+                    c.commit()
         placed.append(f['slug'] or 'verzeichnis')
     directory = tenancy.Directory(root)
     for org in directory.list(include_archived=True):

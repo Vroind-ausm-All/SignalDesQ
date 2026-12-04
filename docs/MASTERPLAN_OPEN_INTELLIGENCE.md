@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 4 offen · 14 teilweise · 28 erledigt · 10 blockiert.
+**Stand aller 56 Arbeitspakete:** 4 offen · 11 teilweise · 31 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -71,7 +71,7 @@ flowchart LR
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 5 erledigt |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
 | **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert |
-| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 2 offen · 8 teilweise · 2 blockiert |
+| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 2 offen · 5 teilweise · 3 erledigt · 2 blockiert |
 | **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 1 offen · 1 teilweise · 3 blockiert |
 
 \* Grobe Schätzung des Plans für einen Entwickler mit Claude-Unterstützung, ohne Garantie; R0–R6 seriell etwa 13–21 Wochen. Abhängigkeiten und Freigaben gehen vor Kalenderdaten.
@@ -309,12 +309,12 @@ flowchart LR
 | ID | Paket | Prio | Status | Verantwortlich | Abhängig von | Abnahme |
 |---|---|---|---|---|---|---|
 | **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | P0 | teilweise | Betrieb | – | Staging-Test: Abruf interner Ziele scheitert auf Netzebene |
-| **R6.2** | Signierte Restore-Manifeste und Quarantäne (F06) | P0 | teilweise | Engineering | – | Manipuliertes Manifest wird abgelehnt (Test) |
+| **R6.2** | Signierte Restore-Manifeste und Quarantäne (F06) | P0 | erledigt | Engineering | – | Manipuliertes Manifest wird abgelehnt (Test) |
 | **R6.3** | Release-Signatur und Python-Support (F07) | P0 | teilweise | Engineering | E5 | Signatur in CI erzeugt und bei der Installation geprüft |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | P0 | teilweise | Betrieb | – | Lastprobe hinter dem Proxy zeigt Limits je Client |
-| **R6.5** | Auth härten (F09) | P0 | teilweise | Engineering | – | Tests für Pflicht, Regeln und verschlüsselte Seeds |
+| **R6.5** | Auth härten (F09) | P0 | erledigt | Engineering | – | Tests für Pflicht, Regeln und verschlüsselte Seeds |
 | **R6.6** | Kontingente und Lasttests (F10) | P1 | teilweise | Engineering | R1.4 | Überschreitung wird je Mandant abgewiesen (Test)<br>Lastprofil dokumentiert |
-| **R6.7** | Exportsicherheit (F11) | P1 | teilweise | Engineering | – | Formeltest für jeden CSV-/Tabellen-Export |
+| **R6.7** | Exportsicherheit (F11) | P1 | erledigt | Engineering | – | Formeltest für jeden CSV-/Tabellen-Export |
 | **R6.8** | Audit und Recovery (F12) | P1 | teilweise | Betrieb | – | Geübter Restore mit Protokoll |
 | **R6.9** | Angriffsflächen der Intelligence Engine | P0 | offen | Engineering | R3.1, R2.4 | Ein Negativtest je Angriffsfläche |
 | **R6.10** | Unabhängige Security-Nachprüfung | P0 | blockiert | Extern | R6.1, R6.2, R6.3, R6.4, R6.5, R6.9 | Keine offenen hohen/kritischen Befunde |
@@ -327,7 +327,7 @@ flowchart LR
   Stand: SDQ-037: Legacy-Abruf, Browser und lokale Ziele im Mehrmandanten-Server gesperrt; Netzebene offen.
 - **R6.2 Signierte Restore-Manifeste und Quarantäne (F06).** Signierte Manifeste, Schlüsselverwaltung; nach Restore Sitzungen und Jobs in Quarantäne bis zur Bestätigung.
   Baut auf: `sales_tool/backup_restore.py`, `sales_tool/betreiber.py`, `sales_tool/backup_crypto.py`.
-  Stand: Prüfsummen und Wiederherstellungstest (SDQ-018, SDQ-031); keine Signatur.
+  Stand: Prüfsummen und Wiederherstellungstest (SDQ-018, SDQ-031); Ed25519-Manifestsignatur und Schlüsselverwaltung seit 2.0.0-dev68. 2.0.0-dev80 (AP12): Manifest mit falschem Format, falscher Version, fremdem Dateinamen, Schema außerhalb 0…SCHEMA_VERSION oder abweichender Schema-Version der Datei wird abgelehnt (ops._check_manifest, ops._entry_problem); jede Organisationsdatenbank trägt ihre Kennung (backup_restore.mark_organization), Inhalt einer fremden Organisation wird abgelehnt; nach jeder Wiederherstellung (Einzelplatz, restore_org, restore_installation) sind alle Sitzungen beendet, wartende Recherche-Aufträge und Sammelprüfungen stehen in Quarantäne (backup_restore.quarantine) und laufen erst nach Freigabe durch die Verwaltung weiter (research.jobs.release, imprint_batch.release_quarantined, Oberfläche Einstellungen → Sicherung); die Freigabe prüft jede Firma erneut gegen die Sperren. Tests: tests/test_ap12_sicherheit.py (QuarantineTests, ManifestTests), Browser tests/e2e/test_ap12_sicherheit_browser.py.
 - **R6.3 Release-Signatur und Python-Support (F07).** Signatur/Attestierung des Release-ZIPs; Entscheidung zu Python 3.10; Hash-Locks beibehalten.
   Baut auf: `tools/build_release.py`, `requirements-lock-*.txt`.
   Stand: SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. Offen: Release-Signatur.
@@ -337,14 +337,14 @@ flowchart LR
   Stand: SDQ-039 im Code; Staging-Nachweis offen.
 - **R6.5 Auth härten (F09).** MFA-Pflicht für Admins, Passwortregeln, TOTP-Seeds verschlüsselt gespeichert.
   Baut auf: `sales_tool/auth.py`, `sales_tool/totp.py`, `sales_tool/accounts.py`.
-  Stand: SDQ-041 scrypt-Profil; Länge/MFA-Pflicht/Seed-Schlüssel offen.
+  Stand: SDQ-041 scrypt-Profil; seit 2.0.0-dev68 Passwortregel (12 Zeichen, Groß/Klein, Sonderzeichen) und TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt. 2.0.0-dev80 (AP12): zweiter Faktor Pflicht für Verwaltungskonten im Server für mehrere Organisationen (accounts._admin_mfa, accounts._mfa_required) mit Übergangsfrist ab Stichtag bzw. Ernennung (Einstellung mfa_frist_tage, Standard 14 Tage, 0 = sofort); nach Ablauf führt die Anmeldung nur zur Einrichtung, keine Organisation ist erreichbar, bestehende Sitzungen werden herabgestuft; Verwaltung kann den zweiten Faktor nicht abschalten; TOTP nach RFC 6238 mit der Standardbibliothek, Schlüssel nur bei der Einrichtung sichtbar, Wiederherstellungscodes gehasht. Tests: tests/test_ap12_sicherheit.py (AdminMfaTests), Browser tests/e2e/test_ap12_sicherheit_browser.py.
 - **R6.6 Kontingente und Lasttests (F10).** Mandantenkontingente für Import, Jobs und Speicher; Lasttest mit Profil.
   Baut auf: `sales_tool/multi_server.py`, `sales_tool/research/jobs.py`.
   Neu: `tools/load_test.py`.
   Stand: SDQ-040 Bereitschaft zwischengespeichert; Kontingente offen.
 - **R6.7 Exportsicherheit (F11).** Formelanfänge in allen Tabellen-Exporten neutralisieren; Testfälle je Export.
   Baut auf: `sales_tool/datev.py`, `sales_tool/pilot.py` (CSV-Export).
-  Stand: SDQ-042 für DATEV; weitere Exporte offen.
+  Stand: SDQ-042 für DATEV. 2.0.0-dev80 (AP12): Inventar aller acht CSV-/Tabellen-Exporte in sales_tool/exports.py::INVENTORY und docs/EXPORTE.md; einheitlicher Formelschutz exports.safe_cell/csv_text (Apostroph vor =, +, -, @, Tabulator, Wagenrücklauf; reine Zahlen bleiben), DATEV entfernt die Zeichen am Feldanfang; tests/test_ap12_exports.py: ein Formeltest je Export und ein Test, der bei einem neuen, nicht inventarisierten Export rot wird. DATEV-Probeimport bleibt bei R5.6.
 - **R6.8 Audit und Recovery (F12).** Externer Log-Anker, Backup-Alarm, Restore auf leerem System geübt.
   Baut auf: `sales_tool/audit_trail.py`, `sales_tool/betreiber.py`.
   Stand: SDQ-043 Protokoll-Anker; Ablage/Alarm offen.
@@ -396,12 +396,12 @@ Gate-Tests laufen in jeder CI; die Planprüfung stellt sicher, dass jeder genann
 | F03 | Zielbindung von Zugangsdaten | behoben laut Doku (SDQ-035) | Engineering | `test_sdq033_pruefbericht.py` test_sales_role_cannot_change_connectors<br>`test_sdq033_pruefbericht.py` test_target_change_forgets_password | kryptografische Zielbindung prüfen lassen (R6.10) | R0.6, R6.10 |
 | F04 | Mandantenisolation der Recherche-Einstellungen | behoben laut Doku (SDQ-036) | Engineering | `test_sdq033_pruefbericht.py` test_settings_are_per_organisation<br>`test_gate_isolation.py` test_job_of_one_org_never_runs_in_the_other | unabhängige Prüfung der Mandantenisolation (R6.10) | R0.6, R0.7, R6.10 |
 | F05 | Egress, DNS-Rebinding auch CalDAV/IMAP | teilweise (SDQ-037) | Betrieb | `test_sdq033_pruefbericht.py` test_hosted_org_cannot_choose_legacy_or_browser<br>`test_sdq033_pruefbericht.py` test_hosted_connector_targets_must_be_public<br>`test_sprintS1_fetch.py` test_dns_rebinding_blocked_by_pinning | Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1) | R6.1 |
-| F06 | Restore: Signaturen, Schlüssel, Quarantäne | teilweise | Engineering | `test_sdq033_pruefbericht.py` test_web_restore_blocked_in_server<br>`test_gate_isolation.py` test_restore_keeps_later_suppressions<br>`test_dev68_schluessel.py` test_manifest_rewritten_with_matching_checksums_is_refused | Quarantäne von Sitzungen/Aufträgen nach Restore (R6.2); Manifest-Signatur Ed25519 seit dev68 (Entscheidung 26.11.2026) | R6.2 |
+| F06 | Restore: Signaturen, Schlüssel, Quarantäne | teilweise | Engineering | `test_sdq033_pruefbericht.py` test_web_restore_blocked_in_server<br>`test_gate_isolation.py` test_restore_keeps_later_suppressions<br>`test_dev68_schluessel.py` test_manifest_rewritten_with_matching_checksums_is_refused<br>`test_ap12_sicherheit.py` test_restore_ends_sessions_and_holds_jobs<br>`test_ap12_sicherheit.py` test_release_checks_suppressions_again<br>`test_ap12_sicherheit.py` test_content_of_other_organization_refused | Code-Teil erledigt seit 2.0.0-dev80 (AP12): Quarantäne nach Restore, Manifest-Prüfung; Manifest-Signatur Ed25519 seit dev68. Offen: unabhängige Nachprüfung (R6.10) | R6.2 |
 | F07 | Lieferkette: Signatur, Python 3.10, Hash-Locks | teilweise (SDQ-038) | Engineering | `test_sdq033_pruefbericht.py` test_team_lock_has_fixed_cryptography<br>`test_sdq033_pruefbericht.py` test_missing_lock_refuses_install | Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 |
 | F08 | Proxy-Staging, Rate-Limit je Client | Code behoben (SDQ-039) | Betrieb | `test_sdq033_pruefbericht.py` test_forwarded_for_only_from_trusted_proxy<br>`test_sdq033_pruefbericht.py` test_untrusted_forwarded_for_is_ignored | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 |
-| F09 | Auth: MFA Admins, Passwortregeln, Seeds | teilweise (SDQ-041) | Engineering | `test_sdq033_pruefbericht.py` test_old_hash_upgraded_on_login_only<br>`test_dev68_schluessel.py` test_secret_never_in_plain_text_and_key_outside_data<br>`test_dev68_passwort_zweitfaktor.py` test_every_way_to_set_a_password_checks_the_rule | MFA-Pflicht für die Verwaltung (offen); seit dev68: Passwortregel 12 Zeichen mit Groß/Klein und Sonderzeichen, zweiter Faktor empfohlen, TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt | R6.5 |
+| F09 | Auth: MFA Admins, Passwortregeln, Seeds | teilweise (SDQ-041) | Engineering | `test_sdq033_pruefbericht.py` test_old_hash_upgraded_on_login_only<br>`test_dev68_schluessel.py` test_secret_never_in_plain_text_and_key_outside_data<br>`test_dev68_passwort_zweitfaktor.py` test_every_way_to_set_a_password_checks_the_rule<br>`test_ap12_sicherheit.py` test_after_deadline_administration_locked_setup_still_possible | Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10) | R6.5 |
 | F10 | Ressourcen: Kontingente, Lasttests | teilweise (SDQ-040) | Engineering | `test_sdq033_pruefbericht.py` test_public_readiness_is_cached | Kontingente je Mandant, Lasttest mit Profil (R6.6) | R6.6 |
-| F11 | Export: DATEV-Probeimport, Formeltests | DATEV-Fix laut Doku (SDQ-042) | Engineering | `test_sdq033_pruefbericht.py` test_formula_starts_removed<br>`test_phase4_center.py` test_export_csv | DATEV-Probeimport (R5.6), Formeltests weiterer Exporte (R6.7) | R5.6, R6.7 |
+| F11 | Export: DATEV-Probeimport, Formeltests | DATEV-Fix laut Doku (SDQ-042) | Engineering | `test_sdq033_pruefbericht.py` test_formula_starts_removed<br>`test_phase4_center.py` test_export_csv<br>`test_ap12_exports.py` test_no_new_export_without_inventory<br>`test_ap12_exports.py` test_export_recherche_uebersicht | Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6) | R5.6, R6.7 |
 | F12 | Audit/Recovery: Log-Anker, Alarm, Restore leer | teilweise (SDQ-043) | Betrieb | `test_sdq033_pruefbericht.py` test_truncation_detected_with_anchor | externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8) | R6.8 |
 
 **Release-Regel:** Keine öffentliche Registrierung oder Produktivfreigabe bei offenen hohen/kritischen Befunden, fehlender Gegenprüfung oder ungetesteter Wiederherstellung. SHA-256 allein authentifiziert keine Updates.

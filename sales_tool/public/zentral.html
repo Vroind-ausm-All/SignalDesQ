@@ -80,11 +80,13 @@
     <h2>Zwei-Faktor-Anmeldung empfohlen</h2>
     <p>Dein Konto ist bisher nur mit dem Passwort geschützt. Mit einem zweiten Faktor fragt SignalDesk nach dem Passwort zusätzlich einen Code aus einer Authenticator-App ab. Wird das Passwort bekannt, kommt so trotzdem niemand hinein.</p>
     <p class="muted small">Freiwillig: Du kannst das jederzeit später unter „Zwei-Faktor-Anmeldung“ einrichten. Bis dahin fragen wir bei jeder Anmeldung nach.</p>
+    <p class="zentral-warn hidden" id="zSuggestAdmin" role="status"></p>
     <button type="button" class="btn btn-primary" id="zSuggestYes">Jetzt einrichten</button>
     <button type="button" class="btn btn-ghost" id="zSuggestLater">Später</button>
   </section>
   <section id="zOrgs" class="hidden" aria-live="polite">
     <p class="muted" id="zWho"></p>
+    <p class="zentral-warn hidden" id="zAdminMfa" role="status"></p>
     <h2>Organisation wählen</h2>
     <ul id="zOrgList" class="zentral-orgs"></ul>
     <p id="zNone" class="muted hidden">Dein Konto ist noch keiner Organisation zugeordnet. Bitte wende dich an die Administration.</p>

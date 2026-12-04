@@ -11,7 +11,12 @@ Konten und Mitgliedschaften liegen im Verzeichnis (``organisationen.sqlite3``), 
   Das TOTP-Geheimnis steht nur verschlüsselt darin (dev68, F09): Schlüssel ``mfa.key`` im getrennten Schlüsselordner
   (``schluessel.py``). Ältere Klartext-Einträge werden beim ersten Zugriff verschlüsselt.
 - ``login_failures``: Fehlversuche der letzten Minuten – die Sperre gilt auch nach einem Neustart des Servers.
-- ``directory_settings``: Einstellungen der Installation (``require_2fa``).
+- ``directory_settings``: Einstellungen der Installation (``require_2fa``, ``mfa_frist_tage``, Stichtag der Verwaltungspflicht).
+
+Zweiter Faktor für Verwaltungskonten (AP12, F09): Wer in einer aktiven Organisation die Rolle ``admin`` hat, muss den zweiten
+Faktor einrichten. Frist: ``mfa_frist_tage`` (Standard 14) ab dem späteren von Stichtag (erster Start mit dieser Regel) und
+Beginn der Mitgliedschaft. Bis dahin ist die Anmeldung wie bisher möglich (mit Hinweis), danach führt sie nur noch zur
+Einrichtung – keine Organisation, keine Verwaltung, offene Sitzungen enden bei der nächsten Anfrage.
 
 Betritt eine Person eine Organisation, legt ``enter`` dort einen Benutzer ohne eigenes Passwort an (oder aktualisiert dessen Rolle)
 und öffnet eine Sitzung in der Datenbank dieser Organisation. Danach gelten deren Rollenrechte wie im Einzelplatz-Team-Betrieb.
@@ -64,6 +69,9 @@ def init(directory: tenancy.Directory):
           CREATE INDEX IF NOT EXISTS login_failures_key ON login_failures(key, at);
           CREATE TABLE IF NOT EXISTS directory_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         ''')
+        # AP12 (F09): Stichtag der Zwei-Faktor-Pflicht für Verwaltungskonten – einmal gesetzt, danach unverändert
+        if not conn.execute("SELECT 1 FROM directory_settings WHERE key='mfa_verwaltung_seit'").fetchone():
+            conn.execute("INSERT INTO directory_settings(key, value) VALUES ('mfa_verwaltung_seit', date('now'))")
         cols = {r['name'] for r in conn.execute('PRAGMA table_info(account_sessions)')}
         if 'stage' not in cols:  # dev62 → dev63: bestehende Sitzungen sind vollständige Anmeldungen
             conn.execute("ALTER TABLE account_sessions ADD COLUMN stage TEXT NOT NULL DEFAULT 'voll'")
@@ -125,8 +133,10 @@ SETTINGS = {
     'public_url': None,                  # öffentliche Adresse für Links in E-Mails, z. B. https://app.example.org
     'testphase_tage': None,              # Länge der Testphase einer selbst registrierten Organisation
     'leerlauf_minuten': None,            # Abmelden nach so vielen Minuten ohne Anfrage (Standard 60, 0 = aus)
+    'mfa_frist_tage': None,              # AP12: Frist für den zweiten Faktor der Verwaltungskonten (Standard 14, 0 = sofort)
 }
 IDLE_DEFAULT = 60
+ADMIN_MFA_DAYS = 14
 
 
 def idle_minutes(directory):
@@ -150,6 +160,8 @@ def set_setting(directory, key, value, actor=None):
         raise ValueError('testphase_tage: 1 bis 365.')
     if key == 'leerlauf_minuten' and not (value.isdigit() and (int(value) == 0 or 5 <= int(value) <= 720)):
         raise ValueError('leerlauf_minuten: 5 bis 720, oder 0 für aus.')
+    if key == 'mfa_frist_tage' and not (value.isdigit() and 0 <= int(value) <= 90):
+        raise ValueError('mfa_frist_tage: 0 (sofort) bis 90.')
     init(directory)
     with directory._connect() as conn:
         conn.execute('INSERT INTO directory_settings(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
@@ -189,6 +201,40 @@ def set_email(directory, username, email, actor=None):
 
 def require_2fa(directory):
     return setting(directory, 'require_2fa', '0') == '1'
+
+
+def _admin_mfa(conn, account_id):
+    """AP12 (F09): Pflicht für Verwaltungskonten. None (kein Verwaltungskonto) oder Frist und Stand."""
+    since = conn.execute("""SELECT MIN(m.created_at) FROM memberships m JOIN organizations o ON o.slug=m.slug
+                            WHERE m.account_id=? AND m.role='admin' AND o.status='aktiv'""", (account_id,)).fetchone()[0]
+    if not since:
+        return None
+    rows = dict(conn.execute("SELECT key, value FROM directory_settings WHERE key IN ('mfa_verwaltung_seit', 'mfa_frist_tage')").fetchall())
+    days = int(rows['mfa_frist_tage']) if str(rows.get('mfa_frist_tage', '')).isdigit() else ADMIN_MFA_DAYS
+    start = max(dt.date.fromisoformat(since[:10]), dt.date.fromisoformat(rows.get('mfa_verwaltung_seit') or since[:10]))
+    until = start + dt.timedelta(days=days)
+    today = dt.datetime.now(dt.timezone.utc).date()
+    return {'frist_bis': until.isoformat(), 'abgelaufen': today > until or days == 0, 'frist_tage': days}
+
+
+def _mfa_required(conn, account_id):
+    """Muss dieses Konto jetzt einen zweiten Faktor haben? Pflicht der Installation oder abgelaufene Frist der Verwaltung."""
+    row = conn.execute("SELECT value FROM directory_settings WHERE key='require_2fa'").fetchone()  # dieselbe Verbindung (Sperren)
+    if row and row[0] == '1':
+        return True
+    state = _admin_mfa(conn, account_id)
+    return bool(state and state['abgelaufen'])
+
+
+def admin_mfa_state(directory, username):
+    """Für die Oberfläche: Pflicht für Verwaltungskonten mit Frist (oder None)."""
+    init(directory)
+    with directory._connect() as conn:
+        acc = _account(conn, username)
+        state = _admin_mfa(conn, acc['id'])
+        if state:
+            state['eingerichtet'] = _mfa_active(conn, acc['id'])
+    return state
 
 
 def set_require_2fa(directory, on, actor=None):
@@ -362,6 +408,11 @@ def _clear_fails(conn, key):
 
 # ---------------------------------------------------------------- Anmeldung
 
+def end_all_central_sessions(conn):
+    """Alle zentralen Anmeldungen beenden (AP12: nach ``gesamt-wiederherstellen`` gilt keine Sitzung aus der Sicherung)."""
+    return conn.execute('DELETE FROM account_sessions').rowcount
+
+
 def _new_session(conn, account_id, stage):
     token = secrets.token_urlsafe(32)
     span = dt.timedelta(hours=CENTRAL_HOURS) if stage == 'voll' else dt.timedelta(minutes=PENDING_MINUTES)
@@ -397,11 +448,10 @@ def login(directory, username, password, client=''):
         _fail(directory, key, ipkey)
         _log(directory, 'anonym', 'anmeldung_fehlgeschlagen', acc['username'] if acc else 'unbekannt', 'Passwort', client)
         raise auth.NotLoggedIn('Benutzername oder Passwort falsch.')
-    required = require_2fa(directory)
     with directory._connect() as conn:
         if _mfa_active(conn, acc['id']):
             stage = 'zweitfaktor'
-        elif required:
+        elif _mfa_required(conn, acc['id']):  # Pflicht der Installation oder Frist der Verwaltung abgelaufen (AP12)
             stage = 'einrichtung'
         else:
             stage = 'voll'
@@ -439,6 +489,8 @@ def session(directory, token):
         if row and row['session_stage'] == 'voll':
             if limit and not _touch_idle(conn, auth._token_hash(token), limit):
                 return None, None
+            if not _mfa_active(conn, row['id']) and _mfa_required(conn, row['id']):
+                return row, 'einrichtung'  # AP12: Frist abgelaufen – bis zur Einrichtung nur noch die Einrichtung
     return (row, row['session_stage']) if row else (None, None)
 
 
@@ -550,6 +602,9 @@ def mfa_disable(directory, token, password, code, client=''):
         raise auth.NotLoggedIn('Bitte anmelden.')
     if require_2fa(directory):
         raise PermissionError('In dieser Installation ist der zweite Faktor Pflicht.')
+    with directory._connect() as conn:
+        if _admin_mfa(conn, acc['id']):
+            raise PermissionError('Für Verwaltungskonten ist der zweite Faktor Pflicht.')
     if not auth.verify_password(password or '', acc['pw_hash']):
         raise PermissionError('Passwort stimmt nicht.')
     with directory._connect() as conn:
@@ -596,12 +651,11 @@ def org_access(directory, username, slug):
 
     None auch dann, wenn der zweite Faktor Pflicht ist und das Konto ihn nicht hat (Pflicht gilt ab sofort, F02)."""
     init(directory)
-    required = require_2fa(directory)
     with directory._connect() as conn:
         row = conn.execute('''SELECT m.role, a.sec_stamp, a.id FROM memberships m JOIN accounts a ON a.id=m.account_id
                               JOIN organizations o ON o.slug=m.slug
                               WHERE a.username=? AND a.active=1 AND m.slug=? AND o.status='aktiv' ''', (username, slug)).fetchone()
-        if not row or (required and not _mfa_active(conn, row['id'])):
+        if not row or (not _mfa_active(conn, row['id']) and _mfa_required(conn, row['id'])):
             return None, None
     return row['role'], row['sec_stamp']
 
@@ -611,10 +665,9 @@ def enter(directory, account, slug, client=''):
     role = membership(directory, account['username'], slug)
     if not role:
         raise PermissionError('Kein Zugang zu dieser Organisation.')
-    if require_2fa(directory):
-        with directory._connect() as conn:
-            if not _mfa_active(conn, account['id']):
-                raise PermissionError('Zuerst den zweiten Faktor einrichten.')
+    with directory._connect() as conn:
+        if not _mfa_active(conn, account['id']) and _mfa_required(conn, account['id']):
+            raise PermissionError('Zuerst den zweiten Faktor einrichten.')
     db_path = directory.open(slug)
     with connect(db_path) as oc:
         row = oc.execute('SELECT id FROM users WHERE username=?', (account['username'],)).fetchone()

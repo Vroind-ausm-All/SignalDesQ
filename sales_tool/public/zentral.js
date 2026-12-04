@@ -17,8 +17,14 @@
     if (!r.ok) throw Error(data.error || 'Anfrage fehlgeschlagen');
     return data;
   }
-  function showSetup(required) {
-    $('#zSetupWhy').textContent = required ? 'Für dieses Konto ist ein zweiter Faktor vorgeschrieben.'
+  // AP12 (F09): Für Verwaltungskonten ist der zweite Faktor Pflicht – mit Übergangsfrist; danach nur noch die Einrichtung.
+  const day = iso => iso.split('-').reverse().join('.');
+  function adminText(a) {
+    return a.abgelaufen ? `Für Verwaltungskonten ist der zweite Faktor Pflicht. Die Übergangsfrist ist am ${day(a.frist_bis)} abgelaufen – bis zur Einrichtung ist keine Organisation erreichbar.`
+      : `Für Verwaltungskonten ist der zweite Faktor Pflicht: bitte bis ${day(a.frist_bis)} einrichten. Danach ist die Verwaltung ohne zweiten Faktor gesperrt.`;
+  }
+  function showSetup(required, admin) {
+    $('#zSetupWhy').textContent = admin ? adminText(admin) : required ? 'Für dieses Konto ist ein zweiter Faktor vorgeschrieben.'
       : 'Nach dem Passwort fragt SignalDesk dann zusätzlich einen Code aus der App ab.';
     $('#zSetupStart').classList.remove('hidden');
     $('#zSetupConfirm').classList.add('hidden');
@@ -46,7 +52,11 @@
       ? 'Noch ' + s.recovery_codes_left + ' Wiederherstellungscodes übrig.' + (s.require_2fa ? ' In dieser Installation Pflicht.' : '')
       : 'Empfohlen: schützt das Konto, wenn das Passwort bekannt wird. Freiwillig, solange die Installation ihn nicht vorschreibt.';
     $('#zMfaOn').classList.toggle('hidden', !!s.two_factor);
-    $('#zMfaOff').classList.toggle('hidden', !s.two_factor || !!s.require_2fa);
+    $('#zMfaOff').classList.toggle('hidden', !s.two_factor || !!s.require_2fa || !!s.admin_2fa);
+    const pending = s.admin_2fa && !s.two_factor;
+    $('#zAdminMfa').textContent = pending ? adminText(s.admin_2fa) : '';
+    $('#zAdminMfa').classList.toggle('hidden', !pending);
+    if (pending) $('#zMfa').open = true;
     const admin = $('#zAdminOrgs');
     admin.textContent = '';
     for (const o of s.organizations.filter(x => x.role === 'admin')) {
@@ -98,7 +108,7 @@
     if (s.logged_in) return showOrgs(s);
     $('#zRegisterHint').classList.toggle('hidden', !s.registration_open);
     if (s.stage === 'zweitfaktor') return show('#zCode');
-    if (s.stage === 'einrichtung') return showSetup(true);
+    if (s.stage === 'einrichtung') return showSetup(true, s.admin_2fa);
     show('#zLogin');
   }
   // dev68: Nach der Anmeldung ohne zweiten Faktor wird er empfohlen (nicht verpflichtend). „Später“ geht weiter wie bisher.
@@ -106,13 +116,15 @@
   function afterLogin(r) {
     if (r.stage === 'voll' && r.suggest_2fa) {
       suggestNext = r.entered ? () => { location.href = '/'; } : () => refresh();
+      $('#zSuggestAdmin').textContent = r.admin_2fa ? adminText(r.admin_2fa) : '';
+      $('#zSuggestAdmin').classList.toggle('hidden', !r.admin_2fa);
       show('#zSuggest');
       $('#zSuggestYes').focus();
       return null;
     }
     if (r.entered) { location.href = '/'; return null; }
     if (r.stage === 'zweitfaktor') { show('#zCode'); $('#zCode').code.focus(); return null; }
-    if (r.stage === 'einrichtung') { showSetup(true); return null; }
+    if (r.stage === 'einrichtung') { showSetup(true, r.admin_2fa); return null; }
     return refresh();
   }
   $('#zLogin').addEventListener('submit', async e => {

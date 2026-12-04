@@ -70,7 +70,8 @@ def _parser():
     ke = sub.add_parser('konto-email', help='E-Mail-Adresse eines Kontos setzen (leer: entfernen)')
     ke.add_argument('username')
     ke.add_argument('email', nargs='?', default='')
-    st = sub.add_parser('einstellung', help='registrierung (aus|offen), public_url, testphase_tage, leerlauf_minuten (Standard 60, 0 = aus)')
+    st = sub.add_parser('einstellung', help='registrierung (aus|offen), public_url, testphase_tage, leerlauf_minuten (Standard 60, 0 = aus), '
+                                          'mfa_frist_tage (Frist für den zweiten Faktor der Verwaltung, Standard 14, 0 = sofort)')
     st.add_argument('schluessel', choices=sorted(accounts.SETTINGS))
     st.add_argument('wert')
     ab = sub.add_parser('tarif', help='Tarif und Abrechnungsstand einer Organisation ansehen oder setzen (Anbieter: manuell)')
