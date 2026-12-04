@@ -69,12 +69,14 @@ class QuarantineTests(unittest.TestCase):
         self.backup = create_backup(self.db)['path']
 
     def tearDown(self):
+        # Erst die Verbindung schließen, dann löschen: addCleanup liefe erst nach tearDown, und Windows löscht keine offene Datei.
+        if getattr(self, 'conn', None) is not None:
+            self.conn.close()
         cleanup_tmp(self.tmp)
 
     def restore(self):
         out = backup_restore.restore(self.db, self.backup, confirm=True)
         self.conn = connect(self.db)
-        self.addCleanup(self.conn.close)
         return out
 
     def test_restore_ends_sessions_and_holds_jobs(self):
