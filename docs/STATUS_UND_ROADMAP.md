@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev80**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 04.12.2026.
+Code-Stand: **2.0.0-dev81**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 04.12.2026.
 
 ## Inhalt
 
@@ -30,6 +30,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).
 - Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
 - Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).
+- Seit 2.0.0-dev81 (AP05) zählt SignalDesk Betriebe eines OpenStreetMap-Auszugs je Bundesland und liest auch sehr große Auszüge mit Speichergrenze, Abbruch und Fortsetzen ein (gemessen nur an einem erfundenen Auszug). Die Zahl für ganz Deutschland ist nicht gemessen: Der Auszug war aus der Entwicklungsumgebung nicht erreichbar; Befehl für den Eigentümer in docs/OPENSTREETMAP_LOKAL.md.
 - Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.
 - Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).
@@ -48,7 +49,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 2 offen · 5 teilweise · 3 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 4 offen · 11 teilweise · 31 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 12 offen · 1 teilweise · 6 erledigt.
+Alle 56 R-Pakete: 4 offen · 11 teilweise · 31 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 11 offen · 2 teilweise · 6 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -141,7 +142,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | erledigt | 1 | R5.4, R6.3, F07 | AP01, E5 | – |
 | **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | teilweise | 1 | R3.2, R3.4, R4.2 | AP01 | ja |
 | **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | erledigt | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | – |
-| **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | offen | 1 | D0, D1 | – | ja |
+| **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | teilweise | 1 | D0, D1 | – | ja |
 | **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | offen | 1 | D1, D3, R1.5, U8 | AP05 | – |
 | **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | – |
 | **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
@@ -247,7 +248,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP05 – D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** D0, D1 · **Hängt ab von:** – · **Skills:** research-source-policy, research-benchmark
+**Status:** teilweise · **Fenster:** 1 · **Bezug:** D0, D1 · **Hängt ab von:** – · **Skills:** research-source-policy, research-benchmark
 
 **Ziel.** Die wichtigste fehlende Zahl des Strategiepapiers ist gemessen, und ganz Deutschland lässt sich offline durchsuchen.
 
@@ -263,6 +264,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Test mit synthetischem Auszug grün
 - Einlesen bricht bei Speichergrenze sauber ab und setzt fort
 - Zahl je Bundesland dokumentiert oder als „nicht gemessen“ gekennzeichnet
+
+**Stand:** 2.0.0-dev81: Zählwerkzeug sales_tool/research/osm_local.py::count_pbf (python -m sales_tool.research.osm_local zaehlen): Betriebe, mit Website, mit Rechtsform im Namen (lead_finder.legal_form_of), je Bundesland über PLZ → Kreisschlüssel des Ortsverzeichnisses (gemeinden.land_of_postcode), sonst nächste Ortsmitte in 10 km (Näherung), sonst „unbekannt“, addr:country ≠ DE als „Ausland“; nur Zahlen. Einlesen blockweise mit Speichergrenze (rss_mb, --max-mb), Abbruch und Fortsetzen ab dem letzten gespeicherten Block (osm_imports.resume_offset, auch in der Lagephase); erster Umrisspunkt in osm_places.first_node statt im Arbeitsspeicher, PLZ-Schätzung in Breitenstreifen; Schema 52 → 53 mit Migrationstest. Synthetischer PBF-Schreiber tools/osm_d0.py; Leistungsprofil am erfundenen Auszug (1 Mio. Betriebe, 31 MB) in docs/bench/d0-osm.json: Zählen 41 s/44 MB, Einlesen 66 s/90 MB Spitzen-RAM, DB 194 MB; Speichergrenze bricht ab und setzt gleichwertig fort. Tests: tests/test_ap05_osm_germany.py (12). Offen: Lauf auf dem echten Deutschland-Auszug (download.geofabrik.de aus der Entwicklungsumgebung nicht erreichbar) – Eigentümer lädt germany-latest.osm.pbf und führt python tools/osm_d0.py deutschland <datei> --db <signaldesk.sqlite3> --max-mb 2000 aus; Zahlen je Bundesland, Dauer, Spitzen-RAM und DB-Größe stehen danach in docs/bench/d0-osm.json und gehören in diesen Nachweis (D0-Ausgangswert, D1-Leistungstest 4,6 GB)
 
 ### AP06 – D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige
 
@@ -528,6 +531,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - E3: Referenzliste mit ≥ 100 Firmen füllen (Vorlage freigaben/referenzliste-vorlage.xlsx in den Projektdateien, nicht ins Repository) und fünf Pilotnutzer benennen. Blockiert AP19 und alle Zielwert-Messungen.
 - E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.
 - E2 erweitern: Statistik-Regionalzahlen (Unternehmensregister) und optionale Lizenzanbieter als Quellen freigeben, bevor AP06 bzw. AP18 sie nutzen.
+- D0/D1 (AP05): Deutschland-Auszug germany-latest.osm.pbf von download.geofabrik.de laden und python tools/osm_d0.py deutschland <datei> --db <signaldesk.sqlite3> --max-mb 2000 ausführen (Anleitung docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“); Ergebnis docs/bench/d0-osm.json einchecken. Danach AP05 abschließen.
 - D0–D4 als verbindliche Pakete in die Planquelle übernehmen (dann als eigene Phase oder als Pakete in R1/R2/R4) – bis dahin führt nur dieser Arbeitsplan sie.
 - E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport und XRechnung-Validator.
 

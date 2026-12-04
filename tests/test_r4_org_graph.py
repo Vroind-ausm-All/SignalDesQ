@@ -75,7 +75,7 @@ class Base(unittest.TestCase):
 
 class ModelTests(Base):
     def test_schema_tables_keys_and_register(self):
-        self.assertEqual(SCHEMA_VERSION, 52)
+        self.assertGreaterEqual(SCHEMA_VERSION, 52)  # 52 = R4.1; spätere Schemas behalten die Tabellen
         self.assertEqual(self.conn.execute('PRAGMA user_version').fetchone()[0], SCHEMA_VERSION)
         for t in og.TABLES:
             self.assertTrue(self.conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone(), t)
