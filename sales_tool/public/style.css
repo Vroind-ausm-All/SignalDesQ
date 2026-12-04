@@ -1276,6 +1276,21 @@ body.nav-open .sidebar :focus-visible{outline:2px solid var(--on-dark-accent);ou
 .lf-fund-dl{margin-top:var(--s2);padding:var(--s3);background:var(--surface-2);border-radius:8px}
 .lf-fund-dl q{font-style:italic}.lf-hash code{font-size:11px;overflow-wrap:anywhere;word-break:break-all}.lf-hash small{display:block;color:var(--muted)}
 @media(max-width:520px){.lf-proof-row{grid-template-columns:minmax(0,1fr) auto}.lf-proof-k{grid-column:1/-1}}
+/* AP10 (2.0.0-dev79): Kanal-Ampel und Briefentwurf mit Art.-14-Hinweis in der Firmenakte */
+.lf-kanal-card{display:grid;gap:var(--s3)}
+.lf-kanal{list-style:none;padding:0;margin:0;display:grid;gap:var(--s2)}
+.lf-kanal li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--s1) var(--s2);align-items:center;font-size:13px}
+.lf-kanal .sw-web{justify-self:start}.lf-kanal small{grid-column:2;color:var(--ink-2);overflow-wrap:anywhere}
+.lf-kanal-k{font-weight:600}
+.lf-kanal-ps{display:grid;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s3)}
+.lf-kanal-p>summary{cursor:pointer;font-size:13px;overflow-wrap:anywhere}.lf-kanal-p .lf-kanal{margin-top:var(--s2)}
+.lf-letter-form{display:grid;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s3)}.lf-letter-form .btn{justify-self:start}
+.lf-letter-form select,.lf-letter-form input{min-width:0;width:100%}
+.lf-letter:empty{display:none}.lf-letter{display:grid;gap:var(--s2)}
+.lf-letter-head{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);align-items:center;font-size:13px}
+.lf-letter-prov{margin:0;padding:var(--s2) var(--s3);border-radius:8px;background:var(--warn-bg);color:var(--warn-fg);font-size:12px}
+.dc-first{margin:0 0 var(--s3);font-size:13px}.dc-first small{display:block;color:var(--muted);margin-top:var(--s1)}
+.lf-letter-body{margin:0;padding:var(--s3);background:var(--surface-2);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto}
 /* 2.0.0-dev72 (UX-Programm U2): Theme „Professionell“ – Schrift, Ziffern, Ecken, Tabellenzeilen. Gilt nur dort; die übrigen Themes
    bleiben unverändert. Schriften liegen lokal (public/fonts, Lizenz OFL-1.1, Prüfsummen in fonts.json) – kein Abruf nach außen.
    Grundschrift 13 px; in Tabellenzellen 13/16 px. Zeilenhöhe der Tabellen: kompakt 32, normal 40, komfort 52 px. */

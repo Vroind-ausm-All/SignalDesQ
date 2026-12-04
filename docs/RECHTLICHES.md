@@ -15,6 +15,31 @@
 
 `opt_in` bedeutet **nur**, dass ein Anwender im CRM eine Einwilligung markiert hat – die Software kann deren Qualität, Zeitpunkt und Umfang nicht prüfen. `bestandskunde_pruefen` und `telefon_einzelfall` markieren ausdrücklich eine **ausstehende Einzelfallprüfung**, keine automatische Freigabe. Das Tool hat absichtlich **keinen Send-Endpunkt**.
 
+## Kanal-Ampel und Art.-14-Hinweis im ersten Brief (2.0.0-dev79, vorläufig bis E8)
+
+Die Firmenakte zeigt je Firma und Person eine Ampel: **Brief grün** (Werbung per Post an Firmen ohne Widerspruch), **Telefon gelb**
+(nur mit dokumentierter mutmaßlicher Einwilligung, § 7 Abs. 2 Nr. 1 UWG; grün erst mit dokumentiertem Opt-in), **E-Mail rot** ohne
+dokumentierte Einwilligung (gelb bei dokumentierter Bestandskunden-Ausnahme, grün bei dokumentiertem Opt-in). Einschränkungen der
+Person („keine Anrufe“, „keine E-Mails“, „nur Post“) färben den Weg rot. Jede Sperre – Widerspruch, Phase „gesperrt“, Sperrliste der
+Firma, Widerspruch der Person oder ihre E-Mail bzw. ihr Name auf der Sperrliste – macht jeden Weg rot und gesperrt, auch bei
+Einwilligung. Die Ampel setzt keine Erlaubnis und versendet nichts.
+
+Der erste Briefentwurf an eine Firma bzw. Person enthält diesen Textbaustein (Platzhalter in geschweiften Klammern; Konstante
+`sales_tool/kanal_ampel.py::ART14_TEXT`). **Der Wortlaut ist vorläufig, bis die Rechtsprüfung vorliegt (Entscheidung E8).**
+
+> Hinweis nach Art. 14 DSGVO: {Name und Anschrift Ihres Unternehmens | Ihren Namen und Ihre berufliche Funktion} haben wir {Quelle,
+> z. B. dem Impressum Ihrer Website (URL, abgerufen am TT.MM.JJJJ)} entnommen. Zweck: Anbahnung einer möglichen Geschäftsbeziehung
+> mit Ihrem Unternehmen; wir verwenden die Angaben für dieses Schreiben und um unseren Kontakt zu dokumentieren. Rechtsgrundlage:
+> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Geschäftsanbahnung). Verantwortlich: {eigene Firma, Anschrift, E-Mail
+> aus den Einstellungen}. Wir speichern die Angaben höchstens bis {Löschdatum | zwei Jahre}, sofern daraus keine Geschäftsbeziehung
+> entsteht. Sie können der Verarbeitung jederzeit widersprechen (Art. 21 DSGVO); eine kurze Nachricht an die genannte Anschrift
+> genügt, dann sprechen wir Sie nicht mehr an. Außerdem haben Sie das Recht auf Auskunft, Berichtigung und Löschung sowie ein
+> Beschwerderecht bei einer Datenschutzaufsichtsbehörde.
+
+Für E8 zu klären: ob der Hinweis für juristische Personen ohne Personenbezug entfallen darf; ob Kategorien, Empfänger und
+Speicherdauer so genügen; ob ein Hinweis im ersten Brief „spätestens zum Zeitpunkt der ersten Mitteilung“ (Art. 14 Abs. 3 lit. b)
+erfüllt; ob die Ampel-Regeln für Telefon (mutmaßliche Einwilligung) und E-Mail (Bestandskunden-Ausnahme) so stehen bleiben.
+
 ## Praktisch risikoärmere Akquisepfade
 
 Fachlicher Inbound-Content, gezielte Suchmaschinen-/ggf. Ads-Landingpages mit freiwilligem Kontaktformular, persönliche Empfehlungen mit Einverständnis, Netzwerkgespräche auf Veranstaltungen, Angebote auf konkret angefragte Leistungen und seriöses Bestandskundenmanagement nach Prüfung der Voraussetzungen.

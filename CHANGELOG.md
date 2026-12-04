@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.0-dev79 – AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14
+
+- **Sicherheitsupdate lxml-html-clean 0.4.6 → 0.4.7 (Variante „research“):** pip-audit meldet CVE-2026-141555 in 0.4.6. 0.4.7 (26.11.2026) ist jünger als die Wartezeit von 14 Tagen und deshalb ausdrücklich gepinnt (`requirements-research.txt`, Lockdatei von Hand mit geprüften SHA-256, Vermerk im Auflösungsprotokoll); Lizenz unverändert BSD-3-Clause. Rückbau: Pin entfernen, sobald `make_lock.py` 0.4.7 regulär auflöst.
+- **Kanal-Ampel je Firma und Person (Plan D3, U6):** In der Kontextspalte der Firmenakte steht die neue Karte „Kanal-Ampel“ –
+  für die Firma und aufklappbar je eingetragener Person (nur CRM-Kontakte, keine Kandidaten). Sie folgt den Regeln, die schon die
+  Freigabe einer Kontaktaktion prüft: **Brief grün** (Werbung per Post an Firmen ohne Widerspruch), **Telefon gelb** mit Begründung
+  (nur mit dokumentierter mutmaßlicher Einwilligung, § 7 Abs. 2 Nr. 1 UWG; grün erst mit dokumentiertem Opt-in), **E-Mail rot** ohne
+  dokumentierte Einwilligung (gelb bei dokumentierter Bestandskunden-Ausnahme). Eine Einwilligung zählt nur mit Nachweis.
+  Einschränkungen der Person (keine Anrufe, keine E-Mails, nur Post, „nicht anrufen“) färben den Weg rot. Jede Ampel nennt ihren
+  Grund; die Karte sagt ausdrücklich „keine Erlaubnis“.
+- **Eine Sperre schlägt jede Ampel:** Widerspruch, Phase „gesperrt“, Sperrliste der Firma (Domain, Name, Register, E-Mail),
+  Widerspruch der Person oder ihre E-Mail bzw. ihr Name auf der Sperrliste machen jeden Weg rot und „gesperrt“ – auch bei
+  dokumentierter Einwilligung. Die Ampel setzt nie die Kontakterlaubnis, ändert keine Phase und versendet nichts.
+- **Briefentwurf mit Art.-14-Hinweis:** In der Ampel-Karte legt „Briefentwurf anlegen“ einen Brief an die Firma oder eine Person an
+  (`POST /api/leads/{id}/briefentwurf`, Sperrprüfung wie bei allen Kontaktwegen). Der **erste** Brief je Empfänger enthält den
+  Hinweis nach Art. 14 DSGVO mit konkreter Quelle (Fundstelle und Abrufdatum aus den Belegen der Akte bzw. dem
+  Datenschutz-Nachweis der Person), Zweck, Rechtsgrundlage, Speicherdauer, Widerspruchsrecht und Verantwortlichem (eigene
+  Firmendaten aus den Einstellungen). Folgebriefe bekommen ihn nicht noch einmal; fehlt Quelle oder Verantwortlicher, steht
+  [FEHLT: …] im Text, und der nächste Brief bringt den Hinweis erneut. Der Wortlaut ist **vorläufig bis zur Rechtsprüfung (E8)**
+  (Konstante `kanal_ampel.ART14_VORLAEUFIG`, Hinweis über dem Entwurf, `docs/RECHTLICHES.md`). Briefentwürfe lassen sich nicht ins
+  E-Mail-Postfach legen (IMAP-Ablage lehnt sie ab, die Schaltfläche fehlt).
+- **Kennzahl:** „Erstkontakte mit Art.-14-Hinweis: x von y (z %)“ unter „Import & Prüfung → Datenschutz“
+  (`GET /api/datenschutz/erstkontakte`): erster Brief- oder E-Mail-Entwurf je Firma bzw. Person, mit vollständigem, unvollständigem
+  oder ohne Hinweis. Gezählt werden Entwürfe, nicht Sendungen.
+- **Tests:** `tests/test_ap10_kanal_ampel.py` (12 Tests; 13 Regel-Mutationen je einzeln rot – darunter Sperre in der Ampel,
+  Widerspruch und Sperrliste der Person, Sperrprüfung beim Brief, E-Mail rot, Telefon gelb, Einwilligung nur mit Nachweis, kein
+  doppelter Hinweis, Brief nie ins Postfach), Kontaktsperre über alle Wege um den Briefentwurf ergänzt
+  (`tests/test_sprintS5_workday.py::LockTests`), Browser `tests/e2e/test_ap10_kanal_ampel_browser.py` bei 1280 und 390 px (kein
+  waagerechtes Scrollen, keine Konsolenfehler, nur Anfragen an 127.0.0.1). Kein Schemawechsel (Schema 52).
+
 ## 2.0.0-dev78 – AP09 D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen
 
 - **Prüfsiegel je Firma (Plan D3):** In der Kontextspalte der Firmenakte stehen zwei Siegel. „Identität belegt“ gibt es nur über

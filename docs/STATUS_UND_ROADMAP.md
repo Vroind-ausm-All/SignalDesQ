@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev78**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 03.12.2026.
+Code-Stand: **2.0.0-dev79**, Schema **52** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 04.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln; AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
 
 ## Status quo
 
@@ -31,6 +31,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
 - Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).
 - Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.
+- Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
@@ -47,7 +48,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 2 offen · 8 teilweise · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 14 offen · 1 teilweise · 4 erledigt.
+Alle 56 R-Pakete: 4 offen · 14 teilweise · 28 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 13 offen · 1 teilweise · 5 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -104,7 +105,7 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **U3** | Application Shell | teilweise | Engineering | Panel und Navigation per Tastatur bedienbar, Fokus kehrt zurück | AP16 |
 | **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Contact Explorer und Company Compare vorhanden | AP17 |
 | **U5** | Persönliche Ansichten je Nutzer und Workspace | teilweise | Engineering | Einstellungen eines Kontos wirken nicht bei einem anderen | AP17 |
-| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Jede Dimension mit Begründung und Lücken | AP10, AP11 |
+| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht | AP10, AP11 |
 | **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz | AP09 |
 | **U8** | Suche und Akquise-Ablauf | teilweise | Engineering | Jeder erkannte Filter ist sichtbar und entfernbar | AP06 |
 | **U9** | Zustände, Barrierefreiheit, Leistung und Sicherheit | offen | Engineering | Firmenliste mit 5.000 Firmen in Seiten | AP16 |
@@ -148,7 +149,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | – |
 | **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
-| **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | offen | 1 | D3, U6, R4.4 | AP01 | ja |
+| **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
 | **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | – |
 | **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | offen | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | ja |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | offen | 1 | R6.6, R6.9, R6.11, F10 | – | ja |
@@ -342,7 +343,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP10 – D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** D3, U6, R4.4 · **Hängt ab von:** AP01 · **Skills:** privacy-and-contact-guardrails
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** D3, U6, R4.4 · **Hängt ab von:** AP01 · **Skills:** privacy-and-contact-guardrails
 
 **Ziel.** Je Kontakt zeigt SignalDesQ den zulässigen Weg, und der erste Brief enthält den Hinweis mit Quelle.
 
@@ -357,6 +358,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Sperre schlägt jede Ampel (Test über alle Kontaktwege)
 - Anteil Erstkontakte mit Hinweis messbar
 - Kein neuer Versandweg (tests/test_claude_rules.py)
+
+**Stand:** 2.0.0-dev79: sales_tool/kanal_ampel.py – Kanal-Ampel je Firma und Person (nur CRM-Kontakte) in der Firmenakte aus Kontaktstatus mit Nachweis und Personeneinschränkungen, Regeln wie sales_integration.review_permission: Brief grün, Telefon gelb mit Begründung (mutmaßliche Einwilligung dokumentieren; grün nur bei dokumentiertem Opt-in), E-Mail rot ohne dokumentierte Einwilligung (gelb bei dokumentierter Bestandskunden-Ausnahme); Einwilligung zählt nur mit Nachweis. Jede Sperre (Widerspruch, Phase gesperrt, Sperrliste Domain/Name/Register/E-Mail, Widerspruch oder Sperrliste der Person) macht jeden Weg rot und gesperrt, auch bei Einwilligung; die Ampel setzt keine Erlaubnis. Briefentwurf POST /api/leads/{id}/briefentwurf (assert_contact_allowed, Personensperre): erster Brief je Firma/Person mit Art.-14-Hinweis (Quelle mit Fundstelle und Abrufdatum aus den Belegen, Zweck, Rechtsgrundlage, Speicherdauer, Widerspruchsrecht, Verantwortlicher aus den eigenen Firmendaten), Folgebriefe ohne; Fehlendes als [FEHLT: …]; Wortlaut vorläufig bis E8 (ART14_VORLAEUFIG, docs/RECHTLICHES.md); Briefentwürfe nie per IMAP ins Postfach. Kennzahl GET /api/datenschutz/erstkontakte (Zähler/Nenner, Anzeige unter Import & Prüfung → Datenschutz). Tests: tests/test_ap10_kanal_ampel.py (12 Tests; 13 Regel-Mutationen je einzeln rot), LockTests um den Briefentwurf ergänzt, Browser tests/e2e/test_ap10_kanal_ampel_browser.py (1280/390 px, keine Konsolenfehler, nur 127.0.0.1). Kein neuer Versandweg (test_claude_rules, test_no_sending_anywhere grün). Kein Schemawechsel (Schema 52). Offen: Rechtsprüfung von Wortlaut und Ampel-Regeln (E8), Pilot-Abnahme D3 (E3).
 
 ### AP11 – D3 Bedarfssignale aus eigener Prüfung
 

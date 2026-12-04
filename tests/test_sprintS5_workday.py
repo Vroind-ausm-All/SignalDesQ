@@ -189,6 +189,7 @@ class LockTests(DayBase):
         for path, body in (('/api/workspace/calls', {'lead_id': lid, 'outcome': 'erreicht', 'notes': 'x'}),
                            ('/api/workspace/meetings', {'lead_id': lid, 'title': 'T', 'starts_at': D(1) + 'T10:00'}),
                            ('/api/workspace/mail-drafts', {'lead_id': lid, 'draft_type': 'rueckfrage', 'contact_basis': 'Gespräch'}),
+                           (f'/api/leads/{lid}/briefentwurf', {'subject': 'Erstkontakt'}),  # AP10: Briefentwurf
                            ('/api/workspace/proposals', {'lead_id': lid, 'package': 'pilot', 'tax_mode': 'regel_19'}),
                            (f'/api/leads/{lid}/need/confirm', {'via': 'schriftlich', 'note': 'Kunde schreibt', 'needs': [{'service': 'logo', 'size': 'S'}]})):
             st, err = self.call('POST', path, body)
@@ -214,6 +215,8 @@ class LockTests(DayBase):
         f = self.file(lid)
         self.assertTrue(f['lock'])
         self.assertTrue(f['next']['blocked'])
+        # AP10: die Kanal-Ampel zeigt jeden Weg gesperrt
+        self.assertTrue(all(c['blocked'] and c['color'] == 'rot' for c in f['channels']['company']), f['channels'])
         self.assertIsNone(f['next']['action'])
 
     def test_unlock_only_via_suppression_list(self):

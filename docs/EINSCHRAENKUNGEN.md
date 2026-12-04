@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev78)
+# Bekannte Einschränkungen (Stand 2.0.0-dev79)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -531,3 +531,20 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   die Prüfsumme des gelesenen Textes oder „nicht gespeichert“, Belege aus der Website-Suche und dem GLEIF-Katalog keine.
 - Felder ohne Fundstelle werden als „ohne Beleg“ angezeigt, nicht ausgeblendet (Abweichung von der U7-Abnahme, Entscheidung
   offen). Lizenz je Feld, Widersprüche zwischen Quellen und Konfidenz zeigt die Akte noch nicht.
+
+## Kanal-Ampel und Art.-14-Hinweis (2.0.0-dev79, AP10)
+
+- **Wortlaut und Regeln sind vorläufig, bis die Rechtsprüfung vorliegt (Entscheidung E8).** Die Ampel ist eine Einschätzung aus dem
+  dokumentierten Kontaktstatus, keine Rechtsberatung und keine Erlaubnis. Sie prüft nicht, ob eine eingetragene Einwilligung oder
+  mutmaßliche Einwilligung inhaltlich trägt – sie verlangt nur, dass ein Nachweis eingetragen ist.
+- Die Ampel kennt drei Wege (Brief, Telefon, E-Mail). Persönliche Ansprache, Messenger und soziale Netzwerke bewertet sie nicht.
+- Der Hinweis nach Art. 14 DSGVO steht nur im ersten **Briefentwurf** je Firma bzw. Person. E-Mail-Entwürfe und Telefonate
+  bekommen keinen Hinweis; ein erster Kontakt per Telefon oder E-Mail erscheint in der Kennzahl als „ohne Hinweis“.
+- „Erster Brief“ heißt: noch kein Briefentwurf mit **vollständigem** Hinweis an diesen Empfänger. Ob ein Entwurf versendet wurde,
+  weiß SignalDesk nicht – die Kennzahl „Erstkontakte mit Art.-14-Hinweis“ zählt Entwürfe, nicht Sendungen. Den Vermerk
+  „nach Art. 14 informiert“ setzt weiter nur der Mensch.
+- Die Quelle im Hinweis stammt aus den Belegen (Fundstelle und Abrufdatum eines bestätigten Feldbelegs, sonst Impressum-Adresse
+  mit Prüfdatum oder der Datenschutz-Nachweis der Person). Fehlt sie oder fehlen die eigenen Firmendaten (Verantwortlicher), steht
+  [FEHLT: …] im Text, und der Hinweis gilt als unvollständig. Briefentwürfe lassen sich in SignalDesk nicht bearbeiten; Änderungen
+  am Text nach dem Kopieren sieht die Kennzahl nicht.
+- Die Speicherdauer im Hinweis ist das Löschdatum aus dem Datenschutz-Nachweis, sonst pauschal zwei Jahre.

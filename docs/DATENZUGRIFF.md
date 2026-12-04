@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1619 SQL-Aufrufe in 77 Modulen: 1442 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1628 SQL-Aufrufe in 78 Modulen: 1451 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -37,7 +37,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `contact_research_runs` | Firmen und Kontakt | organisation | nein | kurz | research_center.py | public_contacts.py, quickscan.py, report.py, research/jobs.py, server.py |
 | `customer_reports` | Angebote und Projekte | organisation | nein | fachlich | – | customer_report.py |
 | `day_closings` | Firmen und Kontakt | organisation | nein | fachlich | – | workday.py |
-| `decision_contacts` | Firmen und Kontakt | organisation | ja | fachlich | akte_belege.py, messages.py, org_graph.py, qualification.py, report.py, research_center.py | candidates.py, decision_finder.py, imprint_batch.py, quality.py, sales_integration.py, server.py |
+| `decision_contacts` | Firmen und Kontakt | organisation | ja | fachlich | akte_belege.py, kanal_ampel.py, messages.py, org_graph.py, qualification.py, report.py, research_center.py | candidates.py, decision_finder.py, imprint_batch.py, quality.py, sales_integration.py, server.py |
 | `directory_settings` | Mandantenverzeichnis (eigene Datei) | installation | nein | fachlich | – | accounts.py |
 | `discovery` | Bedarf und Chancen | organisation | nein | fachlich | ai_lab.py, briefing.py, chances.py, qualification.py, research_center.py, sales_integration.py, today.py | server.py, workday.py |
 | `discovery_candidates` | Firmenfindung | organisation | nein | kurz | company_data.py, lead_imprint.py, pilot.py, qualification.py, register_docs.py, research/benchmark.py, research/catalog.py, research/homepage.py, research_center.py, today.py, workday.py | lead_finder.py, quality.py, research/jobs.py, sweep.py |
@@ -67,7 +67,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `lead_not_duplicate` | Firmen und Kontakt | organisation | nein | fachlich | – | duplicates.py |
 | `leads` | Firmen und Kontakt | organisation | ja | fachlich | accounting.py, ai_lab.py, akte_belege.py, backup_restore.py, buying_center.py, caldav.py, calendar_feed.py, candidates.py, care.py, customer_report.py, decision_finder.py, expert_review.py, focus.py, handover.py, imap_drafts.py, kickoff.py, messages.py, model.py, offer_print.py, org_graph.py, postcalc.py, qualification.py, reach.py, register_docs.py, research/jobs.py, sales_integration.py, search.py, studies.py, website_scorer.py | buying_signals.py, chances.py, company_data.py, duplicates.py, imprint_batch.py, lead_finder.py, lead_imprint.py, offer_flow.py, quality.py, quickscan.py, report.py, research_center.py, sales_workspace.py, server.py, sweep.py, today.py, workday.py |
 | `login_failures` | Mandantenverzeichnis (eigene Datei) | zugang | nein | fachlich | – | accounts.py |
-| `mail_drafts` | Firmen und Kontakt | organisation | nein | fachlich | server.py, workday.py | imap_drafts.py, sales_workspace.py |
+| `mail_drafts` | Firmen und Kontakt | organisation | nein | fachlich | server.py, workday.py | imap_drafts.py, kanal_ampel.py, sales_workspace.py |
 | `meetings` | Firmen und Kontakt | organisation | nein | fachlich | caldav.py, calendar_feed.py, focus.py, messages.py, reach.py, sales_integration.py, today.py, workday.py | chances.py, sales_workspace.py, server.py |
 | `memberships` | Mandantenverzeichnis (eigene Datei) | zugang | nein | fachlich | abrechnung.py, einladungen.py | accounts.py |
 | `message_templates` | Firmen und Kontakt | organisation | nein | fachlich | – | messages.py |
@@ -83,7 +83,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `payments` | Rechnung und Steuer | organisation | nein | gobd | datev.py | accounting.py |
 | `pilot_items` | Firmenfindung | organisation | nein | fachlich | – | pilot.py |
 | `pilot_samples` | Firmenfindung | organisation | nein | fachlich | – | pilot.py |
-| `privacy_records` | Firmen und Kontakt | organisation | ja | fachlich | research_center.py, workday.py | company_data.py, quality.py |
+| `privacy_records` | Firmen und Kontakt | organisation | ja | fachlich | kanal_ampel.py, research_center.py, workday.py | company_data.py, quality.py |
 | `project_closings` | Angebote und Projekte | organisation | nein | fachlich | – | postcalc.py |
 | `proposals` | Angebote und Projekte | organisation | ja | fachlich | accounting.py, addenda.py, briefing.py, care.py, followups.py, handover.py, kickoff.py, learning.py, messages.py, offer_basis.py, offer_print.py, postcalc.py, qualification.py, reach.py, sales_integration.py, search.py, server.py, studies.py, today.py, workday.py | chances.py, offer_flow.py, revisions.py, sales_workspace.py |
 | `quick_scans` | Recherche | organisation | nein | kurz | research_center.py | quickscan.py, report.py, research/jobs.py, server.py |
@@ -157,6 +157,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `handover.py` | 23 | 0 | 6 |
 | `imap_drafts.py` | 6 | 0 | 2 |
 | `imprint_batch.py` | 47 | 0 | 5 |
+| `kanal_ampel.py` | 9 | 0 | 3 |
 | `kickoff.py` | 16 | 0 | 5 |
 | `lead_finder.py` | 25 | 0 | 6 |
 | `lead_imprint.py` | 14 | 0 | 6 |
