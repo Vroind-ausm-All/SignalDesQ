@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1628 SQL-Aufrufe in 78 Modulen: 1451 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1653 SQL-Aufrufe in 78 Modulen: 1476 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -17,11 +17,11 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `action_dismissals` | Firmen und Kontakt | organisation | nein | kurz | – | sales_integration.py |
 | `activities` | Firmen und Kontakt | organisation | nein | fachlich | – | briefing.py, care.py, chances.py, customer_report.py, duplicates.py, followups.py, handover.py, imprint_batch.py, kickoff.py, lead_finder.py, lead_imprint.py, offer_flow.py, register_docs.py, report.py, research_center.py, revisions.py, server.py, sweep.py, website_scorer.py, workday.py |
 | `analysis_runs` | Recherche | organisation | nein | kurz | ai_lab.py | analysis_jobs.py, quickscan.py, research/jobs.py, server.py |
-| `app_settings` | Betrieb | organisation | nein | fachlich | focus.py, research/budget.py, research/sources.py | candidates.py, quality.py |
+| `app_settings` | Betrieb | organisation | nein | fachlich | backup_restore.py, focus.py, research/budget.py, research/sources.py | candidates.py, quality.py |
 | `audit_events` | Mandantenverzeichnis (eigene Datei) | zugang | nein | fachlich | – | audit_trail.py |
 | `audit_log` | Betrieb | organisation | nein | fachlich | – | accounting.py, company_data.py |
-| `batch_items` | Firmenfindung | organisation | nein | kurz | akte_belege.py, lead_imprint.py, report.py, research_center.py | imprint_batch.py, quality.py |
-| `batch_runs` | Firmenfindung | organisation | nein | kurz | research_center.py | imprint_batch.py |
+| `batch_items` | Firmenfindung | organisation | nein | kurz | akte_belege.py, lead_imprint.py, report.py, research/jobs.py, research_center.py | imprint_batch.py, quality.py |
+| `batch_runs` | Firmenfindung | organisation | nein | kurz | research/jobs.py, research_center.py | backup_restore.py, imprint_batch.py |
 | `briefing_answers` | Bedarf und Chancen | organisation | nein | fachlich | – | briefing.py |
 | `buying_signals` | Recherche | organisation | nein | fachlich | buying_center.py, qualification.py, quality.py, research_center.py, workday.py | buying_signals.py |
 | `caldav_busy` | Firmen und Kontakt | organisation | nein | kurz | reach.py | caldav.py |
@@ -92,8 +92,8 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `relation_claims` | Recherche | organisation | ja | fachlich | buying_center.py, register_docs.py | org_graph.py |
 | `relationships` | Firmenkatalog (eigene Datei) | installation | nein | kurz | – | research/catalog.py |
 | `reporting_exceptions` | Firmenkatalog (eigene Datei) | installation | nein | kurz | – | research/catalog.py |
-| `research_jobs` | Betrieb | organisation | nein | kurz | akte_belege.py | research/jobs.py, sweep.py |
-| `research_tasks` | Betrieb | organisation | nein | kurz | akte_belege.py, bg_jobs.py, buying_signals.py, lead_imprint.py, report.py, website_scorer.py | research/jobs.py, sweep.py |
+| `research_jobs` | Betrieb | organisation | nein | kurz | akte_belege.py | backup_restore.py, research/jobs.py, sweep.py |
+| `research_tasks` | Betrieb | organisation | nein | kurz | akte_belege.py, bg_jobs.py, buying_signals.py, lead_imprint.py, report.py, website_scorer.py | backup_restore.py, research/jobs.py, sweep.py |
 | `score_versions` | Recherche | organisation | nein | fachlich | expert_review.py, research_center.py | website_scorer.py |
 | `search_areas` | Firmenfindung | installation | nein | kurz | – | area.py |
 | `search_profiles` | Firmenfindung | organisation | nein | fachlich | – | profiles.py |
@@ -125,15 +125,15 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `abrechnung.py` | 7 | 0 | 2 |
 | `accounting.py` | 73 | 0 | 12 |
 | `accounting_api.py` | 1 | 0 | 1 |
-| `accounts.py` | 76 | 0 | 10 |
+| `accounts.py` | 82 | 0 | 10 |
 | `addenda.py` | 5 | 0 | 1 |
 | `ai_lab.py` | 3 | 0 | 4 |
 | `akte_belege.py` | 13 | 0 | 10 |
 | `analysis_jobs.py` | 6 | 0 | 2 |
 | `area.py` | 5 | 0 | 2 |
 | `audit_trail.py` | 11 | 0 | 1 |
-| `auth.py` | 28 | 0 | 2 |
-| `backup_restore.py` | 12 | 0 | 3 |
+| `auth.py` | 29 | 0 | 2 |
+| `backup_restore.py` | 19 | 0 | 7 |
 | `bg_jobs.py` | 4 | 0 | 1 |
 | `briefing.py` | 11 | 0 | 5 |
 | `buying_center.py` | 8 | 0 | 6 |
@@ -156,7 +156,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `followups.py` | 11 | 0 | 3 |
 | `handover.py` | 23 | 0 | 6 |
 | `imap_drafts.py` | 6 | 0 | 2 |
-| `imprint_batch.py` | 47 | 0 | 5 |
+| `imprint_batch.py` | 52 | 0 | 5 |
 | `kanal_ampel.py` | 9 | 0 | 3 |
 | `kickoff.py` | 16 | 0 | 5 |
 | `lead_finder.py` | 25 | 0 | 6 |
@@ -169,7 +169,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `offer_basis.py` | 3 | 0 | 3 |
 | `offer_flow.py` | 23 | 0 | 4 |
 | `offer_print.py` | 3 | 0 | 2 |
-| `ops.py` | 11 | 0 | 1 |
+| `ops.py` | 12 | 0 | 1 |
 | `org_graph.py` | 67 | 0 | 7 |
 | `pilot.py` | 14 | 0 | 3 |
 | `postcalc.py` | 16 | 0 | 4 |
@@ -185,7 +185,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `research/budget.py` | 1 | 0 | 1 |
 | `research/catalog.py` | 35 | 0 | 8 |
 | `research/homepage.py` | 2 | 0 | 2 |
-| `research/jobs.py` | 49 | 0 | 9 |
+| `research/jobs.py` | 54 | 0 | 11 |
 | `research/osm_local.py` | 21 | 0 | 2 |
 | `research/sources.py` | 2 | 0 | 2 |
 | `research_center.py` | 51 | 0 | 25 |

@@ -276,6 +276,8 @@ def control_run(conn, run_id, action, db_path):
     elif action == 'resume':
         if run['status'] != 'paused':
             raise ValueError('Nur pausierte Aufträge können fortgesetzt werden.')
+        if run['paused_reason'] == 'quarantaene':
+            raise ValueError('Nach einer Wiederherstellung in Quarantäne – die Verwaltung gibt sie unter Einstellungen → Sicherung frei.')
         conn.execute("UPDATE batch_runs SET status='running', paused_reason='' WHERE id=?", (run_id,))
         conn.commit()
         start_runner(db_path, run_id)
@@ -285,6 +287,8 @@ def control_run(conn, run_id, action, db_path):
         conn.execute("UPDATE batch_runs SET status='cancelled', finished_at=datetime('now') WHERE id=?", (run_id,))
         conn.execute("UPDATE batch_items SET status='abgebrochen' WHERE run_id=? AND status='pending'", (run_id,))
     elif action == 'retry_failed':
+        if run['status'] == 'paused' and run['paused_reason'] == 'quarantaene':
+            raise ValueError('Nach einer Wiederherstellung in Quarantäne – zuerst freigeben oder verwerfen.')
         conn.execute("UPDATE batch_items SET status='pending', error='' WHERE run_id=? AND status='failed'", (run_id,))
         conn.execute("UPDATE batch_runs SET status='running', finished_at='' WHERE id=?", (run_id,))
         conn.commit()
@@ -293,6 +297,30 @@ def control_run(conn, run_id, action, db_path):
         raise ValueError('Aktion: pause, resume, cancel oder retry_failed.')
     conn.commit()
     return run_detail(conn, run_id)
+
+
+def release_quarantined(conn, run_id, release, db_path):
+    """AP12 (F06): Sammelprüfung aus der Quarantäne nach einer Wiederherstellung freigeben oder verwerfen. Beim Freigeben wird
+    jeder offene Eintrag sofort gegen die Sperren geprüft (und vor dem Abruf noch einmal in ``_process``)."""
+    run = conn.execute('SELECT * FROM batch_runs WHERE id=?', (run_id,)).fetchone()
+    if not run:
+        raise LookupError('Lauf nicht gefunden.')
+    if run['status'] != 'paused' or run['paused_reason'] != 'quarantaene':
+        raise ValueError('Diese Sammelprüfung ist nicht in Quarantäne.')
+    if not release:
+        return control_run(conn, run_id, 'cancel', db_path)
+    from .workday import contact_lock
+    blocked = 0
+    for item in conn.execute("SELECT * FROM batch_items WHERE run_id=? AND status='pending'", (run_id,)).fetchall():
+        lead = conn.execute('SELECT * FROM leads WHERE id=?', (item['lead_id'],)).fetchone() if item['lead_id'] else None
+        if check_suppressed(conn, website=item['domain'], name=item['company_hint']) or (lead and contact_lock(conn, lead)):
+            conn.execute("""UPDATE batch_items SET status='gesperrt', error='Auf der Sperrliste – bei der Freigabe nicht übernommen.',
+                            finished_at=datetime('now') WHERE id=?""", (item['id'],))
+            blocked += 1
+    conn.execute("UPDATE batch_runs SET status='running', paused_reason='' WHERE id=?", (run_id,))
+    conn.commit()
+    start_runner(db_path, run_id)
+    return {**run_detail(conn, run_id), 'blocked_on_release': blocked}
 
 
 # ---------------------------------------------------------------- Ansicht

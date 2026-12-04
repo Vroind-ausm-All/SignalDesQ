@@ -1017,7 +1017,7 @@
       "id": "R6.2",
       "titel": "Signierte Restore-Manifeste und Quarantäne (F06)",
       "prio": "P0",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Signierte Manifeste, Schlüsselverwaltung; nach Restore Sitzungen und Jobs in Quarantäne bis zur Bestätigung.",
       "basis": [
@@ -1030,7 +1030,7 @@
       "abnahme": [
         "Manipuliertes Manifest wird abgelehnt (Test)"
       ],
-      "nachweis": "Prüfsummen und Wiederherstellungstest (SDQ-018, SDQ-031); keine Signatur"
+      "nachweis": "Prüfsummen und Wiederherstellungstest (SDQ-018, SDQ-031); Ed25519-Manifestsignatur und Schlüsselverwaltung seit 2.0.0-dev68. 2.0.0-dev80 (AP12): Manifest mit falschem Format, falscher Version, fremdem Dateinamen, Schema außerhalb 0…SCHEMA_VERSION oder abweichender Schema-Version der Datei wird abgelehnt (ops._check_manifest, ops._entry_problem); jede Organisationsdatenbank trägt ihre Kennung (backup_restore.mark_organization), Inhalt einer fremden Organisation wird abgelehnt; nach jeder Wiederherstellung (Einzelplatz, restore_org, restore_installation) sind alle Sitzungen beendet, wartende Recherche-Aufträge und Sammelprüfungen stehen in Quarantäne (backup_restore.quarantine) und laufen erst nach Freigabe durch die Verwaltung weiter (research.jobs.release, imprint_batch.release_quarantined, Oberfläche Einstellungen → Sicherung); die Freigabe prüft jede Firma erneut gegen die Sperren. Tests: tests/test_ap12_sicherheit.py (QuarantineTests, ManifestTests), Browser tests/e2e/test_ap12_sicherheit_browser.py"
     },
     {
       "id": "R6.3",
@@ -1076,7 +1076,7 @@
       "id": "R6.5",
       "titel": "Auth härten (F09)",
       "prio": "P0",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "MFA-Pflicht für Admins, Passwortregeln, TOTP-Seeds verschlüsselt gespeichert.",
       "basis": [
@@ -1089,7 +1089,7 @@
       "abnahme": [
         "Tests für Pflicht, Regeln und verschlüsselte Seeds"
       ],
-      "nachweis": "SDQ-041 scrypt-Profil; Länge/MFA-Pflicht/Seed-Schlüssel offen"
+      "nachweis": "SDQ-041 scrypt-Profil; seit 2.0.0-dev68 Passwortregel (12 Zeichen, Groß/Klein, Sonderzeichen) und TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt. 2.0.0-dev80 (AP12): zweiter Faktor Pflicht für Verwaltungskonten im Server für mehrere Organisationen (accounts._admin_mfa, accounts._mfa_required) mit Übergangsfrist ab Stichtag bzw. Ernennung (Einstellung mfa_frist_tage, Standard 14 Tage, 0 = sofort); nach Ablauf führt die Anmeldung nur zur Einrichtung, keine Organisation ist erreichbar, bestehende Sitzungen werden herabgestuft; Verwaltung kann den zweiten Faktor nicht abschalten; TOTP nach RFC 6238 mit der Standardbibliothek, Schlüssel nur bei der Einrichtung sichtbar, Wiederherstellungscodes gehasht. Tests: tests/test_ap12_sicherheit.py (AdminMfaTests), Browser tests/e2e/test_ap12_sicherheit_browser.py"
     },
     {
       "id": "R6.6",
@@ -1118,7 +1118,7 @@
       "id": "R6.7",
       "titel": "Exportsicherheit (F11)",
       "prio": "P1",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Formelanfänge in allen Tabellen-Exporten neutralisieren; Testfälle je Export.",
       "basis": [
@@ -1130,7 +1130,7 @@
       "abnahme": [
         "Formeltest für jeden CSV-/Tabellen-Export"
       ],
-      "nachweis": "SDQ-042 für DATEV; weitere Exporte offen"
+      "nachweis": "SDQ-042 für DATEV. 2.0.0-dev80 (AP12): Inventar aller acht CSV-/Tabellen-Exporte in sales_tool/exports.py::INVENTORY und docs/EXPORTE.md; einheitlicher Formelschutz exports.safe_cell/csv_text (Apostroph vor =, +, -, @, Tabulator, Wagenrücklauf; reine Zahlen bleiben), DATEV entfernt die Zeichen am Feldanfang; tests/test_ap12_exports.py: ein Formeltest je Export und ein Test, der bei einem neuen, nicht inventarisierten Export rot wird. DATEV-Probeimport bleibt bei R5.6"
     },
     {
       "id": "R6.8",
@@ -1665,9 +1665,12 @@
       "gate_tests": [
         "tests/test_sdq033_pruefbericht.py::ResearchSettingsTests::test_web_restore_blocked_in_server",
         "tests/test_gate_isolation.py::RestoreGateTests::test_restore_keeps_later_suppressions",
-        "tests/test_dev68_schluessel.py::SignedBackupTests::test_manifest_rewritten_with_matching_checksums_is_refused"
+        "tests/test_dev68_schluessel.py::SignedBackupTests::test_manifest_rewritten_with_matching_checksums_is_refused",
+        "tests/test_ap12_sicherheit.py::QuarantineTests::test_restore_ends_sessions_and_holds_jobs",
+        "tests/test_ap12_sicherheit.py::QuarantineTests::test_release_checks_suppressions_again",
+        "tests/test_ap12_sicherheit.py::ManifestTests::test_content_of_other_organization_refused"
       ],
-      "offen": "Quarantäne von Sitzungen/Aufträgen nach Restore (R6.2); Manifest-Signatur Ed25519 seit dev68 (Entscheidung 26.11.2026)"
+      "offen": "Code-Teil erledigt seit 2.0.0-dev80 (AP12): Quarantäne nach Restore, Manifest-Prüfung; Manifest-Signatur Ed25519 seit dev68. Offen: unabhängige Nachprüfung (R6.10)"
     },
     {
       "id": "F07",
@@ -1709,9 +1712,10 @@
       "gate_tests": [
         "tests/test_sdq033_pruefbericht.py::PasswordHashTests::test_old_hash_upgraded_on_login_only",
         "tests/test_dev68_schluessel.py::MfaKeyTests::test_secret_never_in_plain_text_and_key_outside_data",
-        "tests/test_dev68_passwort_zweitfaktor.py::PasswordRuleTests::test_every_way_to_set_a_password_checks_the_rule"
+        "tests/test_dev68_passwort_zweitfaktor.py::PasswordRuleTests::test_every_way_to_set_a_password_checks_the_rule",
+        "tests/test_ap12_sicherheit.py::AdminMfaTests::test_after_deadline_administration_locked_setup_still_possible"
       ],
-      "offen": "MFA-Pflicht für die Verwaltung (offen); seit dev68: Passwortregel 12 Zeichen mit Groß/Klein und Sonderzeichen, zweiter Faktor empfohlen, TOTP-Seeds mit getrenntem Server-Schlüssel verschlüsselt"
+      "offen": "Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10)"
     },
     {
       "id": "F10",
@@ -1737,9 +1741,11 @@
       "verantwortlich": "Engineering",
       "gate_tests": [
         "tests/test_sdq033_pruefbericht.py::DatevFormulaTests::test_formula_starts_removed",
-        "tests/test_phase4_center.py::DossierHandoffExportTests::test_export_csv"
+        "tests/test_phase4_center.py::DossierHandoffExportTests::test_export_csv",
+        "tests/test_ap12_exports.py::InventoryTests::test_no_new_export_without_inventory",
+        "tests/test_ap12_exports.py::ExportFormulaTests::test_export_recherche_uebersicht"
       ],
-      "offen": "DATEV-Probeimport (R5.6), Formeltests weiterer Exporte (R6.7)"
+      "offen": "Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6)"
     },
     {
       "id": "F12",
@@ -2552,7 +2558,7 @@
       {
         "id": "AP12",
         "titel": "Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "R6.2",
@@ -2577,7 +2583,8 @@
           "Manipuliertes Manifest abgelehnt, Quarantäne greift (Test)",
           "Verwaltung ohne zweiten Faktor nach Frist gesperrt (Test)",
           "Formeltest für jeden Export"
-        ]
+        ],
+        "nachweis": "2.0.0-dev80: Wiederherstellung beendet alle Sitzungen der Organisation und stellt wartende Recherche-Aufträge und Sammelprüfungen in Quarantäne; Freigeben (prüft Sperren erneut, gesperrte Firmen werden übersprungen) oder Verwerfen nur durch die Verwaltung (GET /api/research/quarantaene, POST …/freigeben|verwerfen, Einstellungen → Sicherung); manipuliertes Manifest (Prüfsumme, Format, Version, Schema, fremde Organisation nach Dateiname oder Inhalt) abgelehnt. MFA-Pflicht für Verwaltungskonten im Server für mehrere Organisationen mit Übergangsfrist (mfa_frist_tage, Standard 14 Tage ab Stichtag bzw. Ernennung); nach Ablauf nur Einrichtung möglich. Exportinventar docs/EXPORTE.md (8 Exporte), einheitlicher Formelschutz sales_tool/exports.py, Formeltest je Export, Inventartest. Tests: tests/test_ap12_sicherheit.py (14), tests/test_ap12_exports.py (12), 16 davon gegen den alten Code rot; Browser tests/e2e/test_ap12_sicherheit_browser.py (1280/390 px, keine Konsolenfehler, nur 127.0.0.1). Kein Schemawechsel (Schema 52). Offen: DATEV-Probeimport und Sichtprüfung in Excel/LibreOffice (R5.6), unabhängige Nachprüfung (R6.10)"
       },
       {
         "id": "AP13",

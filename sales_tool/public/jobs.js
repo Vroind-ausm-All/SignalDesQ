@@ -4,7 +4,8 @@
 (function () {
   const esc = v => escapeHTML(String(v ?? ''));
   const STATUS = {queued: ['wartet', 'wait'], running: ['läuft', 'wait'], paused: ['pausiert', 'mid'], done: ['fertig', 'ok'],
-    partial: ['teilweise fertig', 'mid'], failed: ['fehlgeschlagen', 'bad'], cancelled: ['abgebrochen', 'off'], skipped: ['übersprungen', 'off']};
+    partial: ['teilweise fertig', 'mid'], failed: ['fehlgeschlagen', 'bad'], cancelled: ['abgebrochen', 'off'], skipped: ['übersprungen', 'off'],
+    quarantaene: ['Quarantäne – Freigabe unter Einstellungen → Sicherung', 'mid']};
   const KIND = {sweep: 'Sammelsuche', website: 'Website-Suche', report: 'Firmen-Berichte', catalog_import: 'GLEIF-Katalog'};
   const open = new Set();
   let timer = null;
@@ -23,12 +24,12 @@
   function jobRow(j, detail) {
     const finished = j.done + j.failed + j.skipped;
     const pct = j.total ? Math.round(100 * finished / j.total) : 0;
-    const active = ['queued', 'running', 'paused'].includes(j.status);
+    const active = ['queued', 'running', 'paused', 'quarantaene'].includes(j.status);
     const btns = [
       ['queued', 'running'].includes(j.status) ? `<button type="button" class="text-button" data-jb="pause" data-id="${j.id}">Pausieren</button>` : '',
       j.status === 'paused' ? `<button type="button" class="text-button" data-jb="resume" data-id="${j.id}">Fortsetzen</button>` : '',
       active ? `<button type="button" class="text-button" data-jb="cancel" data-id="${j.id}">Abbrechen</button>` : '',
-      j.failed ? `<button type="button" class="text-button" data-jb="retry" data-id="${j.id}">Fehlgeschlagene erneut</button>` : '',
+      j.failed && j.status !== 'quarantaene' ? `<button type="button" class="text-button" data-jb="retry" data-id="${j.id}">Fehlgeschlagene erneut</button>` : '',
       `<button type="button" class="text-button" data-jb="toggle" data-id="${j.id}">${open.has(j.id) ? 'Details zu' : 'Details'}</button>`].join('');
     return `<article class="jb-job ${esc(j.status)}"><div class="jb-head"><div><b>${esc(j.label)}</b><small>${esc(KIND[j.kind] || j.kind)} · ${finished}/${j.total}
       ${j.failed ? ` · <span class="late">${j.failed} mit Fehler</span>` : ''}${j.skipped ? ` · ${j.skipped} übersprungen` : ''}</small></div>${pill(j.status)}</div>
@@ -40,8 +41,9 @@
     const kind = box.dataset.jobsPanel || '';
     try {
       const r = await api('/research/jobs' + (kind ? `?kind=${encodeURIComponent(kind)}` : ''));
-      const list = r.jobs.filter(j => ['queued', 'running', 'paused'].includes(j.status) || open.has(j.id)).concat(
-        r.jobs.filter(j => !['queued', 'running', 'paused'].includes(j.status) && !open.has(j.id)).slice(0, 4));
+      const waiting = ['queued', 'running', 'paused', 'quarantaene'];
+      const list = r.jobs.filter(j => waiting.includes(j.status) || open.has(j.id)).concat(
+        r.jobs.filter(j => !waiting.includes(j.status) && !open.has(j.id)).slice(0, 4));
       const details = {};
       await Promise.all([...open].filter(id => list.some(j => j.id === id)).map(async id => { details[id] = await api(`/research/jobs/${id}`); }));
       box.innerHTML = list.length ? `<div class="jb-meta muted">Hintergrund-Aufträge laufen weiter, auch nach einem Neustart von SignalDesk. Gleichzeitig: höchstens ${r.max_workers} Websites, je Domain eine.</div>`

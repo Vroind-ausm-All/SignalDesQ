@@ -12,8 +12,6 @@ Gemessen wird, was die Firmensuche wirklich leistet – an deinen eigenen Treffe
 """
 from __future__ import annotations
 
-import csv
-import io
 import json
 import random
 import re
@@ -163,20 +161,17 @@ def delete(conn, sid):
 
 
 def export_csv(conn, sid):
+    from .exports import csv_text  # AP12 (F11): Formelschutz – Firmennamen und Notizen stammen teils von außen
     v = view(conn, sid)
-    buf = io.StringIO()
-    w = csv.writer(buf, delimiter=';')
-    w.writerow(['Firma', 'Quelle', 'PLZ', 'Ort', 'Website laut SignalDesk', 'Status', 'Branche laut SignalDesk',
-                'Zielbetrieb', 'Website', 'Hat Website', 'Branche', 'Echte Website', 'Notiz', 'Geprüft am'])
-    for i in v['items']:
-        s = i['snapshot']
-        w.writerow([s.get('name'), s.get('source'), s.get('zip'), s.get('city'), s.get('website'), s.get('website_status'), s.get('industry'),
-                    i['target'], i['website'], i['has_site'], i['industry'], i['true_url'], i['note'], i['checked_at']])
-    w.writerow([])
+    rows = [[s.get('name'), s.get('source'), s.get('zip'), s.get('city'), s.get('website'), s.get('website_status'), s.get('industry'),
+             i['target'], i['website'], i['has_site'], i['industry'], i['true_url'], i['note'], i['checked_at']]
+            for i in v['items'] for s in (i['snapshot'],)]
+    rows.append([])
     for k, label in LABELS.items():
         r = v['metrics'][k]
-        w.writerow([label, f"{r['hit']} von {r['of']}", f"{r['pct']} %" if r['pct'] is not None else '–'])
-    return ('﻿' + buf.getvalue()).encode('utf-8')
+        rows.append([label, f"{r['hit']} von {r['of']}", f"{r['pct']} %" if r['pct'] is not None else '–'])
+    return csv_text(rows, ['Firma', 'Quelle', 'PLZ', 'Ort', 'Website laut SignalDesk', 'Status', 'Branche laut SignalDesk',
+                           'Zielbetrieb', 'Website', 'Hat Website', 'Branche', 'Echte Website', 'Notiz', 'Geprüft am']).encode('utf-8')
 
 
 def route_pilot(h, conn, method, route):

@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev79)
+# Bekannte Einschränkungen (Stand 2.0.0-dev80)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -548,3 +548,16 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   [FEHLT: …] im Text, und der Hinweis gilt als unvollständig. Briefentwürfe lassen sich in SignalDesk nicht bearbeiten; Änderungen
   am Text nach dem Kopieren sieht die Kennzahl nicht.
 - Die Speicherdauer im Hinweis ist das Löschdatum aus dem Datenschutz-Nachweis, sonst pauschal zwei Jahre.
+
+## Restore-Quarantäne, Zweiter Faktor für die Verwaltung, Exportformeln (2.0.0-dev80, AP12)
+
+- Nach einer Wiederherstellung stehen nur **Recherche-Aufträge** (auch die Frische beim Öffnen der Akte) und **Sammelprüfungen**
+  in Quarantäne. Zeitgesteuerte Aufgaben des Planers (Sicherung, Löschfristen) laufen weiter.
+- Die Kennung der Organisation steht in der Datenbank. Sicherungen aus der Zeit vor 2.0.0-dev80 tragen sie noch nicht; sie werden
+  über Dateiname, Prüfsumme und Signatur des Satzes geprüft, nicht über den Inhalt.
+- Der zweite Faktor ist nur im Server für mehrere Organisationen für Verwaltungskonten Pflicht. Der Einzelplatz und das kleine Team
+  (`sales_tool.server` mit Login) kennen die Pflicht für die Verwaltung nicht; dort gilt weiter die Einstellung des Teams.
+- Kein WebAuthn/Passkey; der zweite Faktor ist TOTP mit Wiederherstellungscodes. Wer Telefon und Codes verliert, braucht den
+  Betreiber (`zwei-faktor-zuruecksetzen`); danach beginnt keine neue Frist.
+- Der Formelschutz setzt ein Apostroph vor die Zelle. Excel und LibreOffice zeigen es je nach Einstellung mit an. Eine
+  Sichtprüfung in beiden Programmen und der DATEV-Probeimport bei der Steuerberatung stehen aus (R5.6).

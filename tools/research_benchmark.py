@@ -208,7 +208,7 @@ def measure(args):
     res = bm.evaluate(sub_ref, sub_run)
     pub = bm.public_summary(res, args.menge, args.seed, strata)
     local.mkdir(parents=True, exist_ok=True)
-    from sales_tool.accounting import _csv  # Schutz vor Formel-Injection beim Öffnen
+    from sales_tool.exports import csv_text as _csv  # Schutz vor Formel-Injection beim Öffnen (AP12, F11)
     rows = [[args.menge] + r for r in bm.misclassifications(res, sub_ref, sub_run)]
     (local / f'fehlklassifikationen-{args.menge}.csv').write_text(
         _csv(rows, ['Menge', 'Ref-Nr', 'Firma (Referenz)', 'Kandidat', 'Firma (SignalDesk)', 'Fehler', 'Person (Rolle)']),

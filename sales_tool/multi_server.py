@@ -324,7 +324,8 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
             # dev68: zweiter Faktor ist empfohlen, aber (ohne Pflicht) freiwillig – die Oberfläche fragt nach jeder Anmeldung
             # ohne zweiten Faktor, ob er jetzt eingerichtet werden soll („Später“ führt weiter wie bisher).
             return self._send(200, {**self._view(view), 'stage': 'voll', 'entered': entered,
-                                    'suggest_2fa': not view['two_factor']}, cookies)
+                                    'suggest_2fa': not view['two_factor'],
+                                    'admin_2fa': accounts.admin_mfa_state(directory, view['username'])}, cookies)
 
         def _central(self, method, route):
             token = self._cookies().get(accounts.CENTRAL_COOKIE, '')
@@ -337,8 +338,9 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
                     return self._after_full_login(view, tok)
                 # Zwischenstufe: kurzlebiges Cookie, keine Organisationen, kein Zutritt
                 pending = [self._cookie(accounts.CENTRAL_COOKIE, tok, hours=accounts.PENDING_MINUTES / 60)]
-                return self._send(200, {'stage': view['stage'], 'user': {'username': view['username'], 'display_name': view['display_name']}},
-                                  pending)
+                return self._send(200, {'stage': view['stage'], 'user': {'username': view['username'], 'display_name': view['display_name']},
+                                        'admin_2fa': accounts.admin_mfa_state(directory, view['username'])
+                                        if view['stage'] == 'einrichtung' else None}, pending)
             if route == '/api/zentral/logout' and method == 'POST':
                 return self._logout()
             acc, stage = accounts.session(directory, token)
@@ -367,11 +369,14 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
                     return self._send(200, {'logged_in': False, 'registration_open': einladungen.registration_open(directory)})
                 if stage != 'voll':
                     return self._send(200, {'logged_in': False, 'stage': stage,
-                                            'user': {'username': acc['username'], 'display_name': acc['display_name']}})
+                                            'user': {'username': acc['username'], 'display_name': acc['display_name']},
+                                            'admin_2fa': accounts.admin_mfa_state(directory, acc['username'])
+                                            if stage == 'einrichtung' else None})
                 view = accounts.account_view(directory, acc['username'])
                 return self._send(200, {'logged_in': True, 'stage': 'voll', **self._view(view),
                                         'two_factor': view['two_factor'], 'recovery_codes_left': view['recovery_codes_left'],
                                         'require_2fa': accounts.require_2fa(directory), 'suggest_2fa': not view['two_factor'],
+                                        'admin_2fa': accounts.admin_mfa_state(directory, acc['username']),
                                         'current': self._cookies().get(accounts.ORG_COOKIE, '')})
             if route == '/api/zentral/code' and method == 'POST':
                 b = self._body()
@@ -459,9 +464,11 @@ def prepare_all(directory):
     """Beim Start: jede aktive Organisation migrieren und offene Aufträge fortsetzen."""
     from .research import jobs as research_jobs
     out = []
+    from .backup_restore import mark_organization
     for org in directory.list():
         db = Path(org['db_path'])
         prepare_database(db)
+        mark_organization(db, org['slug'])  # AP12 (F06): auch Organisationen aus älteren Versionen tragen ihre Kennung
         with connect(db) as conn:
             if research_jobs.pending(conn)[0]:
                 research_jobs.ensure_workers(db)

@@ -151,7 +151,15 @@
 
   // v1.19: Wiederherstellen, Offline-Modus, automatische Firmendaten
   async function loadRestore() {
-    const [b, off, ai] = await Promise.all([api('/backups/all'), api('/system/offline'), api('/settings/auto-imprint')]);
+    const [b, off, ai, qu] = await Promise.all([api('/backups/all'), api('/system/offline'), api('/settings/auto-imprint'), api('/research/quarantaene')]);
+    // AP12 (F06): nach einer Wiederherstellung läuft nichts von selbst weiter – jeder Auftrag wartet auf Freigabe oder Verwerfen
+    const qItems = qu.jobs.map(j => ({what: 'auftrag', id: j.id, label: j.label, info: `${j.total - j.done - j.failed - j.skipped} offene Schritte`}))
+      .concat(qu.batches.map(r => ({what: 'sammelpruefung', id: r.id, label: r.label, info: `Sammelprüfung · ${r.open} offen`})));
+    $('#qQuarantine').innerHTML = qItems.length ? `<p class="muted">${esc(qu.notice)}</p>` + qItems.map(x => `<div class="sales-item" data-q-qitem="${x.what}-${x.id}"><div><strong>${esc(x.label)}</strong>
+      <small><span class="sw-web mid">Quarantäne</span> ${esc(x.info)}</small></div>
+      <div class="acc-btn-group"><button type="button" class="btn btn-primary" data-q-qrelease="${x.what}/${x.id}">Freigeben</button>
+      <button type="button" class="btn btn-ghost" data-q-qdiscard="${x.what}/${x.id}">Verwerfen</button></div></div>`).join('')
+      : '<div class="empty">Keine Aufträge in Quarantäne.</div>';
     $('#qBackups').innerHTML = b.backups.length ? b.backups.slice(0, 12).map(x => `<div class="sales-item"><div><strong>${esc(x.name)}</strong>
       <small>${esc(x.modified.replace('T', ' '))} · ${(x.size_bytes / 1e6).toFixed(1)} MB${x.encrypted ? ' · verschlüsselt' : ''}${x.before_restore ? ' · Stand vor einer Wiederherstellung' : ''}</small></div>
       <button type="button" class="btn btn-ghost" data-q-restore="${esc(x.name)}" data-enc="${x.encrypted ? 1 : 0}">Wiederherstellen</button></div>`).join('')
@@ -176,7 +184,7 @@
         r = await resp.json();
         if (!resp.ok) throw Error(r.error || 'Wiederherstellung fehlgeschlagen');
       } else r = await api('/backups/restore', 'POST', {name, confirm: true, ...(password ? {password} : {})});
-      alert(`Wiederhergestellt: ${r.after.leads} Firmen, ${r.after.invoices} Rechnungen.\nVorheriger Stand gesichert: ${r.safety_backup || '–'}`);
+      alert(`Wiederhergestellt: ${r.after.leads} Firmen, ${r.after.invoices} Rechnungen.\nVorheriger Stand gesichert: ${r.safety_backup || '–'}\n\n${r.notice}`);
       location.reload();
     } catch (e) { toast(e.message, true); }
   }
@@ -263,6 +271,11 @@
       const c = t.closest('[data-q-change]'); if (c) return act(() => api(`/quality/changes/${c.dataset.qChange}`, 'POST', {decision: c.dataset.d}), 'Gespeichert');
       const l = t.closest('[data-q-lead]'); if (l) return showModal(Number(l.dataset.qLead));
       const rs = t.closest('[data-q-restore]'); if (rs) return doRestore(rs.dataset.qRestore, rs.dataset.enc === '1');
+      const qr = t.closest('[data-q-qrelease]');
+      if (qr) return act(() => api(`/research/quarantaene/${qr.dataset.qQrelease}/freigeben`, 'POST', {}),
+        r2 => 'Freigegeben' + (r2.blocked_on_release ? ` – ${r2.blocked_on_release} gesperrte Firma/Firmen übersprungen` : ''));
+      const qd = t.closest('[data-q-qdiscard]');
+      if (qd) { if (confirm('Auftrag verwerfen? Er wird abgebrochen; bereits erledigte Schritte bleiben erhalten.')) act(() => api(`/research/quarantaene/${qd.dataset.qQdiscard}/verwerfen`, 'POST', {}), 'Verworfen'); return; }
       const mg = t.closest('[data-q-merge]');
       if (mg) {
         const p = dupPairs[Number(mg.dataset.qMerge)];

@@ -3,6 +3,8 @@
 Modell:
 - research_jobs: ein Auftrag (z. B. „Firmen-Berichte für 12 Firmen“) mit Zustand
   queued → running → done | partial | failed, jederzeit paused / cancelled; optional idempotenter Schlüssel.
+  AP12 (F06): Nach einer Wiederherstellung stehen alle offenen Aufträge auf ``quarantaene`` – sie laufen erst wieder, wenn
+  ein Mensch sie freigibt (``release``, Sperrprüfung je Schritt erneut) oder verwirft (``cancel``).
 - research_tasks: ein Arbeitsschritt je Firma bzw. Quelle, mit lease_until (Heartbeat), Versuchszähler, next_attempt_at
   (Wartezeit nach Fehler), eigener Fehlerliste und eindeutigem task_key je Auftrag.
 - Worker: höchstens MAX_WORKERS gleichzeitig (Start: 3), je Domain höchstens EIN laufender Schritt.
@@ -16,7 +18,7 @@ import json
 import threading
 import time
 
-JOB_ACTIVE = ('queued', 'running', 'paused')
+JOB_ACTIVE = ('queued', 'running', 'paused', 'quarantaene')  # quarantaene: nach Wiederherstellung, wartet auf Freigabe
 TASK_TERMINAL = ('done', 'failed', 'skipped', 'cancelled')
 MAX_WORKERS = 3
 LEASE_SECONDS = 900
@@ -123,7 +125,7 @@ def _refresh(conn, job_id):
         return
     status = job['status']
     open_ = c.get('queued', 0) + c.get('running', 0)
-    if status not in ('paused', 'cancelled'):
+    if status not in ('paused', 'cancelled', 'quarantaene'):
         if open_:
             status = 'running' if (c.get('running') or c.get('done') or c.get('failed') or c.get('skipped')) else 'queued'
         elif total:
@@ -167,10 +169,33 @@ def cancel(conn, job_id):
     return job_view(conn, job_id)
 
 
+def release(conn, job_id, db_path=None):
+    """AP12 (F06): Auftrag aus der Quarantäne freigeben – nur durch einen Menschen. Jeder wartende Schritt wird vorher erneut
+    gegen die Sperren geprüft; gesperrte Schritte werden sichtbar übersprungen und nie ausgeführt."""
+    _require(conn, job_id, ('quarantaene',), 'Nur Aufträge in Quarantäne können freigegeben werden.')
+    blocked = 0
+    for t in conn.execute("SELECT * FROM research_tasks WHERE job_id=? AND status='queued'", (job_id,)).fetchall():
+        payload = json.loads(t['payload_json'] or '{}')
+        reason = blocked_reason(conn, t, payload)
+        if reason:
+            _mark_blocked(conn, t, payload, reason)
+            conn.execute("UPDATE research_tasks SET status='skipped', last_error=?, finished_at=? WHERE id=?",
+                         (f'Gesperrt: {reason} – bei der Freigabe nicht übernommen.'[:400], _now_txt(), t['id']))
+            blocked += 1
+    conn.execute("UPDATE research_jobs SET status='queued' WHERE id=?", (job_id,))
+    _refresh(conn, job_id)
+    conn.commit()
+    if db_path:
+        ensure_workers(db_path)
+    return {**job_view(conn, job_id, tasks=False), 'blocked_on_release': blocked}
+
+
 def retry_failed(conn, job_id, db_path=None, kinds=None):
     job = conn.execute('SELECT * FROM research_jobs WHERE id=?', (job_id,)).fetchone()
     if not job:
         raise LookupError('Auftrag nicht gefunden.')
+    if job['status'] == 'quarantaene':
+        raise ValueError('Auftrag ist nach einer Wiederherstellung in Quarantäne – zuerst freigeben oder verwerfen.')
     q = "UPDATE research_tasks SET status='queued', attempts=0, next_attempt_at=0, last_error='' WHERE job_id=? AND status='failed'"
     args = [job_id]
     if kinds:
@@ -561,8 +586,19 @@ def list_jobs(conn, kind=None, limit=20):
     if kind:
         q += ' WHERE kind=?'
         args.append(kind)
-    rows = conn.execute(q + ' ORDER BY (status IN (\'queued\',\'running\',\'paused\')) DESC, id DESC LIMIT ?', (*args, int(limit))).fetchall()
+    rows = conn.execute(q + ' ORDER BY (status IN (\'queued\',\'running\',\'paused\',\'quarantaene\')) DESC, id DESC LIMIT ?', (*args, int(limit))).fetchall()
     return [job_view(conn, r['id'], tasks=False) for r in rows]
+
+
+def quarantine_overview(conn):
+    """AP12 (F06): Aufträge und Sammelprüfungen, die nach einer Wiederherstellung auf eine Freigabe warten."""
+    jobs_ = [job_view(conn, r['id'], tasks=False) for r in conn.execute("SELECT id FROM research_jobs WHERE status='quarantaene' ORDER BY id")]
+    batches = [dict(r) for r in conn.execute("""SELECT r.id, r.label, r.total, r.created_at,
+                  (SELECT COUNT(*) FROM batch_items i WHERE i.run_id=r.id AND i.status IN ('pending','running')) AS open
+                  FROM batch_runs r WHERE r.status='paused' AND r.paused_reason='quarantaene' ORDER BY r.id""")]
+    return {'jobs': jobs_, 'batches': batches,
+            'notice': 'Nach einer Wiederherstellung läuft kein Auftrag von selbst weiter. Freigeben prüft jede Firma erneut gegen '
+                      'die Sperren; gesperrte werden übersprungen. Verwerfen bricht den Auftrag ab.'}
 
 
 def route_jobs(h, conn, method, route, query, db_path):
@@ -574,6 +610,23 @@ def route_jobs(h, conn, method, route, query, db_path):
     m = re.fullmatch(r'/api/research/jobs/(\d+)', route)
     if m and method == 'GET':
         h._send(200, job_view(conn, int(m.group(1))))
+        return True
+    if route == '/api/research/quarantaene' and method == 'GET':
+        h._send(200, quarantine_overview(conn))
+        return True
+    m = re.fullmatch(r'/api/research/quarantaene/(auftrag|sammelpruefung)/(\d+)/(freigeben|verwerfen)', route)
+    if m and method == 'POST':  # AP12 (F06): nur die Verwaltung (auth.ADMIN_WRITE_PATTERNS)
+        what, rid, action = m.group(1), int(m.group(2)), m.group(3)
+        if what == 'auftrag':
+            if action == 'freigeben':
+                out = release(conn, rid, db_path)
+            else:
+                _require(conn, rid, ('quarantaene',), 'Nur Aufträge in Quarantäne können hier verworfen werden.')
+                out = cancel(conn, rid)
+        else:
+            from ..imprint_batch import release_quarantined
+            out = release_quarantined(conn, rid, action == 'freigeben', db_path)
+        h._send(200, out)
         return True
     m = re.fullmatch(r'/api/research/jobs/(\d+)/(pause|resume|cancel|retry)', route)
     if m and method == 'POST':

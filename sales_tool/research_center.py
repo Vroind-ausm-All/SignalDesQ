@@ -11,9 +11,7 @@
 """
 from __future__ import annotations
 
-import csv
 import datetime as dt
-import io
 import json
 import re
 
@@ -334,10 +332,10 @@ def _dossier_md(d):
 
 def export_csv(conn):
     rows = overview(conn, include_closed=True)['leads']
-    buf = io.StringIO()
-    w = csv.writer(buf, delimiter=';', lineterminator='\r\n')
+    from .exports import csv_text  # AP12 (F11): einheitlicher Formelschutz, auch für Tab und Wagenrücklauf
     from .workday import contact_lock
-    w.writerow(['Firma', 'Website', 'Phase', 'Rechtsstatus', 'Kontaktsperre', 'Recherchepriorität', 'Grundlage', 'Recherchestand %', 'Nächster Schritt',
+    out = []
+    header = (['Firma', 'Website', 'Phase', 'Rechtsstatus', 'Kontaktsperre', 'Recherchepriorität', 'Grundlage', 'Recherchestand %', 'Nächster Schritt',
                 'Website-Gesamt', 'Belegabdeckung %', 'Kaufsignale', 'davon Gegenhinweise', 'Top-Hypothese', 'Entscheider geprüft', 'Firmendaten %'])
     for r in rows:
         # 2.0.0-dev67 (R0.7): Sperre erreicht den Export – auch wenn sie nur über Domain/Name auf der Sperrliste steht
@@ -347,8 +345,8 @@ def export_csv(conn):
                 '' if r['priority'] is None else r['priority'], r['priority_basis'], r['readiness_pct'],
                 r['next_step']['label'], '' if r['website_overall'] is None else r['website_overall'], '' if r['website_coverage'] is None else r['website_coverage'],
                 r['signals'], r['signals_contra'], (r['hypothesis'] or {}).get('hypothesis', ''), r['decision_checked'], r['data_pct']]
-        w.writerow(["'" + v if isinstance(v, str) and v[:1] in '=+-@' else v for v in vals])
-    return '﻿' + buf.getvalue()
+        out.append(vals)
+    return csv_text(out, header)
 
 
 def handoff(conn, lead_id, data):

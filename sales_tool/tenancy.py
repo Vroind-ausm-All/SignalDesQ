@@ -128,6 +128,8 @@ class Directory:
             if prepare is None:
                 from .server import prepare_database as prepare
             prepare(path)
+            from .backup_restore import mark_organization
+            mark_organization(path, slug)  # AP12 (F06): Sicherungen tragen die Kennung mit
             conn.execute('INSERT INTO organizations(slug, name) VALUES (?, ?)', (slug, name))
         self._log(actor, 'organisation_angelegt', slug, name)
         return self.get(slug)

@@ -12,9 +12,7 @@ Grundsätze:
 """
 from __future__ import annotations
 
-import csv
 import datetime as dt
-import io
 import json
 import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -1303,20 +1301,9 @@ def audit_rows(conn, limit=200):
 # ---------------------------------------------------------------- CSV-Exporte
 
 def _csv(rows, header):
-    buf = io.StringIO()
-    writer = csv.writer(buf, delimiter=';', lineterminator='\r\n', quoting=csv.QUOTE_MINIMAL)
-    writer.writerow(header)
-    for row in rows:
-        writer.writerow(['' if v is None else _csv_safe(v) for v in row])
-    return '﻿' + buf.getvalue()
-
-
-def _csv_safe(value):
-    """Schutz vor Formel-Injection beim Öffnen in Tabellenkalkulationen."""
-    s = str(value)
-    if s and s[0] in '=+-@\t\r' and not re.fullmatch(r'-?[\d.]+(,\d+)?', s):
-        return "'" + s
-    return s
+    """Schutz vor Formel-Injection beim Öffnen in Tabellenkalkulationen: einheitlich in ``exports.csv_text`` (AP12, F11)."""
+    from .exports import csv_text
+    return csv_text(rows, header)
 
 
 def export_csv(conn, kind, params):

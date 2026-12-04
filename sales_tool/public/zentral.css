@@ -17,3 +17,4 @@ body.zentral{background:var(--bg);min-height:100vh;display:flex;align-items:cent
 .zentral-setup code{word-break:break-all;font-size:12px}
 .zentral-codes{font-family:ui-monospace,Menlo,Consolas,monospace;columns:2;padding-left:18px}
 .zentral-card .small{font-size:12px}
+.zentral-warn{background:var(--warn-bg);color:var(--warn-fg);border-left:3px solid var(--warn-line);padding:8px 10px;border-radius:6px;margin:8px 0}

@@ -29,7 +29,7 @@ EXCLUDE_DIRS = ('tests/', 'tools/', '.github/', 'docs/bench/', 'docs/quellen/', 
 EXCLUDE_FILES = ('.gitignore', '.gitattributes', '.source-date-epoch', 'requirements-dev.txt', '.gitleaks.toml', 'CLAUDE.md')
 # Neue, noch nicht eingecheckte Dateien müssen im lokalen Entwicklungs-Release enthalten sein.
 # Eine feste Liste verhindert, dass beliebige Nutzerdaten in das Paket geraten.
-RELEASE_ADDITIONS = ('sales_tool/kanal_ampel.py', 'sales_tool/akte_belege.py', 'sales_tool/research/service_profile.py', 'docs/REFERENZLISTE_ANLEITUNG.md', 'docs/MASTERPLAN_SOLOSELBSTAENDIGE.md',
+RELEASE_ADDITIONS = ('sales_tool/exports.py', 'docs/EXPORTE.md', 'sales_tool/kanal_ampel.py', 'sales_tool/akte_belege.py', 'sales_tool/research/service_profile.py', 'docs/REFERENZLISTE_ANLEITUNG.md', 'docs/MASTERPLAN_SOLOSELBSTAENDIGE.md',
                      'docs/V2_ENTWICKLUNGSSTAND.md', 'docs/UEBERGABE_FABLE.md', 'sales_tool/qualification.py',
                      'sales_tool/public/assessment.js', 'sales_tool/reach.py', 'sales_tool/public/reach.js', 'sales_tool/postcalc.py', 'sales_tool/public/postcalc.js', 'sales_tool/research/osm_local.py', 'sales_tool/public/osmlocal.js', 'sales_tool/public/finden.js', 'sales_tool/public/angebote.js', 'docs/LAUNCH_AUDIT.md', 'docs/ARCHITECTURE_DECISIONS.md', 'docs/SELF_REVIEW_LOG.md', 'docs/PRAXISTEST_70191.md', 'docs/OPENSTREETMAP_LOKAL.md', 'sales_tool/appearance.py', 'sales_tool/public/theme.js', 'sales_tool/public/formguard.js', 'sales_tool/public/nav.js', 'sales_tool/public/leadlist.js', 'sales_tool/focus.py', 'docs/UI_UX_VORSCHLAEGE.md',
                      'sales_tool/catalog.py', 'docs/LEISTUNGSKATALOG.md',

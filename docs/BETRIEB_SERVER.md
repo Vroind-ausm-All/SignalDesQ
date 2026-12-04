@@ -74,6 +74,13 @@ Mit eingeschalteter Pflicht richtet jede Person bei der ersten Anmeldung den zwe
 Schlüssel abtippen) und bekommt zehn Wiederherstellungscodes. Ohne Pflicht kann jede Person ihn unter „Zwei-Faktor-Anmeldung“
 selbst einschalten.
 
+**Verwaltungskonten** (Rolle `admin` in einer aktiven Organisation) brauchen den zweiten Faktor immer, auch ohne Pflicht für
+alle (ab 2.0.0-dev80). Übergangsfrist: 14 Tage ab dem ersten Start mit dev80 bzw. ab der Ernennung zur Verwaltung, einstellbar
+mit `betreiber … einstellung mfa_frist_tage N` (0–90; 0 = sofort). Während der Frist zeigt die Anmeldung einen Hinweis mit
+Datum. Danach führt die Anmeldung nur noch zur Einrichtung des zweiten Faktors; bis dahin ist keine Organisation erreichbar,
+auch nicht über eine bestehende Sitzung. Abschalten kann die Verwaltung den zweiten Faktor nicht; nach
+`zwei-faktor-zuruecksetzen` muss sie ihn bei der nächsten Anmeldung sofort neu einrichten.
+
 ### Registrierung, Einladungen und Tarif (ab 2.0.0-dev64)
 
 SignalDesk **verschickt keine E-Mails**. Bestätigungs- und Einladungslinks landen als `.eml`-Datei im Postausgang
@@ -158,6 +165,10 @@ sudo -u signaldesk … betreiber --root $R zurueckspielen 20261124-021500 studio
 
 Dabei gelten die Regeln der lokalen Wiederherstellung: Der aktuelle Stand wird vorher gesichert
 (`…-vor-wiederherstellung`), und eine Sicherung ohne inzwischen festgeschriebene Rechnungen wird abgelehnt (GoBD).
+Nach jeder Wiederherstellung sind alle Anmeldungen der Organisation beendet. Wartende Recherche-Aufträge und
+Sammelprüfungen aus der Sicherung stehen in **Quarantäne**, bis die Verwaltung sie unter Einstellungen → Sicherung freigibt
+(jede Firma wird dabei erneut gegen die Sperren geprüft) oder verwirft. Ein Manifest mit falschem Format, falscher Version,
+fremdem Dateinamen, unpassender Schema-Version oder der Datenbank einer anderen Organisation wird abgelehnt.
 
 **Ganze Installation** (Server verloren, ab dev65): Release und Umgebung wie in Abschnitt 2 einrichten, den Satz vom
 zweiten Ort holen und in einen **leeren** Ordner wiederherstellen:
@@ -222,8 +233,8 @@ sudo -u signaldesk … betreiber --root $R sicherung-kopieren "$(ls /var/backups
 - Kein Betrieb mit echten Organisationen, keine externe Sicherheitsprüfung, kein Lasttest.
 - Der zweite Ort ist ein Ordner; Hochladen zu einem Speicheranbieter und Zeitplan (cron/systemd-Timer) richtet der
   Betreiber ein. Die Wiederherstellung der ganzen Installation ist getestet, aber noch nicht auf einem echten Server geübt.
-- Das Geheimnis des zweiten Faktors liegt unverschlüsselt im Verzeichnis (geschützt durch Dateirechte und die
-  verschlüsselten Sicherungen). Kein WebAuthn/Passkey, kein OIDC/Single Sign-on.
+- Kein WebAuthn/Passkey, kein OIDC/Single Sign-on (das Geheimnis des zweiten Faktors liegt seit 2.0.0-dev68 verschlüsselt mit
+  `mfa.key` im Verzeichnis).
 - Kein E-Mail-Versand (nur Postausgang als Datei), kein Zahlungsanbieter, keine festgelegten Preise.
 - Kein Container-Abbild und keine Metriken im Prometheus-Format; Überwachung über `/healthz`, `/readyz` und die Protokolle.
 - Für Datenschutz und Vertrag (Auftragsverarbeitung, TOMs, Verzeichnis der Verarbeitungstätigkeiten, Aufbewahrungsfristen

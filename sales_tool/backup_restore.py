@@ -6,7 +6,10 @@ Abnahme laut Plan: keine Datenbankverluste. Ablauf einer Wiederherstellung:
 2. Buchhaltung schützen (GoBD): fehlen in der Sicherung festgeschriebene Rechnungen, die es jetzt gibt, wird abgelehnt –
    sonst gingen unveränderbare Belege verloren. Ausnahme: die aktuelle Datenbank ist selbst beschädigt.
 3. Aktuellen Stand vorher sichern („vor-wiederherstellung“) – die Wiederherstellung ist damit selbst umkehrbar.
-4. Einspielen über die SQLite-Backup-Schnittstelle (atomar, auch bei laufendem Programm) und auf das aktuelle Schema
+4. Quarantäne (AP12, F06) an der Kopie, bevor sie eingespielt wird: alle Anmeldesitzungen aus der Sicherung gelöscht,
+   offene Recherche-Aufträge auf ``quarantaene`` und laufende Sammelprüfungen pausiert. Nichts davon läuft von selbst
+   weiter; die Verwaltung gibt jeden Auftrag einzeln frei (Sperrprüfung erneut) oder verwirft ihn.
+5. Einspielen über die SQLite-Backup-Schnittstelle (atomar, auch bei laufendem Programm) und auf das aktuelle Schema
    migrieren (gleicher Weg wie beim Programmstart).
 
 Kommandozeile (wenn SignalDesk nicht mehr startet):
@@ -19,6 +22,7 @@ import argparse
 import contextlib
 import datetime as dt
 import getpass
+import json
 import re
 import shutil
 import sqlite3
@@ -27,6 +31,7 @@ import tempfile
 from pathlib import Path
 
 REQUIRED_TABLES = ('leads', 'activities', 'tasks')
+ORG_MARK = 'organisation_kennung'  # AP12 (F06): Kennung der Organisation in ihrer eigenen Datenbank (Mehrmandanten-Server)
 NAME_RE = re.compile(r'^signaldesk-[\w.-]+\.(sqlite3|sdenc)$')
 MAX_UPLOAD = 2 * 1024 ** 3
 
@@ -73,8 +78,9 @@ def inspect(path):
                 raise ValueError(f'Sicherung stammt aus einer neueren SignalDesk-Version (Schema {version} > {SCHEMA_VERSION}) – zuerst SignalDesk aktualisieren.')
             count = lambda t: c.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] if t in tables else 0
             numbers = sorted(r[0] for r in c.execute("SELECT number FROM invoices WHERE status<>'entwurf' AND number IS NOT NULL")) if 'invoices' in tables else []
+            mark = c.execute('SELECT value_json FROM app_settings WHERE key=?', (ORG_MARK,)).fetchone() if 'app_settings' in tables else None
             return {'schema': version, 'leads': count('leads'), 'invoices': count('invoices'), 'proposals': count('proposals'),
-                    'tasks': count('tasks'), 'final_invoices': numbers}
+                    'tasks': count('tasks'), 'final_invoices': numbers, 'organization': json.loads(mark[0]) if mark else ''}
         finally:
             c.close()
     except sqlite3.DatabaseError as exc:
@@ -157,9 +163,46 @@ def keep_suppressions(db_path, entries):
     return added
 
 
-def restore(db_path, source, password=None, confirm=False):
+def mark_organization(db_path, slug):
+    """Kennung der Organisation in ihre Datenbank schreiben (AP12). Eine Sicherung trägt sie dann mit; beim Zurückspielen in
+    eine andere Organisation wird abgelehnt."""
+    from .model import connect
+    from .quality import put_setting
+    with connect(db_path) as conn:
+        put_setting(conn, ORG_MARK, slug)
+        conn.commit()
+
+
+def quarantine(path):
+    """AP12 (F06): Quarantäne an der Kopie, bevor sie eingespielt wird – so kann kein Auftrag zwischen Einspielen und Sperren
+    anlaufen. Löscht die Anmeldesitzungen aus der Sicherung (dort gespeicherte Sitzungen dürfen nicht wieder gelten), setzt
+    offene Recherche-Aufträge auf ``quarantaene`` und laufende Sammelprüfungen auf „pausiert (Quarantäne)“."""
+    from . import auth
+    out = {'sessions': 0, 'jobs': 0, 'batches': 0}
+    with contextlib.closing(sqlite3.connect(str(path))) as c:
+        tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'sessions' in tables:
+            out['sessions'] = auth.end_all_sessions(c)
+        if {'research_jobs', 'research_tasks'} <= tables:
+            c.execute("UPDATE research_tasks SET status='queued' WHERE status='running'")
+            out['jobs'] = c.execute("UPDATE research_jobs SET status='quarantaene' WHERE status IN ('queued','running','paused')").rowcount
+        if 'batch_runs' in tables:
+            if 'paused_reason' in {r[1] for r in c.execute('PRAGMA table_info(batch_runs)')}:
+                out['batches'] = c.execute("""UPDATE batch_runs SET status='paused', paused_reason='quarantaene'
+                                              WHERE status='running' OR (status='paused' AND paused_reason='neustart')""").rowcount
+            else:  # sehr alte Sicherung: pausiert ohne Grund wird nie von selbst fortgesetzt
+                out['batches'] = c.execute("UPDATE batch_runs SET status='paused' WHERE status='running'").rowcount
+        c.commit()
+    return out
+
+
+def restore(db_path, source, password=None, confirm=False, organization=None, expected_schema=None):
     """Stellt `source` (Pfad) als aktuelle Datenbank `db_path` wieder her. Gibt eine Zusammenfassung zurück.
-    Sperren des aktuellen Stands bleiben erhalten (Sperrliste, Widersprüche) – ein Wiederherstellen hebt keine Sperre auf."""
+    Sperren des aktuellen Stands bleiben erhalten (Sperrliste, Widersprüche) – ein Wiederherstellen hebt keine Sperre auf.
+    Danach sind alle Sitzungen ungültig und offene Aufträge in Quarantäne (AP12).
+
+    ``organization`` (Mehrmandanten-Server): Trägt die Sicherung die Kennung einer anderen Organisation, wird abgelehnt.
+    ``expected_schema``: Schema laut Manifest – weicht die Datei davon ab, ist das Manifest verändert."""
     from .accounting_api import create_backup
     from .server import prepare_database
     if confirm is not True:
@@ -168,6 +211,11 @@ def restore(db_path, source, password=None, confirm=False):
     with tempfile.TemporaryDirectory() as tmp:
         plain = _plain_copy(source, password, tmp)
         incoming = inspect(plain)
+        if expected_schema is not None and incoming['schema'] != expected_schema:
+            raise ValueError(f"Abgelehnt: Manifest nennt Schema {expected_schema}, die Datei hat Schema {incoming['schema']} – "
+                             'Manifest verändert. Satz nicht verwenden.')
+        if organization and incoming['organization'] and incoming['organization'] != organization:
+            raise ValueError(f"Abgelehnt: Die Sicherung gehört zur Organisation „{incoming['organization']}“, nicht zu „{organization}“.")
         current, broken = _current(db_path) if db_path.exists() else ({'leads': 0, 'invoices': 0, 'final_invoices': []}, None)
         if current:
             lost = sorted(set(current['final_invoices']) - set(incoming['final_invoices']))
@@ -175,6 +223,7 @@ def restore(db_path, source, password=None, confirm=False):
                 raise ValueError('Abgelehnt (GoBD): In der Sicherung fehlen festgeschriebene Rechnungen, die es jetzt gibt: '
                                  + ', '.join(lost[:10]) + (' …' if len(lost) > 10 else '') + '. Eine neuere Sicherung wählen.')
         keep = current_suppressions(db_path) if current else []
+        held = quarantine(plain)
         safety = None
         if db_path.exists() and current:
             safety = create_backup(db_path)['path']
@@ -203,15 +252,21 @@ def restore(db_path, source, password=None, confirm=False):
             for suffix in ('-wal', '-shm'):
                 Path(str(db_path) + suffix).unlink(missing_ok=True)
             shutil.copyfile(plain, db_path)
-    prepare_database(db_path)  # auf das aktuelle Schema migrieren, Aufträge wieder aufnehmen
+    prepare_database(db_path)  # auf das aktuelle Schema migrieren; Aufträge in Quarantäne bleiben stehen
+    if organization:
+        mark_organization(db_path, organization)
     kept = keep_suppressions(db_path, keep)
     after = inspect(db_path)
+    waiting = held['jobs'] + held['batches']
     return {'restored': True, 'from': Path(source).name, 'safety_backup': safety, 'current_was_broken': broken,
             'before': {k: current[k] for k in ('leads', 'invoices')} if current else None,
             'after': {k: after[k] for k in ('leads', 'invoices', 'proposals', 'tasks')}, 'schema': after['schema'],
-            'kept_suppressions': kept,
-            'notice': 'Wiederhergestellt. Der vorherige Stand liegt als Sicherung „…-vor-wiederherstellung“ bereit.'
-                      + (f' {kept} Sperre(n) aus dem bisherigen Stand wurden übernommen – Wiederherstellen hebt keine Sperre auf.' if kept else '')}
+            'kept_suppressions': kept, 'quarantine': held,
+            'notice': 'Wiederhergestellt. Der vorherige Stand liegt als Sicherung „…-vor-wiederherstellung“ bereit. '
+                      'Alle Anmeldungen sind beendet – bitte neu anmelden.'
+                      + (f' {kept} Sperre(n) aus dem bisherigen Stand wurden übernommen – Wiederherstellen hebt keine Sperre auf.' if kept else '')
+                      + (f' {waiting} Auftrag/Aufträge in Quarantäne: Die Verwaltung gibt sie unter Einstellungen → Sicherung frei.'
+                         if waiting else '')}
 
 
 def restore_named(db_path, name, password=None, confirm=False):

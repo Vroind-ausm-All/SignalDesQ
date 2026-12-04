@@ -38,7 +38,8 @@ ADMIN_ONLY = (r'/api/auth/users.*', r'/api/auth/settings', r'/api/quality/settin
 # Abgleichen und Entwürfe ablegen bleiben für den Vertrieb.
 ADMIN_WRITE = {('POST', '/api/caldav'), ('POST', '/api/imap')}
 # R1.1 (2.0.0-dev69): Quellen ein- oder ausschalten nur durch die Verwaltung; ansehen dürfen alle angemeldeten Rollen.
-ADMIN_WRITE_PATTERNS = (r'/api/sources/.+',)
+# AP12 (F06): Aufträge aus der Quarantäne nach einer Wiederherstellung freigeben oder verwerfen – nur die Verwaltung.
+ADMIN_WRITE_PATTERNS = (r'/api/sources/.+', r'/api/research/quarantaene/.+')
 ACCOUNTING = r'/api/accounting/.*|/rechnung/.*'
 # R4.6 (2.0.0-dev74): Exporte mit Personenbezug (Organisationsgraph) nur für Verwaltung und Vertrieb – nicht „lesen“/„buchhaltung“
 EXPORT_PATTERNS = (r'/api/leads/\d+/graph/export',)
@@ -178,6 +179,11 @@ def session_stamp(conn, cookie_header):
     token = _cookie(cookie_header)
     row = conn.execute('SELECT sec_stamp FROM sessions WHERE token_hash=?', (_token_hash(token),)).fetchone() if token else None
     return row['sec_stamp'] if row else None
+
+
+def end_all_sessions(conn):
+    """Alle Sitzungen dieser Datenbank beenden (AP12: nach einer Wiederherstellung gilt keine Anmeldung aus der Sicherung)."""
+    return conn.execute('DELETE FROM sessions').rowcount
 
 
 def end_session(conn, cookie_header):
