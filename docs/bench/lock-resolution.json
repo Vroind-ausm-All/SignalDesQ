@@ -107,8 +107,9 @@
     "license": "BSD-3-Clause"
    },
    "lxml-html-clean": {
-    "version": "0.4.6",
-    "uploaded": "2026-10-26",
+    "version": "0.4.7",
+    "uploaded": "2026-11-26",
+    "note": "von Hand vor Ablauf der Wartezeit angehoben: CVE-2026-141555 in 0.4.6 (pip-audit, 04.12.2026)",
     "targets": 8,
     "license": "BSD-3-Clause"
    },

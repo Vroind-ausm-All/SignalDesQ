@@ -2,6 +2,7 @@
 
 ## 2.0.0-dev79 – AP10 D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14
 
+- **Sicherheitsupdate lxml-html-clean 0.4.6 → 0.4.7 (Variante „research“):** pip-audit meldet CVE-2026-141555 in 0.4.6. 0.4.7 (26.11.2026) ist jünger als die Wartezeit von 14 Tagen und deshalb ausdrücklich gepinnt (`requirements-research.txt`, Lockdatei von Hand mit geprüften SHA-256, Vermerk im Auflösungsprotokoll); Lizenz unverändert BSD-3-Clause. Rückbau: Pin entfernen, sobald `make_lock.py` 0.4.7 regulär auflöst.
 - **Kanal-Ampel je Firma und Person (Plan D3, U6):** In der Kontextspalte der Firmenakte steht die neue Karte „Kanal-Ampel“ –
   für die Firma und aufklappbar je eingetragener Person (nur CRM-Kontakte, keine Kandidaten). Sie folgt den Regeln, die schon die
   Freigabe einer Kontaktaktion prüft: **Brief grün** (Werbung per Post an Firmen ohne Widerspruch), **Telefon gelb** mit Begründung
