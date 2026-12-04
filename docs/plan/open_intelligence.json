@@ -833,7 +833,7 @@
       "abnahme": [
         "Dossier zeigt je Aussage Beleg oder „Hypothese“"
       ],
-      "nachweis": "2.0.0-dev74: buying_center.contact_strategy – Fakten (mit Beleg), Gegenindizien, Hypothesen, neutrale Frage, nächster Schritt, Lücken; jede Aussage trägt Beleg oder das Etikett Hypothese/Vorschlag/Lücke, ein Fakt nie ohne Beleg. Im Dossier (research_center.dossier, Markdown/JSON) und in der Firmenakte; Test tests/test_r4_org_graph.py::BuyingCenterTests::test_every_strategy_statement_has_evidence_or_is_marked"
+      "nachweis": "2.0.0-dev74: buying_center.contact_strategy – Fakten (mit Beleg), Gegenindizien, Hypothesen, neutrale Frage, nächster Schritt, Lücken; jede Aussage trägt Beleg oder das Etikett Hypothese/Vorschlag/Lücke, ein Fakt nie ohne Beleg. Im Dossier (research_center.dossier, Markdown/JSON) und in der Firmenakte; Test tests/test_r4_org_graph.py::BuyingCenterTests::test_every_strategy_statement_has_evidence_or_is_marked; 2.0.0-dev78 (AP09): in der Firmenakte zusätzlich Prüfsiegel (Identität, Ansprechpartner) und je Firmenangabe die Fundstelle oder „ohne Beleg“ (sales_tool/akte_belege.py, tests/test_ap09_belegte_akte.py)"
     },
     {
       "id": "R4.6",
@@ -1466,7 +1466,7 @@
           "Feld ohne Fundstelle wird nicht angezeigt",
           "Lizenz „unklar“ ist sichtbar markiert"
         ],
-        "nachweis": "vorhanden: Evidence-Vertrag v2 und Source Registry; Anzeige je Feld fehlt"
+        "nachweis": "vorhanden: Evidence-Vertrag v2 und Source Registry; seit 2.0.0-dev78 (AP09) in der Firmenakte je Firmenangabe Quelle, Fundstelle, Abruf-/Prüfdatum, Prüfstatus, Verfahren und Prüfsumme (Klappzeile „Firmendaten mit Fundstelle“). Abweichung: Felder ohne Fundstelle werden nach Vorgabe von AP09 sichtbar als „ohne Beleg“ gezeigt statt ausgeblendet – die Abnahme „wird nicht angezeigt“ ist damit bewusst nicht erfüllt (Entscheidung offen). Offen: Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz."
       },
       {
         "id": "U8",
@@ -2130,13 +2130,14 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "02.12.2026",
+    "stand": "03.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
       "R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).",
       "Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
       "Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).",
+      "Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.",
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
@@ -2462,7 +2463,7 @@
       {
         "id": "AP09",
         "titel": "D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "D3",
@@ -2486,7 +2487,8 @@
           "Siegel nur bei vollständigem Beleg (Test)",
           "Neuabruf respektiert Sperre, robots.txt und Budget (Test)",
           "Browser-Test 1280/390 px"
-        ]
+        ],
+        "nachweis": "2.0.0-dev78: sales_tool/akte_belege.py – Prüfsiegel „Identität belegt“ nur über Register (Gericht und Nummer), LEI (Prüfziffer ISO 17442) oder Domain (Impressum dieser Domain nennt die Firma), jeweils mit bestätigtem Feldbeleg, Quelle und wörtlichem Auszug, der den Wert enthält, und Wert gleich Firmenprofil; „Ansprechpartner belegt“ nur über CRM-Kontakte mit Fundstelle (Beleg v2 oder Quelle mit Auszug), Kandidaten zählen nie; die Akte nennt, was fehlt, und „belegt heißt nicht erlaubt“. Je Firmenangabe (U7) Quelle, Fundstelle (URL bzw. Dokument und Seite), Abruf- und Prüfdatum, Verfahren und Prüfsumme (Impressum: Abrufbytes, neu in imprint.research_domain als raw_sha256; Registerdokument: Dateibytes) mit einem Klick, sonst sichtbar „ohne Beleg“. Frische beim Öffnen: POST /api/leads/{id}/frische reiht Auftrag „akte_frische“ (Budget Quick, Priorität 8) nur ein, wenn Impressum/Website länger als 30 Tage nicht geprüft sind (nach Fehlschlag frühestens am Folgetag); Sperre (jobs.blocked_reason, auch während der Auftrag wartet), robots.txt, Tages- und Schrittbudget, Offline-Modus und Mandant gelten; Umfirmierung und andere Impressumsänderungen, Wechsel der Vertretung und nicht erreichbare Website (HTTP 404/410, fehlender DNS-Eintrag) nur als Hinweis (change_events), Datenalter sichtbar; Stammdaten, Feldbelege und Personen bleiben unverändert. Tests: tests/test_ap09_belegte_akte.py (14 Tests; 10 Regel-Mutationen je einzeln rot), Browser tests/e2e/test_ap09_akte_belege_browser.py (1280/390 px, keine Konsolenfehler, nur 127.0.0.1). Kein Schemawechsel (Schema 52). Offen außerhalb von AP09: Lizenz je Feld und Widersprüche (U7), Pilot-Abnahme D3 (E3)."
       },
       {
         "id": "AP10",

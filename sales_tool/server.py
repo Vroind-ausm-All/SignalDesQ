@@ -44,6 +44,7 @@ from .duplicates import route_duplicates
 from .research.catalog import route_catalog
 from .profiles import route_profiles
 from . import lead_imprint
+from . import akte_belege  # AP09: registriert den Auftrag „akte_frische“
 from . import __version__
 from . import qualification
 from . import reach
@@ -469,6 +470,8 @@ def make_handler(db_path, allowed_hosts=None):
                 if route_profiles(self, conn, method, route, query, db_path):
                     return
                 if lead_imprint.route_lead_imprint(self, conn, method, route, query, db_path):
+                    return
+                if akte_belege.route(self, conn, method, route, query, db_path):  # AP09: Belege und Frische der Firmenakte
                     return
                 if netpolicy.route_netpolicy(self, conn, method, route):
                     return
@@ -1143,6 +1146,7 @@ def main():
     db.parent.mkdir(parents=True, exist_ok=True)
     netpolicy.STATE['forced'] = bool(args.offline)
     lead_imprint.ENABLED = True  # v1.19: im laufenden Programm Firmendaten automatisch aus dem Impressum übertragen
+    akte_belege.ENABLED = True  # AP09: beim Öffnen der Akte veraltete Impressen/Websites im Budget neu prüfen
     backup = prepare_database(db)
     if backup:
         print(f"Datenbank-Update erkannt – Sicherung angelegt: {backup}")

@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.0-dev78 – AP09 D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen
+
+- **Prüfsiegel je Firma (Plan D3):** In der Kontextspalte der Firmenakte stehen zwei Siegel. „Identität belegt“ gibt es nur über
+  das Register (Registergericht UND Registernummer), eine LEI mit gültiger Prüfziffer (ISO 17442) oder die Domain (das Impressum
+  genau dieser Domain nennt die Firma) – jeweils mit bestätigtem Feldbeleg, Quelle und wörtlichem Auszug, der den Wert enthält,
+  und nur, wenn der Wert dem Firmenprofil entspricht. „Ansprechpartner belegt“ gibt es nur für Kontakte im CRM mit Fundstelle
+  (Beleg v2 oder Quelle mit Auszug, der den Namen enthält); Personen-Kandidaten zählen nie. Fehlt etwas, nennt die Akte es
+  („fehlt: Register: Registergericht ohne bestätigten Beleg …“). Belegt heißt nicht erlaubt: Kontakterlaubnis und Phase bleiben
+  unberührt.
+- **Quelle je Feld (U7):** Die neue Klappzeile „Firmendaten mit Fundstelle“ zeigt je Angabe (Firmenname, Rechtsform, Anschrift,
+  Register, USt-IdNr., Telefon, E-Mail, Website, LEI) „belegt“, „Beleg ungeprüft“ oder „ohne Beleg“. Ein Klick auf „Fundstelle“
+  zeigt Quelle, URL bzw. Dokument und Seite, wörtlichen Auszug, Abruf- und Prüfdatum, Verfahren und Prüfsumme. Das Impressum
+  speichert dafür neu die SHA-256 der abgerufenen Originalbytes (`raw_sha256`); beim Registerdokument ist es die Prüfsumme der
+  Datei. Ältere Belege ohne gespeicherte Prüfsumme sagen das ausdrücklich. Ein von Hand geänderter Wert gilt als „ohne Beleg“.
+- **Frische beim Öffnen:** Ist die letzte Prüfung von Impressum und Website älter als 30 Tage, reiht das Öffnen der Akte eine
+  Neuprüfung in die vorhandene Warteschlange ein (Auftrag `akte_frische`, Budget „Quick“, niedrige Priorität) – die Akte wartet
+  nicht darauf. Nach einem gescheiterten Versuch frühestens am Folgetag erneut. Es gelten Sperrliste und Kontaktsperre (auch wenn
+  die Sperre entsteht, während der Auftrag wartet), robots.txt, Tages- und Schrittbudget, Offline-Modus und Mandantengrenze.
+  Umfirmierung und andere Impressumsänderungen, Wechsel der Vertretung und eine nicht mehr erreichbare Website (HTTP 404/410,
+  Domain ohne DNS-Eintrag) erscheinen nur als Hinweis (Prüfpunkte der Datenpflege); Stammdaten, Feldbelege und Personen ändert
+  die Neuprüfung nie, gefundene Namen werden nicht gespeichert. Timeout, robots-Sperre oder Budgetende sind kein Befund.
+  Datenalter und Stand der Neuprüfung stehen in der Akte. Im Programm eingeschaltet (`server.py`, `multi_server.py`), in Tests aus.
+- **Tests:** `tests/test_ap09_belegte_akte.py` (14 Tests; jede der zehn Regeln – Prüfstatus, Auszug, Kandidaten, LEI-Prüfziffer,
+  Originalprüfsumme, Sperre beim Ausführen, Budget, Offline, Schwelle, keine Stammdatenänderung – einzeln entfernt macht
+  mindestens einen Test rot), Browser `tests/e2e/test_ap09_akte_belege_browser.py` bei 1280 und 390 px (kein waagerechtes
+  Scrollen, keine Konsolenfehler, nur Anfragen an 127.0.0.1). Kein Schemawechsel (Schema 52).
+
 ## 2.0.0-dev77 – AP04 D0 Messbar machen: Referenzliste einlesen und auswerten
 
 - **Ein Befehl für alle Kennzahlen (Plan R1.6, R1.5, R2.2, R5.1):** `python tools/research_benchmark.py measure LISTE.xlsx --db

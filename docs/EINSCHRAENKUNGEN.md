@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev77)
+# Bekannte Einschränkungen (Stand 2.0.0-dev78)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -516,3 +516,18 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Personen gelten als gleich, wenn der Name ohne Titel und Satzzeichen übereinstimmt; andere Schreibweisen (Doppelnamen,
   Spitznamen) zählen als Fehler. Belegt ist eine Website nur über ein Impressum auf derselben Domain oder einen belegten
   Discovery-Eintrag – über „Bericht für Website“ angelegte Firmen ohne Impressum zählen als unbelegt.
+
+## Belegte Firmenakte (2.0.0-dev78, AP09)
+
+- Die Schwelle für die Neuprüfung beim Öffnen ist fest (30 Tage, nach einem Fehlschlag frühestens am Folgetag) und nicht
+  einstellbar; abschalten lässt sie sich nur über den Offline-Modus. Ohne Öffnen der Akte wird nichts neu geprüft (dafür gibt es
+  weiter die wiederkehrenden Aufträge der Datenpflege).
+- Eine „tote Website“ meldet die Neuprüfung nur bei HTTP 404/410 auf der Startseite oder fehlendem DNS-Eintrag (bei
+  funktionierender Namensauflösung). Zeitüberschreitung, Zertifikats- oder Verbindungsfehler und eine robots.txt-Sperre gelten
+  als „nicht geprüft“, nicht als Befund.
+- Ein Wechsel der Vertretung wird nur erkannt, wenn vorher Vertretungsberechtigte aus dem Impressum bekannt waren (Feldbeleg
+  oder übernommener Kontakt) und das neue Impressum Namen nennt.
+- Prüfsummen der Originalbytes gibt es für Impressen ab 2.0.0-dev78 und für Registerdokumente; ältere Impressum-Belege zeigen
+  die Prüfsumme des gelesenen Textes oder „nicht gespeichert“, Belege aus der Website-Suche und dem GLEIF-Katalog keine.
+- Felder ohne Fundstelle werden als „ohne Beleg“ angezeigt, nicht ausgeblendet (Abweichung von der U7-Abnahme, Entscheidung
+  offen). Lizenz je Feld, Widersprüche zwischen Quellen und Konfidenz zeigt die Akte noch nicht.

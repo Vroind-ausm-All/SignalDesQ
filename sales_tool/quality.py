@@ -342,7 +342,7 @@ def change_rows(conn, status='offen'):
         args = (status,)
     rows = [dict(r) for r in conn.execute(sql + ' ORDER BY e.id DESC LIMIT 300', args)]
     for r in rows:
-        r['label'] = FACT_FIELDS.get(r['field'], {'overall': 'Website-Gesamtwert', 'rubriken': 'Website-Rubriken'}.get(r['field'], r['field']))
+        r['label'] = FACT_FIELDS.get(r['field'], {'overall': 'Website-Gesamtwert', 'rubriken': 'Website-Rubriken', 'erreichbarkeit': 'Website erreichbar'}.get(r['field'], r['field']))
         r['can_apply'] = r['kind'] == 'impressum' and r['status'] == 'offen'
     return rows
 

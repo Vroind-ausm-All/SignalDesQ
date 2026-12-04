@@ -242,6 +242,7 @@
       <details class="ui-fold" id="lfWeb"><summary><b>Website-Bewertung</b><span>${esc(item('website').detail)}</span></summary>
         <div class="ui-fold-body"><p class="ui-small">${f.lead.website ? `Website: <a href="${esc(f.lead.website)}" target="_blank" rel="noopener noreferrer">${esc(f.lead.website.replace(/^https?:\/\//, ''))} ↗</a> · ` : 'Noch keine Website eingetragen. '}Die vollständige Bewertung mit Kriterien und Belegen steht im Reiter „Recherche“.</p>
           <button type="button" class="ui-txt" data-lf-jump="leadScoreResult">Zur Website-Bewertung →</button></div></details>
+      ${f.proof ? proofFold(f.proof) : ''}
       <details class="ui-fold" id="lfSrc"${cdHint ? ' open' : ''}><summary><b>Quellen &amp; Belege</b><span>${cdHint ? '<span class="ui-pill is-attention">Website bestätigen</span> ' : ''}Belegabdeckung ${cov.pct} % · ${sources} von ${cov.items.length} Bereichen belegt</span></summary>
         <div class="ui-fold-body lf-src">${companyData(cd)}${coverage(cov)}</div></details>
       <details class="ui-fold" id="lfSig"><summary><b>Kaufsignale</b><span>${esc(item('anlass').detail)}</span></summary>
@@ -249,6 +250,55 @@
       ${f.open_tasks.length ? `<details class="ui-fold" id="lfTasks"><summary><b>Offene Aufgaben</b><span>${f.open_tasks.length} offen${f.open_tasks[0].due_date ? ' · nächste ' + esc(fmtDate(f.open_tasks[0].due_date)) : ''}</span></summary>
         <div class="ui-fold-body lf-tasks">${f.open_tasks.map(t => `<div><span>${esc(t.title)}</span><small>${t.due_date ? esc(fmtDate(t.due_date)) : 'ohne Termin'}</small><button type="button" class="text-button" data-lf-done="${t.id}">erledigt</button></div>`).join('')}</div></details>` : ''}
     </div>`;
+  }
+
+  // ---- AP09 (2.0.0-dev78): Prüfsiegel, Quelle je Feld (U7), Frische beim Öffnen. Belegt heißt nicht erlaubt.
+  const FIELD_STATE = {belegt: ['belegt', 'ok'], ungeprueft: ['Beleg ungeprüft', 'mid'], ohne_beleg: ['ohne Beleg', 'off']};
+  const FRESH_TONE = {aktuell: 'is-done', laeuft: 'is-underway', faellig: 'is-attention', fehler: 'is-attention', budget: 'is-attention', offline: '', gesperrt: 'is-overdue', ohne_website: ''};
+  const day = v => (v ? esc(fmtDate(String(v).slice(0, 10))) : '–');
+
+  function fundstelle(ev) {
+    const where = [ev.document ? 'Dokument ' + esc(ev.document) : '', ev.where ? esc(ev.where) : ''].filter(Boolean).join(', ');
+    return `<dl class="lf-dl lf-fund-dl">
+        <dt>Quelle</dt><dd>${esc(ev.source)}${ev.status === 'bestaetigt' ? '' : ' · <span class="sw-web mid">ungeprüft</span>'}</dd>
+        <dt>Fundstelle</dt><dd>${ev.url ? `<a href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">${esc(ev.url.replace(/^https?:\/\//, ''))} ↗</a>` : ''}${where ? (ev.url ? ' · ' : '') + where : ''}${!ev.url && !where ? '<span class="muted">–</span>' : ''}</dd>
+        <dt>Auszug</dt><dd><q>${esc(ev.excerpt || '–')}</q></dd>
+        <dt>Abgerufen</dt><dd>${day(ev.found_at)}${ev.checked_at && ev.checked_at.slice(0, 10) !== String(ev.found_at).slice(0, 10) ? ' · geprüft ' + day(ev.checked_at) : ''}</dd>
+        <dt>Prüfsumme</dt><dd class="lf-hash">${ev.sha256 ? `<code>${esc(ev.sha256)}</code><small>${esc(ev.hash_of)}</small>` : '<span class="muted">nicht gespeichert (älterer Beleg)</span>'}</dd>
+        <dt>Verfahren</dt><dd>${esc(ev.method || '–')}</dd></dl>`;
+  }
+
+  function proofFold(p) {
+    const n = p.fields.filter(f => f.state === 'belegt').length, without = p.fields.filter(f => f.state === 'ohne_beleg').length;
+    const rows = p.fields.map(f => {
+      const st = FIELD_STATE[f.state];
+      return `<li class="lf-proof-row" data-lf-field="${esc(f.field)}"><span class="lf-proof-k">${esc(f.label)}</span><b class="lf-proof-v">${esc(f.value)}</b>
+        <span class="sw-web ${st[1]}">${st[0]}</span>${f.evidence ? `<details class="lf-fund"><summary class="ui-txt">Fundstelle</summary>${fundstelle(f.evidence)}</details>` : ''}</li>`;
+    }).join('');
+    return `<details class="ui-fold" id="lfProof"><summary><b>Firmendaten mit Fundstelle</b><span>${p.fields.length ? `${n} von ${p.fields.length} Angaben belegt${without ? ` · ${without} ohne Beleg` : ''}` : 'noch keine Firmendaten'}</span></summary>
+      <div class="ui-fold-body"><ul class="lf-proof">${rows || '<li class="ui-empty">Noch keine Firmendaten – Impressum lesen oder Registerdokument hochladen.</li>'}</ul>
+      <p class="ui-small">Nur Angaben mit bestätigtem Beleg und wörtlichem Auszug gelten als belegt. „Ohne Beleg“: Wert steht im Firmenprofil, aber keine Fundstelle bestätigt ihn.</p></div></details>`;
+  }
+
+  function seal(s, kind) {
+    const basis = kind === 'identity' ? s.basis.map(b => esc(b.label)) : s.basis.map(b => esc(b.name) + (b.role ? ', ' + esc(b.role) : ''));
+    return `<li class="lf-seal"><span class="ui-pill ${s.sealed ? 'is-done' : ''}">${s.sealed ? '✓ ' : ''}${esc(s.label)}</span>
+      <small>${basis.length ? basis.join(' · ') : ''}${s.missing.length ? `${basis.length ? ' · ' : ''}<span class="muted">fehlt: ${s.missing.map(esc).join('; ')}</span>` : ''}</small></li>`;
+  }
+
+  function proofSide(p) {
+    const f = p.freshness, seals = p.seals;
+    const age = f.age_days == null ? 'nie geprüft' : f.age_days === 0 ? 'heute geprüft' : `vor ${f.age_days} Tag${f.age_days === 1 ? '' : 'en'} geprüft`;
+    const hints = f.hints.map(h => `<li class="lf-hint"><b>${esc(h.label)}</b><small>${h.old_value ? esc(h.old_value) + ' → ' : ''}${esc(h.new_value)}${h.source_url ? ` · <a href="${esc(h.source_url)}" target="_blank" rel="noopener noreferrer">Quelle ↗</a>` : ''}</small></li>`).join('');
+    return `<section class="ui-card lf-proof-card" id="lfSeal" aria-labelledby="lfSealTitle"><h2 class="ui-section" id="lfSealTitle">Prüfsiegel</h2>
+        <ul class="lf-seals">${seal(seals.identity, 'identity')}${seal(seals.contacts, 'contacts')}</ul>
+        <small class="muted">${esc(seals.notice)}</small>
+        <div class="lf-fresh" id="lfFresh"><span>Datenalter: <b>${esc(age)}</b>${f.checked_at ? ' (' + day(f.checked_at) + ')' : ''}</span>
+          <span class="ui-pill ${FRESH_TONE[f.state] || ''}">${esc({aktuell: 'aktuell', laeuft: 'wird neu geprüft', faellig: 'Neuprüfung fällig', fehler: 'nicht geprüft', budget: 'Budget erreicht', offline: 'offline', gesperrt: 'gesperrt', ohne_website: 'ohne Website'}[f.state] || f.state)}</span>
+          <small class="muted">${esc(f.detail)} Schwelle: ${f.threshold_days} Tage.</small></div>
+        ${hints ? `<div class="lf-hints" role="status"><span class="ui-small">Hinweise – nichts wurde automatisch geändert</span><ul>${hints}</ul>
+          <button type="button" class="ui-txt" data-lf-go='${esc(JSON.stringify({view: 'quality', anchor: 'qChanges'}))}'>In der Datenpflege prüfen →</button></div>` : ''}
+      </section>`;
   }
 
   const PHASES = [['Recherche', ['recherche'], 'recherche'], ['Qualifiziert', ['qualifiziert', 'kontakt', 'antwort'], 'ueberblick'],
@@ -268,7 +318,7 @@
       const done = f.lead.stage === 'gewonnen' ? true : cur > i, now = cur === i && f.lead.stage !== 'gewonnen';
       return `<li class="qt-phase${done ? ' is-done' : ''}${now ? ' is-current' : ''}"${now ? ' aria-current="step"' : ''}><span class="qt-ico" aria-hidden="true">${done ? '✓' : i + 1}</span><button type="button" class="ui-txt" data-lf-tabjump="${tab}">${label}</button></li>`;
     }).join('') + (ended ? `<li class="qt-phase is-bad" aria-current="step"><span class="qt-ico" aria-hidden="true">✕</span><span>${esc(stageName(f.lead.stage))}</span></li>` : '');
-    return `<aside class="ui-side" id="lfSide" aria-label="Kontext">
+    return `<aside class="ui-side" id="lfSide" aria-label="Kontext">${f.proof ? proofSide(f.proof) : ''}
       <section class="ui-card lf-ctx" aria-labelledby="lfCtxTitle"><h2 class="ui-section" id="lfCtxTitle">Kontext</h2>
         ${f.lock ? `<div class="lf-lock" role="alert"><b>⛔ Kontaktsperre</b> Firma ist ${esc(f.lock)}. Anruf, Termin, Mail-Entwurf und Angebot sind gesperrt. Ein Widerspruch lässt sich immer dokumentieren.</div>` : ''}
         <dl class="lf-dl">
@@ -311,11 +361,15 @@
       applyDataWidths(box);
       qa('.lf-need-row', box).forEach(r => syncRow(r, svcs));
       clearTimeout(cdPoll);
-      if (file.company_data.state === 'laeuft') cdPoll = setTimeout(() => { if (currentLeadId === id && !$('#modal').classList.contains('hidden')) render(id).then(() => { if (file.company_data.state !== 'laeuft' && typeof reload === 'function') reload(); }); }, 3000);
+      if (file.company_data.state === 'laeuft' || file.proof?.freshness.state === 'laeuft') cdPoll = setTimeout(() => { if (currentLeadId === id && !$('#modal').classList.contains('hidden')) render(id).then(() => { if (file.company_data.state !== 'laeuft' && typeof reload === 'function') reload(); }); }, 3000);
     } catch (e) { box.innerHTML = `<div class="ui-empty">${esc(e.message)}</div>`; box.classList.remove('hidden'); }
   }
 
-  window.loadLeadFile = function (id) { filter = ''; keepOpen = null; return render(id); };
+  // AP09: beim Öffnen veraltete Impressen/Websites im Budget neu prüfen lassen – im Hintergrund, die Akte wartet nicht darauf
+  function recheck(id) {
+    api(`/leads/${id}/frische`, 'POST', {}).then(r => { if (r.queued && currentLeadId === id) render(id); }).catch(() => {});
+  }
+  window.loadLeadFile = function (id) { filter = ''; keepOpen = null; recheck(id); return render(id); };
   window.refreshLeadFile = function () { if (currentLeadId && !$('#modal').classList.contains('hidden')) return render(currentLeadId); };
 
   function jumpTo(id) {

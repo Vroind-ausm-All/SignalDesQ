@@ -1262,6 +1262,20 @@ body.nav-open .sidebar :focus-visible{outline:2px solid var(--on-dark-accent);ou
 .og-form .field-wide,.og-form .form-actions,.og-form p{grid-column:1/-1}
 @media (max-width:760px){.og-wrap{grid-template-columns:1fr}.og-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.og-slots,.og-form{grid-template-columns:1fr}.og-canvas{min-height:280px}.og-detail{max-height:none}}
 
+/* AP09 (2.0.0-dev78): Prüfsiegel, Quelle je Feld und Frische in der Firmenakte */
+.lf-seals,.lf-proof,.lf-hints ul{list-style:none;padding:0;margin:0;display:grid;gap:var(--s2)}
+.lf-seal{display:grid;gap:var(--s1)}.lf-seal .ui-pill{justify-self:start}.lf-seal small{color:var(--ink-2);overflow-wrap:anywhere}
+.lf-proof-card{display:grid;gap:var(--s3)}
+.lf-fresh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);font-size:13px;border-top:1px solid var(--line);padding-top:var(--s3)}
+.lf-fresh small{flex-basis:100%}
+.lf-hints{display:grid;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s3)}
+.lf-hint b{display:block;font-size:13px}.lf-hint small{display:block;color:var(--ink-2);overflow-wrap:anywhere}
+.lf-proof-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:var(--s1) var(--s3);align-items:center;padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:13px}
+.lf-proof-k{color:var(--muted)}.lf-proof-v{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.lf-fund{grid-column:1/-1}.lf-fund>summary{cursor:pointer;list-style:none;display:inline-block}.lf-fund>summary::-webkit-details-marker{display:none}
+.lf-fund-dl{margin-top:var(--s2);padding:var(--s3);background:var(--surface-2);border-radius:8px}
+.lf-fund-dl q{font-style:italic}.lf-hash code{font-size:11px;overflow-wrap:anywhere;word-break:break-all}.lf-hash small{display:block;color:var(--muted)}
+@media(max-width:520px){.lf-proof-row{grid-template-columns:minmax(0,1fr) auto}.lf-proof-k{grid-column:1/-1}}
 /* 2.0.0-dev72 (UX-Programm U2): Theme „Professionell“ – Schrift, Ziffern, Ecken, Tabellenzeilen. Gilt nur dort; die übrigen Themes
    bleiben unverändert. Schriften liegen lokal (public/fonts, Lizenz OFL-1.1, Prüfsummen in fonts.json) – kein Abruf nach außen.
    Grundschrift 13 px; in Tabellenzellen 13/16 px. Zeilenhöhe der Tabellen: kompakt 32, normal 40, komfort 52 px. */
