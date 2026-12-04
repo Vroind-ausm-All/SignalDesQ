@@ -494,6 +494,8 @@ def main(argv=None):
         if args.host not in ('0.0.0.0', '::'):
             allowed.add(args.host)
     orgs = prepare_all(directory)
+    from . import akte_belege
+    akte_belege.ENABLED = True  # AP09: Neuprüfung beim Öffnen der Akte – je Organisation in deren Warteschlange und Tagesbudget
     try:  # dev68 (F09): verschlüsselte TOTP-Geheimnisse brauchen den Server-Schlüssel – sonst gleich hier eine klare Meldung
         accounts.check_mfa_key(directory)
     except (RuntimeError, ValueError) as exc:

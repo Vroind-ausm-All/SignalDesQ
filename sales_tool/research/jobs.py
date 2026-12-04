@@ -290,15 +290,15 @@ def run_one(db_path, kinds=None):
 # 2.0.0-dev67 (R0.7): Auftragsart → Schlüssel des Laufs im Auftrag. SQL steht ausgeschrieben in _lead_of / _end_blocked
 # (Datenzugriffs-Inventar SDQ-010: jede Anweisung statisch lesbar, keine variablen Tabellennamen).
 LEAD_OF = {'website_audit': 'audit_id', 'career_scan': 'scan_id', 'ki_analyse': 'run_id', 'schnellpruefung': 'run_id',
-           'ansprechpartner': 'run_id', 'lead_imprint': 'lead_id'}
+           'ansprechpartner': 'run_id', 'lead_imprint': 'lead_id', 'akte_frische': 'lead_id'}
 # Der Firmen-Bericht prüft die Sperre je Schritt selbst und zeigt „übersprungen“ (report.run_report).
 UNGUARDED = {'report', 'sweep_source', 'sweep_finish', 'osm_import', 'catalog_import'}
 # R1.4: Auftragsarten, die Websites abrufen und deshalb warten, solange das Tagesbudget der Organisation aufgebraucht ist.
-WEB_KINDS = ('website', 'report', 'lead_imprint', 'website_audit', 'career_scan', 'schnellpruefung', 'ansprechpartner')
+WEB_KINDS = ('website', 'report', 'lead_imprint', 'website_audit', 'career_scan', 'schnellpruefung', 'ansprechpartner', 'akte_frische')
 
 
 def _lead_of(conn, kind, ref):
-    if kind == 'lead_imprint':
+    if kind in ('lead_imprint', 'akte_frische'):  # AP09: Neuprüfung beim Öffnen der Akte
         return ref
     if kind == 'website_audit':
         row = conn.execute('SELECT lead_id FROM website_audits WHERE id=?', (ref,)).fetchone()

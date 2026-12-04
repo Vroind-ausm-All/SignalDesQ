@@ -468,6 +468,7 @@ def research_domain(domain_or_url, include_persons=True):
         log.append('Kein Impressumslink auf der Startseite – Standardpfade geprüft.')
     best = None
     best_source = {home_url: _deobfuscate(text) + '\n' + text + '\n' + '\n'.join('mailto:' + m for m in mailtos)}
+    raw = {home_url: data}  # AP09: Abrufbytes je Seite – Prüfsumme des Originals für den Beleg
     for cand in candidates:
         SLEEP(REQUEST_DELAY)
         try:
@@ -489,6 +490,7 @@ def research_domain(domain_or_url, include_persons=True):
         result = extract(t2, mailtos2, site_domain, include_persons)
         best = (final, stype2, result)
         best_source[final] = _deobfuscate(t2) + '\n' + t2 + '\n' + '\n'.join('mailto:' + m for m in mailtos2)
+        raw[final] = data2
         break
     if not best:
         # Manche Seiten haben die Pflichtangaben direkt auf der Startseite (One-Pager)
@@ -504,6 +506,8 @@ def research_domain(domain_or_url, include_persons=True):
     result.update({'status': 'ok', 'home_url': home_url, 'imprint_url': final, 'source_type': stype,
                    'checked_at': _now(), 'log': log, 'site_domain': site_domain})
     _attach_evidence(result, best_source.get(final, ''), final)
+    from .research.evidence import content_hash
+    result['raw_sha256'] = content_hash(raw.get(final) or b'')
     result['structured'] = _structured(home_url, data)
     return result
 

@@ -18,7 +18,7 @@ SETTING = 'offline_mode'
 STATE = {'stored': False, 'forced': False}
 _BY_DB: dict[str, bool] = {}
 # Auftragsarten, die Internet brauchen – im Offline-Modus werden sie nicht gestartet (bleiben in der Warteschlange)
-NETWORK_KINDS = ('sweep_source', 'sweep_finish', 'website', 'report', 'lead_imprint')
+NETWORK_KINDS = ('sweep_source', 'sweep_finish', 'website', 'report', 'lead_imprint', 'akte_frische')
 MESSAGE = 'Offline-Modus ist eingeschaltet – {what} braucht Internet. Ausschalten unter „Einstellungen → Sicherung & Zugang“.'
 
 
