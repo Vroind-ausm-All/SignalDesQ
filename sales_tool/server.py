@@ -45,6 +45,7 @@ from .research.catalog import route_catalog
 from .profiles import route_profiles
 from . import lead_imprint
 from . import akte_belege  # AP09: registriert den Auftrag „akte_frische“
+from . import kanal_ampel
 from . import __version__
 from . import qualification
 from . import reach
@@ -472,6 +473,8 @@ def make_handler(db_path, allowed_hosts=None):
                 if lead_imprint.route_lead_imprint(self, conn, method, route, query, db_path):
                     return
                 if akte_belege.route(self, conn, method, route, query, db_path):  # AP09: Belege und Frische der Firmenakte
+                    return
+                if kanal_ampel.route(self, conn, method, route):  # AP10: Briefentwurf mit Art.-14-Hinweis, Kennzahl Erstkontakte
                     return
                 if netpolicy.route_netpolicy(self, conn, method, route):
                     return

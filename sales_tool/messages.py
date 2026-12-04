@@ -123,8 +123,8 @@ def _de(iso):
     return dt.date.fromisoformat(iso[:10]).strftime('%d.%m.%Y') if iso else ''
 
 
-def values(conn, lead, proposal_id=None, contact_id=None):
-    """Werte je Platzhalter mit Quelle; None = fehlt."""
+def values(conn, lead, proposal_id=None, contact_id=None, channel='email'):
+    """Werte je Platzhalter mit Quelle; None = fehlt. channel='brief' (AP10): „keine E-Mail“ und „nur Post“ sperren keinen Brief."""
     out = {'firma': (lead['company'], 'Firma')}
     c = None
     if contact_id not in (None, ''):
@@ -133,7 +133,7 @@ def values(conn, lead, proposal_id=None, contact_id=None):
             raise ValueError('Die Person gehört nicht zu dieser Firma.')
         restr = set(json.loads(c['contact_restrictions'] or '[]')) if 'contact_restrictions' in c.keys() else set()
         for key, msg in BLOCKING.items():
-            if key in restr:
+            if key in restr and (channel != 'brief' or key == 'widerspruch'):
                 from .workday import ContactLocked
                 raise ContactLocked(msg + ' Keine Nachricht vorbereiten.')
     if c:

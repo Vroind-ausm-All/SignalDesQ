@@ -210,6 +210,8 @@ def put_draft(conn, db_path, draft_id):
     d = conn.execute('SELECT * FROM mail_drafts WHERE id=?', (draft_id,)).fetchone()
     if not d:
         raise LookupError('Entwurf nicht gefunden.')
+    if d['draft_type'] == 'brief':  # AP10: ein Briefentwurf wird gedruckt und per Post verschickt, nie als E-Mail abgelegt
+        raise ValueError('Briefentwürfe gehören nicht ins Postfach – ausdrucken und selbst per Post senden.')
     lead = conn.execute('SELECT * FROM leads WHERE id=?', (d['lead_id'],)).fetchone()
     from .workday import assert_contact_allowed
     assert_contact_allowed(conn, lead, 'Entwurf ins Postfach legen')  # Stand jetzt, nicht beim Erstellen

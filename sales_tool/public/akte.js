@@ -301,6 +301,36 @@
       </section>`;
   }
 
+  // ---- AP10 (2.0.0-dev79): Kanal-Ampel je Firma und Person, Briefentwurf mit Art.-14-Hinweis. Eine Sperre schlägt jede Ampel;
+  // die Ampel ist nur Anzeige – sie erteilt keine Erlaubnis und versendet nichts.
+  const AMPEL = {gruen: 'ok', gelb: 'mid', rot: 'bad'};
+  let letter = null;
+
+  function lights(list) {
+    return `<ul class="lf-kanal">${list.map(c => `<li data-lf-kanal="${esc(c.key)}"><span class="lf-kanal-k">${esc(c.label)}</span><span class="sw-web ${AMPEL[c.color]}">${esc(c.state)}</span><small>${esc(c.reason)}</small></li>`).join('')}</ul>`;
+  }
+
+  function channelCard(a) {
+    const hinted = new Set(a.hinted), first = ' – erster Brief, mit Art.-14-Hinweis';
+    const persons = a.persons.map(p => `<details class="lf-kanal-p" data-lf-person="${p.id}"><summary>${esc(p.name)}${p.role ? ', ' + esc(p.role) : ''}${p.lock ? ' <span class="sw-web bad">gesperrt</span>' : ''}</summary>${lights(p.channels)}</details>`).join('');
+    const opts = [`<option value="">Firma${hinted.has(0) ? '' : first}</option>`,
+      ...a.persons.filter(p => !p.lock).map(p => `<option value="${p.id}">${esc(p.name)}${hinted.has(p.id) ? '' : first}</option>`)].join('');
+    const form = a.lock ? '' : `<form id="lfLetterForm" class="lf-letter-form">
+        <label class="ui-field">Empfänger<select name="contact_id">${opts}</select></label>
+        <label class="ui-field">Betreff<input name="subject" maxlength="200" placeholder="z. B. Ihre Anfragen über die Website"></label>
+        <button type="submit" class="btn btn-ghost">Briefentwurf anlegen</button></form><div id="lfLetter" class="lf-letter" aria-live="polite"></div>`;
+    return `<section class="ui-card lf-kanal-card" id="lfAmpel" aria-labelledby="lfAmpelTitle"><h2 class="ui-section" id="lfAmpelTitle">Kanal-Ampel</h2>
+        ${lights(a.company)}${persons ? `<div class="lf-kanal-ps"><span class="ui-small">Personen</span>${persons}</div>` : ''}
+        <small class="muted">${esc(a.notice)}</small>${form}</section>`;
+  }
+
+  function letterView(r) {
+    return `<div class="lf-letter-head"><b>${r.art14 ? 'Erster Brief mit Hinweis nach Art. 14 DSGVO' : 'Folgebrief ohne erneuten Hinweis'}</b>${r.missing.length ? `<span class="sw-web mid">fehlt: ${r.missing.map(esc).join(', ')}</span>` : ''}</div>
+      ${r.provisional ? `<p class="lf-letter-prov" role="note">${esc(r.provisional)}</p>` : ''}
+      <pre class="lf-letter-body">${esc(r.body)}</pre>
+      <span class="acc-btn-group"><button type="button" class="text-button" data-lf-letter-copy>Text kopieren</button></span><small class="muted">${esc(r.notice)}</small>`;
+  }
+
   const PHASES = [['Recherche', ['recherche'], 'recherche'], ['Qualifiziert', ['qualifiziert', 'kontakt', 'antwort'], 'ueberblick'],
     ['Termin', ['termin'], 'kontakt'], ['Angebot', ['angebot'], 'bedarf'], ['Auftrag', ['gewonnen'], 'bedarf']];
 
@@ -318,7 +348,7 @@
       const done = f.lead.stage === 'gewonnen' ? true : cur > i, now = cur === i && f.lead.stage !== 'gewonnen';
       return `<li class="qt-phase${done ? ' is-done' : ''}${now ? ' is-current' : ''}"${now ? ' aria-current="step"' : ''}><span class="qt-ico" aria-hidden="true">${done ? '✓' : i + 1}</span><button type="button" class="ui-txt" data-lf-tabjump="${tab}">${label}</button></li>`;
     }).join('') + (ended ? `<li class="qt-phase is-bad" aria-current="step"><span class="qt-ico" aria-hidden="true">✕</span><span>${esc(stageName(f.lead.stage))}</span></li>` : '');
-    return `<aside class="ui-side" id="lfSide" aria-label="Kontext">${f.proof ? proofSide(f.proof) : ''}
+    return `<aside class="ui-side" id="lfSide" aria-label="Kontext">${f.proof ? proofSide(f.proof) : ''}${f.channels ? channelCard(f.channels) : ''}
       <section class="ui-card lf-ctx" aria-labelledby="lfCtxTitle"><h2 class="ui-section" id="lfCtxTitle">Kontext</h2>
         ${f.lock ? `<div class="lf-lock" role="alert"><b>⛔ Kontaktsperre</b> Firma ist ${esc(f.lock)}. Anruf, Termin, Mail-Entwurf und Angebot sind gesperrt. Ein Widerspruch lässt sich immer dokumentieren.</div>` : ''}
         <dl class="lf-dl">
@@ -356,6 +386,7 @@
           </div>${side(file, lead)}</div>`;
         if (open) for (const d of box.querySelectorAll('details[id]')) if (open.has(d.id)) d.open = true;
       });
+      if (letter && letter.lead === id && $('#lfLetter')) $('#lfLetter').innerHTML = letterView(letter);
       drawTimeline();
       box.classList.remove('hidden');
       applyDataWidths(box);
@@ -369,7 +400,7 @@
   function recheck(id) {
     api(`/leads/${id}/frische`, 'POST', {}).then(r => { if (r.queued && currentLeadId === id) render(id); }).catch(() => {});
   }
-  window.loadLeadFile = function (id) { filter = ''; keepOpen = null; recheck(id); return render(id); };
+  window.loadLeadFile = function (id) { filter = ''; keepOpen = null; letter = null; recheck(id); return render(id); };
   window.refreshLeadFile = function () { if (currentLeadId && !$('#modal').classList.contains('hidden')) return render(currentLeadId); };
 
   function jumpTo(id) {
@@ -420,6 +451,7 @@
       const row = e.target.closest('[data-lf-ch]');
       if (row) return openChance(row.dataset.lfCh);
       if (e.target.closest('[data-lf-quote]')) return quoteFromNeed();
+      if (e.target.closest('[data-lf-letter-copy]') && letter) { navigator.clipboard.writeText(letter.body).then(() => toast('Brieftext kopiert – nicht versendet')).catch(() => toast('Kopieren nicht erlaubt – Text bitte markieren', true)); return; }
       const sg = e.target.closest('[data-lf-sug]');
       if (sg) {
         try {
@@ -459,6 +491,17 @@
       if (e.target.dataset.need === 'service') syncRow(e.target.closest('.lf-need-row'), await services());
     });
     box.addEventListener('submit', async e => {
+      if (e.target.id === 'lfLetterForm') {
+        e.preventDefault();
+        const f = e.target.elements, cid = f.contact_id.value;
+        try {
+          const r = await api(`/leads/${currentLeadId}/briefentwurf`, 'POST', {contact_id: cid ? Number(cid) : null, subject: f.subject.value.trim()});
+          letter = {...r, lead: currentLeadId};
+          toast(r.art14 ? 'Briefentwurf mit Art.-14-Hinweis angelegt – nicht versendet' : 'Briefentwurf angelegt – nicht versendet');
+          await render(currentLeadId);
+        } catch (err) { toast(err.message, true); }
+        return;
+      }
       if (e.target.id !== 'lfNeedForm') return;
       e.preventDefault();
       const f = e.target.elements, svcs = await services();

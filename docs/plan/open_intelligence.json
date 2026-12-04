@@ -812,7 +812,7 @@
       "abnahme": [
         "Test: hoher Fit gleicht schlechte Belegqualität nicht aus"
       ],
-      "nachweis": "2.0.0-dev74: sales_tool/buying_center.py – Buying Center (Entscheidung, Fachbereich, Technik, Budget; belegt/Hypothese/offen) und vier getrennte Bewertungen Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf; kein Gesamtwert (combined=None), keine Kontakterlaubnis; nächster Schritt in der Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen. Test: hoher Fit gleicht schlechte Belegqualität nicht aus (tests/test_r4_org_graph.py::BuyingCenterTests)"
+      "nachweis": "2.0.0-dev74: sales_tool/buying_center.py – Buying Center (Entscheidung, Fachbereich, Technik, Budget; belegt/Hypothese/offen) und vier getrennte Bewertungen Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf; kein Gesamtwert (combined=None), keine Kontakterlaubnis; nächster Schritt in der Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen. Test: hoher Fit gleicht schlechte Belegqualität nicht aus (tests/test_r4_org_graph.py::BuyingCenterTests); 2.0.0-dev79 (AP10): Kanal-Ampel je Firma und Person als erklärte Kontaktierbarkeit – keine Bewertung erteilt eine Kontakterlaubnis, jede Sperre schlägt jede Ampel (sales_tool/kanal_ampel.py, tests/test_ap10_kanal_ampel.py)"
     },
     {
       "id": "R4.5",
@@ -1447,7 +1447,7 @@
           "Jede Dimension mit Begründung und Lücken",
           "Kontaktierbarkeit hebt nie die Kontaktsperre auf"
         ],
-        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte"
+        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht"
       },
       {
         "id": "U7",
@@ -2130,7 +2130,7 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "03.12.2026",
+    "stand": "04.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
@@ -2138,6 +2138,7 @@
       "Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
       "Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).",
       "Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.",
+      "Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.",
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
@@ -2493,7 +2494,7 @@
       {
         "id": "AP10",
         "titel": "D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "D3",
@@ -2516,7 +2517,8 @@
           "Sperre schlägt jede Ampel (Test über alle Kontaktwege)",
           "Anteil Erstkontakte mit Hinweis messbar",
           "Kein neuer Versandweg (tests/test_claude_rules.py)"
-        ]
+        ],
+        "nachweis": "2.0.0-dev79: sales_tool/kanal_ampel.py – Kanal-Ampel je Firma und Person (nur CRM-Kontakte) in der Firmenakte aus Kontaktstatus mit Nachweis und Personeneinschränkungen, Regeln wie sales_integration.review_permission: Brief grün, Telefon gelb mit Begründung (mutmaßliche Einwilligung dokumentieren; grün nur bei dokumentiertem Opt-in), E-Mail rot ohne dokumentierte Einwilligung (gelb bei dokumentierter Bestandskunden-Ausnahme); Einwilligung zählt nur mit Nachweis. Jede Sperre (Widerspruch, Phase gesperrt, Sperrliste Domain/Name/Register/E-Mail, Widerspruch oder Sperrliste der Person) macht jeden Weg rot und gesperrt, auch bei Einwilligung; die Ampel setzt keine Erlaubnis. Briefentwurf POST /api/leads/{id}/briefentwurf (assert_contact_allowed, Personensperre): erster Brief je Firma/Person mit Art.-14-Hinweis (Quelle mit Fundstelle und Abrufdatum aus den Belegen, Zweck, Rechtsgrundlage, Speicherdauer, Widerspruchsrecht, Verantwortlicher aus den eigenen Firmendaten), Folgebriefe ohne; Fehlendes als [FEHLT: …]; Wortlaut vorläufig bis E8 (ART14_VORLAEUFIG, docs/RECHTLICHES.md); Briefentwürfe nie per IMAP ins Postfach. Kennzahl GET /api/datenschutz/erstkontakte (Zähler/Nenner, Anzeige unter Import & Prüfung → Datenschutz). Tests: tests/test_ap10_kanal_ampel.py (12 Tests; 13 Regel-Mutationen je einzeln rot), LockTests um den Briefentwurf ergänzt, Browser tests/e2e/test_ap10_kanal_ampel_browser.py (1280/390 px, keine Konsolenfehler, nur 127.0.0.1). Kein neuer Versandweg (test_claude_rules, test_no_sending_anywhere grün). Kein Schemawechsel (Schema 52). Offen: Rechtsprüfung von Wortlaut und Ampel-Regeln (E8), Pilot-Abnahme D3 (E3)."
       },
       {
         "id": "AP11",

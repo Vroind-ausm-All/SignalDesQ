@@ -445,7 +445,8 @@ def timeline(conn, lead_id, limit=200):
         if r['status'] != 'entwurf' and r['updated_at'] != r['created_at']:
             T.append(_ev(r['updated_at'], 'angebot', f"Angebot {r['number'] or '#' + str(r['id'])}: {r['status'].replace('_', ' ')}", '', r['id']))
     for r in q('SELECT * FROM mail_drafts WHERE lead_id=?'):
-        T.append(_ev(r['created_at'], 'mail', f"Mail-Entwurf: {r['subject']}", f"Anlass: {r['contact_basis']} (nicht versendet)", r['id']))
+        T.append(_ev(r['created_at'], 'mail', f"{'Briefentwurf' if r['draft_type'] == 'brief' else 'Mail-Entwurf'}: {r['subject']}",
+                     f"Anlass: {r['contact_basis']} (nicht versendet)", r['id']))
     for r in q('SELECT * FROM tasks WHERE lead_id=?'):
         T.append(_ev(r['created_at'], 'aufgabe', f"Aufgabe: {r['title']}", (f"fällig {r['due_date']}" if r['due_date'] else 'ohne Termin') + (' · erledigt' if r['done'] else ''), r['id']))
     for r in q('SELECT * FROM company_reports WHERE lead_id=?'):
@@ -475,13 +476,15 @@ def lead_file(conn, lead_id):
     from .lead_imprint import status as company_data_status
     from .akte_belege import view as proof_view
     from .qualification import assessment
+    from .kanal_ampel import ampel
     privacy = [dict(r) for r in conn.execute("""SELECT id, kind, retention_until, art14_informed_at FROM privacy_records
                                                 WHERE lead_id=? AND kind='einzelunternehmen'""", (lead_id,))]
     return {'privacy': privacy, 'company_data': company_data_status(conn, lead_id),
             'lead': {k: lv[k] for k in ('id', 'company', 'stage', 'permission', 'contact_route', 'website', 'location', 'next_step', 'next_date', 'score')},
             'score_reasons': lv['score_reasons'], 'lock': lock, 'steps': steps, 'next': nxt, 'need': need_status(conn, lead_id),
             'assessment': assessment(conn, lead), 'coverage': evidence_coverage(conn, lead), 'open_tasks': open_tasks, 'timeline': timeline(conn, lead_id),
-            'proof': proof_view(conn, lead)}  # AP09: Prüfsiegel, Quelle je Feld, Frische
+            'proof': proof_view(conn, lead),  # AP09: Prüfsiegel, Quelle je Feld, Frische
+            'channels': ampel(conn, lead, lock)}  # AP10: Kanal-Ampel je Firma und Person – eine Sperre schlägt jede Ampel
 
 
 # ---------------------------------------------------------------- Tagesabschluss
