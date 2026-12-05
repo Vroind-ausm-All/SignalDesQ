@@ -2,11 +2,13 @@
 
 Geprüft wird der Aufbau, den die DATEV-Formatbeschreibung vorgibt (Kopfzeile, Spaltenzeile, Datenzeilen, Zeichensatz,
 Zahlenformat, Belegdatum TTMM) und die Kontierung. Ein Probeimport in DATEV ist damit nicht ersetzt."""
+import datetime as dt
 import json
 import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -25,6 +27,11 @@ YEAR = TODAY[:4]
 
 class DatevBase(unittest.TestCase):
     def setUp(self):
+        # TODAY steht beim Laden des Moduls fest; läuft der Test über Mitternacht, bekäme die Rechnung sonst schon das
+        # neue Datum und die Zahlung mit TODAY läge „vor Rechnungsdatum“ (gesehen im CI-Lauf von 2.0.0-dev81).
+        today_patch = mock.patch.object(acc, 'today', lambda: dt.date.fromisoformat(TODAY))
+        today_patch.start()
+        self.addCleanup(today_patch.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.db = Path(self.tmp.name) / 'd.sqlite3'
         self.conn = connect(self.db)
