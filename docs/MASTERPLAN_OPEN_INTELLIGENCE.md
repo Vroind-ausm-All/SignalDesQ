@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 4 offen · 11 teilweise · 31 erledigt · 10 blockiert.
+**Stand aller 56 Arbeitspakete:** 2 offen · 11 teilweise · 33 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -71,7 +71,7 @@ flowchart LR
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 5 erledigt |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
 | **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert |
-| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 2 offen · 5 teilweise · 3 erledigt · 2 blockiert |
+| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 5 teilweise · 5 erledigt · 2 blockiert |
 | **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 1 offen · 1 teilweise · 3 blockiert |
 
 \* Grobe Schätzung des Plans für einen Entwickler mit Claude-Unterstützung, ohne Garantie; R0–R6 seriell etwa 13–21 Wochen. Abhängigkeiten und Freigaben gehen vor Kalenderdaten.
@@ -313,12 +313,12 @@ flowchart LR
 | **R6.3** | Release-Signatur und Python-Support (F07) | P0 | teilweise | Engineering | E5 | Signatur in CI erzeugt und bei der Installation geprüft |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | P0 | teilweise | Betrieb | – | Lastprobe hinter dem Proxy zeigt Limits je Client |
 | **R6.5** | Auth härten (F09) | P0 | erledigt | Engineering | – | Tests für Pflicht, Regeln und verschlüsselte Seeds |
-| **R6.6** | Kontingente und Lasttests (F10) | P1 | teilweise | Engineering | R1.4 | Überschreitung wird je Mandant abgewiesen (Test)<br>Lastprofil dokumentiert |
+| **R6.6** | Kontingente und Lasttests (F10) | P1 | erledigt | Engineering | R1.4 | Überschreitung wird je Mandant abgewiesen (Test)<br>Lastprofil dokumentiert |
 | **R6.7** | Exportsicherheit (F11) | P1 | erledigt | Engineering | – | Formeltest für jeden CSV-/Tabellen-Export |
 | **R6.8** | Audit und Recovery (F12) | P1 | teilweise | Betrieb | – | Geübter Restore mit Protokoll |
-| **R6.9** | Angriffsflächen der Intelligence Engine | P0 | offen | Engineering | R3.1, R2.4 | Ein Negativtest je Angriffsfläche |
+| **R6.9** | Angriffsflächen der Intelligence Engine | P0 | teilweise | Engineering | R3.1, R2.4 | Ein Negativtest je Angriffsfläche |
 | **R6.10** | Unabhängige Security-Nachprüfung | P0 | blockiert | Extern | R6.1, R6.2, R6.3, R6.4, R6.5, R6.9 | Keine offenen hohen/kritischen Befunde |
-| **R6.11** | Skill saas-operations | P1 | offen | Engineering | R0.4 | Prüfpunkte mit Restore- und Mandantentest |
+| **R6.11** | Skill saas-operations | P1 | erledigt | Engineering | R0.4 | Prüfpunkte mit Restore- und Mandantentest |
 | **R6.12** | Geschlossene Beta | P1 | blockiert | Eigentümer | R6.10, R5.2 | Freigabe dokumentiert |
 
 - **R6.1 Egress Default-Deny und Fetch-Gateway (F05).** Nur der kontrollierte Fetcher hat ausgehenden Webzugriff; Firewall/Netztrennung; DNS-Rebinding-Schutz auch für CalDAV/IMAP; keine privaten/Metadaten-Ziele.
@@ -341,7 +341,7 @@ flowchart LR
 - **R6.6 Kontingente und Lasttests (F10).** Mandantenkontingente für Import, Jobs und Speicher; Lasttest mit Profil.
   Baut auf: `sales_tool/multi_server.py`, `sales_tool/research/jobs.py`.
   Neu: `tools/load_test.py`.
-  Stand: SDQ-040 Bereitschaft zwischengespeichert; Kontingente offen.
+  Stand: 2.0.0-dev82: Kontingente je Organisation im Server für mehrere Organisationen (sales_tool/kontingent.py): Speicher (kontingent_speicher_mb, Vorgabe 5120, HTTP 507, lesen/exportieren/löschen bleibt), Import je Kalendertag (kontingent_import_mb, Vorgabe 2048, HTTP 429) und offene Arbeitsschritte (kontingent_auftraege, Vorgabe 5000, HTTP 429, in research.jobs.submit für Anfrage, Planer und Firmenakte); einstellbar mit betreiber … einstellung, Stand mit betreiber … kontingent bzw. GET /api/kontingent. Tests: tests/test_ap13_kontingente.py (7, Abweisung je Mandant, andere Organisation unbeeinflusst). Lasttest tools/load_test.py (nur 127.0.0.1, Profil in docs/BETRIEB_SERVER.md, Messwerte docs/bench/ap13-lastprofil*.json, keine 5xx). Offen: Messung im Staging (R6.4); Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess brechen in der Messumgebung ein.
 - **R6.7 Exportsicherheit (F11).** Formelanfänge in allen Tabellen-Exporten neutralisieren; Testfälle je Export.
   Baut auf: `sales_tool/datev.py`, `sales_tool/pilot.py` (CSV-Export).
   Stand: SDQ-042 für DATEV. 2.0.0-dev80 (AP12): Inventar aller acht CSV-/Tabellen-Exporte in sales_tool/exports.py::INVENTORY und docs/EXPORTE.md; einheitlicher Formelschutz exports.safe_cell/csv_text (Apostroph vor =, +, -, @, Tabulator, Wagenrücklauf; reine Zahlen bleiben), DATEV entfernt die Zeichen am Feldanfang; tests/test_ap12_exports.py: ein Formeltest je Export und ein Test, der bei einem neuen, nicht inventarisierten Export rot wird. DATEV-Probeimport bleibt bei R5.6.
@@ -351,11 +351,13 @@ flowchart LR
 - **R6.9 Angriffsflächen der Intelligence Engine.** Tests für SSRF/DNS-Rebinding, HTML-/Markdown-XSS, Prompt Injection, XML-XXE, PDF-/ZIP-Bomben, Pfadmanipulation, falsche Personen-Merges, Datenabfluss über Modelle, mandantenübergreifende Caches.
   Baut auf: `tests/test_sdq033_pruefbericht.py`.
   Neu: `tests/test_intelligence_attacks.py`.
+  Stand: 2.0.0-dev82: tests/test_intelligence_attacks.py (12) – Anweisungen in Webseiten und Dokumenten (Regel 6 bleibt, keine Kontaktdaten aus der Modellantwort), übergroße Sitemaps und Feeds sowie DTD in UTF-16 (neu abgewiesen), Weiterleitungsketten und SSRF über Weiterleitung, Unicode-Tricks in Belegen und Domains (unsichtbare Zeichen entfernt, Homoglyphen verworfen). Schon vorher: SSRF/DNS-Rebinding (tests/test_sprintS1_fetch.py), XXE, Bomben, ZIP-Pfade (tests/test_r1_discovery.py, tests/test_r3_documents.py). Offen: HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest.
 - **R6.10 Unabhängige Security-Nachprüfung.** F01–F12 und neue Angriffsflächen je Commit/Artefaktdigest gegenprüfen lassen.
   Baut auf: `docs/SICHERHEITSPRUEFUNG_2026-11-24.md`.
   Neu: Prüfbericht der Nachprüfung.
 - **R6.11 Skill saas-operations.** Deployment/Betrieb → SBOM, Security, Restore, Mandantentests.
   Neu: `.claude/skills/saas-operations/SKILL.md`.
+  Stand: 2.0.0-dev82: .claude/skills/saas-operations/SKILL.md (Mandantentrennung, Kontingente, Deployment, Sicherung und Wiederherstellung, Paket und SBOM) mit Restore- und Mandantentests als Prüfpunkten; im Skills-Register (tests/test_skills_registry.py).
 - **R6.12 Geschlossene Beta.** Kleine, bezahlte Beta erst nach bestandener Nachprüfung und Freigabe.
   Baut auf: `sales_tool/einladungen.py`, `sales_tool/abrechnung.py`.
 
@@ -400,7 +402,7 @@ Gate-Tests laufen in jeder CI; die Planprüfung stellt sicher, dass jeder genann
 | F07 | Lieferkette: Signatur, Python 3.10, Hash-Locks | teilweise (SDQ-038) | Engineering | `test_sdq033_pruefbericht.py` test_team_lock_has_fixed_cryptography<br>`test_sdq033_pruefbericht.py` test_missing_lock_refuses_install | Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 |
 | F08 | Proxy-Staging, Rate-Limit je Client | Code behoben (SDQ-039) | Betrieb | `test_sdq033_pruefbericht.py` test_forwarded_for_only_from_trusted_proxy<br>`test_sdq033_pruefbericht.py` test_untrusted_forwarded_for_is_ignored | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 |
 | F09 | Auth: MFA Admins, Passwortregeln, Seeds | teilweise (SDQ-041) | Engineering | `test_sdq033_pruefbericht.py` test_old_hash_upgraded_on_login_only<br>`test_dev68_schluessel.py` test_secret_never_in_plain_text_and_key_outside_data<br>`test_dev68_passwort_zweitfaktor.py` test_every_way_to_set_a_password_checks_the_rule<br>`test_ap12_sicherheit.py` test_after_deadline_administration_locked_setup_still_possible | Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10) | R6.5 |
-| F10 | Ressourcen: Kontingente, Lasttests | teilweise (SDQ-040) | Engineering | `test_sdq033_pruefbericht.py` test_public_readiness_is_cached | Kontingente je Mandant, Lasttest mit Profil (R6.6) | R6.6 |
+| F10 | Ressourcen: Kontingente, Lasttests | teilweise (SDQ-040) | Engineering | `test_sdq033_pruefbericht.py` test_public_readiness_is_cached<br>`test_ap13_kontingente.py` test_job_quota_per_organization | Kontingente und Lasttest vorhanden (2.0.0-dev82); offen: Messung im Staging (R6.4) und Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess (Messumgebung: Median um 1 s bei 12 gleichzeitigen Nutzern) | R6.6 |
 | F11 | Export: DATEV-Probeimport, Formeltests | DATEV-Fix laut Doku (SDQ-042) | Engineering | `test_sdq033_pruefbericht.py` test_formula_starts_removed<br>`test_phase4_center.py` test_export_csv<br>`test_ap12_exports.py` test_no_new_export_without_inventory<br>`test_ap12_exports.py` test_export_recherche_uebersicht | Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6) | R5.6, R6.7 |
 | F12 | Audit/Recovery: Log-Anker, Alarm, Restore leer | teilweise (SDQ-043) | Betrieb | `test_sdq033_pruefbericht.py` test_truncation_detected_with_anchor | externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8) | R6.8 |
 
@@ -481,7 +483,7 @@ Skills steuern die Arbeit von Claude Code; sie sind keine Laufzeitfunktion und k
 | ponytail | vorhanden | Code-Änderung, Fehlerbehebung, Paketwahl → kleinste vollständige Änderung (externes Original, gepinnt, ohne Hooks) | R0.4 |
 | document-intelligence | vorhanden | PDF/XML/CSV → Isolation, Limits, Fundstellen | R3.5 |
 | organization-graph | vorhanden | Beziehung → Typ, Beleg, Status, Zyklen, Export | R4.7 |
-| saas-operations | offen | Deployment → SBOM, Security, Restore, Mandantentests | R6.11 |
+| saas-operations | vorhanden | Deployment → SBOM, Security, Restore, Mandantentests | R6.11 |
 
 ## Entscheidungen außerhalb des Engineerings
 

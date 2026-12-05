@@ -262,10 +262,14 @@ def check_on_open(conn, db_path, lead_id, start=True, today=None):
             return {**fresh, 'queued': False}
     if check_suppressed(conn, website=lead['website'], name=lead['company']):
         return {**fresh, 'state': 'gesperrt', 'queued': False}
-    jobs.submit(conn, KIND, f"Frische der Firmenakte: {lead['company']}"[:200],
-                [{'key': f'frische:{lead_id}', 'kind': KIND, 'label': lead['company'][:120], 'domain': normalize_domain(lead['website']),
-                  'payload': {'lead_id': lead_id}}],
-                job_key=f'frische:{lead_id}', params={'mode': 'quick'}, priority=8, db_path=db_path, start=start, max_attempts=2)
+    from .kontingent import Exceeded
+    try:
+        jobs.submit(conn, KIND, f"Frische der Firmenakte: {lead['company']}"[:200],
+                    [{'key': f'frische:{lead_id}', 'kind': KIND, 'label': lead['company'][:120], 'domain': normalize_domain(lead['website']),
+                      'payload': {'lead_id': lead_id}}],
+                    job_key=f'frische:{lead_id}', params={'mode': 'quick'}, priority=8, db_path=db_path, start=start, max_attempts=2)
+    except Exceeded as exc:  # AP13: Kontingent erschöpft – die Akte öffnet trotzdem, nur ohne Neuprüfung
+        return {**fresh, 'queued': False, 'detail': str(exc)}
     return {**freshness(conn, lead, today), 'queued': True}
 
 

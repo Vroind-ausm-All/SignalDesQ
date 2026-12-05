@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1663 SQL-Aufrufe in 78 Modulen: 1486 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1670 SQL-Aufrufe in 79 Modulen: 1492 mit festem SQL-Text, 141 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -17,7 +17,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `action_dismissals` | Firmen und Kontakt | organisation | nein | kurz | – | sales_integration.py |
 | `activities` | Firmen und Kontakt | organisation | nein | fachlich | – | briefing.py, care.py, chances.py, customer_report.py, duplicates.py, followups.py, handover.py, imprint_batch.py, kickoff.py, lead_finder.py, lead_imprint.py, offer_flow.py, register_docs.py, report.py, research_center.py, revisions.py, server.py, sweep.py, website_scorer.py, workday.py |
 | `analysis_runs` | Recherche | organisation | nein | kurz | ai_lab.py | analysis_jobs.py, quickscan.py, research/jobs.py, server.py |
-| `app_settings` | Betrieb | organisation | nein | fachlich | backup_restore.py, focus.py, research/budget.py, research/sources.py | candidates.py, quality.py |
+| `app_settings` | Betrieb | organisation | nein | fachlich | backup_restore.py, focus.py, research/budget.py, research/sources.py | candidates.py, kontingent.py, quality.py |
 | `audit_events` | Mandantenverzeichnis (eigene Datei) | zugang | nein | fachlich | – | audit_trail.py |
 | `audit_log` | Betrieb | organisation | nein | fachlich | – | accounting.py, company_data.py |
 | `batch_items` | Firmenfindung | organisation | nein | kurz | akte_belege.py, lead_imprint.py, report.py, research/jobs.py, research_center.py | imprint_batch.py, quality.py |
@@ -93,7 +93,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `relationships` | Firmenkatalog (eigene Datei) | installation | nein | kurz | – | research/catalog.py |
 | `reporting_exceptions` | Firmenkatalog (eigene Datei) | installation | nein | kurz | – | research/catalog.py |
 | `research_jobs` | Betrieb | organisation | nein | kurz | akte_belege.py | backup_restore.py, research/jobs.py, sweep.py |
-| `research_tasks` | Betrieb | organisation | nein | kurz | akte_belege.py, bg_jobs.py, buying_signals.py, lead_imprint.py, report.py, website_scorer.py | backup_restore.py, research/jobs.py, sweep.py |
+| `research_tasks` | Betrieb | organisation | nein | kurz | akte_belege.py, bg_jobs.py, buying_signals.py, kontingent.py, lead_imprint.py, report.py, website_scorer.py | backup_restore.py, research/jobs.py, sweep.py |
 | `score_versions` | Recherche | organisation | nein | fachlich | expert_review.py, research_center.py | website_scorer.py |
 | `search_areas` | Firmenfindung | installation | nein | kurz | – | area.py |
 | `search_profiles` | Firmenfindung | organisation | nein | fachlich | – | profiles.py |
@@ -159,6 +159,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `imprint_batch.py` | 52 | 0 | 5 |
 | `kanal_ampel.py` | 9 | 0 | 3 |
 | `kickoff.py` | 16 | 0 | 5 |
+| `kontingent.py` | 6 | 0 | 2 |
 | `lead_finder.py` | 25 | 0 | 6 |
 | `lead_imprint.py` | 14 | 0 | 6 |
 | `learning.py` | 5 | 0 | 2 |
@@ -180,7 +181,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `quickscan.py` | 11 | 0 | 5 |
 | `reach.py` | 15 | 0 | 5 |
 | `register_docs.py` | 15 | 0 | 6 |
-| `report.py` | 53 | 0 | 14 |
+| `report.py` | 54 | 0 | 14 |
 | `research/benchmark.py` | 6 | 0 | 3 |
 | `research/budget.py` | 1 | 0 | 1 |
 | `research/catalog.py` | 35 | 0 | 8 |

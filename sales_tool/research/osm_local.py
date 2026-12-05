@@ -804,7 +804,13 @@ def route(h, conn, method, path, query, db_path):
     if path == '/api/osm/upload' and method == 'POST':
         filename = re.sub(r'[^\w.\- ]', '_', get('filename'))[:120]
         target = receive_upload(h, db_path, filename)
-        h._send(202, {'job': start_import(conn, db_path, target, filename), 'notice': 'Die Datei wird im Hintergrund eingelesen.'})
+        from ..kontingent import Exceeded
+        try:
+            job = start_import(conn, db_path, target, filename)
+        except Exceeded:  # AP13: Auftrags-Kontingent – hochgeladene Datei nicht liegen lassen
+            Path(target).unlink(missing_ok=True)
+            raise
+        h._send(202, {'job': job, 'notice': 'Die Datei wird im Hintergrund eingelesen.'})
         return True
     if path == '/api/osm/places' and method == 'DELETE':
         n = conn.execute('DELETE FROM osm_places').rowcount

@@ -675,7 +675,13 @@ def route_catalog(h, conn, method, route, query, db_path):
         countries = [c for c in get('countries', 'DE').split(',') if re.fullmatch(r'[A-Za-z]{2}', c.strip())] or ['DE']
         filename = re.sub(r'[^\w.\- ]', '_', get('filename'))[:120]
         path = receive_upload(h, db_path, filename)
-        h._send(202, {'job': start_import(conn, db_path, path, filename, kind, countries), 'notice': 'Import läuft als Recherche-Auftrag im Hintergrund.'})
+        from ..kontingent import Exceeded
+        try:
+            job = start_import(conn, db_path, path, filename, kind, countries)
+        except Exceeded:  # AP13: Auftrags-Kontingent – hochgeladene Datei nicht liegen lassen
+            Path(path).unlink(missing_ok=True)
+            raise
+        h._send(202, {'job': job, 'notice': 'Import läuft als Recherche-Auftrag im Hintergrund.'})
         return True
     if route == '/api/catalog/search' and method == 'GET':
         try:

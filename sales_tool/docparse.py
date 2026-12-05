@@ -719,6 +719,16 @@ def parse_xml(data, out, loc=None):
     low = data.lower()
     if b'<!doctype' in low or b'<!entity' in low:
         raise Rejected('XML mit DTD/Entitäten wird abgewiesen (Schutz vor XXE und Entitäten-Bomben).')
+    from xml.parsers import expat  # AP13: DTD auch in UTF-16 o. Ä. erkennen, wo die Bytesuche oben nichts findet
+
+    def refuse(*_args):
+        raise Rejected('XML mit DTD/Entitäten wird abgewiesen (Schutz vor XXE und Entitäten-Bomben).')
+    probe = expat.ParserCreate()
+    probe.StartDoctypeDeclHandler = probe.EntityDeclHandler = refuse
+    try:
+        probe.Parse(data, True)
+    except expat.ExpatError:
+        pass  # Formfehler meldet iterparse unten mit Grund
     base = dict(loc or {})
     count = 0
     stack, counters = [], [{}]

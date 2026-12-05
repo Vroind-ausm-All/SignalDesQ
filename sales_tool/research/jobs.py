@@ -96,6 +96,9 @@ def submit(conn, kind, label, tasks, job_key='', params=None, priority=5, db_pat
                            (job_key, *JOB_ACTIVE)).fetchone()
         if row:
             return job_view(conn, row['id'], tasks=False), False
+    tasks = list(tasks)
+    from .. import kontingent
+    kontingent.check_tasks(conn, len(tasks))  # AP13 (R6.6): Auftrags-Kontingent je Organisation (nur Server für mehrere Organisationen)
     cur = conn.execute('INSERT INTO research_jobs(kind, job_key, label, params_json, priority) VALUES (?,?,?,?,?)',
                        (kind, job_key, label[:200], json.dumps(params or {}, ensure_ascii=False), priority))
     job_id = cur.lastrowid

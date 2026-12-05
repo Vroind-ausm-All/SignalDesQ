@@ -39,8 +39,28 @@ def content_hash(data):
     return 'sha256:' + hashlib.sha256(data or b'').hexdigest()
 
 
+def strip_invisible(text):
+    """AP13 (R6.9): unsichtbare Formatzeichen entfernen – Null-Breite-Zeichen, weiches Trennzeichen, Bidi-Steuerzeichen
+    (Unicode-Kategorie Cf). Sonst zerteilen sie Werte unsichtbar („HRB 12⁠345“ → „HRB 12“) oder drehen die Anzeige um."""
+    text = str(text or '')
+    return text if text.isascii() else ''.join(ch for ch in text if unicodedata.category(ch) != 'Cf')
+
+
+_SCRIPTS = ('LATIN', 'CYRILLIC', 'GREEK')
+
+
+def mixed_script(value):
+    """AP13 (R6.9): Wort aus lateinischen und kyrillischen/griechischen Buchstaben – typische Homoglyphen-Täuschung
+    („Fіktiv“ mit kyrillischem і). Gibt das erste solche Wort zurück, sonst ''."""
+    for word in re.findall(r'\w+', str(value or '')):
+        scripts = {unicodedata.name(ch, '').split(' ')[0] for ch in word if ch.isalpha()}
+        if len(scripts & set(_SCRIPTS)) > 1:
+            return word
+    return ''
+
+
 def _norm(text):
-    t = unicodedata.normalize('NFKC', str(text or '')).casefold()
+    t = unicodedata.normalize('NFKC', strip_invisible(text)).casefold()
     t = t.replace('ß', 'ss').replace('\xa0', ' ')
     return re.sub(r'\s+', ' ', t).strip()
 
@@ -79,7 +99,12 @@ def validate_fields(fields, source_text, source_url, method='', checked_at='', c
         if not f or not isinstance(f, dict) or f.get('value') in (None, ''):
             checked[name] = None
             continue
-        value, excerpt = str(f['value']), str(f.get('excerpt') or '')
+        value, excerpt = strip_invisible(f['value']), strip_invisible(f.get('excerpt') or '')
+        if mixed_script(value):  # AP13: Homoglyphen – Wert nicht übernehmen, auch wenn er wörtlich so im Text steht
+            checked[name] = None
+            rejected.append(name)
+            continue
+        f = {**f, 'value': value, **({'excerpt': excerpt} if f.get('excerpt') else {})}
         excerpt_ok = not excerpt or all(found_in(part, source_text) for part in excerpt.split(' | ') if part.strip())
         if not (found_in(value, source_text, name) and excerpt_ok):
             checked[name] = None

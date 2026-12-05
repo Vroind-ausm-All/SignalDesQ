@@ -53,7 +53,7 @@ from . import postcalc
 from . import appearance
 from . import focus as focus_mod
 from .research import osm_local
-from . import netpolicy, tenancy
+from . import kontingent, netpolicy, tenancy
 from .backup_restore import route_restore
 from .workday import route_workday, ContactLocked, check_stage_change, assert_contact_allowed, after_meeting_done
 from .report import route_report, recover_reports
@@ -981,6 +981,8 @@ def make_handler(db_path, allowed_hosts=None):
                 self._send(401, {"error": str(exc), "auth_required": True})
             except auth.Throttled as exc:
                 self._error(str(exc), 429)
+            except kontingent.Exceeded as exc:  # AP13: Kontingent der Organisation (nur im Server für mehrere Organisationen)
+                self._error(str(exc), exc.status)
             except PermissionError as exc:
                 self._error(str(exc), 403)
             except KeyError as exc:

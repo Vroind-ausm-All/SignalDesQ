@@ -1,0 +1,68 @@
+{
+ "werkzeug": "tools/load_test.py",
+ "version": "2.0.0-dev82",
+ "gemessen_am": "2026-12-05",
+ "umgebung": {
+  "python": "3.13.18",
+  "system": "Linux 6.18.44-fc-v1252",
+  "cpu_kerne": 4,
+  "hinweis": "Server als eigener Prozess (ohne Planer), Lastclients als Threads im Messprozess, beide auf demselben Rechner über 127.0.0.1, ohne TLS-Proxy; Werte gelten nur für diese Umgebung."
+ },
+ "profil": {
+  "organisationen": 3,
+  "nutzer_je_organisation": 4,
+  "sekunden": 20,
+  "kontingente": {
+   "kontingent_import_mb": "20",
+   "kontingent_auftraege": "50",
+   "kontingent_speicher_mb": "5120"
+  },
+  "laute_organisation": "org0"
+ },
+ "ergebnis": {
+  "org0": {
+   "rolle": "laut (überschreitet Kontingente)",
+   "anfragen": 126,
+   "je_sekunde": 6.3,
+   "status": {
+    "202": 77,
+    "429": 49
+   },
+   "ms_median": 619.2,
+   "ms_p95": 978.8,
+   "ms_max": 1103.6,
+   "abgewiesen_kontingent": 49,
+   "serverfehler_5xx": 0
+  },
+  "org1": {
+   "rolle": "normal",
+   "anfragen": 88,
+   "je_sekunde": 4.4,
+   "status": {
+    "200": 63,
+    "201": 18,
+    "202": 7
+   },
+   "ms_median": 783.0,
+   "ms_p95": 1679.3,
+   "ms_max": 1726.8,
+   "abgewiesen_kontingent": 0,
+   "serverfehler_5xx": 0
+  },
+  "org2": {
+   "rolle": "normal",
+   "anfragen": 90,
+   "je_sekunde": 4.5,
+   "status": {
+    "200": 68,
+    "201": 14,
+    "202": 8
+   },
+   "ms_median": 801.2,
+   "ms_p95": 1688.1,
+   "ms_max": 1799.3,
+   "abgewiesen_kontingent": 0,
+   "serverfehler_5xx": 0
+  }
+ }
+}

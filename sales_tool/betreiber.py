@@ -16,6 +16,8 @@ Konten
 
 Betrieb
   ... zustand                                    (Bereitschaft; Rückgabewert 1, wenn nicht bereit)
+  ... kontingent studio-nord                     (Speicher, Import heute, offene Arbeitsschritte gegen die Grenzen)
+  ... einstellung kontingent_speicher_mb 5120   (ebenso kontingent_import_mb je Tag, kontingent_auftraege; 0 = keine Grenze)
   ... sichern [--ziel ORDNER] [--verschluesselt] [--pruefen]   (Passwort: SIGNALDESK_SICHERUNG_PASSWORT oder Abfrage)
   ... sicherungen   |   sicherung-pruefen 20261124-020000   |   zurueckspielen 20261124-020000 studio-nord --ja
   ... sicherungen-aufraeumen --behalten 14       (löscht ältere Sätze – nur auf ausdrücklichen Aufruf)
@@ -36,7 +38,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import abrechnung, accounts, audit_trail, mailer, ops, tenancy
+from . import abrechnung, accounts, audit_trail, kontingent, mailer, ops, tenancy
 
 
 def _secret(env, prompt, confirm=True):
@@ -71,7 +73,9 @@ def _parser():
     ke.add_argument('username')
     ke.add_argument('email', nargs='?', default='')
     st = sub.add_parser('einstellung', help='registrierung (aus|offen), public_url, testphase_tage, leerlauf_minuten (Standard 60, 0 = aus), '
-                                          'mfa_frist_tage (Frist für den zweiten Faktor der Verwaltung, Standard 14, 0 = sofort)')
+                                          'mfa_frist_tage (Frist für den zweiten Faktor der Verwaltung, Standard 14, 0 = sofort), '
+                                          'kontingent_speicher_mb (Standard 5120), kontingent_import_mb (je Tag, Standard 2048), '
+                                          'kontingent_auftraege (offene Arbeitsschritte, Standard 5000); 0 = keine Grenze')
     st.add_argument('schluessel', choices=sorted(accounts.SETTINGS))
     st.add_argument('wert')
     ab = sub.add_parser('tarif', help='Tarif und Abrechnungsstand einer Organisation ansehen oder setzen (Anbieter: manuell)')
@@ -91,6 +95,7 @@ def _parser():
         sub.add_parser(name).add_argument('username')
     sub.add_parser('zwei-faktor-pflicht').add_argument('schalter', choices=('an', 'aus'))
     sub.add_parser('zustand', help='Bereitschaft der Installation').add_argument('--ziel', help='Ordner der Sicherungssätze')
+    sub.add_parser('kontingent', help='Kontingente einer Organisation: Grenze, belegt, Rest (AP13)').add_argument('slug')
     s = sub.add_parser('sichern', help='Sicherungssatz: Verzeichnis und alle Organisationen')
     s.add_argument('--ziel', help='anderer Ordner für die Sätze (z. B. eingehängter Sicherungsspeicher)')
     s.add_argument('--verschluesselt', action='store_true')
@@ -160,6 +165,8 @@ def run(args, d):  # noqa: C901 – eine Verzweigung je Befehl
         return accounts.set_email(d, args.username, args.email, actor=actor), 0
     if cmd == 'einstellung':
         return accounts.set_setting(d, args.schluessel, args.wert, actor=actor), 0
+    if cmd == 'kontingent':
+        return kontingent.usage(d, d.get(args.slug)['db_path'], fresh=True), 0
     if cmd == 'tarif':
         if args.plan or args.status or args.bis:
             return abrechnung.set_subscription(d, args.slug, args.plan, args.status, args.bis, actor=actor), 0

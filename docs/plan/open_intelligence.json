@@ -1095,7 +1095,7 @@
       "id": "R6.6",
       "titel": "Kontingente und Lasttests (F10)",
       "prio": "P1",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Mandantenkontingente für Import, Jobs und Speicher; Lasttest mit Profil.",
       "basis": [
@@ -1112,7 +1112,7 @@
         "Überschreitung wird je Mandant abgewiesen (Test)",
         "Lastprofil dokumentiert"
       ],
-      "nachweis": "SDQ-040 Bereitschaft zwischengespeichert; Kontingente offen"
+      "nachweis": "2.0.0-dev82: Kontingente je Organisation im Server für mehrere Organisationen (sales_tool/kontingent.py): Speicher (kontingent_speicher_mb, Vorgabe 5120, HTTP 507, lesen/exportieren/löschen bleibt), Import je Kalendertag (kontingent_import_mb, Vorgabe 2048, HTTP 429) und offene Arbeitsschritte (kontingent_auftraege, Vorgabe 5000, HTTP 429, in research.jobs.submit für Anfrage, Planer und Firmenakte); einstellbar mit betreiber … einstellung, Stand mit betreiber … kontingent bzw. GET /api/kontingent. Tests: tests/test_ap13_kontingente.py (7, Abweisung je Mandant, andere Organisation unbeeinflusst). Lasttest tools/load_test.py (nur 127.0.0.1, Profil in docs/BETRIEB_SERVER.md, Messwerte docs/bench/ap13-lastprofil*.json, keine 5xx). Offen: Messung im Staging (R6.4); Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess brechen in der Messumgebung ein"
     },
     {
       "id": "R6.7",
@@ -1154,7 +1154,7 @@
       "id": "R6.9",
       "titel": "Angriffsflächen der Intelligence Engine",
       "prio": "P0",
-      "status": "offen",
+      "status": "teilweise",
       "verantwortlich": "Engineering",
       "inhalt": "Tests für SSRF/DNS-Rebinding, HTML-/Markdown-XSS, Prompt Injection, XML-XXE, PDF-/ZIP-Bomben, Pfadmanipulation, falsche Personen-Merges, Datenabfluss über Modelle, mandantenübergreifende Caches.",
       "basis": [
@@ -1169,7 +1169,8 @@
       ],
       "abnahme": [
         "Ein Negativtest je Angriffsfläche"
-      ]
+      ],
+      "nachweis": "2.0.0-dev82: tests/test_intelligence_attacks.py (12) – Anweisungen in Webseiten und Dokumenten (Regel 6 bleibt, keine Kontaktdaten aus der Modellantwort), übergroße Sitemaps und Feeds sowie DTD in UTF-16 (neu abgewiesen), Weiterleitungsketten und SSRF über Weiterleitung, Unicode-Tricks in Belegen und Domains (unsichtbare Zeichen entfernt, Homoglyphen verworfen). Schon vorher: SSRF/DNS-Rebinding (tests/test_sprintS1_fetch.py), XXE, Bomben, ZIP-Pfade (tests/test_r1_discovery.py, tests/test_r3_documents.py). Offen: HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest"
     },
     {
       "id": "R6.10",
@@ -1200,7 +1201,7 @@
       "id": "R6.11",
       "titel": "Skill saas-operations",
       "prio": "P1",
-      "status": "offen",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Deployment/Betrieb → SBOM, Security, Restore, Mandantentests.",
       "basis": [],
@@ -1212,7 +1213,8 @@
       ],
       "abnahme": [
         "Prüfpunkte mit Restore- und Mandantentest"
-      ]
+      ],
+      "nachweis": "2.0.0-dev82: .claude/skills/saas-operations/SKILL.md (Mandantentrennung, Kontingente, Deployment, Sicherung und Wiederherstellung, Paket und SBOM) mit Restore- und Mandantentests als Prüfpunkten; im Skills-Register (tests/test_skills_registry.py)"
     },
     {
       "id": "R6.12",
@@ -1726,9 +1728,10 @@
       ],
       "verantwortlich": "Engineering",
       "gate_tests": [
-        "tests/test_sdq033_pruefbericht.py::ProxyAndReadinessTests::test_public_readiness_is_cached"
+        "tests/test_sdq033_pruefbericht.py::ProxyAndReadinessTests::test_public_readiness_is_cached",
+        "tests/test_ap13_kontingente.py::JobQuotaTests::test_job_quota_per_organization"
       ],
-      "offen": "Kontingente je Mandant, Lasttest mit Profil (R6.6)"
+      "offen": "Kontingente und Lasttest vorhanden (2.0.0-dev82); offen: Messung im Staging (R6.4) und Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess (Messumgebung: Median um 1 s bei 12 gleichzeitigen Nutzern)"
     },
     {
       "id": "F11",
@@ -2073,7 +2076,7 @@
     },
     {
       "name": "saas-operations",
-      "status": "offen",
+      "status": "vorhanden",
       "paket": "R6.11",
       "ausloeser": "Deployment → SBOM, Security, Restore, Mandantentests"
     }
@@ -2592,7 +2595,7 @@
       {
         "id": "AP13",
         "titel": "Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "R6.6",
@@ -2615,7 +2618,8 @@
           "Überschreitung je Mandant abgewiesen (Test)",
           "Ein Negativtest je Angriffsfläche",
           "Skill im Register und in der Planquelle"
-        ]
+        ],
+        "nachweis": "2.0.0-dev82: Kontingente je Organisation (Speicher, Import je Tag, Aufträge) mit deutscher Meldung, einstellbar über betreiber … einstellung kontingent_*; tests/test_ap13_kontingente.py (7, davon 6 gegen den alten Code rot). Negativtest je Angriffsfläche in tests/test_intelligence_attacks.py (12; 5 gegen den alten Code rot: DTD in UTF-16, unsichtbare Zeichen und Homoglyphen in Belegen; 7 belegen bestehende Abwehr). Lasttest tools/load_test.py mit Profil und Messwerten (docs/BETRIEB_SERVER.md, docs/bench/). Skill saas-operations im Register und in der Planquelle. Kein Schemawechsel (Schema 53). Offen: Staging-Messung (R6.4/AP14), restliche R6.9-Flächen ohne Arbeitspaket"
       },
       {
         "id": "AP14",
