@@ -19,6 +19,9 @@
   Registernummer, Telefon, E-Mail oder USt-IdNr. abschnitten, und Werte mit gemischter Schrift (Homoglyphen).
 - **Skill `saas-operations` (R6.11):** Prüfliste für Mandantentrennung, Kontingente, Deployment, Sicherung und
   Wiederherstellung, Paket und SBOM – mit den zugehörigen Restore- und Mandantentests; im Skills-Register.
+- **Sicherheitsupdate Prüfwerkzeuge:** `filelock` 4.2.10 → 4.3.0 in `tools/requirements-lock-dev.txt`. pip-audit meldete 30 Schwachstellen
+  (u. a. CVE-2026-144352); 4.3.0 ist jünger als die Wartezeit von 14 Tagen und deshalb in `requirements-dev.txt` ausdrücklich gepinnt.
+  Prüfsummen selbst nachgerechnet. Betrifft nur die CI-Werkzeuge, nicht das Paket.
 - **Tests:** `tests/test_ap13_kontingente.py` (7), `tests/test_intelligence_attacks.py` (12). Keine neue Abhängigkeit, keine
   Änderung der Oberfläche.
 

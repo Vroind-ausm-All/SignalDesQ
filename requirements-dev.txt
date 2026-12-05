@@ -2,3 +2,4 @@
 pip-audit
 ruff
 hypothesis
+filelock>=4.3.0    # MIT; über pip-audit; ausdrücklich gepinnt: 30 CVEs in 4.2.10 (u. a. CVE-2026-144352), 4.3.0 jünger als 14 Tage (05.12.2026)
