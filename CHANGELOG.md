@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0-dev81 – AP05 D0/D1: OpenStreetMap-Bestand Deutschland zählen und lokal einlesen
+
+- **Zählen ohne Einlesen (D0):** `python -m sales_tool.research.osm_local zaehlen <auszug.osm.pbf>` zählt benannte Betriebe,
+  davon mit Website und mit Rechtsform im Namen (dieselbe Erkennung wie die Firmensuche) – gesamt und je Bundesland. Das Land
+  kommt aus der PLZ über den Kreisschlüssel des Ortsverzeichnisses, ohne PLZ aus der nächsten Ortsmitte in 10 km (Näherung),
+  sonst „unbekannt“; `addr:country` ungleich DE zählt als „Ausland“. Ausgegeben werden nur Zahlen.
+- **Sehr große Auszüge einlesen (D1):** `python -m sales_tool.research.osm_local einlesen <auszug> --db <datenbank> --max-mb N`
+  liest blockweise, zeigt den Fortschritt in Prozent und speichert mit jeder Block-Gruppe die Stelle, an der der nächste Block
+  beginnt. Bei Überschreiten der Speichergrenze oder Abbruch endet der Lauf sauber („speichergrenze“ bzw. „abgebrochen“, mit
+  Meldung); derselbe Befehl setzt dort fort – auch in der zweiten Phase (Lage der Gebäudeumrisse). Der erste Punkt eines
+  Umrisses steht jetzt in der Datenbank statt im Arbeitsspeicher, die PLZ-Schätzung arbeitet in Breitenstreifen.
+- **Messung:** `tools/osm_d0.py` schreibt erfundene PBF-Auszüge und misst Zählen und Einlesen in eigenen Prozessen
+  (`docs/bench/d0-osm.json`). Am erfundenen Auszug (1 Mio. Betriebe, 31 MB): Zählen 41 s und 44 MB, Einlesen 66 s und 90 MB
+  Spitzen-RAM, Datenbank 194 MB; Abbruch an der Speichergrenze und Fortsetzen ergeben denselben Bestand. **Deutschland ist nicht
+  gemessen** – der Auszug war aus der Entwicklungsumgebung nicht erreichbar; `python tools/osm_d0.py deutschland …` misst ihn
+  beim Eigentümer (Anleitung `docs/OPENSTREETMAP_LOKAL.md`, Abschnitt „Ganz Deutschland“).
+- **Schema 53:** `osm_imports.file_size`, `osm_imports.resume_offset`, `osm_places.first_node`; Migration mit Sicherung vorher.
+- **Tests:** `tests/test_ap05_osm_germany.py` (12 Tests: Zählung je Bundesland ohne Namen, Speichergrenze in beiden Phasen,
+  Abbruch, Fortsetzen nur mit derselben Datei, Kommandozeile, Ergebnisdatei, Migration 52 → 53 und von v1.6). Keine neue Abhängigkeit, kein
+  Netzwerkzugriff, keine Änderung der Oberfläche.
+
 ## 2.0.0-dev80 – AP12 Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln
 
 - **Quarantäne nach jeder Wiederherstellung (F06, R6.2):** Wiederherstellen (Einzelplatz, `betreiber … zurueckspielen`,

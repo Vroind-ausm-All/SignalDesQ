@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
+import os
 import re
 import struct
 import zlib
@@ -36,7 +37,8 @@ SKIP = {'amenity': {'parking', 'parking_space', 'parking_entrance', 'bench', 'sh
         'shop': {'vacant'}}
 MAX_BLOB = 64 * 1024 * 1024
 INSERT_PLACE = ('INSERT OR REPLACE INTO osm_places(osm_id, name, kind_key, kind, street, zip, city, website, phone, opening_hours, lat, lon, import_id, '
-                'email_domain) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+                'email_domain, first_node) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+RESUMABLE = ('abgebrochen', 'speichergrenze')  # AP05: so unterbrochene PBF-Einlesungen lassen sich fortsetzen
 LICENSE = '© OpenStreetMap-Mitwirkende, ODbL 1.0'
 
 
@@ -61,7 +63,14 @@ def init_osm_local(conn):
         conn.execute("ALTER TABLE osm_places ADD COLUMN zip_guess TEXT NOT NULL DEFAULT ''")
     if 'email_domain' not in cols:  # 2.0.0-dev66: nur die Domain der E-Mail-Adresse (Website-Suche), nie die Adresse selbst
         conn.execute("ALTER TABLE osm_places ADD COLUMN email_domain TEXT NOT NULL DEFAULT ''")
+    if 'first_node' not in cols:  # 2.0.0-dev81 (AP05): erster Knoten eines Gebäudeumrisses – in der Datenbank statt im Arbeitsspeicher
+        conn.execute('ALTER TABLE osm_places ADD COLUMN first_node INTEGER')
     conn.execute('CREATE INDEX IF NOT EXISTS idx_osm_places_guess ON osm_places(zip_guess)')
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_osm_places_first ON osm_places(first_node) WHERE first_node IS NOT NULL')
+    icols = {r[1] for r in conn.execute('PRAGMA table_info(osm_imports)')}
+    if 'resume_offset' not in icols:  # 2.0.0-dev81 (AP05): Fortsetzen ab dem letzten vollständig gespeicherten Block
+        conn.execute('ALTER TABLE osm_imports ADD COLUMN file_size INTEGER NOT NULL DEFAULT 0')
+        conn.execute('ALTER TABLE osm_imports ADD COLUMN resume_offset INTEGER NOT NULL DEFAULT 0')
 
 
 # ---------------------------------------------------------------- Protobuf (nur was PBF braucht)
@@ -149,12 +158,19 @@ def _blobs(fh):
         yield btype, data
 
 
-def iter_pbf(path, progress=None, way_refs=None):
+def iter_pbf(path, progress=None, way_refs=None, start=0, on_blob=None):
     """Alle Knoten und Wege mit Merkmalen: (art, id, tags, lat, lon). Wege haben keine Koordinaten (lat/lon None).
-    Mit way_refs (dict) wird je benanntem Weg die Kennung seines ersten Knotens notiert – für die Lage des Umrisses."""
+    Mit way_refs (dict) wird je benanntem Weg die Kennung seines ersten Knotens notiert – für die Lage des Umrisses.
+    AP05: ``start`` ist ein Blockanfang (Byte), ab dem gelesen wird; ``on_blob(ende)`` meldet jeden vollständig gelieferten Block
+    mit dem Byte, an dem der nächste beginnt – dort kann ein unterbrochenes Einlesen fortsetzen."""
     seen = 0
     with open(path, 'rb') as fh:
+        fh.seek(start)
+        done = None
         for btype, data in _blobs(fh):
+            if on_blob and done is not None:
+                on_blob(done)  # alle Einträge des vorigen Blocks sind abgeholt
+            done = fh.tell()
             if btype != 'OSMData':
                 continue
             block = memoryview(data)
@@ -244,15 +260,19 @@ def iter_pbf(path, progress=None, way_refs=None):
             seen += 1
             if progress and seen % 200 == 0:
                 progress(seen)
+        if on_blob and done is not None:
+            on_blob(done)
 
 
-def node_coords(path, wanted):
-    """Koordinaten der gewünschten Knoten (zweiter Durchlauf durch die Datei): {knoten_id: (lat, lon)}."""
+def node_coords(path, wanted, tick=None):
+    """Koordinaten der gewünschten Knoten (zweiter Durchlauf durch die Datei): {knoten_id: (lat, lon)}. ``tick()`` je Block (Speichergrenze)."""
     found, wanted = {}, set(wanted)
     if not wanted:
         return found
     with open(path, 'rb') as fh:
         for btype, data in _blobs(fh):
+            if tick:
+                tick()
             if btype != 'OSMData':
                 continue
             groups, gran, lat_off, lon_off = [], 100, 0, 0
@@ -306,25 +326,35 @@ def node_coords(path, wanted):
 def guess_postcodes(conn, max_km=0.25):
     """Einträge ohne PLZ-Angabe bekommen die PLZ des nächsten Eintrags mit PLZ, wenn er höchstens 250 m entfernt liegt.
     Das ist eine Schätzung (an PLZ-Grenzen kann sie danebenliegen) und wird überall als solche gekennzeichnet."""
-    grid = {}
-    for r in conn.execute("SELECT lat, lon, zip FROM osm_places WHERE zip<>'' AND lat IS NOT NULL"):
-        grid.setdefault((int(r['lat'] * 400), int(r['lon'] * 400)), []).append((r['lat'], r['lon'], r['zip']))
     conn.execute("UPDATE osm_places SET zip_guess='' WHERE zip_guess<>''")
-    updates = []
-    for r in conn.execute("SELECT osm_id, lat, lon FROM osm_places WHERE zip='' AND lat IS NOT NULL").fetchall():
-        cy, cx = int(r['lat'] * 400), int(r['lon'] * 400)
-        best, best_d = '', max_km
-        for dy in (-1, 0, 1):
-            for dx in (-2, -1, 0, 1, 2):
-                for lat, lon, z in grid.get((cy + dy, cx + dx), ()):
-                    d = gm.haversine(r['lat'], r['lon'], lat, lon)
-                    if d <= best_d:
-                        best, best_d = z, d
-        if best:
-            updates.append((best, r['osm_id']))
-    conn.executemany('UPDATE osm_places SET zip_guess=? WHERE osm_id=?', updates)
+    span = conn.execute("SELECT MIN(lat), MAX(lat) FROM osm_places WHERE zip='' AND lat IS NOT NULL").fetchone()
+    if span[0] is None:
+        conn.commit()
+        return 0
+    total, band = 0, 0.5  # AP05: in Breitenstreifen von 0,5 Grad – der Arbeitsspeicher wächst nicht mit ganz Deutschland
+    lo = math.floor(span[0] / band) * band
+    while lo <= span[1]:
+        hi, pad = lo + band, 0.01  # Rand: Nachbarn jenseits der Streifengrenze (250 m < 0,01 Grad)
+        grid = {}
+        for r in conn.execute("SELECT lat, lon, zip FROM osm_places WHERE zip<>'' AND lat BETWEEN ? AND ?", (lo - pad, hi + pad)):
+            grid.setdefault((int(r['lat'] * 400), int(r['lon'] * 400)), []).append((r['lat'], r['lon'], r['zip']))
+        updates = []
+        for r in conn.execute("SELECT osm_id, lat, lon FROM osm_places WHERE zip='' AND lat >= ? AND lat < ?", (lo, hi)).fetchall():
+            cy, cx = int(r['lat'] * 400), int(r['lon'] * 400)
+            best, best_d = '', max_km
+            for dy in (-1, 0, 1):
+                for dx in (-2, -1, 0, 1, 2):
+                    for lat, lon, z in grid.get((cy + dy, cx + dx), ()):
+                        d = gm.haversine(r['lat'], r['lon'], lat, lon)
+                        if d <= best_d:
+                            best, best_d = z, d
+            if best:
+                updates.append((best, r['osm_id']))
+        conn.executemany('UPDATE osm_places SET zip_guess=? WHERE osm_id=?', updates)
+        total += len(updates)
+        lo = hi
     conn.commit()
-    return len(updates)
+    return total
 
 
 def iter_json(path):
@@ -400,59 +430,163 @@ def detect_kind(path, filename=''):
     raise ValueError('Unbekanntes Dateiformat. Erwartet: .osm.pbf (Auszug) oder .json / .geojson (Export aus Overpass Turbo).')
 
 
-def import_file(conn, path, filename='', progress=None, cancelled=None):
-    """Liest Betriebe aus der Datei in den lokalen Bestand. Vorhandene Einträge mit gleicher OSM-Kennung werden ersetzt."""
+class MemoryLimitReached(Exception):
+    """Der Prozess braucht mehr Arbeitsspeicher als erlaubt (AP05). Der Fortschritt ist gespeichert."""
+
+
+def rss_mb():
+    """Arbeitsspeicher des Prozesses in MB: unter Linux der aktuelle Wert (/proc), sonst der bisherige Spitzenwert (resource).
+    None, wenn das System keinen Wert liefert (Windows ohne Zusatzpaket) – dann lässt sich keine Speichergrenze prüfen."""
+    try:
+        with open('/proc/self/statm', encoding='ascii') as f:
+            return int(f.read().split()[1]) * os.sysconf('SC_PAGE_SIZE') / 2 ** 20
+    except (OSError, ValueError, IndexError, AttributeError):
+        pass
+    try:
+        import resource
+        import sys
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return peak / (2 ** 20 if sys.platform == 'darwin' else 1024)
+    except (ImportError, OSError, AttributeError):
+        return None
+
+
+def import_file(conn, path, filename='', progress=None, cancelled=None, max_mb=None, memory=None, resume=False):
+    """Liest Betriebe aus der Datei in den lokalen Bestand. Vorhandene Einträge mit gleicher OSM-Kennung werden ersetzt.
+
+    AP05 (ganz Deutschland, rund 4,6 GB): Ein PBF-Auszug wird blockweise gelesen und je Block-Gruppe gespeichert, zusammen mit
+    dem Byte, an dem der nächste Block beginnt. Überschreitet der Prozess ``max_mb`` (gemessen mit ``memory``, Vorgabe
+    ``rss_mb``) oder wird abgebrochen, endet der Lauf sauber mit Status „speichergrenze“ bzw. „abgebrochen“. Mit ``resume=True``
+    setzt ein neuer Lauf mit derselben Datei (Name und Größe) an dieser Stelle fort, statt von vorn zu beginnen."""
     started = dt.datetime.now()
     kind = detect_kind(path, filename)
-    imp = conn.execute('INSERT INTO osm_imports(filename, kind) VALUES (?,?)', (filename or Path(path).name, kind)).lastrowid
+    name, size = filename or Path(path).name, Path(path).stat().st_size
+    memory = memory or rss_mb
+    prev = None
+    if resume and kind == 'pbf':
+        prev = conn.execute(f"SELECT * FROM osm_imports WHERE kind='pbf' AND filename=? AND file_size=? AND status IN ({','.join('?' * len(RESUMABLE))}) "
+                            'ORDER BY id DESC LIMIT 1', (name, size, *RESUMABLE)).fetchone()
+    if prev:
+        imp, offset, elements, places, before = prev['id'], prev['resume_offset'], prev['elements'], prev['places'], prev['seconds']
+        conn.execute("UPDATE osm_imports SET status='läuft', error='' WHERE id=?", (imp,))
+    else:
+        imp = conn.execute('INSERT INTO osm_imports(filename, kind, file_size) VALUES (?,?,?)', (name, kind, size)).lastrowid
+        offset = elements = places = before = 0
     conn.commit()
-    elements = places = located = guessed = 0
+    resumed_from = offset
+    located = guessed = 0
+    peak = [None]
+    rows, way_refs, blobs = [], {}, [0]
+
+    def check_memory():
+        used = memory()
+        if used is not None:
+            peak[0] = max(peak[0] or 0, used)
+            if max_mb and used > max_mb:
+                raise MemoryLimitReached(used)
+
+    def flush(at=None):
+        nonlocal offset
+        conn.executemany(INSERT_PLACE, rows)
+        rows.clear()
+        if at is not None:
+            offset = at
+        conn.execute('UPDATE osm_imports SET elements=?, places=?, resume_offset=? WHERE id=?', (elements, places, offset, imp))
+        conn.commit()
+        if progress:
+            progress({'elements': elements, 'places': places, 'offset': offset, 'size': size})
+
+    def on_blob(end):
+        blobs[0] += 1
+        try:
+            check_memory()
+        except MemoryLimitReached:
+            flush(end)  # alles bis zu diesem Block ist gespeichert – dort geht es weiter
+            raise
+        if len(rows) >= 2000 or blobs[0] % 50 == 0:
+            flush(end)
+            if cancelled and cancelled():
+                raise InterruptedError
+
     try:
-        rows = []
-        way_refs, way_first = {}, {}
-        source = iter_pbf(path, way_refs=way_refs) if kind == 'pbf' else iter_json(path)
+        if kind == 'pbf' and offset > size:
+            raise ValueError('Gespeicherter Fortschritt passt nicht zur Datei.')
+        source = iter_pbf(path, way_refs=way_refs, start=offset, on_blob=on_blob) if kind == 'pbf' else iter_json(path)
         for typ, ident, tags, lat, lon in source:
             elements += 1
             p = place_from_tags(typ, ident, tags, lat, lon)
-            if typ == 'way' and ident in way_refs:
-                ref = way_refs.pop(ident)
-                if p:
-                    way_first[p['osm_id']] = ref
+            ref = way_refs.pop(ident, None) if typ == 'way' else None
             if p:
                 places += 1
                 rows.append((p['osm_id'], p['name'], p['kind_key'], p['kind'], p['street'], p['zip'], p['city'], p['website'], p['phone'],
-                             p['opening_hours'], p['lat'], p['lon'], imp, p['email_domain']))
-            if len(rows) >= 2000:
-                conn.executemany(INSERT_PLACE, rows)
-                conn.commit()
-                rows = []
-                if progress:
-                    progress({'elements': elements, 'places': places})
+                             p['opening_hours'], p['lat'], p['lon'], imp, p['email_domain'], ref))
+            if kind == 'json' and len(rows) >= 2000:
+                flush()
                 if cancelled and cancelled():
                     raise InterruptedError
-        conn.executemany(INSERT_PLACE, rows)
-        conn.commit()
-        located = 0
-        if way_first:  # Gebäudeumrisse: Lage aus dem ersten Punkt des Umrisses (zweiter Durchlauf durch die Datei)
+        flush(size if kind == 'pbf' else None)  # Lesephase vollständig: ein Fortsetzen beginnt bei der Lage der Gebäudeumrisse
+        wanted = [r[0] for r in conn.execute('SELECT DISTINCT first_node FROM osm_places WHERE lat IS NULL AND first_node IS NOT NULL')]
+        if wanted and kind == 'pbf':  # Gebäudeumrisse: Lage aus dem ersten Punkt des Umrisses (zweiter Durchlauf durch die Datei)
             if progress:
                 progress({'elements': elements, 'places': places, 'phase': 'Lage der Gebäudeumrisse'})
-            coords = node_coords(path, way_first.values())
-            upd = [(coords[ref][0], coords[ref][1], oid) for oid, ref in way_first.items() if ref in coords]
-            conn.executemany('UPDATE osm_places SET lat=?, lon=? WHERE osm_id=? AND lat IS NULL', upd)
-            located = len(upd)
+            coords = node_coords(path, wanted, tick=check_memory)
+            cur = conn.executemany('UPDATE osm_places SET lat=?, lon=? WHERE first_node=? AND lat IS NULL',
+                                   [(lat, lon, ref) for ref, (lat, lon) in coords.items()])
+            located = cur.rowcount
         guessed = guess_postcodes(conn)
         status, error = 'fertig', ''
     except InterruptedError:
         status, error = 'abgebrochen', ''
+    except MemoryLimitReached as exc:
+        status = 'speichergrenze'
+        error = (f'Speichergrenze erreicht ({exc.args[0]:.0f} MB > {max_mb} MB). Gespeichert ist alles bis Byte {offset:,} von {size:,}; '
+                 'ein neuer Lauf mit derselben Datei setzt dort fort.').replace(',', '.')
     except (ValueError, zlib.error, struct.error, IndexError, KeyError, UnicodeDecodeError) as exc:
         status = 'fehler'
         error = str(exc) if isinstance(exc, ValueError) else 'Datei beschädigt oder kein gültiger OpenStreetMap-Auszug.'
-    secs = round((dt.datetime.now() - started).total_seconds(), 1)
+    secs = round(before + (dt.datetime.now() - started).total_seconds(), 1)
     conn.execute("UPDATE osm_imports SET status=?, elements=?, places=?, error=?, finished_at=datetime('now'), seconds=? WHERE id=?",
                  (status, elements, places, error, secs, imp))
     conn.commit()
     return {'id': imp, 'kind': kind, 'status': status, 'elements': elements, 'places': places, 'ways_located': located,
-            'postcodes_guessed': guessed, 'error': error, 'seconds': secs}
+            'postcodes_guessed': guessed, 'error': error, 'seconds': secs, 'resumed_from': resumed_from, 'offset': offset,
+            'size': size, 'memory_mb': round(peak[0], 1) if peak[0] is not None else None}
+
+
+def count_pbf(path, progress=None):
+    """D0 (AP05): Betriebe im Auszug zählen – gesamt und je Bundesland, mit Website, mit Rechtsform im Namen. Nur Zahlen, keine Namen.
+
+    Bundesland über die PLZ (Ortsverzeichnis, Länderschlüssel), sonst über die nächste Ortsmitte in 10 km (Näherung), sonst
+    „unbekannt“; ``addr:country`` ungleich DE zählt als „Ausland“. Gebäudeumrisse ohne PLZ haben hier keine Lage: „unbekannt“.
+    Rechtsform: dieselbe Erkennung wie bei der Firmensuche (``lead_finder.legal_form_of``)."""
+    from ..lead_finder import legal_form_of
+    started = dt.datetime.now()
+    empty = lambda: {'betriebe': 0, 'mit_website': 0, 'mit_rechtsform': 0}
+    total, laender = empty(), {land: empty() for land in (*gm.LAENDER.values(), 'Ausland', 'unbekannt')}
+    how = {'plz': 0, 'koordinate': 0, 'ausland': 0, 'unbekannt': 0}
+    elements = 0
+    for typ, ident, tags, lat, lon in iter_pbf(path, progress=progress):
+        elements += 1
+        p = place_from_tags(typ, ident, tags, lat, lon)
+        if not p:
+            continue
+        country = _clean(tags.get('addr:country'), 10).upper()
+        if country and country not in ('DE', 'DEU'):
+            land, way = 'Ausland', 'ausland'
+        elif gm.land_of_postcode(p['zip']):
+            land, way = gm.land_of_postcode(p['zip']), 'plz'
+        elif gm.land_near(p['lat'], p['lon']):
+            land, way = gm.land_near(p['lat'], p['lon']), 'koordinate'
+        else:
+            land, way = 'unbekannt', 'unbekannt'
+        how[way] += 1
+        for bucket in (total, laender[land]):
+            bucket['betriebe'] += 1
+            bucket['mit_website'] += bool(p['website'])
+            bucket['mit_rechtsform'] += bool(legal_form_of(p['name']))
+    return {'datei': Path(path).name, 'bytes': Path(path).stat().st_size, 'elemente_benannt': elements, 'gesamt': total,
+            'je_bundesland': laender, 'zuordnung': how, 'sekunden': round((dt.datetime.now() - started).total_seconds(), 1),
+            'hinweis': 'Nur Zahlen, keine Namen. Bundesland über PLZ, sonst nächste Ortsmitte in 10 km (Näherung), sonst unbekannt.'}
 
 
 # ---------------------------------------------------------------- Suche im lokalen Bestand
@@ -678,3 +812,57 @@ def route(h, conn, method, path, query, db_path):
         h._send(200, {'deleted': n})
         return True
     return False
+
+
+def main(argv=None):
+    """Kommandozeile für sehr große Auszüge (AP05), z. B. ganz Deutschland:
+
+    python -m sales_tool.research.osm_local zaehlen germany-latest.osm.pbf [--json ergebnis.json]
+    python -m sales_tool.research.osm_local einlesen germany-latest.osm.pbf --db <signaldesk.sqlite3> [--max-mb 1500]
+
+    „einlesen“ setzt einen unterbrochenen Lauf (Speichergrenze, Strg+C) mit derselben Datei automatisch fort."""
+    import argparse
+    import sys
+    ap = argparse.ArgumentParser(description='OpenStreetMap-Auszug zählen oder in den lokalen Bestand einlesen (Streaming, fortsetzbar).')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    c = sub.add_parser('zaehlen', help='Betriebe je Bundesland zählen (nur Zahlen, nichts wird gespeichert)')
+    c.add_argument('file')
+    c.add_argument('--json', help='Ergebnis zusätzlich als JSON-Datei schreiben')
+    i = sub.add_parser('einlesen', help='Betriebe in die SignalDesk-Datenbank einlesen')
+    i.add_argument('file')
+    i.add_argument('--db', required=True, help='Pfad zur SignalDesk-Datenbank der Organisation (muss existieren)')
+    i.add_argument('--max-mb', type=int, default=0, help='Speichergrenze in MB (0 = keine)')
+    i.add_argument('--neu', action='store_true', help='nicht fortsetzen, sondern von vorn beginnen')
+    a = ap.parse_args(argv)
+    if a.cmd == 'zaehlen':
+        res = count_pbf(a.file, lambda n: print(f'\r{n:>8,} Blöcke gelesen'.replace(',', '.'), end='', file=sys.stderr, flush=True))
+        text = json.dumps(res, ensure_ascii=False, indent=1)
+        print('\n' + text)
+        if a.json:
+            Path(a.json).write_text(text + '\n', encoding='utf-8')
+        return 0
+    if not Path(a.db).is_file():
+        print('SignalDesk-Datenbank nicht gefunden – SignalDesk einmal starten oder den Pfad prüfen.', file=sys.stderr)
+        return 2
+    from ..model import connect
+
+    def show(info):
+        part = f" · {100 * info['offset'] / info['size']:.1f} %" if info.get('size') else ''
+        print(f"\r{info['elements']:>12,} benannte Einträge · {info['places']:,} Betriebe{part} {info.get('phase', '')}".replace(',', '.'),
+              end='', file=sys.stderr, flush=True)
+    with connect(a.db) as conn:
+        init_osm_local(conn)
+        try:
+            res = import_file(conn, a.file, Path(a.file).name, show, max_mb=a.max_mb or None, resume=not a.neu)
+        except KeyboardInterrupt:  # Strg+C: der letzte gespeicherte Block bleibt der Startpunkt
+            conn.rollback()
+            conn.execute("UPDATE osm_imports SET status='abgebrochen' WHERE status='läuft' AND filename=?", (Path(a.file).name,))
+            conn.commit()
+            print('\nAbgebrochen – ein neuer Aufruf setzt fort.', file=sys.stderr)
+            return 130
+    print('\n' + json.dumps(res, ensure_ascii=False, indent=1))
+    return 0 if res['status'] == 'fertig' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

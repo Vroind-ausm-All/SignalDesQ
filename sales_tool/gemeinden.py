@@ -104,3 +104,55 @@ def within(lat, lon, km):
             out.append({'name': g['name'], 'lat': g['lat'], 'lon': g['lon'], 'population': 0, 'size': g['size'], 'distance_km': round(d, 1),
                         'kreis': g['kreis'], 'plz': [f'{lo:05d}' if lo == hi else f'{lo:05d}-{hi:05d}' for lo, hi in g['plz']][:6]})
     return out
+
+
+# ---------------------------------------------------------------- Bundesland (AP05): Länderschlüssel = erste zwei Stellen des Kreisschlüssels
+
+LAENDER = {'01': 'Schleswig-Holstein', '02': 'Hamburg', '03': 'Niedersachsen', '04': 'Bremen', '05': 'Nordrhein-Westfalen', '06': 'Hessen',
+           '07': 'Rheinland-Pfalz', '08': 'Baden-Württemberg', '09': 'Bayern', '10': 'Saarland', '11': 'Berlin', '12': 'Brandenburg',
+           '13': 'Mecklenburg-Vorpommern', '14': 'Sachsen', '15': 'Sachsen-Anhalt', '16': 'Thüringen'}
+
+
+def _land_index():
+    """PLZ → Land und ein Gitter der Ortsmitten, einmal je geladenem Verzeichnis (gleiche Vorrangregel wie ``by_postcode``)."""
+    rows = load()
+    cached = _STATE.get('laender')
+    if cached and cached[0] is rows:
+        return cached[1], cached[2]
+    best, grid = {}, {}
+    for i, g in enumerate(rows):
+        land = LAENDER.get(str(g['kreis'])[:2])
+        if not land:
+            continue
+        for lo, hi in g['plz']:
+            rank = (hi - lo, -g['size'], i)
+            for n in range(lo, hi + 1):
+                if n not in best or rank < best[n][0]:
+                    best[n] = (rank, land)
+        grid.setdefault((int(g['lat'] * 10), int(g['lon'] * 10)), []).append((g['lat'], g['lon'], land))
+    by_plz = {n: land for n, (_r, land) in best.items()}
+    _STATE['laender'] = (rows, by_plz, grid)
+    return by_plz, grid
+
+
+def land_of_postcode(plz):
+    """Bundesland zu einer fünfstelligen PLZ oder '' (unbekannte PLZ)."""
+    if not re.fullmatch(r'\d{5}', plz or ''):
+        return ''
+    return _land_index()[0].get(int(plz), '')
+
+
+def land_near(lat, lon, km=10.0):
+    """Bundesland der nächsten Ortsmitte in höchstens ``km`` Entfernung oder '' – eine Näherung (an Landesgrenzen unsicher)."""
+    if lat is None or lon is None:
+        return ''
+    grid = _land_index()[1]
+    cy, cx = int(lat * 10), int(lon * 10)
+    best, best_d = '', km
+    for dy in (-1, 0, 1):
+        for dx in (-2, -1, 0, 1, 2):
+            for glat, glon, land in grid.get((cy + dy, cx + dx), ()):
+                d = haversine(lat, lon, glat, glon)
+                if d <= best_d:
+                    best, best_d = land, d
+    return best

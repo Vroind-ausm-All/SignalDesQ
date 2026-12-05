@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1653 SQL-Aufrufe in 78 Modulen: 1476 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1663 SQL-Aufrufe in 78 Modulen: 1486 mit festem SQL-Text, 140 aus festen Teilen zusammengesetzt, 34 über eine Hilfsfunktion, 3 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -186,7 +186,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `research/catalog.py` | 35 | 0 | 8 |
 | `research/homepage.py` | 2 | 0 | 2 |
 | `research/jobs.py` | 54 | 0 | 11 |
-| `research/osm_local.py` | 21 | 0 | 2 |
+| `research/osm_local.py` | 31 | 0 | 2 |
 | `research/sources.py` | 2 | 0 | 2 |
 | `research_center.py` | 51 | 0 | 25 |
 | `revisions.py` | 7 | 0 | 3 |

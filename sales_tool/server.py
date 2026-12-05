@@ -1008,7 +1008,7 @@ def make_handler(db_path, allowed_hosts=None):
     return Handler
 
 
-SCHEMA_VERSION = 52  # 2.0.0-dev74 – bei Schemaänderungen erhöhen (R4.1: Organisationsgraph – relation_claims, org_units, org_refs, claim_reviews)
+SCHEMA_VERSION = 53  # 2.0.0-dev81 – bei Schemaänderungen erhöhen (AP05: OSM-Einlesen fortsetzbar – osm_imports.file_size/resume_offset, osm_places.first_node)
 
 
 def backup_before_migration(db):

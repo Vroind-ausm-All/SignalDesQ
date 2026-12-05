@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev80)
+# Bekannte Einschränkungen (Stand 2.0.0-dev81)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -561,3 +561,23 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Betreiber (`zwei-faktor-zuruecksetzen`); danach beginnt keine neue Frist.
 - Der Formelschutz setzt ein Apostroph vor die Zelle. Excel und LibreOffice zeigen es je nach Einstellung mit an. Eine
   Sichtprüfung in beiden Programmen und der DATEV-Probeimport bei der Steuerberatung stehen aus (R5.6).
+
+## OpenStreetMap ganz Deutschland zählen und einlesen (2.0.0-dev81, AP05)
+
+- **Die Zahl für Deutschland ist nicht gemessen.** Der Auszug von download.geofabrik.de (rund 4,6 GB) war aus der
+  Entwicklungsumgebung nicht erreichbar. Gemessen ist nur ein erfundener Auszug (1 Mio. Betriebe, 31 MB); Dauer und
+  Arbeitsspeicher lassen sich nicht auf den echten Auszug hochrechnen, weil der echte Auszug fast nur aus Knoten und Wegen
+  ohne Betrieb besteht, die der Leser trotzdem entpacken muss. Befehl für den Eigentümer: `docs/OPENSTREETMAP_LOKAL.md`,
+  Abschnitt „Ganz Deutschland“.
+- **Ganz Deutschland nur über die Kommandozeile.** Der Upload in der Oberfläche ist auf 4 GB begrenzt und löscht die Datei
+  nach dem Einlesen; Fortsetzen braucht die Originaldatei. Die Oberfläche zeigt eine wegen Speichergrenze unterbrochene
+  Einlesung nicht gesondert an.
+- **Bundesland über die PLZ** (Ortsverzeichnis von GeoNames, Kreisschlüssel). Einträge ohne PLZ bekommen das Land der
+  nächsten Ortsmitte in 10 km – an Landesgrenzen eine Näherung, im Ergebnis als „koordinate“ ausgewiesen. Gebäudeumrisse ohne
+  PLZ haben beim Zählen keine Lage und zählen als „unbekannt“. Betriebe jenseits der Grenze ohne `addr:country` können über
+  ihre Lage oder eine gleichlautende fünfstellige PLZ einem deutschen Land zugeordnet werden.
+- **Rechtsform im Namen** nach derselben Regel wie die Firmensuche (`lead_finder.legal_form_of`). Sie achtet nicht auf
+  Groß- und Kleinschreibung: Einzelne Wörter wie „Sa“ (Pizzeria Da Sa) oder „Kg“ zählen mit; Schreibfehler werden nicht erkannt.
+- **Speichergrenze:** gemessen wird der Arbeitsspeicher des Prozesses (Linux: aktueller Wert; macOS: Spitzenwert). Unter
+  Windows liefert die Standardbibliothek keinen Wert; dort wirkt `--max-mb` nicht. Geprüft wird nach jedem Block; ein einzelner
+  Block (bis 64 MB entpackt) kann die Grenze kurz überschreiten.

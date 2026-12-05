@@ -1,0 +1,148 @@
+{
+ "titel": "D0/D1 (AP05): OpenStreetMap-Bestand Deutschland – Zählung und Leistungsprofil",
+ "deutschland": {
+  "status": "nicht gemessen",
+  "je_bundesland": null,
+  "grund": "Der Auszug von download.geofabrik.de (rund 4,6 GB) war aus der Entwicklungsumgebung nicht erreichbar.",
+  "anleitung": "python tools/osm_d0.py deutschland germany-latest.osm.pbf --db <signaldesk.sqlite3> --max-mb 2000 (Schritte: docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“)"
+ },
+ "synthetisch": {
+  "version": "2.0.0-dev81",
+  "datum": "2026-12-04",
+  "python": "3.13.18",
+  "system": "Linux x86_64",
+  "hinweis": "Erfundener Auszug (tools/osm_d0.py synth), keine Messung an echten Daten. Die Zahlen je Bundesland zeigen nur, dass die Zählung funktioniert; sie sagen nichts über OpenStreetMap in Deutschland.",
+  "befehl": "python tools/osm_d0.py bench 1000000",
+  "datei_mb": 31.1,
+  "erfundene_betriebe": 1000000,
+  "zaehlung": {
+   "gesamt": {
+    "betriebe": 959959,
+    "mit_website": 239841,
+    "mit_rechtsform": 288198
+   },
+   "je_bundesland": {
+    "Schleswig-Holstein": {
+     "betriebe": 73534,
+     "mit_website": 18185,
+     "mit_rechtsform": 22042
+    },
+    "Hamburg": {
+     "betriebe": 7608,
+     "mit_website": 1916,
+     "mit_rechtsform": 2275
+    },
+    "Niedersachsen": {
+     "betriebe": 86614,
+     "mit_website": 21515,
+     "mit_rechtsform": 25997
+    },
+    "Bremen": {
+     "betriebe": 136,
+     "mit_website": 32,
+     "mit_rechtsform": 37
+    },
+    "Nordrhein-Westfalen": {
+     "betriebe": 26832,
+     "mit_website": 6682,
+     "mit_rechtsform": 7980
+    },
+    "Hessen": {
+     "betriebe": 29083,
+     "mit_website": 7194,
+     "mit_rechtsform": 8793
+    },
+    "Rheinland-Pfalz": {
+     "betriebe": 152869,
+     "mit_website": 38144,
+     "mit_rechtsform": 45835
+    },
+    "Baden-Württemberg": {
+     "betriebe": 76642,
+     "mit_website": 19143,
+     "mit_rechtsform": 22786
+    },
+    "Bayern": {
+     "betriebe": 138449,
+     "mit_website": 34736,
+     "mit_rechtsform": 41507
+    },
+    "Saarland": {
+     "betriebe": 3481,
+     "mit_website": 831,
+     "mit_rechtsform": 1067
+    },
+    "Berlin": {
+     "betriebe": 279,
+     "mit_website": 71,
+     "mit_rechtsform": 79
+    },
+    "Brandenburg": {
+     "betriebe": 60390,
+     "mit_website": 14982,
+     "mit_rechtsform": 18088
+    },
+    "Mecklenburg-Vorpommern": {
+     "betriebe": 65485,
+     "mit_website": 16474,
+     "mit_rechtsform": 19733
+    },
+    "Sachsen": {
+     "betriebe": 32972,
+     "mit_website": 8353,
+     "mit_rechtsform": 9963
+    },
+    "Sachsen-Anhalt": {
+     "betriebe": 82866,
+     "mit_website": 20906,
+     "mit_rechtsform": 24940
+    },
+    "Thüringen": {
+     "betriebe": 63000,
+     "mit_website": 15843,
+     "mit_rechtsform": 18864
+    },
+    "Ausland": {
+     "betriebe": 10039,
+     "mit_website": 2491,
+     "mit_rechtsform": 3105
+    },
+    "unbekannt": {
+     "betriebe": 49680,
+     "mit_website": 12343,
+     "mit_rechtsform": 15107
+    }
+   },
+   "zuordnung": {
+    "plz": 799721,
+    "koordinate": 100519,
+    "ausland": 10039,
+    "unbekannt": 49680
+   },
+   "elemente_benannt": 980187,
+   "sekunden": 40.8,
+   "spitzen_ram_mb": 43.6
+  },
+  "einlesen": {
+   "status": "fertig",
+   "betriebe": 959959,
+   "elemente_benannt": 980187,
+   "umrisse_verortet": 99888,
+   "plz_geschaetzt": 153916,
+   "sekunden": 66.28,
+   "spitzen_ram_mb": 89.9,
+   "db_mb": 194.2
+  },
+  "speichergrenze": {
+   "grenze_mb": 1,
+   "zweck": "Grenze absichtlich unter dem Grundbedarf: greift nach dem ersten Block; die Fortsetzung läuft ohne Grenze zu Ende",
+   "erster_lauf": "speichergrenze",
+   "gespeichert_bis_byte": 57,
+   "datei_bytes": 31100557,
+   "fortsetzung": "fertig",
+   "fortgesetzt_ab_byte": 57,
+   "betriebe": 959959,
+   "gleich_wie_ohne_grenze": true
+  }
+ }
+}

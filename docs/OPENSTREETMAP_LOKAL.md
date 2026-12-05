@@ -34,6 +34,44 @@ SignalDesk braucht dafür kein Zusatzprogramm.
 3. Im Browser „Ausführen“, dann „Export“ → „Rohdaten“ oder „GeoJSON“ speichern.
 4. Die Datei in SignalDesk einlesen.
 
+## Ganz Deutschland (2.0.0-dev81, AP05)
+
+Für ganz Deutschland (Datei `germany-latest.osm.pbf`, rund 4,6 GB) gibt es zwei Befehle ohne Oberfläche. Der Upload in der
+Oberfläche reicht dafür nicht (Grenze 4 GB; die Datei wird nach dem Einlesen gelöscht, ein Fortsetzen braucht sie aber).
+
+| Befehl | Was er tut |
+|---|---|
+| `python -m sales_tool.research.osm_local zaehlen <datei.osm.pbf> [--json ergebnis.json]` | zählt Betriebe, mit Website und mit Rechtsform im Namen – gesamt und je Bundesland; speichert nichts, gibt nur Zahlen aus |
+| `python -m sales_tool.research.osm_local einlesen <datei.osm.pbf> --db <datenbank> [--max-mb 2000]` | liest die Betriebe in den lokalen Bestand; mit Fortschritt in Prozent, Speichergrenze und Fortsetzen |
+
+**Einlesen unterbrochen?** Überschreitet SignalDesk die Speichergrenze, endet der Lauf mit „speichergrenze“ und nennt das Byte,
+bis zu dem alles gespeichert ist. Strg+C beendet ihn mit „abgebrochen“. In beiden Fällen setzt derselbe Befehl mit derselben
+Datei dort fort (gleicher Dateiname und gleiche Größe); `--neu` beginnt von vorn. Gleiche Einträge werden ersetzt, nicht verdoppelt.
+
+**Bundesland:** über die PLZ des Eintrags (Ortsverzeichnis, Kreisschlüssel); ohne PLZ über die nächste Ortsmitte in höchstens
+10 km (Näherung, als „koordinate“ ausgewiesen); sonst „unbekannt“. Einträge mit `addr:country` ungleich DE zählen als „Ausland“.
+
+### Messung für den Plan (Eigentümer)
+
+Die Zahl für Deutschland ist noch nicht gemessen: Der Auszug ließ sich in der Entwicklungsumgebung nicht laden.
+So kommt sie in den Plan:
+
+1. SignalDesk beenden und eine Sicherung erstellen. Mindestens 15 GB freien Platz einplanen (Auszug, Datenbank, Sicherung).
+2. `germany-latest.osm.pbf` von `download.geofabrik.de` (Europe → Germany) laden.
+3. Im Ordner des Repositorys ausführen:
+   `python tools/osm_d0.py deutschland <pfad>/germany-latest.osm.pbf --db <datenbank> --max-mb 2000`
+   Die Datenbank ist beim Einzelplatz `~/.akquise-tool/akquise.sqlite3` (oder der beim Start mit `--db` genannte Pfad), im
+   Server für mehrere Organisationen die `signaldesk.sqlite3` der Organisation. Das Werkzeug zählt zuerst (ein Durchlauf) und
+   liest dann ein (zwei Durchläufe: Betriebe, danach die Lage der Gebäudeumrisse). Wie lange das dauert, ist nicht gemessen;
+   mit mehreren Stunden rechnen.
+4. Bricht der Lauf an der Speichergrenze ab, denselben Befehl noch einmal starten (gezählt wird dann erneut, eingelesen wird ab
+   der gespeicherten Stelle). Steht im Ergebnis „teilweise“, ist das ein Teilergebnis, kein Befund.
+5. Ergebnis: `docs/bench/d0-osm.json`, Abschnitt `deutschland` – Zahlen je Bundesland, Dauer, Spitzen-RAM, Datenbankgröße; keine
+   Namen. Die Datei einchecken und im Arbeitspaket AP05 in `docs/plan/open_intelligence.json` den Nachweis ergänzen (Datum des
+   Auszugs, Gesamtzahl, Dauer, Spitzen-RAM, DB-Größe), dann `python tools/plan_status.py --write`.
+
+Die Messung am erfundenen Auszug wiederholt `python tools/osm_d0.py bench 1000000` (Abschnitt `synthetisch`, rund drei Minuten).
+
 ## Ganze Stadt oder nur eine PLZ?
 
 | Eingabe | Umkreis | Ergebnis |
