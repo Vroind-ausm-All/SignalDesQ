@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand 2.0.0-dev83. **Ab dev66 gilt für die Weiterentwicklung der Open-Intelligence-Plan mit den Phasen R0–R7** (Architektur- und
+Stand 2.0.0-dev84. **Ab dev66 gilt für die Weiterentwicklung der Open-Intelligence-Plan mit den Phasen R0–R7** (Architektur- und
 Masterplan vom 25.11.2026, [`MASTERPLAN_OPEN_INTELLIGENCE.md`](MASTERPLAN_OPEN_INTELLIGENCE.md)); sein Status wird in
 [`plan/open_intelligence.json`](plan/open_intelligence.json) gepflegt und unten als Abschnitt erzeugt. Die Maßnahmen M01–M39
 stammen aus dem externen Produktreview vom 13.11.2026 (geprüft auf dev11, Etappen A–E) und seinen zwei Ergänzungen
@@ -56,9 +56,9 @@ Kritischer Pfad: R0 → R1 → R2 → R4 → R5 → Freigabe. R3 läuft nach R1 
 
 **Wartet auf Entscheidungen oder Nachweise außerhalb des Engineerings:** R1.6 (Eigentümer); R4.3 (Engineering); R5.1 (Eigentümer); R5.2 (Eigentümer); R5.6 (Steuerberatung); R6.10 (Extern); R6.12 (Eigentümer); R7.2 (Eigentümer); R7.3 (Recht); R7.5 (Eigentümer).
 
-**UX-Programm U1–U10 (ab 2.0.0-dev72):** 2 offen · 7 teilweise · 1 erledigt – Pakete und Abnahmen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).
+**UX-Programm U1–U10 (ab 2.0.0-dev72):** 1 offen · 7 teilweise · 2 erledigt – Pakete und Abnahmen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md#ux-programm-u1u10), Bestandsaufnahme in [UX_BESTANDSAUFNAHME.md](UX_BESTANDSAUFNAHME.md).
 
-**Arbeitspakete für die nächsten Sitzungen:** 9 offen · 2 teilweise · 8 erledigt – Status quo, offene Aufgaben und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).
+**Arbeitspakete für die nächsten Sitzungen:** 8 offen · 2 teilweise · 9 erledigt – Status quo, offene Aufgaben und Arbeitspakete je etwa fünf Stunden in [STATUS_UND_ROADMAP.md](STATUS_UND_ROADMAP.md).
 
 <!-- plan:roadmap:end -->
 

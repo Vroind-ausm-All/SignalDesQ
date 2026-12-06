@@ -1367,8 +1367,8 @@
       {
         "id": "U2",
         "titel": "Designsystem Professional Light / Research Dark",
-        "status": "teilweise",
-        "inhalt": "Theme „Professionell“ (Primär #2447A8, Navigation #14161A, Hintergrund #FAFAF8, Linien #E3E2DC, Positiv #1D7A4C, Kritisch #A32B2B, Warnung #B4610E, Neutral #6B7280), Radius 6 px, Geist und JetBrains Mono lokal mit Prüfsumme, Dichten Kompakt 32 / Standard 40 / Komfort 52 px, hell/dunkel/System, Kontrast je Theme geprüft. Offen: Altwerte direkt im CSS (≤ 10-px-Schriften, 9 Radien, 22 Schatten, 3 Animationen).",
+        "status": "erledigt",
+        "inhalt": "Theme „Professionell“ (Primär #2447A8, Navigation #14161A, Hintergrund #FAFAF8, Linien #E3E2DC, Positiv #1D7A4C, Kritisch #A32B2B, Warnung #B4610E, Neutral #6B7280), Radius 6 px, Geist und JetBrains Mono lokal mit Prüfsumme, Dichten Kompakt 32 / Standard 40 / Komfort 52 px, hell/dunkel/System, Kontrast je Theme geprüft.",
         "basis": [
           "sales_tool/public/style.css",
           "sales_tool/appearance.py",
@@ -1380,7 +1380,7 @@
           "Keine Schrift unter 11 px, Radien und Schatten nur über Tokens",
           "Keine Abrufe nach außen für Schriften"
         ],
-        "nachweis": "2.0.0-dev72: Theme, Schriften, Dichten und Rolle „positiv“; tests/test_ux_design_system.py, tests/test_v2_appearance.py, tests/e2e/test_appearance_browser.py. Altwerte im CSS noch offen"
+        "nachweis": "2.0.0-dev72: Theme, Schriften, Dichten und Rolle „positiv“; tests/test_ux_design_system.py, tests/test_v2_appearance.py, tests/e2e/test_appearance_browser.py; 2.0.0-dev84 (AP16): Altwerte auf Tokens (Ecken, Schatten, Laufzeiten), keine Schrift unter 11 px, Textfarben nur aus Textrollen, Kontrast AA im Browser in allen 24 Ansichten und fünf Themes gemessen – tests/test_ap16_ux.py, tests/e2e/test_ap16_ux_browser.py"
       },
       {
         "id": "U3",
@@ -1397,7 +1397,7 @@
           "Panel und Navigation per Tastatur bedienbar, Fokus kehrt zurück",
           "Bei 390 px kein seitliches Scrollen"
         ],
-        "nachweis": "vorhanden: sechs Bereiche mit Reitern, Strg+K-Suche, Aufträge-Übersicht, mobile Schublade (Bestandsaufnahme Abschnitt 2)"
+        "nachweis": "vorhanden: sechs Bereiche mit Reitern, Strg+K-Suche, Aufträge-Übersicht, mobile Schublade (Bestandsaufnahme Abschnitt 2); 2.0.0-dev84 (AP16): Schnellansicht 472 px neben der Firmenliste, per Tastatur bedienbar, Fokus kehrt zur Zeile zurück; alle 24 Ansichten bei 390 px ohne seitliches Scrollen (tests/e2e/test_ap16_ux_browser.py). Offen: einklappbare Navigation auf dem Desktop, Filter-Seitenleiste, Schnellansicht in weiteren Listen, Benachrichtigungen"
       },
       {
         "id": "U4",
@@ -1495,7 +1495,7 @@
       {
         "id": "U9",
         "titel": "Zustände, Barrierefreiheit, Leistung und Sicherheit",
-        "status": "offen",
+        "status": "teilweise",
         "inhalt": "Lade-, Leer-, Teil-, Fehler- (mit Wiederholen), Offline-, Rechte- und Veraltet-Zustand je Ansicht; WCAG 2.2 AA und Tastaturbedienung; Seiten/Virtualisierung und abbrechbare Abfragen für die Firmenliste; Prüfung gespeicherter Ansichten, Exporte, Mandantentrennung, Rollen und XSS.",
         "basis": [
           "sales_tool/public/leadlist.js"
@@ -1507,7 +1507,8 @@
         "abnahme": [
           "Firmenliste mit 5.000 Firmen in Seiten",
           "Automatische WCAG-Prüfung in der CI"
-        ]
+        ],
+        "nachweis": "2.0.0-dev84 (AP16): Lade-, Teil-, Fehler- (mit Wiederholen), Offline-, Rechte- und Veraltet-Zustand je Ansicht zentral (zustand.js), Leer-Zustand je Ansicht; automatische Prüfung von Textkontrast AA, Schriftgröße und seitlichem Scrollen in allen Ansichten im Browser-Test der CI (tests/e2e/test_ap16_ux_browser.py). Offen: Firmenliste mit 5.000 Firmen in Seiten, abbrechbare Abfragen, WCAG über diese Prüfungen hinaus (1.4.11, Bildschirmleser), Prüfung gespeicherter Ansichten, Exporte und XSS"
       },
       {
         "id": "U10",
@@ -2697,7 +2698,7 @@
       {
         "id": "AP16",
         "titel": "UX I: Designsystem bereinigen, Zustände, Barrierefreiheit",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "U2",
@@ -2719,7 +2720,8 @@
         "abnahme": [
           "Keine Schrift unter 11 px, Radien und Schatten nur über Tokens (Test)",
           "Browser-Tests 1280/390 px, Tastaturbedienung"
-        ]
+        ],
+        "nachweis": "2.0.0-dev84: Altwerte im Bildschirm-CSS auf Tokens – keine Schrift unter 11 px (auch relative Größen und <small>), Ecken, Schatten und Laufzeiten nur über Tokens, bewegungsarme Darstellung (tests/test_ap16_ux.py); Schnellansicht 472 px neben der Firmenliste (leadlist.js, Leertaste/Knopf, Pfeiltasten, Escape mit Fokus-Rückgabe, Firmenakte bleibt Vollansicht); Zustände je Ansicht zentral in sales_tool/public/zustand.js (laden, teil, fehler mit Wiederholen, rechte bei 403, offline, veraltet; leer zeichnet die Ansicht); Textfarben nur aus Textrollen, Kontrastpaare auf getönten Flächen. Browser-Test tests/e2e/test_ap16_ux_browser.py: Schnellansicht und Weg in die Akte nur per Tastatur bei 1280/390 px, alle Zustände, Rechte mit Rolle Vertrieb, alle 24 Ansichten ohne seitliches Scrollen, ohne Schrift unter 11 px, mit Textkontrast AA (Standard-Theme 1280/390 hell und dunkel, übrige Themes 1280). Offen (U3/U9): Schnellansicht in weiteren Listen, Firmenliste in Seiten, WCAG-Prüfung über Kontrast/Schrift/Breite/Tastatur hinaus"
       },
       {
         "id": "AP17",

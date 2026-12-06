@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev83**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev84**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP15 Betrieb: Recovery, Alarm, Incident- und Rollbackplan; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP15 Betrieb: Recovery, Alarm, Incident- und Rollbackplan; AP17 UX II: Contact Explorer, Company Compare, Ansichten je Nutzer.
 
 ## Status quo
 
@@ -50,7 +50,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 5 teilweise · 5 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 9 offen · 2 teilweise · 8 erledigt.
+Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 1 offen · 7 teilweise · 2 erledigt. Arbeitspakete: 8 offen · 2 teilweise · 9 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -98,14 +98,13 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R7.3** | Rechtliche Freigabe | blockiert | Recht | Schriftliche Freigabe | – |
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | Alarmkette getestet | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
-| **U2** | Designsystem Professional Light / Research Dark | teilweise | Engineering | Tokens der Vorgabe in hell und dunkel, Kontrast AA je Theme | AP16 |
-| **U3** | Application Shell | teilweise | Engineering | Panel und Navigation per Tastatur bedienbar, Fokus kehrt zurück | AP16 |
+| **U3** | Application Shell | teilweise | Engineering | einklappbare Navigation auf dem Desktop, Filter-Seitenleiste, Schnellansicht in weiteren Listen, Benachrichtigungen | AP16 |
 | **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Contact Explorer und Company Compare vorhanden | AP17 |
 | **U5** | Persönliche Ansichten je Nutzer und Workspace | teilweise | Engineering | Einstellungen eines Kontos wirken nicht bei einem anderen | AP17 |
 | **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht | AP10, AP11 |
 | **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz | AP09 |
 | **U8** | Suche und Akquise-Ablauf | teilweise | Engineering | Jeder erkannte Filter ist sichtbar und entfernbar | AP06 |
-| **U9** | Zustände, Barrierefreiheit, Leistung und Sicherheit | offen | Engineering | Firmenliste mit 5.000 Firmen in Seiten | AP16 |
+| **U9** | Zustände, Barrierefreiheit, Leistung und Sicherheit | teilweise | Engineering | Firmenliste mit 5.000 Firmen in Seiten, abbrechbare Abfragen, WCAG über diese Prüfungen hinaus (1.4.11, Bildschirmleser), Prüfung gespeicherter Ansichten, Exporte und XSS | AP16 |
 | **U10** | Tests und Bewertung je Ansicht | offen | Engineering | Jede Ansicht mit Bewertung und Nachweis | AP17 |
 
 ## Restliche Roadmap
@@ -152,8 +151,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | erledigt | 1 | R6.6, R6.9, R6.11, F10 | – | – |
 | **AP14** | Lieferkette und Staging-Bausteine | erledigt | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
 | **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | ja |
-| **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | offen | 1 | U2, U3, U9 | AP01 | ja |
-| **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | – |
+| **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | erledigt | 1 | U2, U3, U9 | AP01 | – |
+| **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | ja |
 | **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
 
@@ -459,7 +458,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP16 – UX I: Designsystem bereinigen, Zustände, Barrierefreiheit
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** U2, U3, U9 · **Hängt ab von:** AP01 · **Skills:** qa-release-gate
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** U2, U3, U9 · **Hängt ab von:** AP01 · **Skills:** qa-release-gate
 
 **Ziel.** Das Designsystem gilt überall, und jede Ansicht hat alle Zustände und ist per Tastatur bedienbar.
 
@@ -473,6 +472,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 - Keine Schrift unter 11 px, Radien und Schatten nur über Tokens (Test)
 - Browser-Tests 1280/390 px, Tastaturbedienung
+
+**Stand:** 2.0.0-dev84: Altwerte im Bildschirm-CSS auf Tokens – keine Schrift unter 11 px (auch relative Größen und <small>), Ecken, Schatten und Laufzeiten nur über Tokens, bewegungsarme Darstellung (tests/test_ap16_ux.py); Schnellansicht 472 px neben der Firmenliste (leadlist.js, Leertaste/Knopf, Pfeiltasten, Escape mit Fokus-Rückgabe, Firmenakte bleibt Vollansicht); Zustände je Ansicht zentral in sales_tool/public/zustand.js (laden, teil, fehler mit Wiederholen, rechte bei 403, offline, veraltet; leer zeichnet die Ansicht); Textfarben nur aus Textrollen, Kontrastpaare auf getönten Flächen. Browser-Test tests/e2e/test_ap16_ux_browser.py: Schnellansicht und Weg in die Akte nur per Tastatur bei 1280/390 px, alle Zustände, Rechte mit Rolle Vertrieb, alle 24 Ansichten ohne seitliches Scrollen, ohne Schrift unter 11 px, mit Textkontrast AA (Standard-Theme 1280/390 hell und dunkel, übrige Themes 1280). Offen (U3/U9): Schnellansicht in weiteren Listen, Firmenliste in Seiten, WCAG-Prüfung über Kontrast/Schrift/Breite/Tastatur hinaus
 
 ### AP17 – UX II: Contact Explorer, Company Compare, Ansichten je Nutzer
 

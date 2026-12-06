@@ -68,12 +68,14 @@
   }
 
   function head() {
-    return `<tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th>${shown().map(k => `<th>${COLS[k][0]}</th>`).join('')}<th><span class="ui-sr">Öffnen</span></th></tr>`;
+    return `<tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th class="ll-stage">PHASE</th><th>PASSUNG</th>${shown().map(k => `<th>${COLS[k][0]}</th>`).join('')}<th><span class="ui-sr">Schnellansicht</span></th></tr>`;
   }
 
   // Spaltenbreiten folgen den zugeschalteten Spalten (CSSOM, die CSP erlaubt keine style-Attribute im HTML)
   function columns() {
-    const tpl = ['minmax(0,2fr)', 'minmax(0,1.6fr)', '112px', '128px', '172px', ...shown().map(k => COLS[k][1]), '12px'].join(' ');
+    // Schnellansicht offen (ab 1280 px rückt die Liste zur Seite): schmale Liste mit Firma · Phase · Knopf, der Rest steht im Panel
+    const narrow = typeof peek !== 'undefined' && peek.open && matchMedia('(min-width:1280px)').matches;
+    const tpl = narrow ? 'minmax(0,1fr) 128px 36px' : ['minmax(0,2fr)', 'minmax(0,1.6fr)', '112px', '128px', '172px', ...shown().map(k => COLS[k][1]), '36px'].join(' ');
     $('#leadTable')?.style.setProperty('--ui-cols', tpl);
   }
 
@@ -84,9 +86,84 @@
       offer: () => `<td class="ui-cut">${l.offer && config.offers[l.offer] ? esc(config.offers[l.offer].title) : '<span class="muted">noch nicht gewählt</span>'}</td>`,
     };
     return `<tr class="ui-row" data-lead="${l.id}" tabindex="0" title="Akte öffnen"><td class="ui-main"><b>${esc(l.company)}</b><small>${esc(l.industry || 'Branche unbekannt')} · ${l.employees || '?'} MA</small></td>
-      <td class="ll-next">${nextCell(l)}</td><td class="ll-due">${dueCell(l)}</td><td>${stagePill(l.stage)}</td><td class="fit-cell">${window.leadGradeCell ? window.leadGradeCell(l.id) : ''}</td>
-      ${shown().map(k => cells[k]()).join('')}<td class="ui-chev" aria-hidden="true">›</td></tr>`;
+      <td class="ll-next">${nextCell(l)}</td><td class="ll-due">${dueCell(l)}</td><td class="ll-stage">${stagePill(l.stage)}</td><td class="fit-cell">${window.leadGradeCell ? window.leadGradeCell(l.id) : ''}</td>
+      ${shown().map(k => cells[k]()).join('')}<td class="ll-peek-cell"><button type="button" class="ll-peek-btn" data-ll-peek="${l.id}" aria-label="Schnellansicht ${esc(l.company)}" title="Schnellansicht (Leertaste)">›</button></td></tr>`;
   }
+
+
+  // 2.0.0-dev84 (AP16, U3): Schnellansicht (472 px) neben der Liste. Klick oder Enter auf die Zeile öffnet wie bisher die Firmenakte
+  // (Vollansicht); die Schnellansicht öffnet der Knopf am Zeilenende oder die Leertaste auf der Zeile. Sie zeigt nur, was die Liste
+  // ohnehin geladen hat – keine Abfrage, keine Änderung. Escape schließt und gibt den Fokus an die Zeile zurück; „Vorherige/Nächste“
+  // folgen der sichtbaren Reihenfolge der Liste.
+  const peek = (function () {
+    let openId = null;
+    const panel = () => $('#leadPeek');
+    const rows = () => [...document.querySelectorAll('#leadRows tr[data-lead]')];
+    const rowOf = id => rows().find(r => Number(r.dataset.lead) === id);
+    const fact = (label, html) => `<dt>${esc(label)}</dt><dd>${html}</dd>`;
+    const text = (v, fallback) => (v ? esc(v) : `<span class="muted">${esc(fallback)}</span>`);
+
+    function body(l) {
+      const blocked = l.stage === 'gesperrt' || l.permission === 'nicht_kontaktieren';
+      const idx = rows().findIndex(r => Number(r.dataset.lead) === l.id), n = rows().length;
+      const signal = l.signal_type && l.signal_type !== 'kein_signal' ? `${esc(config.signals[l.signal_type]?.[1] || l.signal_type)} <small>${l.signal_source ? '✓ Beleg vorhanden' : 'ohne Beleg'}</small>` : '<span class="muted">keins erfasst</span>';
+      return `<div class="ll-peek-head"><div><span class="ui-meta">Schnellansicht${n ? ` · ${idx + 1} von ${n}` : ''}</span><h2 id="leadPeekTitle" tabindex="-1">${esc(l.company)}</h2>
+        <small class="muted">${esc([l.industry || 'Branche unbekannt', `${l.employees || '?'} MA`, l.location].filter(Boolean).join(' · '))}</small></div>
+        <button type="button" class="icon-close" data-ll-peek-close aria-label="Schnellansicht schließen">×</button></div>
+        ${blocked ? '<p class="ll-peek-block" role="note"><b>Keine Kontaktaufnahme.</b> Diese Firma ist gesperrt bzw. hat widersprochen.</p>' : ''}
+        <dl class="ll-peek-facts">
+          ${fact('Phase', stagePill(l.stage))}
+          ${fact('Nächster Schritt', nextCell(l))}
+          ${fact('Fällig', dueCell(l))}
+          ${fact('Passung', window.leadGradeCell ? window.leadGradeCell(l.id) : '<span class="muted">–</span>')}
+          ${fact('Kontakterlaubnis', text(permissionNames[l.permission], 'ungeklärt'))}
+          ${fact('Kontaktweg', text(routeNames[l.contact_route], 'noch offen'))}
+          ${fact('Kaufsignal', signal)}
+          ${fact('Leistung', text(l.offer && config.offers[l.offer] ? config.offers[l.offer].title : '', 'noch nicht gewählt'))}
+          ${fact('Letzter Kontakt', text(l.last_contact ? fmtDate(l.last_contact) : '', 'noch keiner'))}
+          ${fact('Website', text(l.website, 'unbekannt'))}
+        </dl>
+        ${l.note ? `<p class="ll-peek-note">${esc(short(l.note, 300))}</p>` : ''}
+        <div class="ll-peek-actions"><button type="button" class="btn btn-primary" data-ll-peek-open>Akte öffnen</button>
+          <button type="button" class="btn btn-ghost" data-ll-peek-step="-1" ${idx <= 0 ? 'disabled' : ''}>‹ Vorherige</button>
+          <button type="button" class="btn btn-ghost" data-ll-peek-step="1" ${idx < 0 || idx >= n - 1 ? 'disabled' : ''}>Nächste ›</button></div>
+        <p class="ui-small">Nur Anzeige. Ändern, Kontakt planen und Belege prüfen in der Firmenakte.</p>`;
+    }
+
+    function show(id, focus = true) {
+      const l = leads.find(x => x.id === id), p = panel();
+      if (!l || !p) return close(false);
+      openId = id;
+      p.innerHTML = body(l);
+      p.classList.remove('hidden');
+      $('#viewLeads')?.classList.add('has-peek');
+      columns();
+      rows().forEach(r => r.classList.toggle('is-peek', Number(r.dataset.lead) === id));
+      if (focus) $('#leadPeekTitle')?.focus();
+    }
+
+    function close(back = true) {
+      const id = openId, p = panel();
+      openId = null;
+      if (p) { p.classList.add('hidden'); p.innerHTML = ''; }
+      $('#viewLeads')?.classList.remove('has-peek');
+      columns();
+      rows().forEach(r => r.classList.remove('is-peek'));
+      if (back && id) rowOf(id)?.focus();
+    }
+
+    function step(d) {
+      const list = rows(), i = list.findIndex(r => Number(r.dataset.lead) === openId), next = list[i + d];
+      if (next) show(Number(next.dataset.lead));
+    }
+
+    return {
+      show, close, step,
+      get open() { return openId; },
+      // Liste neu gezeichnet: Schnellansicht mit den neuen Daten zeigen, ohne den Fokus zu ziehen; Firma nicht mehr sichtbar → schließen
+      refresh() { if (openId && rowOf(openId)) show(openId, false); else if (openId) close(false); },
+    };
+  })();
 
   const isSaved = (v, q, stage) => v.preset === preset && v.q === q && v.stage === stage;
 
@@ -131,6 +208,7 @@
       ? `<tr class="ui-empty"><td class="ll-empty"><b>Keine Firma passt zu diesen Filtern.</b> ${active.map(esc).join(' · ')} <button type="button" class="btn btn-ghost" data-ll-reset>Filter zurücksetzen</button></td></tr>`
       : `<tr class="ui-empty"><td class="ll-empty"><b>Noch keine Firmen.</b> Finde Firmen in offenen Quellen oder erfasse eine Anfrage direkt. <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'finder'}))}'>Firmen finden</button> <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'new_lead'}))}'>Firma erfassen</button></td></tr>`);
     document.querySelectorAll('[data-ll-col]').forEach(c => { c.checked = extra.includes(c.dataset.llCol); });
+    peek.refresh();
   };
 
   function setPreset(p, sync = true) {
@@ -153,6 +231,25 @@
 
   function init() {
     if (!$('#leadViews')) return;
+    // Schnellansicht: in der Einfangphase, damit der Zeilenklick (öffnet die Akte, app.js) nicht zusätzlich auslöst
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-ll-peek]');
+      if (b) { e.preventDefault(); e.stopPropagation(); return peek.show(Number(b.dataset.llPeek)); }
+      if (!e.target.closest('#leadPeek')) return;
+      if (e.target.closest('[data-ll-peek-close]')) return peek.close();
+      const s = e.target.closest('[data-ll-peek-step]');
+      if (s) return peek.step(Number(s.dataset.llPeekStep));
+      if (e.target.closest('[data-ll-peek-open]')) { const id = peek.open; peek.close(false); document.querySelector(`#leadRows tr[data-lead="${id}"]`)?.click(); }
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (e.key === ' ' && e.target.matches?.('#leadRows tr[data-lead]')) { e.preventDefault(); e.stopPropagation(); return peek.show(Number(e.target.dataset.lead)); }
+      if (!peek.open) return;
+      if (e.key === 'Escape' && !document.querySelector('details.ui-menu[open]') && !document.querySelector('.modal-backdrop:not(.hidden)')) { e.preventDefault(); return peek.close(); }
+      if (e.target.closest?.('#leadPeek') && !e.target.matches('input,select,textarea') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); peek.step(e.key === 'ArrowDown' ? 1 : -1); }
+    }, true);
+    // Ansicht verlassen (Akte, anderer Bereich): Schnellansicht schließen, ohne Fokus zu setzen
+    window.addEventListener('hashchange', () => { if (peek.open) peek.close(false); });
+    window.addEventListener('resize', () => { if (peek.open) columns(); });
     document.addEventListener('click', async e => {
       const p = e.target.closest('[data-ll-preset]');
       if (p) return setPreset(p.dataset.llPreset);
@@ -183,6 +280,6 @@
     api('/lead-views').then(r => { saved = r.views; if (typeof leads !== 'undefined' && leads.length) window.renderLeads(); }).catch(() => {});
   }
 
-  window.leadList = {PRESETS, get preset() { return preset; }, setPreset};
+  window.leadList = {PRESETS, get preset() { return preset; }, setPreset, peek};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

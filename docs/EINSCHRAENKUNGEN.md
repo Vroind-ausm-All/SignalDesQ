@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev83)
+# Bekannte Einschränkungen (Stand 2.0.0-dev84)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -623,3 +623,21 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Staging-Vorlage ohne Signatur der Sicherungen:** Der Dienst läuft dort in der Variante „basis“ (ohne `cryptography`); ein
   Abbild mit der Variante „team“ gibt es nicht. Das Gateway-Abbild installiert `nftables` in fester Version – verschwindet
   diese aus dem Ubuntu-Archiv, bricht der Bau ab und Version und Digest müssen bewusst angehoben werden.
+
+## Designsystem, Zustände, Schnellansicht (2.0.0-dev84, AP16)
+
+- **Zustände zentral, nicht je Ansicht programmiert.** `zustand.js` wertet die GET-Abfragen aus, die nach einem Ansichtswechsel
+  über `api()` starten. Abfragen, die eine Ansicht erst später stellt (Klick, Nachladen beim Aufklappen), zählen nicht; ihre
+  Fehler meldet wie bisher die Ansicht selbst (Hinweis unten rechts). Beim Programmstart laden alle Module zugleich: ein 403
+  eines anderen Bereichs wird dort nicht der gezeigten Ansicht zugeschrieben. Abfragen ohne `api()` (Downloads, Exporte) sind
+  nicht erfasst. „Offline“ heißt: das Programm antwortet nicht – ob das Netz oder der Server fehlt, unterscheidet es nicht.
+- **„Veraltet“ nur nach Zeit.** Nach 10 Minuten ohne Neuladen oder nach einer Unterbrechung erscheint der Stand mit Uhrzeit; ob
+  sich auf dem Server wirklich etwas geändert hat, weiß das Programm nicht (keine Push-Nachrichten).
+- **Schnellansicht nur in der Firmenliste.** Weitere Listen (Angebote, Rechnungen, Heute) öffnen weiter direkt die Detailseite.
+  Die Schnellansicht zeigt nur, was die Liste schon geladen hat – keine Kontaktpersonen, Belege oder Verlauf.
+- **WCAG-Prüfung nur teilweise automatisch.** Der Browser-Test misst Textkontrast (AA), Schriftgröße und seitliches Scrollen in
+  allen 24 Ansichten (Standard-Theme bei 1280 und 390 px hell/dunkel, die übrigen Themes bei 1280 px) mit den Beispieldaten
+  des Tests. Nicht automatisch geprüft: Kontrast von Grafiken und Bedienelement-Rändern (1.4.11), Beschriftung aller Felder,
+  Reihenfolge beim Tabben in jeder Ansicht, Bildschirmleser. Inhalte, die nur mit anderen Daten erscheinen, sind nicht gemessen.
+- **Firmenliste ohne Seiten.** Die Liste zeichnet alle Firmen auf einmal; 5.000 Firmen in Seiten (U9) fehlen noch.
+- **Drucklayouts ausgenommen.** Rechnung und Angebot (`invoice.css`, `offer.css`) behalten Schriften von 9–10 px für Fußzeilen.

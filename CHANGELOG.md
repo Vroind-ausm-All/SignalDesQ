@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.0-dev84 – AP16 UX I: Designsystem bereinigt, Zustände je Ansicht, Schnellansicht
+
+- **Altwerte auf Tokens (U2):** Im Bildschirm-CSS gibt es keine Schrift unter 11 px mehr (47 Stellen angehoben, relative Größen
+  und `<small>` mit Untergrenze). Ecken laufen über `--r-xs/--r-sm/--radius/--r-lg/--r-pill/--r-round` (statt 20 verschiedener
+  Werte), Schatten über benannte Tokens (`--ring…`, `--mark…`, `--halo-…`), Laufzeiten über `--t-fast/--t/--t-slow`. Im Theme
+  „Professionell“ folgen alle Ecken jetzt den 6 px der Vorgabe (vorher nur Knöpfe, Felder und Karten). Bei „Bewegung reduzieren“
+  gibt es keine Übergänge und keine Dauer-Animation. Test: `tests/test_ap16_ux.py`.
+- **Kontrast AA im Browser gemessen:** Text nimmt nur noch Textrollen; 32 Regeln, die `…-strong` oder `--faint` als Textfarbe
+  nutzten (Überzeilen, Zähler in Reitern, Leertexte der Pipeline), sind umgestellt. In den hellen Themes Klassisch, Schiefer und
+  Sand sind `--muted` und `--warn-fg` minimal dunkler (4,6:1 auch auf getönten Flächen). Die Kontrastpaare im Test umfassen
+  jetzt auch die getönten Flächen.
+- **Zustände je Ansicht (U9):** Neuer Baustein `zustand.js`. Nach jedem Ansichtswechsel zählt er die Abfragen der Ansicht und
+  zeigt oben einen Streifen: *Wird geladen …* (ab 400 ms, `aria-busy`), *Teilweise geladen* und *nicht geladen* jeweils mit
+  „Erneut versuchen“, *Für deine Rolle nicht freigegeben* (403), *Keine Verbindung* (Netzfehler, auch bei Speichern und
+  Hintergrundabfragen) und *Stand von … Uhr* nach 10 Minuten oder einer Unterbrechung mit „Aktualisieren“. Die Daten der Ansicht
+  bleiben dabei stehen. Den Leer-Zustand zeigt weiter die Ansicht selbst. `api()` gibt dazu den HTTP-Status am Fehler mit und
+  meldet eine unlesbare Antwort verständlich.
+- **Schnellansicht neben der Firmenliste (U3):** Knopf am Zeilenende oder Leertaste auf der Zeile öffnet rechts ein Panel
+  (472 px) mit Phase, nächstem Schritt, Fälligkeit, Passung, Kontakterlaubnis, Kontaktweg, Kaufsignal, Leistung, letztem
+  Kontakt und Notiz; eine gesperrte Firma sagt „Keine Kontaktaufnahme“. Pfeiltasten blättern, Escape schließt und gibt den Fokus
+  an die Zeile zurück, „Akte öffnen“ führt in die Vollansicht. Ab 1280 px rückt die Liste zur Seite, darunter liegt das Panel
+  über der Liste. Klick oder Enter auf die Zeile öffnet wie bisher die Firmenakte.
+- **Browser-Test** `tests/e2e/test_ap16_ux_browser.py`: Schnellansicht und Weg in die Akte nur mit der Tastatur bei 1280 und
+  390 px; alle Zustände; Rechte-Zustand mit einem Konto der Rolle Vertrieb; alle 24 Ansichten im Standard-Theme bei 1280 und
+  390 px hell und dunkel sowie die übrigen Themes bei 1280 px ohne seitliches Scrollen, ohne Schrift unter 11 px, mit
+  Textkontrast AA und ohne Skriptfehler.
+
 ## 2.0.0-dev83 – AP14 Lieferkette und Staging-Bausteine
 
 - **Release-Signatur (R6.3, F07):** Die CI signiert das Release-ZIP mit Ed25519 über die Bytes des ZIPs (`<zip>.sig`, 64 Bytes)
