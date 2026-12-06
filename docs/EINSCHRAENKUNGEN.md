@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev82)
+# Bekannte Einschränkungen (Stand 2.0.0-dev83)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -605,3 +605,21 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Angriffsflächen (R6.9) teilweise:** Negativtests für Anweisungen in Webseiten und Dokumenten, übergroße Sitemaps und Feeds,
   Weiterleitungsketten und Unicode-Tricks gibt es (`tests/test_intelligence_attacks.py`). Für HTML-/Markdown-XSS, falsche
   Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ist kein eigener Negativtest zugeordnet.
+
+## Lieferkette und Staging-Bausteine (2.0.0-dev83, AP14)
+
+- **Release-Signatur nur zur Probe, bis der Eigentümer einen Schlüssel einrichtet.** Ohne das Secret
+  `SIGNALDESK_RELEASE_SIGNING_KEY` und `deploy/release-signatur.pub` signiert die CI mit einem Einmal-Schlüssel
+  („Probesignatur“): Der Weg ist geprüft, die Herkunft nicht. Die Prüfung mit `tools/release_signatur.py` braucht
+  `cryptography` (Variante „team“); ohne Python geht sie mit OpenSSL ≥ 3.0. Der Doppelklick-Start prüft die Signatur nicht –
+  geprüft wird vor dem Entpacken von Hand oder mit `tools/install_check.py`. Eine GitHub-Attestierung (Sigstore) gibt es nicht.
+- **Ausgangsregeln sind Vorlage, nicht Betrieb.** `deploy/egress/egress.nft` ist im Container auf Netzebene geprüft (auch IPv6,
+  im CI-Job), aber auf keinem echten Server. Erlaubt sind öffentliche Ziele auf 80/443/993 und DNS
+  an einen Resolver; DNS bleibt damit ein schmaler Kanal nach außen. Einen eigenen Abrufprozess (Fetch-Gateway mit eigenem
+  Benutzer) gibt es nicht – die Regeln gelten für den ganzen Dienst. Eine lokale KI auf 127.0.0.1 ist für den Dienst gesperrt.
+- **Rate-Limit am Proxy nur lokal gemessen.** Die Probe lief mit Proxy, Dienst und Clients auf einem Rechner und einem selbst
+  signierten Zertifikat; die Werte (20/s, Puffer 60) sind nicht an echten Nutzern geprüft. Das Caddy-Beispiel braucht ein
+  Zusatzmodul, dessen Version und Lizenz in dieser Sitzung nicht prüfbar waren; die Caddy-Konfiguration ist ungetestet.
+- **Staging-Vorlage ohne Signatur der Sicherungen:** Der Dienst läuft dort in der Variante „basis“ (ohne `cryptography`); ein
+  Abbild mit der Variante „team“ gibt es nicht. Das Gateway-Abbild installiert `nftables` in fester Version – verschwindet
+  diese aus dem Ubuntu-Archiv, bricht der Bau ab und Version und Digest müssen bewusst angehoben werden.

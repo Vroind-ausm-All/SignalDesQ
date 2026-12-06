@@ -77,7 +77,7 @@ class DeployPackageTests(unittest.TestCase):
         self.assertEqual(_unit('signaldesk-sicherung.timer')['Persistent'], ['true'])
 
     def test_no_secrets_in_package(self):
-        for p in DEPLOY.iterdir():
+        for p in sorted(f for f in DEPLOY.rglob('*') if f.is_file()):  # auch deploy/egress/ (AP14)
             text = p.read_text(encoding='utf-8')
             for line in text.splitlines():
                 if line.lstrip().startswith('#'):
@@ -98,8 +98,9 @@ class DeployPackageTests(unittest.TestCase):
         commands = betreiber._parser()._subparsers._group_actions[0].choices
         missing = [c for c in commands if c not in text and c not in ('liste', 'konto', 'konto-freigeben', 'mitglied', 'archivieren', 'anlegen')]
         self.assertEqual(missing, [])
-        for f in DEPLOY.iterdir():
-            self.assertIn(f.name, text, f'{f.name} fehlt im Handbuch')
+        for f in DEPLOY.rglob('*'):
+            if f.is_file():
+                self.assertIn(f.name, text, f'{f.name} fehlt im Handbuch')
 
 
 if __name__ == '__main__':

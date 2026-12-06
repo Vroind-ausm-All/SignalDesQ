@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.0.0-dev83 – AP14 Lieferkette und Staging-Bausteine
+
+- **Release-Signatur (R6.3, F07):** Die CI signiert das Release-ZIP mit Ed25519 über die Bytes des ZIPs (`<zip>.sig`, 64 Bytes)
+  – mit dem Schlüssel aus dem GitHub-Secret `SIGNALDESK_RELEASE_SIGNING_KEY`, geprüft gegen `deploy/release-signatur.pub`.
+  Ohne Secret (Forks, Pull Requests, vor der Einrichtung durch den Eigentümer) signiert sie mit einem Einmal-Schlüssel und
+  kennzeichnet das als **Probesignatur, kein Herkunftsnachweis**. `tools/install_check.py --oeffentlicher-schluessel` prüft
+  Prüfsumme und Signatur **vor dem Entpacken** und zusätzlich, dass eine Kopie mit einem veränderten Byte abgelehnt wird; ohne
+  Python geht die Prüfung mit `openssl pkeyutl -verify -rawin`. Neues Werkzeug `tools/release_signatur.py`
+  (`schluessel-erzeugen`, `signieren`, `pruefen`, `pem`); Ed25519-Hilfen in `sales_tool/schluessel.py` mit den Sicherungen
+  geteilt. Keine neue Abhängigkeit: `cryptography` kommt in der CI aus `requirements-lock-team.txt`. Begründung der Wahl
+  (statt GitHub-Attestierung) und Einrichtung durch den Eigentümer: `docs/BETRIEB_SERVER.md`, Abschnitt 2a.
+- **Egress Default-Deny (R6.1, F05):** `deploy/egress/egress.nft` (nftables) erlaubt dem Dienst nur neue Verbindungen zu
+  öffentlichen Adressen auf TCP 80/443/993 und DNS an einen Resolver; interne Bereiche (10/8, 172.16/12, 192.168/16, 127/8,
+  169.254/16, 100.64/10, ::1, fc00::/7, fe80::/10 u. a.) und alles andere werden abgewiesen. `deploy/signaldesk-egress.service`
+  lädt die Regeln; `signaldesk-mandanten.service` startet nur mit ihnen und sperrt interne Netze zusätzlich mit `IPAddressDeny=`.
+  Containertest `tools/egress_container_test.py` (CI-Job „egress“): mit Gegenprobe ohne Regeln; mit Regeln scheitert jeder
+  Abruf interner Ziele auf Netzebene. Lauf in der Entwicklungsumgebung bestanden (`docs/bench/ap14-egress-container.json`,
+  ohne IPv6) und im CI-Job mit IPv6 bestanden (`docs/bench/ap14-egress-container-ci.json`; IPv6-Abweisung kommt als EACCES).
+- **Staging-Vorlage (R6.4, F08):** `deploy/docker-compose.staging.yml` mit Egress-Gateway (`deploy/egress/Dockerfile`, einziger
+  Container mit `NET_ADMIN`), Dienst ohne eigenes Netz (Benutzer 10001, nur lesbar) und nginx; Abbilder per Digest gepinnt.
+  Rate-Limit je Client-IP in `deploy/nginx.beispiel.conf` (20/s, Puffer 60; Anmeldung 1/s) und `deploy/Caddyfile.beispiel`
+  (braucht das Caddy-Modul caddy-ratelimit, nicht geprüft). `tools/load_test.py --ziel URL` ist eine Proxy-Probe gegen den
+  eigenen Server (außer 127.0.0.1 nur mit `--nur-eigener-server`, TLS-Prüfung immer an). Lokale Probe der Vorlage: zwei
+  Client-IPs bekamen unabhängig je 360 Anfragen in 15 s durch, der Rest 429 (`docs/bench/ap14-proxy-lastprobe.json`). Das ist
+  kein Staging-Nachweis; die Messung im echten Staging bleibt beim Betrieb (E6).
+- **Tests:** `tests/test_ap14_lieferkette.py` (21); `tests/test_sdq020_deploy.py` prüft auch Unterordner von `deploy/`.
+  Kein Schemawechsel (Schema 53), keine Änderung der Oberfläche.
+
 ## 2.0.0-dev82 – AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations
 
 - **Kontingente je Organisation (R6.6, F10):** Im Server für mehrere Organisationen gelten je Organisation Grenzen für Speicher

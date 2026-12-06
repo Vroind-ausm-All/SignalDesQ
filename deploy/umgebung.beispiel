@@ -5,3 +5,5 @@ SIGNALDESK_HOST=app.example.org
 SIGNALDESK_LOG=/var/log/signaldesk/betrieb.jsonl
 # Ziel der Sicherungssätze: am besten ein eigener Datenträger oder ein eingehängter Speicher außerhalb des Servers
 SIGNALDESK_SICHERUNG_ZIEL=/var/backups/signaldesk
+# Resolver, den der Dienst fragen darf (Ausgangsregeln, deploy/signaldesk-egress.service); systemd-resolved: 127.0.0.53
+SIGNALDESK_DNS=127.0.0.53

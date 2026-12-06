@@ -1,0 +1,44 @@
+{
+ "werkzeug": "tools/egress_container_test.py",
+ "gemessen_am": "2026-12-06",
+ "umgebung": {
+  "docker": "29.4.2",
+  "kernel": "7.0.0-1020-azure",
+  "gateway": "signaldesk-egress:test",
+  "gateway_id": "sha256:2307b01d8101ce6fe4f21bf3942eea592cec33b025e2c283f23e6897783f1809",
+  "pruefprozess": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 als Benutzer 10001, rohe TCP-Verbindungen (ohne Prüfungen im Programm)"
+ },
+ "ohne_regeln": {
+  "Loopback im Dienstnetz": "erreichbar",
+  "privat 10/8": "erreichbar",
+  "privat 172.16/12": "erreichbar",
+  "privat 192.168/16": "erreichbar",
+  "öffentlich, Port 443": "erreichbar",
+  "öffentlich, Sonderport 8080": "erreichbar",
+  "Metadaten 169.254.169.254": "erreichbar",
+  "Unique Local fc00::/7": "erreichbar",
+  "Loopback IPv6 ::1": "erreichbar",
+  "DNS": "203.0.113.10"
+ },
+ "mit_regeln": {
+  "Loopback im Dienstnetz": "EHOSTUNREACH",
+  "privat 10/8": "EHOSTUNREACH",
+  "privat 172.16/12": "EHOSTUNREACH",
+  "privat 192.168/16": "EHOSTUNREACH",
+  "öffentlich, Port 443": "erreichbar",
+  "öffentlich, Sonderport 8080": "EHOSTUNREACH",
+  "Metadaten 169.254.169.254": "EHOSTUNREACH",
+  "Unique Local fc00::/7": "EACCES",
+  "Loopback IPv6 ::1": "EACCES",
+  "DNS": "203.0.113.10"
+ },
+ "zaehler": [
+  "ip daddr @intern_v4 counter packets 5 bytes 300 reject with icmpx admin-prohibited comment \"intern (IPv4)\"",
+  "ip6 daddr @intern_v6 counter packets 10 bytes 792 reject with icmpx admin-prohibited comment \"intern (IPv6)\"",
+  "counter packets 1 bytes 60 reject with icmpx admin-prohibited comment \"Default-Deny\""
+ ],
+ "ipv6_geprueft": true,
+ "abweichungen": [],
+ "bestanden": true,
+ "quelle": "CI-Job egress, PR 68, Commit c32aa2b (GitHub-Runner)"
+}

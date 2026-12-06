@@ -1,0 +1,63 @@
+{
+ "werkzeug": "tools/load_test.py --ziel (Proxy-Probe, AP14)",
+ "version": "2.0.0-dev83",
+ "gemessen_am": "2026-12-06",
+ "art": "Lokale Probe der Staging-Vorlage – KEIN echtes Staging (E6). Nachweis auf dem Staging-Server bleibt beim Betrieb.",
+ "aufbau": {
+  "vorlage": "deploy/docker-compose.staging.yml (egress + signaldesk + proxy), Release-ZIP 2.0.0-dev83 entpackt nach ./SignalDesk",
+  "proxy": "nginx 1.28.3 (Abbild per Digest), deploy/nginx.beispiel.conf unverändert: 20 Anfragen/s je Client-IP, Puffer 60, Status 429",
+  "tls": "selbst signiertes Probezertifikat (nur für diese Messung, nicht im Repository), Prüfung an (--ca)",
+  "dienst": "sales_tool.multi_server als Benutzer 10001 im Netz des Egress-Gateways, Variante basis, ohne Organisationen",
+  "gateway": "signaldesk-egress aus deploy/egress/Dockerfile; in der Entwicklungsumgebung mit zusätzlicher Proxy-CA für apt gebaut",
+  "umgebung": "Docker 29.9.2, Linux Linux 6.18.44-fc-v1252, Python 3.13.18; Server, Proxy und beide Clients auf demselben Rechner"
+ },
+ "clients": {
+  "A (Rechner selbst über veröffentlichten Port 443)": {
+   "ziel": "https://127.0.0.1/healthz",
+   "profil": {
+    "verbindungen": 8,
+    "sekunden": 15.0
+   },
+   "ergebnis": {
+    "anfragen": 68637,
+    "status": {
+     "200": 360,
+     "429": 68277
+    },
+    "je_sekunde_gesamt": 4575.8,
+    "durchgelassen": 360,
+    "durchgelassen_je_sekunde_median": 20,
+    "abgewiesen_rate_limit_429": 68277,
+    "fehler_ohne_antwort": 0,
+    "ms_median": 1.4,
+    "ms_p95": 4.0,
+    "ms_max": 1013.9
+   }
+  },
+  "B (eigener Container im Compose-Netz, andere IP, gleichzeitig mit A)": {
+   "ziel": "https://172.18.0.2/healthz",
+   "profil": {
+    "verbindungen": 8,
+    "sekunden": 15.0
+   },
+   "ergebnis": {
+    "anfragen": 48322,
+    "status": {
+     "421": 360,
+     "429": 47962
+    },
+    "je_sekunde_gesamt": 3221.5,
+    "durchgelassen": 360,
+    "durchgelassen_je_sekunde_median": 20,
+    "abgewiesen_rate_limit_429": 47962,
+    "fehler_ohne_antwort": 0,
+    "ms_median": 2.0,
+    "ms_p95": 6.0,
+    "ms_max": 1033.1
+   },
+   "hinweis": "421 = Antwort des Dienstes (Hostname 172.18.0.2 nicht in --allowed-host); vom Proxy durchgelassen, zählt für das Limit wie 200"
+  }
+ },
+ "befund": "Jede Client-IP bekam unabhängig von der anderen genau 360 Anfragen durch (Puffer 60 + 20/s × 15 s); alles darüber beantwortete der Proxy mit 429. Kein Verbindungsfehler, kein 5xx.",
+ "offen": "Messung im echten Staging mit echtem Zertifikat, echter Netzstrecke und angemeldeten Nutzern (R6.4, E6); Werte für Rate und Puffer dort festlegen."
+}

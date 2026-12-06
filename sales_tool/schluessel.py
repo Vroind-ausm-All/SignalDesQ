@@ -219,15 +219,36 @@ def check_signature(folder: Path, root=None, public_key_path=None, allow_unsigne
         raise SignatureError('Signaturdatei beschädigt – Satz nicht verwenden.') from exc
     if trusted is None:
         raise SignatureError('Satz ist signiert, aber kein öffentlicher Schlüssel ist bekannt: --oeffentlicher-schluessel DATEI angeben.')
+    key_id, raw = trusted
+    if sig.get('alg') != 'ed25519' or sig.get('key_id') != key_id:
+        raise SignatureError(f"Satz wurde mit einem anderen Schlüssel signiert ({sig.get('key_id')}) als dem vertrauenswürdigen ({key_id}).")
+    verify_bytes(raw, signature, (folder / 'manifest.json').read_bytes(),
+                 'Signatur ungültig – Manifest verändert oder nicht von dieser Installation. Satz nicht verwenden.')
+    return {'status': 'gueltig', 'key_id': key_id}
+
+
+# ---------------------------------------------------------------- Ed25519 über beliebige Bytes (auch Release-Pakete, AP14)
+
+def sign_bytes(private_raw: bytes, data: bytes) -> bytes:
+    """Ed25519-Signatur (64 Bytes) über ``data`` mit dem rohen 32-Byte-Schlüssel. Braucht ``cryptography``."""
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    return ed25519.Ed25519PrivateKey.from_private_bytes(private_raw).sign(data)
+
+
+def public_from_private(private_raw: bytes) -> bytes:
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    return ed25519.Ed25519PrivateKey.from_private_bytes(private_raw).public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+
+
+def verify_bytes(public_raw: bytes, signature: bytes, data: bytes, message='Signatur ungültig.'):
+    """Ed25519-Signatur prüfen; ``SignatureError`` mit ``message``, wenn sie nicht stimmt oder nicht prüfbar ist."""
     if not signing_available():
         raise SignatureError('Signatur kann ohne das Paket „cryptography“ nicht geprüft werden (Variante „team“).')
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric import ed25519
-    key_id, raw = trusted
-    if sig.get('alg') != 'ed25519' or sig.get('key_id') != key_id:
-        raise SignatureError(f"Satz wurde mit einem anderen Schlüssel signiert ({sig.get('key_id')}) als dem vertrauenswürdigen ({key_id}).")
     try:
-        ed25519.Ed25519PublicKey.from_public_bytes(raw).verify(signature, (folder / 'manifest.json').read_bytes())
+        ed25519.Ed25519PublicKey.from_public_bytes(public_raw).verify(signature, data)
     except InvalidSignature as exc:
-        raise SignatureError('Signatur ungültig – Manifest verändert oder nicht von dieser Installation. Satz nicht verwenden.') from exc
-    return {'status': 'gueltig', 'key_id': key_id}
+        raise SignatureError(message) from exc
