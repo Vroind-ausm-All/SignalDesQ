@@ -122,6 +122,11 @@ def run_phase(image, with_rules):
     return json.loads(out.splitlines()[-1]), counters
 
 
+# „reject with icmpx admin-prohibited“ kommt bei IPv4 als ICMP 3/13 an (Linux: EHOSTUNREACH), bei IPv6 als ICMPv6 1/1
+# (Linux: EACCES, net/ipv6/icmp.c). Beides ist dieselbe Abweisung; ein Zeitablauf (verworfene Pakete) zählt nicht.
+REJECT_V4, REJECT_V6 = 'EHOSTUNREACH', 'EACCES'
+
+
 def judge(before, after):
     """Liste der Abweichungen (leer = bestanden)."""
     errors = []
@@ -131,8 +136,8 @@ def judge(before, after):
         if allowed:
             if after[label] != 'erreichbar':
                 errors.append(f'{label}: mit Regeln nicht erreichbar ({after[label]})')
-        elif after[label] != 'EHOSTUNREACH':
-            errors.append(f'{label}: mit Regeln {after[label]} statt Abweisung (EHOSTUNREACH)')
+        elif after[label] != (expected := REJECT_V6 if ':' in host else REJECT_V4):
+            errors.append(f'{label}: mit Regeln {after[label]} statt Abweisung ({expected})')
         if label != 'Metadaten 169.254.169.254' and before[label] != 'erreichbar':
             errors.append(f'Gegenprobe ohne Regeln: {label} nicht erreichbar ({before[label]}) – Testaufbau prüfen')
     if after['DNS'] != '203.0.113.10':

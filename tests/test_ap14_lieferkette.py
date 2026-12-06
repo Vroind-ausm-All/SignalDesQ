@@ -267,9 +267,13 @@ class EgressConfigTests(unittest.TestCase):
         self.assertIn('python tools/egress_container_test.py', job('egress'))
         import egress_container_test
         before = {label: 'erreichbar' for label, *_ in egress_container_test.TARGETS} | {'DNS': '203.0.113.10'}
-        after = {label: ('erreichbar' if allowed else 'EHOSTUNREACH') for label, _h, _p, allowed in egress_container_test.TARGETS}
+        reject = lambda host: 'EACCES' if ':' in host else 'EHOSTUNREACH'  # ICMPv6 admin-prohibited → EACCES (CI-Lauf dev83)
+        after = {label: ('erreichbar' if allowed else reject(host)) for label, host, _p, allowed in egress_container_test.TARGETS}
         after['DNS'] = '203.0.113.10'
-        self.assertEqual(egress_container_test.judge(before, after), [])
+        with mock.patch.dict(egress_container_test.STATE, ipv6=True):
+            self.assertEqual(egress_container_test.judge(before, after), [])
+            self.assertTrue(egress_container_test.judge(before, after | {'Loopback IPv6 ::1': 'ETIMEDOUT'}), 'IPv6 verworfen zählt nicht')
+            self.assertTrue(egress_container_test.judge(before, after | {'Loopback IPv6 ::1': 'erreichbar'}))
         self.assertTrue(egress_container_test.judge(before, after | {'privat 10/8': 'erreichbar'}), 'interner Treffer muss auffallen')
         self.assertTrue(egress_container_test.judge(before, after | {'privat 10/8': 'ETIMEDOUT'}), 'nur Abweisung zählt')
         self.assertTrue(egress_container_test.judge(before | {'privat 10/8': 'ETIMEDOUT'}, after), 'Gegenprobe muss erreichen')
