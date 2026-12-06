@@ -166,6 +166,12 @@ class ReleaseSignatureCiTests(unittest.TestCase):
         self.assertLess(release.index('cmp a/*.zip b/*.zip'), release.index('signieren'), 'erst reproduzierbar, dann signieren')
         self.assertIn('release_signatur.py pruefen', release)
         self.assertNotRegex(WORKFLOW, r'sdq-ed25519-privat-v1 [0-9a-f]', 'kein Schlüssel im Workflow')
+        # Ausgaben eines Schritts gibt es erst nach seinem Ende: im Schritt „sign“ selbst wäre steps.sign.outputs leer
+        # (CI-Lauf von 2.0.0-dev83: „--oeffentlicher-schluessel: expected one argument“).
+        for name, text in (('install', install), ('release', release)):
+            sign_step = re.split(r'\n {6}[-#]', text.split('id: sign', 1)[1], maxsplit=1)[0]
+            with self.subTest(step=name):
+                self.assertNotIn('steps.sign.outputs', sign_step)
 
     def test_no_private_key_in_repository(self):
         pub = DEPLOY / 'release-signatur.pub'

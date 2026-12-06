@@ -110,14 +110,16 @@ jobs:
           python tools/build_release.py --out b
           cmp a/*.zip b/*.zip
           cat a/*.sha256
-      - name: Signieren und Signatur prüfen (Secret, sonst Probesignatur – AP14)
+      - name: Signieren (Secret, sonst Probesignatur – AP14)
         id: sign
         env:
           SIGNALDESK_RELEASE_SIGNING_KEY: ${{ secrets.SIGNALDESK_RELEASE_SIGNING_KEY }}
         run: |
           python -m pip install --require-hashes -q -r requirements-lock-team.txt
           python tools/release_signatur.py signieren a/SignalDesk-*[0-9].zip
-          python tools/release_signatur.py pruefen a/SignalDesk-*[0-9].zip --oeffentlicher-schluessel ${{ steps.sign.outputs.pub }}
+      # Eigener Schritt: steps.sign.outputs ist erst nach dem Ende von „sign“ gesetzt, im selben Schritt wäre es leer.
+      - name: Signatur prüfen
+        run: python tools/release_signatur.py pruefen a/SignalDesk-*[0-9].zip --oeffentlicher-schluessel ${{ steps.sign.outputs.pub }}
       - name: SBOM aktuell
         run: |
           python tools/make_sbom.py --out /tmp/sbom.json --md /tmp/BESTANDTEILE.md
