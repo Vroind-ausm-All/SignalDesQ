@@ -346,8 +346,10 @@ Antworten auf eingehende Verbindungen (Proxy → Dienst) bleiben erlaubt; andere
 erfundene Ziele in eigenen Docker-Netzen, Prüfprozess als Benutzer 10001 mit rohen TCP-Verbindungen (ohne die Prüfungen im
 Programm). Ohne Regeln sind die Ziele erreichbar (Gegenprobe), mit Regeln wird jedes interne Ziel und jeder Sonderport auf
 Netzebene abgewiesen, 203.0.113.10:443 (Stellvertreter für „öffentlich“) und DNS gehen. Lauf vom 06.12.2026 in der
-Entwicklungsumgebung (Docker 29.9.2): bestanden, `docs/bench/ap14-egress-container.json`. IPv6 war dort nicht verfügbar und
-ist nur statisch geprüft (`tests/test_ap14_lieferkette.py`). Ein Test auf dem echten Staging-Server steht aus (E6).
+Entwicklungsumgebung (Docker 29.9.2): bestanden, `docs/bench/ap14-egress-container.json` (dort ohne IPv6). Lauf im CI-Job
+„egress“ auf einem GitHub-Runner mit IPv6: bestanden, `docs/bench/ap14-egress-container-ci.json` – fc00::/7 und ::1 werden
+abgewiesen; Linux meldet die IPv6-Abweisung als EACCES (IPv4: EHOSTUNREACH). Ein Test auf dem echten Staging-Server steht
+aus (E6).
 
 ## 7d. Rate-Limit je Client am Proxy und Lastprobe (ab 2.0.0-dev83, R6.4)
 

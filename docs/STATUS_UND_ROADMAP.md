@@ -86,7 +86,7 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R5.3** | Fehlerbehebung aus Messung und Pilot | offen | Engineering | Jede Korrektur mit Test, der vorher rot war | AP19 |
 | **R5.5** | Effizienz und Kosten je geprüftem Kontakt | teilweise | Engineering | Baseline → Verbesserung dokumentiert | AP08 |
 | **R5.6** | Fachprüfung Abrechnung | blockiert | Steuerberatung | Validator- und Importprotokoll abgelegt | – |
-| **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Test auf dem echten Staging-Server (E6), IPv6 nur statisch geprüft, kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt | AP14 |
+| **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt | AP14 |
 | **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Schlüssel durch den Eigentümer (deploy/release-signatur.pub einchecken, Secret setzen) – bis dahin nur Probesignatur; Nachweis im CI-Lauf nach dem Push | AP02, AP14 |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe im echten Staging hinter echtem TLS-Proxy (E6) | AP14 |
 | **R6.8** | Audit und Recovery (F12) | teilweise | Betrieb | Geübter Restore mit Protokoll | AP15 |

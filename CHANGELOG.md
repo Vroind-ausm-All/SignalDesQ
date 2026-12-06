@@ -17,7 +17,7 @@
   lädt die Regeln; `signaldesk-mandanten.service` startet nur mit ihnen und sperrt interne Netze zusätzlich mit `IPAddressDeny=`.
   Containertest `tools/egress_container_test.py` (CI-Job „egress“): mit Gegenprobe ohne Regeln; mit Regeln scheitert jeder
   Abruf interner Ziele auf Netzebene. Lauf in der Entwicklungsumgebung bestanden (`docs/bench/ap14-egress-container.json`,
-  IPv6 dort nicht verfügbar, nur statisch geprüft).
+  ohne IPv6) und im CI-Job mit IPv6 bestanden (`docs/bench/ap14-egress-container-ci.json`; IPv6-Abweisung kommt als EACCES).
 - **Staging-Vorlage (R6.4, F08):** `deploy/docker-compose.staging.yml` mit Egress-Gateway (`deploy/egress/Dockerfile`, einziger
   Container mit `NET_ADMIN`), Dienst ohne eigenes Netz (Benutzer 10001, nur lesbar) und nginx; Abbilder per Digest gepinnt.
   Rate-Limit je Client-IP in `deploy/nginx.beispiel.conf` (20/s, Puffer 60; Anmeldung 1/s) und `deploy/Caddyfile.beispiel`

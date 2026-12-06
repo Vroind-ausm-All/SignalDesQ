@@ -613,8 +613,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   („Probesignatur“): Der Weg ist geprüft, die Herkunft nicht. Die Prüfung mit `tools/release_signatur.py` braucht
   `cryptography` (Variante „team“); ohne Python geht sie mit OpenSSL ≥ 3.0. Der Doppelklick-Start prüft die Signatur nicht –
   geprüft wird vor dem Entpacken von Hand oder mit `tools/install_check.py`. Eine GitHub-Attestierung (Sigstore) gibt es nicht.
-- **Ausgangsregeln sind Vorlage, nicht Betrieb.** `deploy/egress/egress.nft` ist im Container auf Netzebene geprüft (ohne IPv6,
-  das in der Entwicklungsumgebung fehlte), aber auf keinem echten Server. Erlaubt sind öffentliche Ziele auf 80/443/993 und DNS
+- **Ausgangsregeln sind Vorlage, nicht Betrieb.** `deploy/egress/egress.nft` ist im Container auf Netzebene geprüft (auch IPv6,
+  im CI-Job), aber auf keinem echten Server. Erlaubt sind öffentliche Ziele auf 80/443/993 und DNS
   an einen Resolver; DNS bleibt damit ein schmaler Kanal nach außen. Einen eigenen Abrufprozess (Fetch-Gateway mit eigenem
   Benutzer) gibt es nicht – die Regeln gelten für den ganzen Dienst. Eine lokale KI auf 127.0.0.1 ist für den Dienst gesperrt.
 - **Rate-Limit am Proxy nur lokal gemessen.** Die Probe lief mit Proxy, Dienst und Clients auf einem Rechner und einem selbst
