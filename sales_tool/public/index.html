@@ -112,7 +112,8 @@
           <label class="ui-menu-item"><input type="checkbox" data-ll-col="signal"> Kaufsignal</label>
           <label class="ui-menu-item"><input type="checkbox" data-ll-col="offer"> Leistung</label></div></details>
       </div>
-      <div class="ui-list"><table class="ui-table" id="leadTable"><thead id="leadHead"><tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th><th><span class="ui-sr">Öffnen</span></th></tr></thead><tbody id="leadRows"></tbody></table></div>
+      <div class="ui-list"><table class="ui-table" id="leadTable"><thead id="leadHead"><tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th><th><span class="ui-sr">Schnellansicht</span></th></tr></thead><tbody id="leadRows"></tbody></table></div>
+      <aside class="ll-peek hidden" id="leadPeek" role="dialog" aria-modal="false" aria-labelledby="leadPeekTitle"></aside>
       <p class="ui-small">Deine Arbeitsmenge: nächster Schritt, Fälligkeit, Phase und Passung auf einen Blick. Häufige Arbeitsansichten stehen als Reiter oben, weitere und eigene Ansichten unter „Weitere“; Phase, Zurücksetzen und CSV-Import unter „Filter“, zusätzliche Spalten unter „Spalten“. Reihenfolge nach Passung zum Zielkundenprofil (A vor B, Unbekanntes vor „passt kaum“). Unbekannte Angaben zählen nicht als schlecht. Die Passung ist keine Kaufwahrscheinlichkeit.</p>
     </div>
     <div class="content hidden" id="viewPipeline">
@@ -1043,6 +1044,7 @@
 <script src="/workday.js" defer></script>
 <script src="/leadlist.js" defer></script>
 <script src="/uikit.js" defer></script>
+<script src="/zustand.js" defer></script>
 <script src="/aktepage.js" defer></script>
 <script src="/calendar.js" defer></script>
 <script src="/pilot.js" defer></script>

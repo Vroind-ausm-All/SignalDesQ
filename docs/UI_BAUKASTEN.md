@@ -79,6 +79,17 @@ Dazu das **Kontextlayout** `.ui-with-side` mit `.ui-side`: Inhalt links, rechts 
 | Phasen einer Firma | `.qt-phases` (wie „Ablauf“ im Angebot), jede Phase eine Textaktion zum passenden Reiter | Recherche → Qualifiziert → Termin → Angebot → Auftrag; aktuelle Phase gefüllt, verloren/gesperrt als ✕-Zeile darunter |
 | Klappzeilen behalten ihren Zustand | `details[id]` | eine Ansicht, die nach dem Speichern neu zeichnet, öffnet die zuvor offenen Klappzeilen wieder (Akte: Bedarf bestätigen → „Angebot aus bestätigtem Bedarf“ bleibt sichtbar) |
 
+### Ergänzungen seit dev84 (AP16): Tokens, Zustände, Schnellansicht
+
+| Baustein | Klassen / Tokens | Regel |
+|---|---|---|
+| Ecken | `--r-xs` 4 · `--r-sm` 6 · `--radius` 8 · `--r-lg` 12 · `--r-pill` · `--r-round` (Theme „Professionell“: 4 · 6 · 8) | `border-radius` nur über diese Tokens; ein Test prüft das ganze Bildschirm-CSS |
+| Schatten und Markierungen | `--shadow`, `--card-shadow`, `--modal-shadow`, `--ring…` (Fokus- und Auswahlrahmen), `--mark…` (Balken links), `--halo-…` (Statuspunkt) | `box-shadow` nur über Tokens; sie lösen die Farben des aktiven Themes und Modus auf |
+| Bewegung | `--t-fast` .12 s · `--t` .2 s · `--t-slow` .3 s · `--t-spin` · `--t-pulse` | Laufzeiten nur über Tokens; bei „Bewegung reduzieren“ (prefers-reduced-motion) 0 s und keine Dauer-Animation |
+| Schriftgröße | mindestens 11 px; relative Größen nur mit Untergrenze (`max(11px, …)`), auch `<small>` | ausgenommen sind nur die Drucklayouts `invoice.css` und `offer.css` (Papier) |
+| Zustandsstreifen | `.ui-state.is-laden/-teil/-fehler/-rechte/-offline/-veraltet` in `.ui-state-slot` oben in der Ansicht (`zustand.js`); `uiState(art, …)` zeichnet ihn | ein Streifen je Ansicht, die Daten bleiben stehen; Fehler, Teil und Offline mit „Erneut versuchen“, Veraltet mit Uhrzeit und „Aktualisieren“, Rechte ohne Wiederholen. Den Leer-Zustand zeichnet die Ansicht selbst (sie kennt Grund und nächste Handlung) |
+| Schnellansicht | `aside.ll-peek` (`role="dialog"`, 472 px rechts), Auslöser `.ll-peek-btn` am Zeilenende oder Leertaste auf der Zeile | nur Anzeige aus den geladenen Daten; Pfeiltasten blättern, Escape schließt und gibt den Fokus an die Zeile; ab 1280 px rückt die Liste zur Seite (Firma · Phase), darunter liegt das Panel über der Liste. Klick oder Enter auf die Zeile öffnet weiter die Firmenakte |
+
 ## Regeln der Anwenderlogik
 
 1. **Aufbau jeder Seite:** Seitenkopf (40 px) → Werkzeugzeile (36 px) → Inhalt. Keine Erklärtexte zwischen Kopf und Inhalt.
@@ -94,6 +105,10 @@ Dazu das **Kontextlayout** `.ui-with-side` mit `.ui-side`: Inhalt links, rechts 
 8. **Abstände** nur aus der Reihe 4/8/12/16/24/32 (`--s1`…`--s6`); Seitenrand 32, zwischen Blöcken 16, in Karten 16.
 9. **Navigation:** sechs Bereiche in der Seitenleiste, die Ansichten eines Bereichs als Reiter. Bei schmaler Breite (bis 520 px)
    öffnet „☰ Menü“ in der Kopfzeile die Seitenleiste als Schublade (seit dev49).
+10. **Textfarbe nur aus Textrollen** (seit dev84): `--ink`, `--ink-2`, `--muted`, `--accent-ink`, `--warn-fg`, `--danger-fg`,
+   `--info-fg`, `--ok-fg`, `--violet-fg`, auf dunklen Flächen `--on-dark…`. Die Rollen `…-strong` und `--faint` sind Flächen-,
+   Linien- und Markierungsfarben und verfehlen als Text in hellen Themes 4,5:1. Ein Test prüft das; der Browser-Test misst den
+   Kontrast jeder sichtbaren Schrift in allen 24 Ansichten (`tests/e2e/test_ap16_ux_browser.py`).
 
 ## Messwerte des Zielbilds
 
