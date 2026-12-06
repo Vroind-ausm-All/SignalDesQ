@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev85**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev86**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP15 Betrieb: Recovery, Alarm, Incident- und Rollbackplan; AP17 UX II: Contact Explorer, Company Compare, Ansichten je Nutzer.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP15 Betrieb: Recovery, Alarm, Incident- und Rollbackplan.
 
 ## Status quo
 
@@ -50,7 +50,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 5 teilweise · 5 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 1 offen · 5 teilweise · 4 erledigt. Arbeitspakete: 8 offen · 2 teilweise · 10 erledigt.
+Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 4 teilweise · 6 erledigt. Arbeitspakete: 7 offen · 2 teilweise · 11 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -98,12 +98,10 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R7.3** | Rechtliche Freigabe | blockiert | Recht | Schriftliche Freigabe | – |
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | Alarmkette getestet | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
-| **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Contact Explorer und Company Compare vorhanden | AP17 |
-| **U5** | Persönliche Ansichten je Nutzer und Workspace | teilweise | Engineering | Einstellungen eines Kontos wirken nicht bei einem anderen | AP17 |
+| **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter) | AP17 |
 | **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht | AP10, AP11 |
 | **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz | AP09 |
 | **U8** | Suche und Akquise-Ablauf | teilweise | Engineering | Jeder erkannte Filter ist sichtbar und entfernbar | AP06 |
-| **U10** | Tests und Bewertung je Ansicht | offen | Engineering | Jede Ansicht mit Bewertung und Nachweis | AP17 |
 
 ## Restliche Roadmap
 
@@ -150,7 +148,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP14** | Lieferkette und Staging-Bausteine | erledigt | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
 | **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | ja |
 | **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | erledigt | 1 | U2, U3, U9 | AP01 | – |
-| **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | ja |
+| **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | erledigt | 1 | U4, U5, U10 | AP16 | – |
 | **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
 | **AP20** | UX III: Application Shell und Zustände vervollständigen | erledigt | 2 | U3, U9 | AP16 | – |
@@ -476,7 +474,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP17 – UX II: Contact Explorer, Company Compare, Ansichten je Nutzer
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** U4, U5, U10 · **Hängt ab von:** AP16 · **Skills:** contact-entity-evidence, qa-release-gate
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** U4, U5, U10 · **Hängt ab von:** AP16 · **Skills:** contact-entity-evidence, qa-release-gate
 
 **Ziel.** Die zwei fehlenden Arbeitsansichten sind da, und Ansichten gelten je Konto statt je Installation.
 
@@ -491,6 +489,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Einstellungen eines Kontos wirken nicht bei einem anderen (Test)
 - Geteilte Ansicht enthält keine Daten (Test)
 - Browser-Tests für beide neuen Ansichten
+
+**Stand:** 2.0.0-dev86: Contact Explorer (explorer.py nur lesend, kontakte.js; CRM-Kontakte und Kandidaten in getrennten Reitern, Sperre je Zeile, keine E-Mail-Adressen oder Telefonnummern, Übernahme nur in der Akte), Company Compare (vergleich.js, 2–4 Firmen, Auswahl in der Adresse, „Nur Unterschiede“), Ansichtszustand je Konto (prefs.py /api/ui/prefs: Spalten, Sortierung, Seitengröße, Filterleiste; appearance.py Theme/Modus/Dichte je Konto; focus.py eigene und geteilte Ansichten, geteilte nur mit Name, Filtern, Spalten, Sortierung). Tests: tests/test_ap17_explorer.py (AccountTests: Einstellungen eines Kontos wirken nicht bei einem anderen; PrefsUnitTests: geteilte Ansicht ohne Daten), tests/e2e/test_ap17_explorer_browser.py (beide Ansichten, 390 px, Fehler/Rechte, Tastatur, Neuladen), Bewertung je Ansicht docs/UX_BEWERTUNG.md mit tests/test_ap17_ux_score.py. Grenzen: keine Spaltenbreiten, fixierten Spalten oder Gruppierung; Zustand je Konto nur für Firmenliste und Kontakte; Vergleich höchstens 4 Firmen, Auswahl nicht im Konto
 
 ### AP18 – D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl
 

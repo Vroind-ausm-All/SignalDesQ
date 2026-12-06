@@ -986,9 +986,11 @@ body.nav-open .sidebar :focus-visible{outline:2px solid var(--on-dark-accent);ou
 .topbar .breadcrumb{display:block;flex:1 1 auto;order:1;font-size:17px;letter-spacing:0;font-weight:700;color:var(--ink)}
 .topbar .nav-menu{order:0}
 .topbar .top-actions{order:2;margin-left:0}
-.topbar .area-bar{order:3;flex:1 0 100%;height:44px;margin-top:var(--s1)}
+.topbar .area-bar{order:3;flex:1 0 100%;min-height:44px;margin-top:var(--s1)}
 .topbar .area-bar:not(:has(.area-tabs:not(.hidden))){display:none}
-.topbar .area-tab{padding:0 var(--s2);font-size:13px}
+.topbar .area-tab{padding:0 var(--s2);font-size:13px;min-height:40px}
+/* 2.0.0-dev86 (AP17): Firmen hat fünf Reiter – schmal brechen sie in eine zweite Zeile um, statt aus dem Bild zu rollen */
+.topbar .area-tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}
 }
 /* Heute: Fußnoten, Unterüberschriften und Spalten in den Klappzeilen */
 .td-focus-foot{color:var(--muted);font-size:12px}
@@ -1391,6 +1393,31 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
 .pc-head .pc-peek{flex:none}
 #pipelineBoard [data-pcard].is-peek{box-shadow:var(--mark)}
 @media(min-width:1280px){#viewPipeline.has-peek{padding-right:calc(472px + var(--s4))}}
+/* 2.0.0-dev86 (AP17): sortierbare Spaltenköpfe, Contact Explorer (Kontakte), Company Compare (Vergleich) */
+.ll-sort{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;border-radius:var(--r-xs);padding:2px 0}
+.ll-sort:hover{color:var(--ink)}
+.ll-sort:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+[aria-sort] .ll-sort{color:var(--ink)}
+.ct-field{display:inline-flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--ink-2)}
+.ct-field select{min-height:var(--ctl)}
+.ct-check{display:inline-flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--ink-2)}
+.ct-notice{margin:0 0 var(--s3)}
+#ctRows .ui-main small .ui-pill{margin-left:var(--s1)}
+.cmp-tool{align-items:center}
+.cmp-pick{display:inline-flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--ink-2);flex:1 1 280px;min-width:0}
+.cmp-pick input{flex:1 1 auto;min-width:0;min-height:var(--ctl)}
+.cmp-empty{padding:var(--s5) var(--s4);border:1px dashed var(--line);border-radius:var(--r-lg);color:var(--muted);background:var(--surface)}
+.cmp-empty b{color:var(--ink)}
+.cmp-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.cmp-table{width:100%;border-collapse:collapse;min-width:560px;font-size:13px}
+.cmp-table th,.cmp-table td{padding:var(--s2) var(--s3);border-top:1px solid var(--line);text-align:left;vertical-align:top;color:var(--ink)}
+.cmp-table thead th{border-top:0;background:var(--surface-2)}
+.cmp-table td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cmp-table .cmp-label{position:sticky;left:0;z-index:1;background:var(--surface-2);color:var(--ink-2);font-weight:600;width:150px;min-width:130px}
+.cmp-n2 td,.cmp-n2 thead th:not(.cmp-label){width:42%}
+.cmp-firm{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s2)}
+.cmp-open{font-weight:600;text-align:left}
+.cmp-lights{display:flex;flex-wrap:wrap;gap:var(--s1)}
 @font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/geist-400.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/geist-500.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/geist-600.woff2) format('woff2')}

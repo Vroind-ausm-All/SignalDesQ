@@ -39,6 +39,11 @@ Der im Auftrag genannte **separate Explorer-Designprompt liegt nicht vor** – v
 | 12 | Analytics | teilweise | Angebote → Auswertung, Abrechnen → Auswertung, Pipeline-Statistik, „Was du lernst“, Stichprobe | Recherche-Kennzahlen (Präzision, Kosten je geprüftem Kontakt, Plan R5.5) |
 | 13 | Administration | teilweise | Einstellungen mit Abschnitten; Server für mehrere Organisationen mit Konten, Rollen, Einladungen, Protokoll (`zentral.html`, `accounts.py`) | Benutzer- und Workspace-Verwaltung in der Hauptanwendung; Einstellungen je Nutzer |
 
+**Nachtrag 2.0.0-dev86 (AP17):** Zeile 2 und 10 sind jetzt **vorhanden**, als Contact Explorer (Firmen · Kontakte, `kontakte.js`,
+`explorer.py`) und Company Compare (Firmen · Vergleich, `vergleich.js`). Zeile 6 hat persönliche und geteilte Ansichten je Konto.
+Zeile 1 hat Sortierung per Spaltenkopf und Seiten. Spaltenbreite, Fixierung und Gruppierung fehlen weiter. Bewertung je Ansicht:
+[`UX_BEWERTUNG.md`](UX_BEWERTUNG.md). Die Tabelle oben bleibt als Stand der Bestandsaufnahme unverändert.
+
 **Application Shell (Phase 3):** globale Suche + Strg+K **vorhanden**; Aufträge-Übersicht **vorhanden** (`jobs.js`), Benachrichtigungen **fehlen**;
 einklappbare Hauptnavigation auf dem Desktop **fehlt**; Filter-Seitenleiste **fehlt**; rechtes Detailpanel **fehlt**.
 

@@ -25,7 +25,7 @@
     <div class="area-bar" id="areaBar">
       <nav class="area-tabs" data-area="heute" aria-label="Heute"><button type="button" class="area-tab" data-area-view="dashboard">Übersicht</button><button type="button" class="area-tab" data-area-view="tasks">Aufgaben <small id="dueBadge"></small></button><button type="button" class="area-tab" data-area-view="workspace">Kontakt &amp; Termine</button></nav>
       <nav class="area-tabs hidden" data-area="finden" aria-label="Finden"><button type="button" class="area-tab" data-area-view="sichten">Sichten</button><button type="button" class="area-tab" data-area-view="finder">Neue Suche</button><button type="button" class="area-tab" data-area-view="datacheck">Import</button><button type="button" class="area-tab" data-area-view="center" data-area-group="analysen">Analysen <small class="nav-new" id="rcNavBadge"></small></button></nav>
-      <nav class="area-tabs hidden" data-area="firmen" aria-label="Firmen"><button type="button" class="area-tab" data-area-view="leads">Firmenliste</button><button type="button" class="area-tab" data-area-view="pipeline">Pipeline</button><button type="button" class="area-tab" data-area-view="quality">Datenpflege <small class="nav-new" id="qNavBadge"></small></button></nav>
+      <nav class="area-tabs hidden" data-area="firmen" aria-label="Firmen"><button type="button" class="area-tab" data-area-view="leads">Firmenliste</button><button type="button" class="area-tab" data-area-view="contacts">Kontakte</button><button type="button" class="area-tab" data-area-view="pipeline">Pipeline</button><button type="button" class="area-tab" data-area-view="compare">Vergleich</button><button type="button" class="area-tab" data-area-view="quality">Datenpflege <small class="nav-new" id="qNavBadge"></small></button></nav>
       <nav class="area-tabs hidden" data-area="angebote" aria-label="Angebote"><button type="button" class="area-tab" data-area-view="quotes">Angebote</button><button type="button" class="area-tab" data-area-view="orders">Aufträge &amp; Betreuung</button><button type="button" class="area-tab" data-area-view="insights">Auswertung</button></nav>
       <nav class="area-tabs hidden" data-area="abrechnen" aria-label="Abrechnen"><button type="button" class="area-tab" data-area-view="accounting">Rechnungen</button><button type="button" class="area-tab" data-area-view="expenses">Ausgaben</button><button type="button" class="area-tab" data-area-view="revenue">Auswertung</button><button type="button" class="area-tab" data-area-view="tax">Steuer &amp; Export</button></nav>
       <!-- 2.0.0-dev53: Einstellungen ohne Reiter – die Abschnittsliste (einstellungen.js) führt auch zu KI-Werkzeuge und Hilfe & Playbook -->
@@ -663,6 +663,30 @@
  <h1 class="ui-sr">Firmen-Bericht</h1>
  <div id="rpBody"><div class="empty">Kein Bericht ausgewählt.</div></div>
 </div>
+<!-- 2.0.0-dev86 (AP17, U4): Contact Explorer und Company Compare – nur lesend -->
+<div class="content ui-page hidden" id="viewContacts">
+  <div class="ui-head"><h1 title="Personen über alle Firmen: Kontakte im CRM und Kandidaten zur Prüfung getrennt">Kontakte</h1><span class="ui-meta" id="ctInfo" role="status" aria-live="polite"></span></div>
+  <div class="ui-tool">
+    <input id="ctSearch" class="ui-search" type="search" placeholder="⌕ Name, Funktion oder Firma …" aria-label="Kontakte durchsuchen">
+    <div class="ui-tabs" id="ctTabs" role="group" aria-label="Kontakte im CRM oder Kandidaten"></div>
+    <label class="ct-field" id="ctRoleBox">Rolle <select id="ctRole"><option value="">Alle Rollen</option></select></label>
+    <label class="ct-field">Status <select id="ctStatus"><option value="">Alle</option></select></label>
+    <label class="ct-check"><input type="checkbox" id="ctHideLocked"> Gesperrte Firmen ausblenden</label>
+  </div>
+  <p class="ui-small ct-notice" id="ctNotice"></p>
+  <div class="ui-list"><table class="ui-table" id="ctTable"><thead id="ctHead"></thead><tbody id="ctRows"></tbody></table></div>
+  <nav class="ll-pager hidden" id="ctPager" aria-label="Seiten der Kontaktliste"></nav>
+</div>
+<div class="content ui-page hidden" id="viewCompare">
+  <div class="ui-head"><h1 title="Zwei bis vier Firmen nebeneinander">Vergleich</h1><span class="ui-meta" id="cmpInfo" role="status" aria-live="polite"></span></div>
+  <div class="ui-tool cmp-tool">
+    <label class="cmp-pick">Firma hinzufügen <input id="cmpAdd" type="search" list="cmpOptions" placeholder="Firmenname …" autocomplete="off"></label>
+    <datalist id="cmpOptions"></datalist>
+    <button type="button" class="btn btn-ghost" id="cmpAddBtn">Hinzufügen</button>
+    <label class="ct-check"><input type="checkbox" id="cmpDiff"> Nur Unterschiede</label>
+  </div>
+  <div id="cmpBody"></div>
+</div>
 <div class="content hidden" id="viewQuality">
  <div class="eyebrow">FIRMEN · DATENPFLEGE</div>
  <div class="page-title"><div><h1>Daten aktuell halten.</h1><p>Veraltete Daten erkennen, Änderungen prüfen, Dubletten zusammenführen und abgelaufene Löschfristen abarbeiten. Wiederkehrende Recherchen stehen unter „Finden → Analysen“, Datenquellen unter „Einstellungen“. Unten: Messung der Firmensuche per Stichprobe. Nichts wird ohne deine Bestätigung überschrieben oder gelöscht.</p></div><span class="pill">Prüfen statt überschreiben</span></div>
@@ -1051,6 +1075,8 @@
 <script src="/uikit.js" defer></script>
 <script src="/zustand.js" defer></script>
 <script src="/shell.js" defer></script>
+<script src="/kontakte.js" defer></script>
+<script src="/vergleich.js" defer></script>
 <script src="/aktepage.js" defer></script>
 <script src="/calendar.js" defer></script>
 <script src="/pilot.js" defer></script>

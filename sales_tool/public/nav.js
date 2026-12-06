@@ -10,7 +10,8 @@
     // 2.0.0-dev51 (UX Schritt 3): Finden hat vier Reiter – Sichten · Neue Suche · Import · Analysen (Recherche, URL-Recherche,
     // Website-Scoring, Kaufsignale, Bericht als Unteransichten). Alle bisherigen Adressen gelten weiter.
     {key: 'finden', label: 'Finden', views: ['sichten', 'finder', 'datacheck', 'center', 'research', 'scoring', 'signals', 'report']},
-    {key: 'firmen', label: 'Firmen', views: ['leads', 'pipeline', 'quality']},
+    // 2.0.0-dev86 (AP17, U4): Kontakte (Contact Explorer) und Vergleich (Company Compare)
+    {key: 'firmen', label: 'Firmen', views: ['leads', 'contacts', 'pipeline', 'compare', 'quality']},
     // 2.0.0-dev52 (UX Schritt 4): Angebote hat drei Reiter – Angebote · Aufträge & Betreuung · Auswertung
     {key: 'angebote', label: 'Angebote', views: ['quotes', 'orders', 'insights']},
     // 2.0.0-dev53 (UX Schritt 5): Abrechnen hat vier Reiter – Rechnungen · Ausgaben · Auswertung · Steuer & Export
@@ -21,7 +22,7 @@
   const SLUG = {dashboard: 'heute', tasks: 'heute/aufgaben', workspace: 'heute/kontakt-termine',
     sichten: 'finden/sichten', finder: 'finden/neue-suche', datacheck: 'finden/import', center: 'finden/recherche', research: 'finden/url-recherche',
     scoring: 'finden/website-scoring', signals: 'finden/kaufsignale', report: 'finden/bericht',
-    leads: 'firmen', pipeline: 'firmen/pipeline', quality: 'firmen/datenpflege',
+    leads: 'firmen', contacts: 'firmen/kontakte', pipeline: 'firmen/pipeline', compare: 'firmen/vergleich', quality: 'firmen/datenpflege',
     quotes: 'angebote', orders: 'angebote/auftraege', insights: 'angebote/auswertung',
     accounting: 'abrechnen', expenses: 'abrechnen/ausgaben', revenue: 'abrechnen/auswertung', tax: 'abrechnen/steuer',
     settings: 'einstellungen', studio: 'einstellungen/ki-studio', playbook: 'einstellungen/hilfe'};
@@ -105,7 +106,7 @@
     return p;
   }
   // Angebot: siehe wrapOffer; 2.0.0-dev53: Einstellungen tragen ihren Abschnitt in der Adresse
-  const viewParams = view => (view === 'leads' ? listParams() : view === 'settings' && window.einstellungen ? window.einstellungen.params() : new URLSearchParams());
+  const viewParams = view => (view === 'leads' ? listParams() : view === 'compare' && window.compareView ? window.compareView.params() : view === 'settings' && window.einstellungen ? window.einstellungen.params() : new URLSearchParams());
 
   // ---- Darstellung des aktiven Bereichs
   function markArea(view) {
@@ -200,6 +201,7 @@
         if (window.leadList) { window.leadList.setFacets(route.params); window.leadList.setPreset(route.params.get('ansicht') || 'alle', false); }
         else if (typeof renderLeads === 'function') renderLeads();
       }
+      if (view === 'compare' && window.compareView) window.compareView.setParams(route.params);  // 2.0.0-dev86: ?firmen=1,2,3
       // Akte direkt aufgerufen (Adresse, Neuladen): die Ansicht dahinter nicht wechseln, wenn schon eine sichtbar ist
       const keep = route.akte && typeof currentView !== 'undefined' && currentView && currentView !== 'dashboard';
       if (!keep && (view !== currentView || document.getElementById('view' + view[0].toUpperCase() + view.slice(1)).classList.contains('hidden'))) window.switchView(view);

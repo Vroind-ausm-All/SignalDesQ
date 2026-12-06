@@ -4,7 +4,7 @@ U3 – Navigation einklappbar (Tastatur, gespeichert), Benachrichtigungen neben 
 Firmenliste, Schnellansicht auch neben der Pipeline; jeweils Fokus zurück an die auslösende Stelle.
 U9 – Firmenliste mit 5.000 Firmen in Seiten, abbrechbares Laden, automatische WCAG-Prüfung über Kontrast und Schrift hinaus
 (Namen der Bedienelemente, Randkontrast der Eingabefelder 1.4.11, sichtbarer Fokus 2.4.7, eindeutige IDs, gültige Verweise,
-Überschrift je Ansicht, Sprache) in allen 24 Ansichten, XSS-Probe mit feindlichen Texten in allen Ansichten.
+Überschrift je Ansicht, Sprache) in allen 26 Ansichten, XSS-Probe mit feindlichen Texten in allen Ansichten.
 Fiktive Firmen, keine Abrufe nach außen."""
 import contextlib
 import sqlite3
@@ -285,7 +285,9 @@ class Ap20BrowserTests(unittest.TestCase):
                 small = self.page(browser, 390)
                 small.goto(self.base + '/#/firmen')
                 settle(small, 1)
-                small.click('#leadFacetsBtn')  # neuer Browser-Kontext: Leiste erst einschalten; schmal steht sie über der Liste
+                # Seit AP17 (U5) steht „Leiste offen“ auf dem Server, nicht nur im Browser: der neue Kontext übernimmt sie;
+                # schmal steht sie über der Liste
+                small.wait_for_selector('#leadFacetsBtn[aria-expanded="true"]')
                 self.assertTrue(small.is_visible('#leadFacets'))
                 self.assertLess(small.locator('#leadFacets').bounding_box()['y'], small.locator('#leadTable').bounding_box()['y'])
                 self.assertLessEqual(small.evaluate('document.documentElement.scrollWidth - innerWidth'), 0)
