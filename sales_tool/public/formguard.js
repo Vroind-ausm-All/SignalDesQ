@@ -156,10 +156,10 @@
   document.addEventListener('reset', e => { if (FORMS.includes(e.target.id)) setTimeout(() => rebase(e.target.id), 0); }, true);
   const plainApi = window.api;
   if (typeof plainApi === 'function') {
-    window.api = async function (path, method = 'GET', body) {
+    window.api = async function (path, method = 'GET', body, extra) {  // extra: Abbruchsignal (dev85) durchreichen
       const form = method !== 'GET' ? pending : null;
       if (form) pending = null;
-      const result = await plainApi(path, method, body);
+      const result = await plainApi(path, method, body, extra);
       if (form) rebase(form);
       return result;
     };

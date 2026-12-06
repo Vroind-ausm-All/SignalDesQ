@@ -1,7 +1,7 @@
 /* 2.0.0-dev11: Farben als Rollen. Ein Theme setzt nur diese Werte; Hell/Dunkel über data-mode, Theme über data-theme
    (gesetzt von /theme.js vor dem ersten Zeichnen). Neue Regeln bitte nur mit var(--…) einfärben – ein Test prüft das. */
 :root,[data-swatch="klassisch"]{color-scheme:light;
---bg:#f6f7f4;--surface:#fff;--surface-2:#f6faf7;--surface-3:#edf2ef;--line:#e7ebe7;--line-2:#d9e3dd;--line-3:#849795;
+--bg:#f6f7f4;--surface:#fff;--surface-2:#f6faf7;--surface-3:#edf2ef;--line:#e7ebe7;--line-2:#d9e3dd;--line-3:#849795;--control-line:#788a89;
 --ink:#183137;--ink-2:#506b67;--muted:#616f72;--faint:#859797;
 --accent:#11785f;--accent-hover:#086449;--accent-ink:#1c7a5a;--accent-strong:#14a178;--accent-soft:#e1f7eb;--accent-line:#a8dcc8;
 --warn-fg:#916310;--warn-strong:#d9ab51;--warn-bg:#fdf5e6;--warn-line:#ecd7b0;
@@ -25,22 +25,22 @@
 @media (prefers-reduced-motion:reduce){html{--t-fast:0s;--t:0s;--t-slow:0s}*,::before,::after{animation:none!important;scroll-behavior:auto!important}}
 /* Vorschau-Kacheln in den Einstellungen tragen [data-swatch] und bekommen so die Werte ihres Themes. */
 /* Theme „Schiefer“: ruhig, kühles Grau, blauer Akzent */
-:root[data-theme="schiefer"],[data-swatch="schiefer"]{--bg:#f4f6f8;--surface:#fff;--surface-2:#f7f9fb;--surface-3:#eceff3;--line:#e3e7ec;--line-2:#d3d9e1;--line-3:#8794a4;
+:root[data-theme="schiefer"],[data-swatch="schiefer"]{--bg:#f4f6f8;--surface:#fff;--surface-2:#f7f9fb;--surface-3:#eceff3;--line:#e3e7ec;--line-2:#d3d9e1;--line-3:#8794a4;--control-line:#7a8697;
 --ink:#1c2633;--ink-2:#4b5869;--muted:#616b7c;--faint:#8893a3;--accent:#2f5fa8;--accent-hover:#244c88;--accent-ink:#2a569a;--accent-strong:#3b74c9;
 --accent-soft:#e6eefa;--accent-line:#aac3e8;--nav-bg:#1b2431;--nav-bg-2:#2a3546;--nav-line:#343f50;--on-dark-muted:#b8c2d0;--on-dark-faint:#8592a6;--on-dark-accent:#9cc3ff;--ok-fg:#2a569a;--ok-bg:#e6eefa;--ok-line:#aac3e8;--ok-strong:#3b74c9;--warn-fg:#8e610f}
 /* Theme „Sand“: warm, ruhige Erdtöne, Terrakotta-Akzent */
-:root[data-theme="sand"],[data-swatch="sand"]{--bg:#f6f2eb;--surface:#fffdf9;--surface-2:#fbf7f0;--surface-3:#f1eae0;--line:#ebe3d7;--line-2:#ddd2c2;--line-3:#9f8f7e;
+:root[data-theme="sand"],[data-swatch="sand"]{--bg:#f6f2eb;--surface:#fffdf9;--surface-2:#fbf7f0;--surface-3:#f1eae0;--line:#ebe3d7;--line-2:#ddd2c2;--line-3:#9f8f7e;--control-line:#8e8071;
 --ink:#2b231d;--ink-2:#5d5045;--muted:#71665b;--faint:#a18f7d;--accent:#a64d2b;--accent-hover:#8a3e21;--accent-ink:#9a4626;--accent-strong:#c4643c;
 --accent-soft:#f8e7dc;--accent-line:#e6bda6;--nav-bg:#2a211b;--nav-bg-2:#3d3027;--nav-line:#4a3b30;--on-dark-muted:#d2c3b4;--on-dark-faint:#a8968a;--on-dark-accent:#ffc49e;--ok-fg:#9a4626;--ok-bg:#f8e7dc;--ok-line:#e6bda6;--ok-strong:#c4643c;--warn-fg:#8b5f0f}
 /* Theme „Kontrast“: höchste Lesbarkeit, kräftige Linien, keine Pastelltöne */
-:root[data-theme="kontrast"],[data-swatch="kontrast"]{--bg:#fff;--surface:#fff;--surface-2:#f7f7f7;--surface-3:#eeeeee;--line:#8a8a8a;--line-2:#6b6b6b;--line-3:#3d3d3d;
+:root[data-theme="kontrast"],[data-swatch="kontrast"]{--bg:#fff;--surface:#fff;--surface-2:#f7f7f7;--surface-3:#eeeeee;--line:#8a8a8a;--line-2:#6b6b6b;--line-3:#3d3d3d;--control-line:#3d3d3d;
 --ink:#000;--ink-2:#1f1f1f;--muted:#3d3d3d;--faint:#5a5a5a;--accent:#005a43;--accent-hover:#003d2d;--accent-ink:#00553f;--accent-strong:#00694f;
 --accent-soft:#d9f2e8;--accent-line:#00694f;--warn-fg:#6b4700;--warn-line:#8a6a1f;--danger-fg:#8a1f12;--danger-line:#8a1f12;--info-fg:#1d3f75;--info-line:#1d3f75;
 --violet-fg:#553b8f;--toast-error:#7a2f2d;
 --nav-bg:#000;--nav-bg-2:#1f1f1f;--nav-line:#5a5a5a;--on-dark-muted:#e6e6e6;--on-dark-faint:#c8c8c8;--on-dark-accent:#9ff5d3;--shadow:none;--ok-fg:#00553f;--ok-bg:#d9f2e8;--ok-line:#00694f;--ok-strong:#00694f}
 /* Dunkel – gilt für alle Themes, die Themes passen danach nur Akzent und Grundton an */
 :root[data-mode="dark"],:root[data-mode="dark"] [data-swatch]{color-scheme:dark;
---bg:#0f1a1d;--surface:#16252a;--surface-2:#1a2b31;--surface-3:#213439;--line:#2a3e44;--line-2:#365058;--line-3:#5f7a80;
+--bg:#0f1a1d;--surface:#16252a;--surface-2:#1a2b31;--surface-3:#213439;--line:#2a3e44;--line-2:#365058;--line-3:#5f7a80;--control-line:#698388;
 --ink:#e3edeb;--ink-2:#bccecb;--muted:#93a7a9;--faint:#6f8588;
 --accent:#198467;--accent-hover:#146e56;--accent-ink:#62d5ae;--accent-strong:#3cc79a;--accent-soft:#15392f;--accent-line:#2b6a57;
 --warn-fg:#f0c372;--warn-strong:#d9ab51;--warn-bg:#3a2e17;--warn-line:#6b5426;
@@ -48,13 +48,13 @@
 --info-fg:#a3c5f3;--info-strong:#5b93e0;--info-bg:#1b2b40;--info-line:#34507a;--violet-fg:#c4b2f0;
 --nav-bg:#0a1315;--nav-bg-2:#18303a;--nav-line:#22404a;--on-dark:#fff;--on-dark-muted:#a9bfc1;--on-dark-faint:#7f9a9e;--on-dark-accent:#51dfb0;
 --shadow:0 12px 32px rgba(0,0,0,.35);--backdrop:#000000b3;--modal-shadow:0 30px 80px #000000aa;--card-shadow:0 3px 15px #00000040;--ok-fg:#62d5ae;--ok-bg:#15392f;--ok-line:#2b6a57;--ok-strong:#3cc79a}
-:root[data-theme="schiefer"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="schiefer"]{--bg:#11161d;--surface:#18202a;--surface-2:#1c2531;--surface-3:#232d3a;--line:#2b3644;--line-2:#3a4757;--line-3:#64738a;
+:root[data-theme="schiefer"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="schiefer"]{--bg:#11161d;--surface:#18202a;--surface-2:#1c2531;--surface-3:#232d3a;--line:#2b3644;--line-2:#3a4757;--line-3:#64738a;--control-line:#6c7b91;
 --ink:#e4e9f0;--ink-2:#bec8d5;--muted:#95a1b2;--faint:#6f7b8c;--accent:#3a6fc0;--accent-hover:#2f5fa8;--accent-ink:#8fb6f2;--accent-strong:#6a9be6;
 --accent-soft:#1b2a40;--accent-line:#34507a;--nav-bg:#0b0f15;--nav-bg-2:#212b38;--nav-line:#2b3644;--on-dark-accent:#9cc3ff;--ok-fg:#8fb6f2;--ok-bg:#1b2a40;--ok-line:#34507a;--ok-strong:#6a9be6}
-:root[data-theme="sand"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="sand"]{--bg:#17130f;--surface:#211b16;--surface-2:#262019;--surface-3:#2e261f;--line:#3a3128;--line-2:#4a3f34;--line-3:#7d6e60;
+:root[data-theme="sand"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="sand"]{--bg:#17130f;--surface:#211b16;--surface-2:#262019;--surface-3:#2e261f;--line:#3a3128;--line-2:#4a3f34;--line-3:#7d6e60;--control-line:#817264;
 --ink:#f1e9df;--ink-2:#d5c8ba;--muted:#a99a8b;--faint:#7f7164;--accent:#b5593a;--accent-hover:#a14b2f;--accent-ink:#f0a582;--accent-strong:#e08560;
 --accent-soft:#3a2219;--accent-line:#6e3d2a;--nav-bg:#100c09;--nav-bg-2:#2d241d;--nav-line:#3a3128;--on-dark-accent:#ffc49e;--ok-fg:#f0a582;--ok-bg:#3a2219;--ok-line:#6e3d2a;--ok-strong:#e08560}
-:root[data-theme="kontrast"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="kontrast"]{--bg:#000;--surface:#000;--surface-2:#0d0d0d;--surface-3:#1a1a1a;--line:#8a8a8a;--line-2:#b0b0b0;--line-3:#d6d6d6;
+:root[data-theme="kontrast"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="kontrast"]{--bg:#000;--surface:#000;--surface-2:#0d0d0d;--surface-3:#1a1a1a;--line:#8a8a8a;--line-2:#b0b0b0;--line-3:#d6d6d6;--control-line:#d6d6d6;
 --ink:#fff;--ink-2:#f0f0f0;--muted:#d6d6d6;--faint:#b8b8b8;--accent:#00644b;--accent-hover:#00523d;--accent-ink:#5ff0c0;--accent-strong:#3be0ad;
 --accent-soft:#00261c;--accent-line:#3be0ad;--warn-fg:#ffd27a;--warn-line:#ffd27a;--danger-fg:#ffaa9c;--danger-line:#ffaa9c;--info-fg:#b9d6ff;--info-line:#b9d6ff;
 --nav-bg:#000;--nav-bg-2:#1a1a1a;--nav-line:#8a8a8a;--on-dark-muted:#f0f0f0;--on-dark-faint:#d0d0d0;--shadow:none;--ok-fg:#5ff0c0;--ok-bg:#00261c;--ok-line:#3be0ad;--ok-strong:#3be0ad}
@@ -62,7 +62,7 @@
    Hintergrund #FAFAF8, Linien #E3E2DC, Positiv #1D7A4C, Kritisch #A32B2B, Warnung #B4610E, Neutral #6B7280. Textfarben sind dort, wo
    die Vorgabe den AA-Kontrast verfehlt, dunkler gesetzt (z. B. Warnungstext); die Vorgabefarbe bleibt als „…-strong“ erhalten. */
 :root[data-theme="professionell"],[data-swatch="professionell"]{--bg:#fafaf8;--surface:#fff;--surface-2:#f5f5f2;--surface-3:#efeee9;
---line:#e3e2dc;--line-2:#d1d0c8;--line-3:#85847c;--ink:#14161a;--ink-2:#3d4149;--muted:#5f6672;--faint:#6b7280;
+--line:#e3e2dc;--line-2:#d1d0c8;--line-3:#85847c;--control-line:#85847c;--ink:#14161a;--ink-2:#3d4149;--muted:#5f6672;--faint:#6b7280;
 --accent:#2447a8;--accent-hover:#1c398a;--accent-ink:#2447a8;--accent-strong:#2f58c4;--accent-soft:#e9eef9;--accent-line:#b6c4e8;
 --warn-fg:#8f4c09;--warn-strong:#b4610e;--warn-bg:#fbf1e6;--warn-line:#e8c9a6;
 --danger-fg:#a32b2b;--danger-strong:#a32b2b;--danger-bg:#fbecec;--danger-line:#e6bcbc;
@@ -71,7 +71,7 @@
 --shadow:none;--card-shadow:none;--modal-shadow:0 8px 24px #14161a29;--backdrop:#14161a99;--toast-error:#8a2424;
 --radius:6px;--r-sm:4px;--r-lg:8px;--table-row:40px;--ok-fg:#1d7a4c;--ok-bg:#e7f3ec;--ok-line:#a9d3bb;--ok-strong:#1d7a4c}
 :root[data-theme="professionell"][data-mode="dark"],:root[data-mode="dark"] [data-swatch="professionell"]{--bg:#0f1115;--surface:#16191f;--surface-2:#1b1f26;
---surface-3:#222731;--line:#2a2f38;--line-2:#363c47;--line-3:#6b7280;--ink:#e8eaee;--ink-2:#c3c8d0;--muted:#9aa1ad;--faint:#7d8490;
+--surface-3:#222731;--line:#2a2f38;--line-2:#363c47;--line-3:#6b7280;--control-line:#6e7583;--ink:#e8eaee;--ink-2:#c3c8d0;--muted:#9aa1ad;--faint:#7d8490;
 --accent:#2f5cc8;--accent-hover:#2447a8;--accent-ink:#a3baf3;--accent-strong:#7397ea;--accent-soft:#1a2440;--accent-line:#34508f;
 --warn-fg:#f0b46a;--warn-strong:#d98a3a;--warn-bg:#33240f;--warn-line:#6b4a1f;
 --danger-fg:#f19a9a;--danger-strong:#e06b6b;--danger-bg:#3a1d1d;--danger-line:#6e3333;
@@ -1335,6 +1335,62 @@ small{font-size:max(11px,.833em)}
 #leadRows tr.is-peek{box-shadow:var(--mark);background:var(--surface-2)}
 @media(min-width:1280px){#viewLeads.has-peek{padding-right:calc(472px + var(--s4))}
 #viewLeads.has-peek #leadTable :is(th,td):not(:first-child):not(.ll-stage):not(:last-child){display:none}}
+/* 2.0.0-dev85 (AP20, U9, WCAG 1.4.11): Rand von Eingabefeldern mit 3:1 gegen die Fläche. :where() ohne Gewicht, damit Fokus- und
+   Zustandsfarben (input:focus …!important) weiter vorgehen; Felder ohne Rand bekommen keinen. */
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden]),select,textarea){border-color:var(--control-line)!important}
+/* WCAG 2.4.7: fokussierbare Bereiche (tabindex), die selbst keinen Fokusstil haben */
+:where([tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+/* ===== 2.0.0-dev85 (AP20, U3/U9): Rahmen – Navigation einklappen, Benachrichtigungen, Filterleiste, Seiten, Schnellansicht in der Pipeline ===== */
+.nav-collapse{display:none}
+@media(min-width:791px){
+.nav-collapse{display:block;margin:var(--s2) 8px 0;border:0;background:transparent;color:var(--on-dark-muted);text-align:left;font-size:12px;font-weight:650;padding:8px 7px;border-radius:var(--radius)}
+.nav-collapse:hover{background:var(--nav-bg-2);color:var(--on-dark)}
+.sidebar :focus-visible{outline:2px solid var(--on-dark-accent);outline-offset:-2px}
+body.nav-collapsed .sidebar{width:65px;padding-left:8px;padding-right:8px}
+body.nav-collapsed .sidebar .brand{margin:0 5px var(--s4)}
+body.nav-collapsed .sidebar .brand>div:last-child,body.nav-collapsed .sidebar .side-bottom{display:none}
+body.nav-collapsed .sidebar .nav{font-size:0;padding:10px;justify-content:center}
+body.nav-collapsed .sidebar .nav span{font-size:19px;width:auto}
+body.nav-collapsed .sidebar .nav small{display:none}
+body.nav-collapsed .sidebar .nav-help{font-size:0;text-align:center;margin:var(--s2) 0 0}
+body.nav-collapsed .sidebar .nav-help::first-letter{font-size:16px}
+body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-size:16px}
+}
+.top-actions{gap:var(--s2)}
+.nt-wrap{position:relative}
+.nt-open{height:var(--ctl);padding:0 var(--s3);gap:var(--s1);font-weight:600}
+.nt-count:not(:empty){display:inline-block;min-width:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--danger-bg);color:var(--danger-fg);border:1px solid var(--danger-line);font-size:11px;line-height:16px;text-align:center}
+.nt-panel{position:absolute;z-index:16;right:0;top:calc(100% + var(--s1));width:min(380px,calc(100vw - 2 * var(--s4)));max-height:min(70vh,520px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--modal-shadow);padding:var(--s3)}
+.nt-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s2)}
+.nt-head h2{font-size:15px;margin:0}
+.nt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s1)}
+.nt-go{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius);padding:var(--s2) var(--s3)}
+.nt-go:hover{background:var(--surface-2)}
+.nt-go b{display:block;font-size:13px;overflow-wrap:anywhere}
+.nt-go small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.nt-item.is-new .nt-go{border-color:var(--accent-line);background:var(--accent-soft)}
+.nt-item.is-bad .nt-go b{color:var(--danger-fg)}
+.nt-item.is-warn .nt-go b{color:var(--warn-fg)}
+.nt-empty{color:var(--muted);font-size:12px;padding:var(--s2)}
+.nt-foot{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3)}
+@media(max-width:520px){.nt-open{padding:0 var(--s2)}.nt-panel{position:fixed;left:var(--s4);right:var(--s4);top:56px;width:auto}}
+.ll-body{display:flex;gap:var(--s4);align-items:flex-start;min-width:0}
+.ll-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--s3)}
+.ll-facets{flex:0 0 232px;display:flex;flex-direction:column;gap:var(--s3);padding:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.ll-facets-title{font-size:14px;margin:0}
+.ll-facet{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ll-facet legend{font-size:12px;font-weight:700;color:var(--ink-2);padding:0;margin-bottom:var(--s1)}
+.ll-facet-opt{display:flex;align-items:center;gap:var(--s2);font-size:13px;padding:3px 0;cursor:pointer;min-width:0}
+.ll-facet-opt span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.ll-facet-opt input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+@media(max-width:900px){.ll-body{flex-direction:column;align-items:stretch}.ll-facets{flex-basis:auto}}
+.ll-pager{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.ll-pager-info{font-size:13px;color:var(--ink-2);margin-right:auto}
+.ll-pager-size{display:inline-flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--ink-2)}
+.ll-pager-size select{height:var(--ctl);border:1px solid var(--line-2);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:0 var(--s2)}
+.pc-head .pc-peek{flex:none}
+#pipelineBoard [data-pcard].is-peek{box-shadow:var(--mark)}
+@media(min-width:1280px){#viewPipeline.has-peek{padding-right:calc(472px + var(--s4))}}
 @font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/geist-400.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/geist-500.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/geist-600.woff2) format('woff2')}

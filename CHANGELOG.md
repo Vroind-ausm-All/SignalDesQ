@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.0.0-dev85 – AP20 UX III: Application Shell und Zustände vervollständigt (U3, U9)
+
+- **Navigation einklappbar (U3):** Auf dem Desktop (ab 791 px) klappt ein Knopf unten in der Seitenleiste die Navigation auf
+  Symbole zusammen; die Wahl bleibt im Browser gespeichert, die Knöpfe tragen dann ihren Namen als Tooltip.
+- **Filterleiste der Firmenliste:** Der Knopf „Filter“ öffnet eine Seitenleiste mit Passung (A, B, ?, C, X), Fälligkeit
+  (überfällig, heute, diese Woche, ohne Termin) und Kontakterlaubnis, jeweils mit Anzahl. Die Filter gelten zusätzlich zu Suche,
+  Phase und Ansicht, stehen in der Adresse und in gespeicherten Ansichten. Der Server prüft gespeicherte Filter und lehnt
+  unbekannte Schlüssel oder Werte ab.
+- **Benachrichtigungen:** Eine Glocke neben der Aufträge-Übersicht zeigt beendete, teilweise beendete, fehlgeschlagene und
+  abgebrochene Recherche-Aufträge sowie überfällige und heute fällige Aufgaben, mit Zähler für Ungelesenes und „Alle gelesen“.
+  Das Panel ist per Tastatur bedienbar; Escape schließt es und gibt den Fokus an die Glocke zurück.
+- **Befehle in Strg+K:** Neben Firmen findet die Suche jetzt Befehle: „Gehe zu …“ für alle 23 Ansichten, Navigation
+  ein-/ausklappen, Filterleiste, Benachrichtigungen. Eine neue Eingabe bricht die vorige Suchabfrage ab.
+- **Schnellansicht auch in der Pipeline:** Jede Karte hat einen Knopf für die Schnellansicht; „Akte öffnen“ führt in die
+  Firmenakte.
+- **Firmenliste in Seiten (U9):** 50, 100 oder 250 Firmen je Seite (Vorgabe 100, gespeichert); andere Filter führen auf Seite 1
+  zurück. Getestet mit 5.000 Firmen. Die Wiedervorlage in „Heute“ vergleicht nicht mehr jede Firma mit allen Einträgen
+  (bei 5.000 Firmen 3,1 s → 0,06 s), die Branchenerkennung nutzt vorbereitete Muster.
+- **Laden abbrechbar:** Der Ladestreifen hat „Abbrechen“; alle Abfragen dieses Ladens halten an, angezeigt bleibt der vorige
+  Stand (Zustand „abgebrochen“ mit „Erneut laden“).
+- **Barrierefreiheit:** Ränder von Eingabefeldern und Auswahllisten haben in allen Themes mindestens 3:1 Kontrast (WCAG 1.4.11,
+  Token `--control-line`); Elemente mit `tabindex` zeigen einen Fokusrahmen; Felder der Bewertungskriterien sind beschriftet;
+  der Firmen-Bericht hat eine Überschrift. Der Browser-Test prüft in allen 24 Ansichten Namen und Rollen der Bedienelemente,
+  sichtbaren Fokus, Überschriften und gültige ARIA-Verweise – bei 1280 und 390 px, hell und dunkel.
+- **Sicherheit:** Ein feindlicher Firmenname erscheint in allen Ansichten, Schnellansicht, Benachrichtigungen, Suche und Akte
+  nur als Text (Browser-Test). Gespeicherte Ansichten bleiben in ihrer Organisation; die Rolle „lesen“ darf keine speichern.
+- Tests: `tests/test_ap20_shell.py`, `tests/e2e/test_ap20_shell_browser.py`.
+
 ## 2.0.0-dev84 – AP16 UX I: Designsystem bereinigt, Zustände je Ansicht, Schnellansicht
 
 - **Altwerte auf Tokens (U2):** Im Bildschirm-CSS gibt es keine Schrift unter 11 px mehr (47 Stellen angehoben, relative Größen

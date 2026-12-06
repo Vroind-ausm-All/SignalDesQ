@@ -26,7 +26,8 @@
     return `<article class="pipeline-card pc ${isOpen ? 'open' : ''} ${moving === l.id ? 'moving' : ''}" draggable="true" data-pcard="${l.id}">
       <div class="pc-head"><button type="button" class="pc-toggle" data-pc-toggle="${l.id}" aria-expanded="${isOpen}" title="Details ${isOpen ? 'zuklappen' : 'aufklappen'}">
         ${window.leadGradeChip ? window.leadGradeChip(l.id) : ''}<span class="pc-name">${esc(short(l.company, 34))}</span><span class="pc-chev" aria-hidden="true">▾</span></button>
-        <button type="button" class="pc-move" data-pc-move="${l.id}" aria-label="${esc(l.company)} verschieben" title="Verschieben: antippen, dann Zielspalte anklicken">⇄</button></div>
+        <button type="button" class="pc-move" data-pc-move="${l.id}" aria-label="${esc(l.company)} verschieben" title="Verschieben: antippen, dann Zielspalte anklicken">⇄</button>
+        <button type="button" class="ll-peek-btn pc-peek" data-ll-peek="${l.id}" aria-label="Schnellansicht ${esc(l.company)}" title="Schnellansicht">›</button></div>
       ${isOpen ? `<div class="pc-body">
         <small>${esc(short(l.signal_note || config.signals[l.signal_type][1], 120))}</small>
         <div class="pipeline-card-bottom"><span>${l.next_step ? esc(short(l.next_step, 60)) + ' · ' : ''}${l.next_date ? esc(fmtDate(l.next_date)) : 'Nächsten Schritt festlegen'}</span><button type="button" data-lead="${l.id}" aria-label="Firma öffnen" title="Firma öffnen">↗</button></div>
@@ -59,6 +60,7 @@
       const sa = (window.leadStageAction || {})[stage];
       return `<section class="pipeline-column" data-pcol="${stage}" ${mv ? 'tabindex="0" role="button"' : ''} aria-label="Spalte ${esc(stageNames[stage])}"><div class="pipeline-col-head"><span>${stageNames[stage]}</span><b>${cards.length + chs.length}</b></div>${sa ? `<button type="button" class="text-button pipeline-col-action" data-go-action="${esc(JSON.stringify({view: sa.view === 'lead' ? 'leads' : sa.view, section: sa.section, stage}))}">${esc(sa.label)} ↗</button>` : ''}<div class="pipeline-cards">${chs.map(chanceCard).join('')}${cards.map(l => card(l, sa)).join('') || (chs.length ? '' : '<div class="pipeline-empty">Noch keine Firma in dieser Phase</div>')}</div></section>`;
     }).join('');
+    window.leadList?.peek.refresh('pipeline');  // 2.0.0-dev85 (AP20): offene Schnellansicht mit den neuen Daten
   };
 
   async function moveTo(id, stage) {

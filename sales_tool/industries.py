@@ -142,10 +142,15 @@ def match(text, industry_keys, keywords):
     return False, ''
 
 
+# 2.0.0-dev85 (AP20): ein vorbereitetes Suchmuster je Branche statt Wort für Wort – gleiche Treffer (Teilzeichenfolge, erste Branche
+# in der Reihenfolge gewinnt), bei 5.000 Firmen ein Bruchteil der Zeit
+_PATTERNS = [(k, re.compile('|'.join(re.escape(w) for w in v['words']))) for k, v in INDUSTRIES.items() if v['words']]
+
+
 def guess(text):
     low = f' {(text or "").casefold()} '
-    for k, v in INDUSTRIES.items():
-        if any(w in low for w in v['words']):
+    for k, pat in _PATTERNS:
+        if pat.search(low):
             return k
     return ''
 

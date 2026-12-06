@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev84)
+# Bekannte Einschränkungen (Stand 2.0.0-dev85)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -633,11 +633,28 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   nicht erfasst. „Offline“ heißt: das Programm antwortet nicht – ob das Netz oder der Server fehlt, unterscheidet es nicht.
 - **„Veraltet“ nur nach Zeit.** Nach 10 Minuten ohne Neuladen oder nach einer Unterbrechung erscheint der Stand mit Uhrzeit; ob
   sich auf dem Server wirklich etwas geändert hat, weiß das Programm nicht (keine Push-Nachrichten).
-- **Schnellansicht nur in der Firmenliste.** Weitere Listen (Angebote, Rechnungen, Heute) öffnen weiter direkt die Detailseite.
+- **Schnellansicht nur in Firmenliste und Pipeline** (seit dev85 auch Pipeline). Weitere Listen (Angebote, Rechnungen, Heute) öffnen weiter direkt die Detailseite.
   Die Schnellansicht zeigt nur, was die Liste schon geladen hat – keine Kontaktpersonen, Belege oder Verlauf.
 - **WCAG-Prüfung nur teilweise automatisch.** Der Browser-Test misst Textkontrast (AA), Schriftgröße und seitliches Scrollen in
   allen 24 Ansichten (Standard-Theme bei 1280 und 390 px hell/dunkel, die übrigen Themes bei 1280 px) mit den Beispieldaten
   des Tests. Nicht automatisch geprüft: Kontrast von Grafiken und Bedienelement-Rändern (1.4.11), Beschriftung aller Felder,
   Reihenfolge beim Tabben in jeder Ansicht, Bildschirmleser. Inhalte, die nur mit anderen Daten erscheinen, sind nicht gemessen.
-- **Firmenliste ohne Seiten.** Die Liste zeichnet alle Firmen auf einmal; 5.000 Firmen in Seiten (U9) fehlen noch.
+- **Firmenliste ohne Seiten.** Seit dev85 erledigt (AP20, siehe unten).
 - **Drucklayouts ausgenommen.** Rechnung und Angebot (`invoice.css`, `offer.css`) behalten Schriften von 9–10 px für Fußzeilen.
+
+## Navigation, Filterleiste, Benachrichtigungen, Seiten (2.0.0-dev85, AP20)
+
+- **Seiten nur in der Oberfläche.** Das Programm lädt weiterhin alle Firmen; gezeichnet wird nur die aktuelle Seite. Mit
+  5.000 Firmen ist die Liste bedienbar (Zeichnen unter 400 ms im Test), der erste Start lädt aber alles. Seiten auf dem
+  Server oder ein virtuelles Scrollen gibt es nicht; bei deutlich mehr Firmen wächst die Ladezeit mit.
+- **Benachrichtigungen ohne Server-Speicher.** „Gelesen“ gilt nur im jeweiligen Browser; ein zweiter Rechner zeigt dieselben
+  Meldungen wieder als neu. Quellen sind nur Recherche-Aufträge und fällige Aufgaben; die Liste fragt alle 15 s (bei
+  laufenden Aufträgen) bzw. 60 s nach – es gibt keine Push-Nachrichten.
+- **Abbrechen hält nur das Laden der Ansicht an.** Was der Server schon begonnen hat, läuft dort zu Ende; nur die Antwort wird
+  verworfen. Speichern, Exporte und Recherche-Aufträge haben eigene Wege (Aufträge über die Aufträge-Übersicht).
+- **WCAG weiterhin nur teilweise automatisch.** Neu geprüft werden Kontrast der Feldränder (1.4.11), Namen und Rollen der
+  Bedienelemente, sichtbarer Fokus, Überschriften und ARIA-Verweise – mit den Beispieldaten des Tests. Nicht geprüft: Kontrast
+  von Grafiken und Diagrammen, die Reihenfolge beim Tabben in jeder Ansicht, Bildschirmleser von Hand. Eine Konformität mit
+  WCAG 2.2 AA ist damit nicht bescheinigt.
+- **Filterleiste nur in der Firmenliste.** Die übrigen Listen behalten ihre bisherigen Filter. Die Filterwerte sind fest
+  (Passung, Fälligkeit, Kontakterlaubnis); eigene Filter lassen sich nicht anlegen.
