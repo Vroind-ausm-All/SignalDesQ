@@ -53,9 +53,10 @@ def _days_since(ts, today):
 def wiedervorlage(conn, today=None):
     today = today or dt.date.today()
     t, tomorrow = today.isoformat(), (today + dt.timedelta(days=1)).isoformat()
-    items = []
+    items, keys = [], set()  # 2.0.0-dev85 (AP20): (Firma, Titel) als Menge – vorher ein Vergleich mit allen Einträgen je Firma (quadratisch)
 
     def add(kind, title, company, lead_id, due, action, view, ref=None, detail='', section=None):
+        keys.add((lead_id, title))
         items.append({'kind': kind, 'title': title, 'company': company or 'Allgemein', 'lead_id': lead_id, 'due': due or '',
                       'overdue': bool(due and due < t), 'action': action, 'view': view, 'section': section, 'ref': ref, 'detail': detail})
 
@@ -71,7 +72,7 @@ def wiedervorlage(conn, today=None):
         if RESEARCH_RE.search(r['next_step']):
             research += 1  # v1.13: Recherche-Schritte nicht einzeln, sondern als ein Sammelpunkt
             continue
-        if any(i['lead_id'] == r['id'] and i['title'] == r['next_step'] for i in items):
+        if (r['id'], r['next_step']) in keys:
             continue  # 2.0.0-dev23: derselbe Schritt steht schon als fällige Aufgabe da (z. B. Nachfassen eines Angebots)
         add('naechster_schritt', r['next_step'], r['company'], r['id'], r['next_date'], 'Firma öffnen', 'lead', r['id'])
     if research:

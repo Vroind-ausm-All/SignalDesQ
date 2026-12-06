@@ -11,6 +11,7 @@ import re
 
 from . import reach
 from .quality import get_setting, put_setting
+from .model import PERMISSIONS
 from .today import wiedervorlage
 
 # ---------------------------------------------------------------- Fokus
@@ -123,6 +124,23 @@ def set_onboarding(conn, data):
 VIEWS_KEY = 'lead_views_v1'
 PRESETS = ('alle', 'heute', 'ohne_schritt', 'angebote', 'recherche', 'passung_ab', 'kunden')
 _STAGES = ('recherche', 'qualifiziert', 'kontakt', 'antwort', 'termin', 'angebot', 'gewonnen', 'verloren', 'gesperrt')
+# 2.0.0-dev85 (AP20): Filterleiste der Firmenliste – nur bekannte Werte, sonst wird die Ansicht abgelehnt
+FACETS = {'passung': ('A', 'B', '?', 'C', 'X'), 'faellig': ('ueber', 'heute', 'woche', 'ohne'),
+          'erlaubnis': PERMISSIONS}
+
+
+def _clean_facets(raw):
+    if raw in (None, {}):
+        return {}
+    if not isinstance(raw, dict) or set(raw) - set(FACETS):
+        raise ValueError('Unbekannter Filter in der Ansicht.')
+    out = {}
+    for key, values in raw.items():
+        if not isinstance(values, list) or any(not isinstance(v, str) or v not in FACETS[key] for v in values):
+            raise ValueError(f'Unbekannter Wert im Filter „{key}“.')
+        if values:
+            out[key] = sorted(set(values), key=FACETS[key].index)
+    return out
 
 
 def lead_views(conn):
@@ -151,7 +169,11 @@ def save_lead_views(conn, data):
             raise ValueError('Unbekannte Arbeitsansicht.')
         if stage and stage not in _STAGES:
             raise ValueError('Unbekannte Phase.')
-        clean.append({'name': name, 'preset': preset, 'stage': stage, 'q': q})
+        view = {'name': name, 'preset': preset, 'stage': stage, 'q': q}
+        facets = _clean_facets(v.get('facets'))
+        if facets:
+            view['facets'] = facets
+        clean.append(view)
     put_setting(conn, VIEWS_KEY, clean)
     conn.commit()
     return clean

@@ -122,18 +122,19 @@ class UiFirmenHeuteBrowserTests(unittest.TestCase):
                         # … und als Befehl in der globalen Suche
                         page.keyboard.press('Control+k')
                         page.locator('#gsInput').wait_for(state='visible')
-                        self.assertEqual(page.locator('#gsResults [data-gs-kind="befehl"]').inner_text().split('\n')[0], 'Neue Firma anlegen')
+                        # seit dev85 (AP20) stehen weitere angeheftete Befehle darunter; „Neue Firma anlegen“ bleibt der erste
+                        self.assertEqual(page.locator('#gsResults [data-gs-kind="befehl"]').first.inner_text().split('\n')[0], 'Neue Firma anlegen')
                         page.locator('#gsInput').fill('neue fi')
                         page.locator('#gsResults [data-gs-kind="befehl"]', has_text='Neue Firma anlegen').wait_for()
-                        page.locator('#gsResults [data-gs-kind="befehl"]').click()
+                        page.locator('#gsResults [data-gs-kind="befehl"]', has_text='Neue Firma anlegen').click()
                         page.locator('#leadForm').wait_for(state='visible')
                         self.assertTrue(page.locator('#gsBackdrop').is_hidden())
                         page.keyboard.press('Escape')
                         page.locator('#modal').wait_for(state='hidden')
 
-                        # Werkzeugzeile: Reihenfolge Suche · Ansichten · Weitere · Filter · Spalten
+                        # Werkzeugzeile: Reihenfolge Suche · Ansichten · Weitere · Filterleiste (dev85) · Filter · Spalten
                         order = page.evaluate('() => [...document.querySelector("#viewLeads .ui-tool").children].map(e => e.id)')
-                        self.assertEqual(order, ['leadSearch', 'leadViews', 'leadMore', 'leadFilterMenu', 'leadColsMenu'])
+                        self.assertEqual(order, ['leadSearch', 'leadViews', 'leadMore', 'leadFacetsBtn', 'leadFilterMenu', 'leadColsMenu'])
                         # Filter ▾: Phase, Zurücksetzen, CSV importieren
                         self.assertFalse(page.locator('#stageFilter').is_visible())
                         page.locator('#leadFilterMenu > summary').click()

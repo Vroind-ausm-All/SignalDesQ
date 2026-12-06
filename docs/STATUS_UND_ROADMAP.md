@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev84**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev85**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -50,7 +50,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 5 teilweise · 5 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 1 offen · 7 teilweise · 2 erledigt. Arbeitspakete: 8 offen · 2 teilweise · 9 erledigt.
+Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 1 offen · 5 teilweise · 4 erledigt. Arbeitspakete: 8 offen · 2 teilweise · 10 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -98,13 +98,11 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R7.3** | Rechtliche Freigabe | blockiert | Recht | Schriftliche Freigabe | – |
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | Alarmkette getestet | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
-| **U3** | Application Shell | teilweise | Engineering | einklappbare Navigation auf dem Desktop, Filter-Seitenleiste, Schnellansicht in weiteren Listen, Benachrichtigungen | AP16 |
 | **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Contact Explorer und Company Compare vorhanden | AP17 |
 | **U5** | Persönliche Ansichten je Nutzer und Workspace | teilweise | Engineering | Einstellungen eines Kontos wirken nicht bei einem anderen | AP17 |
 | **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht | AP10, AP11 |
 | **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz | AP09 |
 | **U8** | Suche und Akquise-Ablauf | teilweise | Engineering | Jeder erkannte Filter ist sichtbar und entfernbar | AP06 |
-| **U9** | Zustände, Barrierefreiheit, Leistung und Sicherheit | teilweise | Engineering | Firmenliste mit 5.000 Firmen in Seiten, abbrechbare Abfragen, WCAG über diese Prüfungen hinaus (1.4.11, Bildschirmleser), Prüfung gespeicherter Ansichten, Exporte und XSS | AP16 |
 | **U10** | Tests und Bewertung je Ansicht | offen | Engineering | Jede Ansicht mit Bewertung und Nachweis | AP17 |
 
 ## Restliche Roadmap
@@ -155,6 +153,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | ja |
 | **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
+| **AP20** | UX III: Application Shell und Zustände vervollständigen | erledigt | 2 | U3, U9 | AP16 | – |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -529,6 +528,26 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Alle Kennzahlen mit Zähler und Nenner
 - R5.3: jede Korrektur mit vorher rotem Test
 - R1.5, R2.1, R2.2 mit Messwert im Nachweis
+
+### AP20 – UX III: Application Shell und Zustände vervollständigen
+
+**Status:** erledigt · **Fenster:** 2 · **Bezug:** U3, U9 · **Hängt ab von:** AP16 · **Skills:** qa-release-gate
+
+**Ziel.** Der Rahmen der Oberfläche ist vollständig (Navigation, Filter, Benachrichtigungen, Befehle), und die Firmenliste bleibt mit 5.000 Firmen bedienbar, abbrechbar, barrierearm und sicher.
+
+**Aufgaben**
+
+- Einklappbare Navigation auf dem Desktop, Filter-Seitenleiste der Firmenliste, Schnellansicht auch in der Pipeline
+- Benachrichtigungen neben der Aufträge-Übersicht (beendete Aufträge, fällige Aufgaben); Befehle in Strg+K
+- Firmenliste in Seiten (50/100/250), abbrechbares Laden; Wiedervorlage und Branchenerkennung für 5.000 Firmen beschleunigt
+- WCAG-Prüfung im Browser (1.4.11 Kontrast der Bedienelemente, Namen und Rollen, Fokus sichtbar, Überschriften); gespeicherte Ansichten, Mandantentrennung, Rollen und XSS geprüft
+
+**Abnahme**
+
+- Firmenliste mit 5.000 Firmen in Seiten (Browser-Test)
+- Automatische WCAG-Prüfung aller Ansichten in der CI; Panel, Navigation und Befehle per Tastatur, Fokus kehrt zurück
+
+**Stand:** 2.0.0-dev85: shell.js (Navigation einklappen, Benachrichtigungen, Befehle für Strg+K), Filterleiste, Seiten und Schnellansicht in leadlist.js/pipeline.js, abbrechbares Laden (app.js reload/cancelLoad, zustand.js „abgebrochen“), Randfarbe --control-line (≥3:1) in allen Themes, gespeicherte Ansichten mit geprüften Filtern (focus.py), Wiedervorlage ohne quadratischen Vergleich (today.py), vorbereitete Branchenmuster (industries.py). Tests: tests/test_ap20_shell.py, tests/e2e/test_ap20_shell_browser.py (5.000 Firmen, WCAG in allen 24 Ansichten bei 1280/390 px hell und dunkel, XSS in allen Ansichten). Grenzen: „gelesen“ bei Benachrichtigungen gilt je Browser; die Seiten der Firmenliste sind clientseitig (alle Firmen werden geladen, gezeichnet wird nur die Seite); WCAG wird automatisch nur in Teilen geprüft (Kontrast Text und Bedienelemente, Namen, Rollen, Fokus, Überschriften, Breite) – kein Test mit Bildschirmleser von Hand; Exporte wurden in AP12 geprüft
 
 ## Was nur der Eigentümer liefern kann
 

@@ -90,6 +90,18 @@ Dazu das **Kontextlayout** `.ui-with-side` mit `.ui-side`: Inhalt links, rechts 
 | Zustandsstreifen | `.ui-state.is-laden/-teil/-fehler/-rechte/-offline/-veraltet` in `.ui-state-slot` oben in der Ansicht (`zustand.js`); `uiState(art, …)` zeichnet ihn | ein Streifen je Ansicht, die Daten bleiben stehen; Fehler, Teil und Offline mit „Erneut versuchen“, Veraltet mit Uhrzeit und „Aktualisieren“, Rechte ohne Wiederholen. Den Leer-Zustand zeichnet die Ansicht selbst (sie kennt Grund und nächste Handlung) |
 | Schnellansicht | `aside.ll-peek` (`role="dialog"`, 472 px rechts), Auslöser `.ll-peek-btn` am Zeilenende oder Leertaste auf der Zeile | nur Anzeige aus den geladenen Daten; Pfeiltasten blättern, Escape schließt und gibt den Fokus an die Zeile; ab 1280 px rückt die Liste zur Seite (Firma · Phase), darunter liegt das Panel über der Liste. Klick oder Enter auf die Zeile öffnet weiter die Firmenakte |
 
+### Ergänzungen seit dev85 (AP20): Rahmen, Filterleiste, Seiten
+
+| Baustein | Klassen / Tokens | Regel |
+|---|---|---|
+| Navigation einklappen | `#navCollapse` unten in der Seitenleiste, `body.nav-collapsed` (ab 791 px, 65 px breit) | nur auf dem Desktop; mobil bleibt die Schublade. Eingeklappt tragen die Knöpfe ihren Namen als `title` |
+| Benachrichtigungen | Glocke `#ntOpen` in `.top-actions`, Panel `#ntPanel` (`role="dialog"`), Einträge `.nt-go` | Pfeiltasten wandern, Escape schließt und gibt den Fokus an die Glocke; die Liste wird nur bei Änderung neu gezeichnet, der Fokus bleibt |
+| Befehle | `window.searchCommands()` (shell.js), Basisbefehle in `search.js` | ohne Eingabe nur angeheftete Befehle, mit Eingabe höchstens 12 passende; ein neuer Befehl gehört in `searchCommands`, nicht in eine zweite Liste |
+| Filterleiste | `aside.ll-facets` neben `.ll-main` in `.ll-body`, Gruppen als `fieldset` mit Kästchen und Anzahl | unter 900 px über der Liste; Werte müssen zu `focus.FACETS` passen (Test) |
+| Seiten | `nav.ll-pager` unter der Tabelle, `data-ll-page`, `select[data-ll-size]` (50/100/250) | andere Filter führen auf Seite 1; die Schnellansicht blättert über den Seitenrand |
+| Rand von Eingabefeldern | `--control-line` in jedem Theme (≥3:1 zur Fläche, WCAG 1.4.11) | gilt für Felder und Auswahllisten; Kästchen und Schalter behalten ihre eigene Darstellung |
+| Zustand „abgebrochen“ | `.ui-state.is-abgebrochen`, Knopf `[data-ui-cancel]` im Ladestreifen | Hintergrundabfragen über `apiQuiet()`, damit sie weder den Ladestreifen noch den Abbruch auslösen; jede Ummantelung von `api()` reicht das vierte Argument durch |
+
 ## Regeln der Anwenderlogik
 
 1. **Aufbau jeder Seite:** Seitenkopf (40 px) → Werkzeugzeile (36 px) → Inhalt. Keine Erklärtexte zwischen Kopf und Inhalt.

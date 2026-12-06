@@ -103,6 +103,7 @@
         <input id="leadSearch" class="ui-search" type="search" placeholder="⌕ Firma, Signal oder Notiz suchen …" aria-label="Firmen durchsuchen">
         <div class="ui-tabs" id="leadViews" role="group" aria-label="Arbeitsansichten"></div>
         <details class="ui-menu" id="leadMore"><summary class="btn btn-ghost" id="leadMoreBtn">Weitere ▾</summary><div class="ui-menu-body" id="leadMoreBody" role="group" aria-label="Weitere Ansichten"></div></details>
+        <button type="button" class="btn btn-ghost" id="leadFacetsBtn" aria-controls="leadFacets" aria-expanded="false">Filterleiste</button>
         <details class="ui-menu" id="leadFilterMenu"><summary class="btn btn-ghost">Filter ▾</summary><div class="ui-menu-body" role="group" aria-label="Filter">
           <label class="ui-menu-field">Phase<select id="stageFilter" aria-label="Phase filtern"><option value="">Alle Phasen</option></select></label>
           <button type="button" id="resetFilter" class="ui-menu-item">Zurücksetzen</button>
@@ -112,8 +113,9 @@
           <label class="ui-menu-item"><input type="checkbox" data-ll-col="signal"> Kaufsignal</label>
           <label class="ui-menu-item"><input type="checkbox" data-ll-col="offer"> Leistung</label></div></details>
       </div>
-      <div class="ui-list"><table class="ui-table" id="leadTable"><thead id="leadHead"><tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th><th><span class="ui-sr">Schnellansicht</span></th></tr></thead><tbody id="leadRows"></tbody></table></div>
-      <aside class="ll-peek hidden" id="leadPeek" role="dialog" aria-modal="false" aria-labelledby="leadPeekTitle"></aside>
+      <div class="ll-body"><aside class="ll-facets hidden" id="leadFacets" aria-label="Filterleiste"></aside>
+      <div class="ll-main"><div class="ui-list"><table class="ui-table" id="leadTable"><thead id="leadHead"><tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th><th><span class="ui-sr">Schnellansicht</span></th></tr></thead><tbody id="leadRows"></tbody></table></div>
+      <nav class="ll-pager hidden" id="leadPager" aria-label="Seiten der Firmenliste"></nav></div></div>
       <p class="ui-small">Deine Arbeitsmenge: nächster Schritt, Fälligkeit, Phase und Passung auf einen Blick. Häufige Arbeitsansichten stehen als Reiter oben, weitere und eigene Ansichten unter „Weitere“; Phase, Zurücksetzen und CSV-Import unter „Filter“, zusätzliche Spalten unter „Spalten“. Reihenfolge nach Passung zum Zielkundenprofil (A vor B, Unbekanntes vor „passt kaum“). Unbekannte Angaben zählen nicht als schlecht. Die Passung ist keine Kaufwahrscheinlichkeit.</p>
     </div>
     <div class="content hidden" id="viewPipeline">
@@ -658,6 +660,7 @@
      </div></div></div>
 <div class="content hidden" id="viewReport">
  <nav class="rc-subnav" aria-label="Recherchieren"><button type="button" data-rc-sub="center">← Alle Firmen-Berichte</button></nav>
+ <h1 class="ui-sr">Firmen-Bericht</h1>
  <div id="rpBody"><div class="empty">Kein Bericht ausgewählt.</div></div>
 </div>
 <div class="content hidden" id="viewQuality">
@@ -868,6 +871,8 @@
   </div>
  </div>
 </div>
+    <!-- 2.0.0-dev85 (AP20): Schnellansicht für Firmenliste und Pipeline -->
+      <aside class="ll-peek hidden" id="leadPeek" role="dialog" aria-modal="false" aria-label="Schnellansicht"></aside>
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1045,6 +1050,7 @@
 <script src="/leadlist.js" defer></script>
 <script src="/uikit.js" defer></script>
 <script src="/zustand.js" defer></script>
+<script src="/shell.js" defer></script>
 <script src="/aktepage.js" defer></script>
 <script src="/calendar.js" defer></script>
 <script src="/pilot.js" defer></script>

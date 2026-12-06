@@ -101,6 +101,7 @@
     if (q) p.set('suche', q);
     if (st) p.set('phase', st);
     if (window.leadList && window.leadList.preset !== 'alle') p.set('ansicht', window.leadList.preset);  // 2.0.0-dev15
+    if (window.leadList) window.leadList.facetParams(p);  // 2.0.0-dev85 (AP20): Filterleiste (passung, faellig, erlaubnis)
     return p;
   }
   // Angebot: siehe wrapOffer; 2.0.0-dev53: Einstellungen tragen ihren Abschnitt in der Adresse
@@ -196,7 +197,7 @@
         const q = route.params.get('suche') || '', st = route.params.get('phase') || '';
         if (document.getElementById('leadSearch')) document.getElementById('leadSearch').value = q;
         if (document.getElementById('stageFilter')) document.getElementById('stageFilter').value = st;
-        if (window.leadList) window.leadList.setPreset(route.params.get('ansicht') || 'alle', false);
+        if (window.leadList) { window.leadList.setFacets(route.params); window.leadList.setPreset(route.params.get('ansicht') || 'alle', false); }
         else if (typeof renderLeads === 'function') renderLeads();
       }
       // Akte direkt aufgerufen (Adresse, Neuladen): die Ansicht dahinter nicht wechseln, wenn schon eine sichtbar ist

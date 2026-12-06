@@ -4,8 +4,11 @@
 // 2.0.0-dev50: dazu Befehle – „Neue Firma anlegen“ öffnet das vorhandene Anlegen (der globale Knopf in der Kopfzeile entfiel).
 (function () {
   const esc = v => escapeHTML(String(v ?? ''));
-  let items = [], active = -1, back = null, timer = null, seq = 0;
-  const COMMANDS = [{kind: 'befehl', cmd: 'neue_firma', title: 'Neue Firma anlegen', detail: 'Firma oder Anfrage erfassen', words: 'neue neu firma anlegen erfassen hinzufügen lead kunde anfrage'}];
+  let items = [], active = -1, back = null, timer = null, seq = 0, ctl = null;
+  // 2.0.0-dev85 (AP20, U3): weitere Befehle aus shell.js – Sprung in jede Ansicht, Navigation, Benachrichtigungen, Filterleiste.
+  // Ohne Eingabe stehen nur die angehefteten Befehle da; ab einem Zeichen alle, die passen.
+  const BASE = [{kind: 'befehl', cmd: 'neue_firma', title: 'Neue Firma anlegen', detail: 'Firma oder Anfrage erfassen', words: 'neue neu firma anlegen erfassen hinzufügen lead kunde anfrage', pin: true}];
+  const allCommands = () => BASE.concat(typeof window.searchCommands === 'function' ? window.searchCommands() : []);
   const NOTE = 'Mindestens zwei Zeichen. Personen werden nicht durchsucht.';
   // Befehl passt, wenn jedes eingegebene Wort am Anfang eines seiner Stichwörter steht („neu fi“, „firma anl“)
   const fits = (c, q) => q.toLowerCase().split(/\s+/).filter(Boolean).every(w => c.words.split(' ').some(k => k.startsWith(w)));
@@ -14,9 +17,9 @@
     return `<li role="option" id="gs-opt-${n}" data-gs="${n}" data-gs-kind="${esc(i.kind)}" aria-selected="false">${esc(i.title)}${i.detail ? `<small>${esc(i.detail)}</small>` : ''}</li>`;
   }
   const commandGroup = list => (list.length ? '<li class="gs-group" role="presentation">Befehle</li>' + list.map(option).join('') : '');
-  function showCommands() {
+  function showCommands(q = '') {
     items = [];
-    $('#gsResults').innerHTML = commandGroup(COMMANDS);
+    $('#gsResults').innerHTML = commandGroup(q ? allCommands().filter(c => fits(c, q)).slice(0, 12) : allCommands().filter(c => c.pin));
     $('#gsNotice').textContent = NOTE;
     active = -1;
     select(0);
@@ -47,17 +50,19 @@
 
   async function run() {
     const q = $('#gsInput').value.trim(), mine = ++seq;
-    if (q.length < 2) { showCommands(); return; }
+    ctl?.abort();  // 2.0.0-dev85 (U9): die vorige Suche wird abgebrochen, nicht nur ihre Antwort verworfen
+    if (q.length < 2) { showCommands(q); return; }
+    ctl = new AbortController();
     try {
-      const r = await api('/suche?q=' + encodeURIComponent(q));
+      const r = await (window.apiQuiet ? window.apiQuiet('/suche?q=' + encodeURIComponent(q), {signal: ctl.signal}) : api('/suche?q=' + encodeURIComponent(q), 'GET', undefined, {signal: ctl.signal}));
       if (mine !== seq) return;  // veraltete Antwort
       items = [];
-      const cmds = COMMANDS.filter(c => fits(c, q));
+      const cmds = allCommands().filter(c => fits(c, q)).slice(0, 8);
       $('#gsResults').innerHTML = r.groups.map(g => `<li class="gs-group" role="presentation">${esc(g.label)}</li>` + g.items.map(option).join('')).join('') + commandGroup(cmds);
       $('#gsNotice').textContent = r.notice || `${r.total} Treffer – Enter öffnet, Escape schließt.`;
       active = -1;
       if (items.length) select(0);
-    } catch (e) { $('#gsNotice').textContent = e.message; }
+    } catch (e) { if (e.name !== 'AbortError') $('#gsNotice').textContent = e.message; }
   }
 
   function open() {
@@ -77,7 +82,8 @@
   async function go(i) {
     close(true);
     try {
-      if (i.kind === 'befehl' && i.cmd === 'neue_firma') await showModal();
+      if (i.run) await i.run();
+      else if (i.kind === 'befehl' && i.cmd === 'neue_firma') await showModal();
       else if (i.kind === 'firma' || i.kind === 'chance') { switchView('leads'); await showModal(i.lead_id); }
       else if (i.kind === 'angebot') { switchView('quotes'); await window.wsOpenProposal?.(i.id); $('#quoteSaved')?.scrollIntoView({block: 'start'}); }
       else if (i.kind === 'rechnung') {  // 2.0.0-dev53: Rechnung direkt öffnen (Entwurf im Editor, sonst die geöffnete Rechnung)

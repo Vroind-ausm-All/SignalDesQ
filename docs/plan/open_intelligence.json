@@ -1385,7 +1385,7 @@
       {
         "id": "U3",
         "titel": "Application Shell",
-        "status": "teilweise",
+        "status": "erledigt",
         "inhalt": "Einklappbare Navigation auf dem Desktop, optionale Filter-Seitenleiste, rechtes Detailpanel (472 px) als Schnellansicht neben Listen – die Firmenakte bleibt die Vollansicht (M07 Variante B) –, Benachrichtigungen neben der Aufträge-Übersicht, Befehle in Strg+K.",
         "basis": [
           "sales_tool/public/nav.js",
@@ -1397,7 +1397,7 @@
           "Panel und Navigation per Tastatur bedienbar, Fokus kehrt zurück",
           "Bei 390 px kein seitliches Scrollen"
         ],
-        "nachweis": "vorhanden: sechs Bereiche mit Reitern, Strg+K-Suche, Aufträge-Übersicht, mobile Schublade (Bestandsaufnahme Abschnitt 2); 2.0.0-dev84 (AP16): Schnellansicht 472 px neben der Firmenliste, per Tastatur bedienbar, Fokus kehrt zur Zeile zurück; alle 24 Ansichten bei 390 px ohne seitliches Scrollen (tests/e2e/test_ap16_ux_browser.py). Offen: einklappbare Navigation auf dem Desktop, Filter-Seitenleiste, Schnellansicht in weiteren Listen, Benachrichtigungen"
+        "nachweis": "vorhanden: sechs Bereiche mit Reitern, Strg+K-Suche, Aufträge-Übersicht, mobile Schublade (Bestandsaufnahme Abschnitt 2); 2.0.0-dev84 (AP16): Schnellansicht 472 px neben der Firmenliste, per Tastatur bedienbar, Fokus kehrt zur Zeile zurück; alle 24 Ansichten bei 390 px ohne seitliches Scrollen (tests/e2e/test_ap16_ux_browser.py). Offen: einklappbare Navigation auf dem Desktop, Filter-Seitenleiste, Schnellansicht in weiteren Listen, Benachrichtigungen; 2.0.0-dev85 (AP20): Navigation auf dem Desktop einklappbar (gespeichert), Filter-Seitenleiste der Firmenliste (Passung, Fälligkeit, Kontakterlaubnis; in gespeicherten Ansichten und Adressen), Schnellansicht auch in der Pipeline, Benachrichtigungen neben der Aufträge-Übersicht, Befehle in Strg+K (Gehe zu …, Navigation, Filterleiste, Benachrichtigungen); per Tastatur mit Fokus-Rückgabe und bei 390 px ohne seitliches Scrollen geprüft (tests/e2e/test_ap20_shell_browser.py)"
       },
       {
         "id": "U4",
@@ -1495,7 +1495,7 @@
       {
         "id": "U9",
         "titel": "Zustände, Barrierefreiheit, Leistung und Sicherheit",
-        "status": "teilweise",
+        "status": "erledigt",
         "inhalt": "Lade-, Leer-, Teil-, Fehler- (mit Wiederholen), Offline-, Rechte- und Veraltet-Zustand je Ansicht; WCAG 2.2 AA und Tastaturbedienung; Seiten/Virtualisierung und abbrechbare Abfragen für die Firmenliste; Prüfung gespeicherter Ansichten, Exporte, Mandantentrennung, Rollen und XSS.",
         "basis": [
           "sales_tool/public/leadlist.js"
@@ -1508,7 +1508,7 @@
           "Firmenliste mit 5.000 Firmen in Seiten",
           "Automatische WCAG-Prüfung in der CI"
         ],
-        "nachweis": "2.0.0-dev84 (AP16): Lade-, Teil-, Fehler- (mit Wiederholen), Offline-, Rechte- und Veraltet-Zustand je Ansicht zentral (zustand.js), Leer-Zustand je Ansicht; automatische Prüfung von Textkontrast AA, Schriftgröße und seitlichem Scrollen in allen Ansichten im Browser-Test der CI (tests/e2e/test_ap16_ux_browser.py). Offen: Firmenliste mit 5.000 Firmen in Seiten, abbrechbare Abfragen, WCAG über diese Prüfungen hinaus (1.4.11, Bildschirmleser), Prüfung gespeicherter Ansichten, Exporte und XSS"
+        "nachweis": "2.0.0-dev84 (AP16): Lade-, Teil-, Fehler- (mit Wiederholen), Offline-, Rechte- und Veraltet-Zustand je Ansicht zentral (zustand.js), Leer-Zustand je Ansicht; automatische Prüfung von Textkontrast AA, Schriftgröße und seitlichem Scrollen in allen Ansichten im Browser-Test der CI (tests/e2e/test_ap16_ux_browser.py); 2.0.0-dev85 (AP20): Firmenliste mit 5.000 Firmen in Seiten (50/100/250), Laden abbrechbar (Zustand „abgebrochen“, voriger Stand bleibt), Suche bricht die vorige Abfrage ab; automatische WCAG-Prüfung aller Ansichten in der CI (1.4.11 Bedienelemente ≥3:1, Namen und Rollen, Fokus sichtbar, Überschriften, Verweise); gespeicherte Ansichten geprüft und je Organisation getrennt, Rolle „lesen“ darf nicht speichern, XSS in allen Ansichten (tests/test_ap20_shell.py, tests/e2e/test_ap20_shell_browser.py). Grenzen: „gelesen“ bei Benachrichtigungen gilt je Browser; die Seiten der Firmenliste sind clientseitig (alle Firmen werden geladen, gezeichnet wird nur die Seite); WCAG wird automatisch nur in Teilen geprüft (Kontrast Text und Bedienelemente, Namen, Rollen, Fokus, Überschriften, Breite) – kein Test mit Bildschirmleser von Hand; Exporte wurden in AP12 geprüft"
       },
       {
         "id": "U10",
@@ -2817,6 +2817,34 @@
           "R5.3: jede Korrektur mit vorher rotem Test",
           "R1.5, R2.1, R2.2 mit Messwert im Nachweis"
         ]
+      },
+      {
+        "id": "AP20",
+        "titel": "UX III: Application Shell und Zustände vervollständigen",
+        "status": "erledigt",
+        "fenster": 2,
+        "bezug": [
+          "U3",
+          "U9"
+        ],
+        "abhaengig_von": [
+          "AP16"
+        ],
+        "skills": [
+          "qa-release-gate"
+        ],
+        "ziel": "Der Rahmen der Oberfläche ist vollständig (Navigation, Filter, Benachrichtigungen, Befehle), und die Firmenliste bleibt mit 5.000 Firmen bedienbar, abbrechbar, barrierearm und sicher.",
+        "aufgaben": [
+          "Einklappbare Navigation auf dem Desktop, Filter-Seitenleiste der Firmenliste, Schnellansicht auch in der Pipeline",
+          "Benachrichtigungen neben der Aufträge-Übersicht (beendete Aufträge, fällige Aufgaben); Befehle in Strg+K",
+          "Firmenliste in Seiten (50/100/250), abbrechbares Laden; Wiedervorlage und Branchenerkennung für 5.000 Firmen beschleunigt",
+          "WCAG-Prüfung im Browser (1.4.11 Kontrast der Bedienelemente, Namen und Rollen, Fokus sichtbar, Überschriften); gespeicherte Ansichten, Mandantentrennung, Rollen und XSS geprüft"
+        ],
+        "abnahme": [
+          "Firmenliste mit 5.000 Firmen in Seiten (Browser-Test)",
+          "Automatische WCAG-Prüfung aller Ansichten in der CI; Panel, Navigation und Befehle per Tastatur, Fokus kehrt zurück"
+        ],
+        "nachweis": "2.0.0-dev85: shell.js (Navigation einklappen, Benachrichtigungen, Befehle für Strg+K), Filterleiste, Seiten und Schnellansicht in leadlist.js/pipeline.js, abbrechbares Laden (app.js reload/cancelLoad, zustand.js „abgebrochen“), Randfarbe --control-line (≥3:1) in allen Themes, gespeicherte Ansichten mit geprüften Filtern (focus.py), Wiedervorlage ohne quadratischen Vergleich (today.py), vorbereitete Branchenmuster (industries.py). Tests: tests/test_ap20_shell.py, tests/e2e/test_ap20_shell_browser.py (5.000 Firmen, WCAG in allen 24 Ansichten bei 1280/390 px hell und dunkel, XSS in allen Ansichten). Grenzen: „gelesen“ bei Benachrichtigungen gilt je Browser; die Seiten der Firmenliste sind clientseitig (alle Firmen werden geladen, gezeichnet wird nur die Seite); WCAG wird automatisch nur in Teilen geprüft (Kontrast Text und Bedienelemente, Namen, Rollen, Fokus, Überschriften, Breite) – kein Test mit Bildschirmleser von Hand; Exporte wurden in AP12 geprüft"
       }
     ]
   }

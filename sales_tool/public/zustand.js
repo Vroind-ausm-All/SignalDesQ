@@ -8,6 +8,8 @@
 //   rechte    – Server antwortet 403: „Für deine Rolle nicht freigegeben“ (ohne Wiederholen, das ändert nichts)
 //   offline   – keine Verbindung zum Programm (Netzfehler, auch bei Speichern oder Abfragen im Hintergrund)
 //   veraltet  – Stand der Ansicht älter als 10 Minuten oder nach einer Unterbrechung: Stand mit Uhrzeit und „Aktualisieren“
+//   abgebrochen – 2.0.0-dev85 (AP20): „Abbrechen“ im Ladehinweis hält das Laden an (AbortController in reload()); der vorige Stand bleibt
+// Hintergrundabfragen (Benachrichtigungen, shell.js) laufen über window.apiQuiet und zählen nicht zur Ansicht.
 // Der Leer-Zustand bleibt Sache der Ansicht (sie kennt den Grund und die nächste Handlung); uiState('leer', …) zeichnet ihn einheitlich.
 // Der Zustand steht in einem Streifen oben in der Ansicht (role="status" bzw. "alert"); die Daten der Ansicht bleiben stehen.
 (function () {
@@ -21,7 +23,8 @@
 
   // Einheitliche Darstellung; auch für Ansichten, die ihren Leer-Zustand selbst zeichnen
   const TEXT = {
-    laden: () => ({title: 'Wird geladen …', role: 'status'}),
+    laden: () => ({title: 'Wird geladen …', role: 'status', cancel: typeof cancelLoad === 'function'}),
+    abgebrochen: () => ({title: 'Laden abgebrochen.', text: 'Angezeigt wird der vorige Stand.', retry: 'Erneut laden', role: 'status'}),
     leer: o => ({title: o.title || 'Noch nichts vorhanden.', text: o.text || '', role: 'status'}),
     teil: o => ({title: 'Teilweise geladen.', text: `${o.failed} von ${o.total} Abfragen sind fehlgeschlagen${o.message ? ` (${o.message})` : ''}. Angezeigt wird, was geladen werden konnte.`, retry: 'Erneut versuchen', role: 'alert'}),
     fehler: o => ({title: 'Diese Ansicht konnte nicht geladen werden.', text: o.message || '', retry: 'Erneut versuchen', role: 'alert'}),
@@ -32,7 +35,7 @@
 
   window.uiState = function (kind, opts = {}) {
     const t = TEXT[kind](opts);
-    const actions = (opts.actions || '') + (t.retry && opts.retry !== false ? `<button type="button" class="btn btn-ghost" data-ui-retry>${esc(t.retry)}</button>` : '');
+    const actions = (opts.actions || '') + (t.cancel ? '<button type="button" class="btn btn-ghost" data-ui-cancel>Abbrechen</button>' : '') + (t.retry && opts.retry !== false ? `<button type="button" class="btn btn-ghost" data-ui-retry>${esc(t.retry)}</button>` : '');
     return `<div class="ui-state is-${kind}" data-ui-state="${kind}" role="${t.role}"${kind === 'laden' ? ' aria-busy="true"' : ''}>
       <div class="ui-state-text"><b>${esc(t.title)}</b>${t.text ? ` <span>${esc(t.text)}</span>` : ''}</div>${actions ? `<div class="ui-state-actions">${actions}</div>` : ''}</div>`;
   };
@@ -88,6 +91,7 @@
     // Start: alle Module laden zugleich, auch für andere Bereiche – ein 403 dort gehört nicht zur gezeigten Ansicht
     if (c.initial) c.fail = c.fail.filter(f => f.status !== 403 || primary(c.view, f.path));
     const total = c.ok + c.fail.length;
+    if (c.fail.some(f => f.kind === 'abgebrochen')) return show(c.view, 'abgebrochen');
     const offline = c.fail.find(f => f.kind === 'offline'), denied = c.fail.filter(f => f.status === 403);
     if (offline) return goOffline();
     if (offlineSince) offlineSince = 0;
@@ -121,17 +125,25 @@
   function wrap() {
     if (typeof window.api !== 'function' || window.api.uiWrapped) return;
     const plain = window.api;
-    const wrapped = async function (path, method = 'GET', body) {
+    const wrapped = async function (path, method = 'GET', body, extra) {
       const counted = method === 'GET' && cycle && !cycle.done;
-      if (counted) { cycle.pending++; clearTimeout(cycle.timer); }
+      if (counted) {
+        cycle.pending++; clearTimeout(cycle.timer);
+        // „Abbrechen“ hält alle Abfragen dieses Ladens an, auch die der einzelnen Module – nicht nur reload()
+        cycle.ctl = cycle.ctl || new AbortController();
+        const own = extra && extra.signal;
+        extra = {...(extra || {}), signal: own && AbortSignal.any ? AbortSignal.any([own, cycle.ctl.signal]) : (own || cycle.ctl.signal)};
+      }
       const c = cycle;
       try {
-        const r = await plain(path, method, body);
+        const r = await plain(path, method, body, extra);
         if (counted && c === cycle) c.ok++;
         if (offlineSince && !counted) { offlineSince = 0; stale(current(), 'Die Verbindung war unterbrochen.'); }
         return r;
       } catch (e) {
-        const kind = e instanceof TypeError ? 'offline' : 'fehler';
+        const kind = e.name === 'AbortError' ? 'abgebrochen' : e instanceof TypeError ? 'offline' : 'fehler';
+        // Abgebrochen, weil ein neueres Laden es ersetzt: zählt weder als Erfolg noch als Fehler
+        if (kind === 'abgebrochen' && !(c && c.cancelled)) throw e;
         if (counted && c === cycle) c.fail.push({kind, status: e.status || 0, message: e.message, path});
         else if (kind === 'offline') goOffline();
         throw e;
@@ -141,6 +153,10 @@
     };
     wrapped.uiWrapped = true;
     window.api = wrapped;
+    // Hintergrund: nicht gezählt, aber ein Netzfehler heißt auch hier „offline“
+    window.apiQuiet = async (path, extra) => {
+      try { return await plain(path, 'GET', undefined, extra); } catch (e) { if (e instanceof TypeError) goOffline(); throw e; }
+    };
   }
 
   function stale(view, reason) {
@@ -158,7 +174,14 @@
     wrap();
     begin(current());  // Start: reload() in app.js läuft schon oder gleich
     document.addEventListener('signaldesk:view', e => { if (shown.view && shown.view !== e.detail.view) show(shown.view, null); begin(e.detail.view); });
-    document.addEventListener('click', e => { if (e.target.closest('[data-ui-retry]')) retry(); });
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-ui-retry]')) retry();
+      if (e.target.closest('[data-ui-cancel]') && cycle && !cycle.done) {
+        cycle.cancelled = true;
+        cycle.ctl?.abort(new DOMException('Laden abgebrochen.', 'AbortError'));
+        if (typeof cancelLoad === 'function') cancelLoad();
+      }
+    });
     window.addEventListener('offline', goOffline);
     window.addEventListener('online', () => { if (offlineSince) retry(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkStale(); });
