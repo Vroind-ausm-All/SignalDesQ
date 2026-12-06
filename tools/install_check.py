@@ -2,7 +2,11 @@
 Datenbankverluste“). Läuft in der CI auf frischen Windows- und Linux-Maschinen, geht aber auch lokal:
 
     python tools/install_check.py dist/SignalDesk-<version>.zip --variant basis [--report bericht.json]
+        [--oeffentlicher-schluessel deploy/release-signatur.pub]
 
+0. Vor dem Entpacken (AP14): Prüfsumme aus ``<zip>.sha256`` und – mit ``--oeffentlicher-schluessel`` – die Ed25519-Signatur
+   ``<zip>.sig`` (tools/release_signatur.py, braucht ``cryptography``). Gegenprobe: eine Kopie mit einem veränderten Byte
+   muss abgelehnt werden. Ohne Schlüssel wird die Signatur nicht geprüft (Hinweis in der Ausgabe).
 1. ZIP in einen neuen Ordner mit Leerzeichen und Umlauten entpacken (typischer Windows-Pfad).
 2. Einrichten wie per Doppelklick: `python -m sales_tool.bootstrap --setup-only --variante <v>` (feste Versionen + Prüfsummen).
 3. SignalDesk starten, Oberfläche und Schnittstelle prüfen, Lead anlegen, sichern, wiederherstellen.
@@ -12,6 +16,7 @@ Nur Standardbibliothek. Beendet sich mit Code 0, wenn alles passt.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -23,6 +28,9 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_signatur  # noqa: E402
 
 
 def free_port():
@@ -69,12 +77,41 @@ def stop(proc):
         proc.kill()
 
 
+def check_package(a, tmp, ok):
+    """Schritt 0: Prüfsumme und Signatur vor dem Entpacken, dazu die Gegenprobe mit einem veränderten Byte."""
+    sha_file = Path(a.zip + '.sha256')
+    if not a.oeffentlicher_schluessel:
+        digest = hashlib.sha256(Path(a.zip).read_bytes()).hexdigest()
+        print('Hinweis: Signatur nicht geprüft (kein --oeffentlicher-schluessel).', flush=True)
+        return ok('Prüfsumme vor dem Entpacken', sha_file.exists() and sha_file.read_text(encoding='utf-8').split()[0] == digest,
+                  sha_file.name)
+    try:
+        info = release_signatur.verify(a.zip, a.oeffentlicher_schluessel, a.signatur)
+    except release_signatur.PackageError as exc:
+        return ok('Prüfsumme und Signatur vor dem Entpacken', False, exc)
+    ok('Prüfsumme und Signatur vor dem Entpacken', True, f"Schlüssel {info['key_id']}")
+    forged = tmp / ('manipuliert-' + Path(a.zip).name)
+    data = bytearray(Path(a.zip).read_bytes())
+    data[len(data) // 2] ^= 0x01
+    forged.write_bytes(bytes(data))
+    try:
+        release_signatur.verify(forged, a.oeffentlicher_schluessel, a.signatur or release_signatur.sig_path(a.zip))
+        rejected = ''
+    except release_signatur.PackageError as exc:
+        rejected = str(exc)
+    finally:
+        forged.unlink()
+    return ok('Verändertes Paket wird abgelehnt', rejected, rejected)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('zip')
     ap.add_argument('--variant', default='basis', choices=('basis', 'browser', 'team', 'voll'))
     ap.add_argument('--python', default=sys.executable)
     ap.add_argument('--report', default='')
+    ap.add_argument('--oeffentlicher-schluessel', help='Signatur <zip>.sig vor dem Entpacken mit diesem Schlüssel prüfen')
+    ap.add_argument('--signatur', help='Signaturdatei (Vorgabe: <zip>.sig)')
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(errors='replace')  # Windows-Konsole ohne UTF-8: Häkchen ersetzen statt abbrechen
@@ -88,6 +125,13 @@ def main(argv=None):
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / 'Mein Ordner – Übung'
         t0 = time.monotonic()
+        if not check_package(a, Path(tmp), ok):
+            report['checks'] = checks
+            report['ok'] = False
+            if a.report:
+                Path(a.report).write_text(json.dumps(report, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+            print('ERGEBNIS: NICHT bestanden – Paket wird nicht entpackt.')
+            return 1
         with zipfile.ZipFile(a.zip) as zf:
             names = zf.namelist()
             top = names[0].split('/')[0]
@@ -95,7 +139,6 @@ def main(argv=None):
         root = dest / top
         ok('ZIP entpackt', (root / 'SignalDesk_starten.bat').exists(), f'{len(names)} Dateien')
         manifest = (root / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
-        import hashlib
         bad = [l for l in manifest if hashlib.sha256((root / l.split('  ', 1)[1]).read_bytes()).hexdigest() != l.split('  ', 1)[0]]
         ok('Prüfsummen laut MANIFEST', not bad, f'{len(manifest)} Dateien' if not bad else bad[:3])
         bat = (root / 'SignalDesk_starten.bat').read_bytes()

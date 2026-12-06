@@ -292,7 +292,11 @@ class ServiceTests(unittest.TestCase):
             events = [json.loads(x)['msg'] for x in log.read_text(encoding='utf-8').splitlines()]
             self.assertEqual(events[0], 'start')
             self.assertIn('anfrage', events)
-            self.assertEqual(events[-2:], ['stopp', 'beendet'])
+            # „anfrage“ wird erst nach dem Senden der Antwort protokolliert; unter Last kann der Eintrag deshalb nach „stopp“
+            # landen (gesehen im parallelen Lauf von 2.0.0-dev83). Maßgeblich: „stopp“ kommt vor „beendet“, „beendet“ zuletzt.
+            self.assertEqual(events[-1], 'beendet')
+            self.assertIn('stopp', events)
+            self.assertLess(events.index('stopp'), events.index('beendet'))
 
     def test_fixed_port_no_silent_fallback(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, socket.socket() as blocker:

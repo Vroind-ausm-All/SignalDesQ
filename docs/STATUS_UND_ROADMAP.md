@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev82**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 04.12.2026.
+Code-Stand: **2.0.0-dev83**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP14 Lieferkette und Staging-Bausteine; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP15 Betrieb: Recovery, Alarm, Incident- und Rollbackplan; AP16 UX I: Designsystem bereinigen, Zustände, Barrierefreiheit.
 
 ## Status quo
 
@@ -33,7 +33,8 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev81 (AP05) zählt SignalDesk Betriebe eines OpenStreetMap-Auszugs je Bundesland und liest auch sehr große Auszüge mit Speichergrenze, Abbruch und Fortsetzen ein (gemessen nur an einem erfundenen Auszug). Die Zahl für ganz Deutschland ist nicht gemessen: Der Auszug war aus der Entwicklungsumgebung nicht erreichbar; Befehl für den Eigentümer in docs/OPENSTREETMAP_LOKAL.md.
 - Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.
 - Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.
-- Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).
+- Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.
+- Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
 - Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.
@@ -49,7 +50,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 5 teilweise · 5 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 10 offen · 2 teilweise · 7 erledigt.
+Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 2 offen · 7 teilweise · 1 erledigt. Arbeitspakete: 9 offen · 2 teilweise · 8 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -59,10 +60,10 @@ Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Pro
 | **F02** | unabhängige Regression (R6.10) | R0.6, R6.10 | – |
 | **F03** | kryptografische Zielbindung prüfen lassen (R6.10) | R0.6, R6.10 | – |
 | **F04** | unabhängige Prüfung der Mandantenisolation (R6.10) | R0.6, R0.7, R6.10 | – |
-| **F05** | Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1) | R6.1 | AP14 |
+| **F05** | Netzregeln als Deploy-Konfiguration mit Containertest seit 2.0.0-dev83 (AP14); offen: Test im echten Staging, IPv6 im Container, eigener Abrufprozess (R6.1) | R6.1 | AP14 |
 | **F06** | Code-Teil erledigt seit 2.0.0-dev80 (AP12): Quarantäne nach Restore, Manifest-Prüfung; Manifest-Signatur Ed25519 seit dev68. Offen: unabhängige Nachprüfung (R6.10) | R6.2 | AP12 |
-| **F07** | Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 | AP02, AP14 |
-| **F08** | Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4) | R6.4 | AP14 |
+| **F07** | Release-Signatur seit 2.0.0-dev83 im Code und in der CI (AP14), bis zum Release-Schlüssel des Eigentümers nur Probesignatur (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5) | R0.5, R6.3 | AP02, AP14 |
+| **F08** | Rate-Limit je Client in den Proxy-Beispielen und lokale Probe seit 2.0.0-dev83 (AP14); offen: Messung im echten Staging hinter TLS-Proxy (R6.4, E6) | R6.4 | AP14 |
 | **F09** | Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10) | R6.5 | AP12 |
 | **F10** | Kontingente und Lasttest vorhanden (2.0.0-dev82); offen: Messung im Staging (R6.4) und Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess (Messumgebung: Median um 1 s bei 12 gleichzeitigen Nutzern) | R6.6 | AP13 |
 | **F11** | Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6) | R5.6, R6.7 | AP12 |
@@ -85,9 +86,9 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R5.3** | Fehlerbehebung aus Messung und Pilot | offen | Engineering | Jede Korrektur mit Test, der vorher rot war | AP19 |
 | **R5.5** | Effizienz und Kosten je geprüftem Kontakt | teilweise | Engineering | Baseline → Verbesserung dokumentiert | AP08 |
 | **R5.6** | Fachprüfung Abrechnung | blockiert | Steuerberatung | Validator- und Importprotokoll abgelegt | – |
-| **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Staging-Test: Abruf interner Ziele scheitert auf Netzebene | AP14 |
-| **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Signatur | AP02, AP14 |
-| **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe hinter dem Proxy zeigt Limits je Client | AP14 |
+| **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt | AP14 |
+| **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Schlüssel durch den Eigentümer (deploy/release-signatur.pub einchecken, Secret setzen) – bis dahin nur Probesignatur; Nachweis im CI-Lauf nach dem Push | AP02, AP14 |
+| **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe im echten Staging hinter echtem TLS-Proxy (E6) | AP14 |
 | **R6.8** | Audit und Recovery (F12) | teilweise | Betrieb | Geübter Restore mit Protokoll | AP15 |
 | **R6.9** | Angriffsflächen der Intelligence Engine | teilweise | Engineering | HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest | AP13 |
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
@@ -149,8 +150,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | – |
 | **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | erledigt | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | – |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | erledigt | 1 | R6.6, R6.9, R6.11, F10 | – | – |
-| **AP14** | Lieferkette und Staging-Bausteine | offen | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | ja |
-| **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
+| **AP14** | Lieferkette und Staging-Bausteine | erledigt | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
+| **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | ja |
 | **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | offen | 1 | U2, U3, U9 | AP01 | ja |
 | **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | offen | 1 | U4, U5, U10 | AP16 | – |
 | **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
@@ -419,7 +420,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP14 – Lieferkette und Staging-Bausteine
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** R6.3, R6.1, R6.4, F05, F07, F08 · **Hängt ab von:** AP02 · **Skills:** dependency-security, qa-release-gate
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** R6.3, R6.1, R6.4, F05, F07, F08 · **Hängt ab von:** AP02 · **Skills:** dependency-security, qa-release-gate
 
 **Ziel.** Releases sind signiert, und Egress-Sperre sowie TLS-Proxy sind als prüfbare Konfiguration vorbereitet.
 
@@ -434,6 +435,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Signatur in der CI erzeugt und bei der Installation geprüft
 - Containertest: Abruf interner Ziele scheitert auf Netzebene
 - Nachweis im echten Staging bleibt beim Betrieb (E6)
+
+**Stand:** 2.0.0-dev83: Release-Signatur Ed25519 (tools/release_signatur.py) in den CI-Jobs install und release, Prüfung von Prüfsumme und Signatur vor dem Entpacken in tools/install_check.py mit Gegenprobe (verändertes Byte abgelehnt) – lokal mit dem gebauten Paket gelaufen; Egress Default-Deny (deploy/egress/, signaldesk-egress.service, IPAddressDeny), Containertest tools/egress_container_test.py in der Entwicklungsumgebung bestanden (docs/bench/ap14-egress-container.json); Staging-Vorlage deploy/docker-compose.staging.yml mit nginx und Rate-Limit je Client, lokale Proxy-Probe (docs/bench/ap14-proxy-lastprobe.json). tests/test_ap14_lieferkette.py (21). Kein Schemawechsel. Offen: Release-Schlüssel des Eigentümers (bis dahin Probesignatur), CI-Lauf nach dem Push, Nachweis im echten Staging (E6), IPv6 im Container, Caddy-Modul ungeprüft
 
 ### AP15 – Betrieb: Recovery, Alarm, Incident- und Rollbackplan
 

@@ -4,8 +4,10 @@
 #   sudo systemctl daemon-reload && sudo systemctl enable --now signaldesk-mandanten
 [Unit]
 Description=SignalDesk (Mehrmandanten)
-After=network-online.target
+After=network-online.target signaldesk-egress.service
 Wants=network-online.target
+# Ausgangsregeln (deploy/signaldesk-egress.service): ohne sie kein Start (AP14, R6.1)
+Requires=signaldesk-egress.service
 
 [Service]
 Type=simple
@@ -38,6 +40,11 @@ RestrictNamespaces=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Zweite Schicht zu den nftables-Regeln (AP14): keine Pakete von und zu internen Netzen außer Loopback (der TLS-Proxy läuft
+# auf demselben Rechner und spricht 127.0.0.1 an; Loopback sperrt nftables für neue Verbindungen des Dienstes).
+# Läuft der Proxy auf einem anderen Rechner im internen Netz oder fragt der Dienst einen Resolver dort direkt (ohne
+# systemd-resolved), dessen Adresse mit IPAddressAllow= freigeben.
+IPAddressDeny=0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 fc00::/7 fe80::/10
 CapabilityBoundingSet=
 SystemCallArchitectures=native
 UMask=0077
