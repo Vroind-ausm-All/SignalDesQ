@@ -1,4 +1,17 @@
 # Caddy als TLS-Proxy vor SignalDesk (holt das Zertifikat selbst). Hostname anpassen.
+#
+# Rate-Limit je Client-IP (AP14, R6.4, Prüfbericht F08): Die Standardausgabe von Caddy kann das NICHT. Nötig ist ein
+# Caddy mit dem Zusatzmodul github.com/mholt/caddy-ratelimit, gebaut mit xcaddy:
+#   xcaddy build <caddy-version> --with github.com/mholt/caddy-ratelimit@<fester Commit>
+# Version, Commit und Lizenz prüft der Betrieb vor dem Bau und notiert sie (Skill dependency-security); in der
+# Entwicklungsumgebung war das nicht prüfbar. Ohne das Modul startet Caddy mit dieser Datei nicht (Fehler „unrecognized
+# directive: rate_limit“) – gewollt, damit der Schutz nicht still fehlt. Wer kein Zusatzmodul will: deploy/nginx.beispiel.conf
+# (Rate-Limit ist dort eingebaut) oder den Block „rate_limit“ entfernen und das im Betriebsprotokoll vermerken.
+# Werte wie bei nginx: 20 Anfragen/s je IP (1200 je Minute), Anmeldung 60 je Minute. Darüber: HTTP 429.
+{
+	order rate_limit before reverse_proxy
+}
+
 app.example.org {
 	encode gzip
 	header {
@@ -7,6 +20,21 @@ app.example.org {
 	}
 	request_body {
 		max_size 64MB   # wie nginx client_max_body_size (Importe)
+	}
+	rate_limit {
+		zone sd_anmeldung {
+			match {
+				path_regexp ^/api/(zentral/(login|code|registrieren)|auth/login)
+			}
+			key    {remote_host}
+			events 60
+			window 1m
+		}
+		zone sd_je_client {
+			key    {remote_host}
+			events 1200
+			window 1m
+		}
 	}
 	# Caddy setzt X-Forwarded-Proto und X-Forwarded-For und reicht den Host-Header unverändert weiter.
 	reverse_proxy 127.0.0.1:8765 {

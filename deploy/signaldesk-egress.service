@@ -1,0 +1,21 @@
+# SignalDesk – Ausgangsregeln für den Dienst laden (nftables, Default-Deny; AP14, R6.1). Beispiel, vor Gebrauch prüfen.
+#   sudo install -m 0644 deploy/egress/egress.nft /etc/signaldesk/egress.nft
+#   sudo cp deploy/signaldesk-egress.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now signaldesk-egress
+# signaldesk-mandanten.service verlangt diese Einheit (Requires=): Lassen sich die Regeln nicht laden, startet der Dienst
+# nicht; wird sie gestoppt, stoppt auch der Dienst (kein Betrieb ohne Ausgangsregeln).
+[Unit]
+Description=SignalDesk Ausgangsregeln (nftables)
+Before=signaldesk-mandanten.service
+After=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/signaldesk/umgebung
+# sd_user: Benutzer des Dienstes; dns_server: der einzige Resolver, den der Dienst fragen darf (systemd-resolved: 127.0.0.53)
+ExecStart=/usr/sbin/nft -D sd_user=signaldesk -D dns_server=${SIGNALDESK_DNS} -f /etc/signaldesk/egress.nft
+ExecStop=/usr/sbin/nft delete table inet signaldesk_egress
+
+[Install]
+WantedBy=multi-user.target

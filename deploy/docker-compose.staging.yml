@@ -1,0 +1,61 @@
+# SignalDesk – Staging-Vorlage (AP14, R6.1/R6.4): TLS-Proxy mit Rate-Limit je Client, Dienst ohne eigenes Netz,
+# Ausgangsregeln mit Default-Deny. Vorlage für einen isolierten Probebetrieb, nicht für Kundendaten.
+#
+#   egress      hält das Netz (einziger Container mit NET_ADMIN), lädt deploy/egress/egress.nft und wartet. Fällt es aus,
+#               haben Dienst und Proxy kein Netz (fail closed).
+#   signaldesk  Dienst als Benutzer 10001 im Netz von „egress“: darf nur zu öffentlichen Adressen auf 80/443/993 und
+#               DNS; interne Netze, Loopback und Metadaten-Adressen weist die Firewall ab (tools/egress_container_test.py).
+#               Variante „basis“ (nur Standardbibliothek): Sicherungssätze unsigniert. Mit Signatur braucht es ein Abbild mit
+#               der Variante „team“ – im Staging bewusst nicht enthalten.
+#   proxy       nginx mit TLS und Rate-Limit je Client-IP (deploy/nginx.beispiel.conf), spricht den Dienst über 127.0.0.1
+#               an – wie auf einem Server mit systemd, deshalb gilt --vertrauter-proxy 127.0.0.1 unverändert.
+#
+# Vorbereiten in einem eigenen Ordner (docs/BETRIEB_SERVER.md, Abschnitt „Staging mit Docker“); alle Pfade relativ dazu:
+#   Release-ZIP prüfen (Signatur, Prüfsumme) und so entpacken, dass der Programmordner ./SignalDesk heißt;
+#   install -d -o 10001 -g 10001 -m 0700 staging/daten staging/daten.schluessel staging/sicherung
+#   Zertifikat nach staging/zertifikat/{fullchain,privkey}.pem;  SIGNALDESK_HOST=staging.example.org in .env
+#   docker compose -f SignalDesk/deploy/docker-compose.staging.yml --project-directory . up -d --build
+# Abbilder per Digest gepinnt (Stand 06.12.2026: python:3.12-slim, nginx:1.28.3-alpine).
+name: signaldesk-staging
+
+services:
+  egress:
+    build: ./SignalDesk/deploy/egress
+    image: signaldesk-egress:ap14
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    read_only: true
+    ports: ["443:443", "80:80"]
+    restart: unless-stopped
+
+  signaldesk:
+    image: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    network_mode: "service:egress"
+    depends_on:
+      egress: {condition: service_healthy}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    environment: {PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1", HOME: /tmp}
+    working_dir: /opt/signaldesk
+    volumes:
+      - ./SignalDesk:/opt/signaldesk:ro
+      - ./staging/daten:/srv/signaldesk
+      - ./staging/daten.schluessel:/srv/signaldesk.schluessel
+      - ./staging/sicherung:/var/backups/signaldesk
+    command: [python, -m, sales_tool.multi_server, --root, /srv/signaldesk, --host, 127.0.0.1, --port, "8765",
+              --allowed-host, "${SIGNALDESK_HOST:?SIGNALDESK_HOST in .env setzen}", --vertrauter-proxy, 127.0.0.1,
+              --backup-dir, /var/backups/signaldesk]
+    stop_signal: SIGTERM
+    restart: unless-stopped
+
+  proxy:
+    image: nginx@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+    network_mode: "service:egress"
+    depends_on: [signaldesk]
+    volumes:
+      - ./SignalDesk/deploy/nginx.beispiel.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./staging/zertifikat:/etc/letsencrypt/live/app.example.org:ro
+    restart: unless-stopped

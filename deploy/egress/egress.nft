@@ -1,0 +1,47 @@
+#!/usr/sbin/nft -f
+# SignalDesk – Ausgangsregeln für den Serverdienst: Default-Deny (AP14, R6.1, Prüfbericht F05)
+#
+# Der Dienst darf nur neue Verbindungen zu ÖFFENTLICHEN Adressen auf TCP 80/443 (Website-Abruf, Schnittstellen,
+# Kalender) und 993 (Postfach für Entwürfe) aufbauen, dazu DNS an genau einen Resolver. Alles andere wird verworfen –
+# besonders interne Netze, Loopback und Metadaten-Adressen. Das gilt auch dann, wenn eine Prüfung im Programm
+# (safe_urls.resolve_public, hosting.check_service_host) einmal versagen sollte. Antworten auf eingehende Verbindungen
+# (TLS-Proxy → Dienst) bleiben erlaubt. Andere Benutzer des Rechners betrifft die Tabelle nicht.
+#
+# Laden (Werte immer mit -D übergeben, die Datei selbst enthält keine):
+#   nft -D sd_user=signaldesk -D dns_server=127.0.0.53 -f /etc/signaldesk/egress.nft     (Server mit systemd-resolved)
+#   nft -D sd_user=10001 -D dns_server=127.0.0.11 -f /etc/signaldesk/egress.nft          (Container, deploy/egress/Dockerfile)
+# Erneutes Laden ersetzt die Tabelle (die ersten beiden Zeilen). Prüfen: nft list table inet signaldesk_egress
+# Abgewiesen wird mit ICMP „administratively prohibited“: das Programm sieht sofort „No route to host“ (EHOSTUNREACH)
+# statt auf eine Zeitüberschreitung zu warten. Die Zähler zeigen, wie oft eine Regel gegriffen hat.
+
+table inet signaldesk_egress
+delete table inet signaldesk_egress
+
+table inet signaldesk_egress {
+	# Nicht öffentliche IPv4-Bereiche (RFC 6890 u. a.): „dieses Netz“, privat, CGNAT, Loopback, Link-Local/Metadaten,
+	# IETF-Protokolle, Benchmark, Multicast und reserviert
+	set intern_v4 {
+		type ipv4_addr
+		flags interval
+		elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12,
+			     192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 }
+	}
+	# Nicht öffentliche IPv6-Bereiche: unbestimmt und Loopback, IPv4-gemappt, NAT64 und 6to4 (können interne
+	# IPv4-Adressen einbetten), Unique Local, Link-Local, Multicast
+	set intern_v6 {
+		type ipv6_addr
+		flags interval
+		elements = { ::/127, ::ffff:0:0/96, 64:ff9b::/96, 64:ff9b:1::/48, 2002::/16, fc00::/7, fe80::/10, ff00::/8 }
+	}
+
+	chain ausgang {
+		type filter hook output priority filter; policy accept;
+		ct state established,related accept                 # Antworten (Proxy → Dienst) und laufende Verbindungen
+		meta skuid != $sd_user accept                         # nur der Serverdienst ist eingeschränkt
+		meta l4proto { tcp, udp } ct original ip daddr $dns_server ct original proto-dst 53 accept   # DNS, ein Resolver
+		ip daddr @intern_v4 counter reject with icmpx admin-prohibited comment "intern (IPv4)"
+		ip6 daddr @intern_v6 counter reject with icmpx admin-prohibited comment "intern (IPv6)"
+		meta l4proto tcp tcp dport { 80, 443, 993 } accept   # öffentlich: Web, Schnittstellen, Kalender, Postfach
+		counter reject with icmpx admin-prohibited comment "Default-Deny"
+	}
+}

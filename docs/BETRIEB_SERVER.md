@@ -16,7 +16,9 @@ von Hand durchspielen, externe Prüfung.
 | `deploy/signaldesk-mandanten.service` | Dienst (systemd), gehärtet, nur Datenordner und Protokollordner beschreibbar |
 | `deploy/signaldesk-sicherung.service` + `.timer` | täglich 02:15 Uhr: verschlüsselter Sicherungssatz und Wiederherstellungstest |
 | `deploy/umgebung.beispiel` | Pfade und öffentlicher Hostname (keine Passwörter) |
-| `deploy/Caddyfile.beispiel`, `deploy/nginx.beispiel.conf` | TLS-Proxy davor |
+| `deploy/Caddyfile.beispiel`, `deploy/nginx.beispiel.conf` | TLS-Proxy davor, mit Rate-Limit je Client-IP (ab dev83; Caddy braucht dafür ein Zusatzmodul, Abschnitt 7d) |
+| `deploy/egress/egress.nft` + `deploy/signaldesk-egress.service` | Ausgangsregeln (nftables): Default-Deny für den Dienst, keine internen Ziele (ab dev83, Abschnitt 7c) |
+| `deploy/docker-compose.staging.yml` + `deploy/egress/Dockerfile` | Staging-Vorlage mit Docker: Egress-Gateway, Dienst ohne eigenes Netz, nginx (Abschnitt 7e) |
 | `python -m sales_tool.betreiber` | Verwaltung: Organisationen, Konten, Sicherungen, Protokoll |
 
 ## 2. Einrichten (einmalig)
@@ -24,16 +26,17 @@ von Hand durchspielen, externe Prüfung.
 ```
 sudo useradd --system --home /opt/signaldesk --shell /usr/sbin/nologin signaldesk
 sudo mkdir -p /opt/signaldesk /srv/signaldesk /srv/signaldesk.schluessel /var/log/signaldesk /var/backups/signaldesk /etc/signaldesk
-# Release entpacken nach /opt/signaldesk, dann:
+# Release vorher prüfen (Abschnitt 2a), dann entpacken nach /opt/signaldesk, dann:
 cd /opt/signaldesk && sudo python3 -m venv .venv && sudo .venv/bin/pip install --require-hashes -r requirements-lock-team.txt
 sudo cp deploy/umgebung.beispiel /etc/signaldesk/umgebung        # Hostnamen eintragen
 sudo install -m 0640 -o root -g signaldesk /dev/null /etc/signaldesk/sicherung.geheim
 sudoedit /etc/signaldesk/sicherung.geheim                           # SIGNALDESK_SICHERUNG_PASSWORT=… (mind. 12 Zeichen)
 sudo chown -R signaldesk:signaldesk /srv/signaldesk /srv/signaldesk.schluessel /var/log/signaldesk /var/backups/signaldesk
 sudo chmod 0700 /srv/signaldesk /srv/signaldesk.schluessel /var/backups/signaldesk
+sudo install -m 0644 deploy/egress/egress.nft /etc/signaldesk/egress.nft   # Ausgangsregeln (Abschnitt 7c)
 sudo cp deploy/signaldesk-*.service deploy/signaldesk-sicherung.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now signaldesk-mandanten signaldesk-sicherung.timer
+sudo systemctl enable --now signaldesk-egress signaldesk-mandanten signaldesk-sicherung.timer
 ```
 
 Das Passwort der Sicherung **zusätzlich getrennt vom Server aufbewahren** (Passwort-Manager, Tresor). Ohne es ist keine
@@ -57,6 +60,45 @@ muss den Host-Header unverändert weiterreichen und `X-Forwarded-Proto: https` s
 
 Bricht der Dienst mit `MemoryDenyWriteExecute` ab (nur bei zusätzlich installierten Paketen mit JIT denkbar), diese eine Zeile
 entfernen.
+
+## 2a. Release-Paket vor dem Entpacken prüfen (ab 2.0.0-dev83)
+
+Jedes Release-ZIP hat zwei Begleitdateien: `<zip>.sha256` (Prüfsumme) und `<zip>.sig` (Ed25519-Signatur über die Bytes des
+ZIPs, 64 Bytes). Der öffentliche Schlüssel steht im Repository unter `deploy/release-signatur.pub` – ihn aus dem Repository
+bzw. einem bereits geprüften früheren Release nehmen, **nicht** aus dem Download, der geprüft werden soll.
+
+```
+# mit Python und cryptography (Variante „team“, z. B. das .venv einer bestehenden Installation):
+python tools/release_signatur.py pruefen SignalDesk-<v>.zip --oeffentlicher-schluessel deploy/release-signatur.pub
+# ganz ohne Python, OpenSSL ≥ 3.0:
+python tools/release_signatur.py pem deploy/release-signatur.pub > release.pem      # einmalig, oder PEM aus dem Repository-Stand
+sha256sum -c SignalDesk-<v>.zip.sha256
+openssl pkeyutl -verify -pubin -inkey release.pem -rawin -in SignalDesk-<v>.zip -sigfile SignalDesk-<v>.zip.sig
+```
+
+Erwartung: „Gültig: …“ bzw. „Signature Verified Successfully“. Alles andere heißt: **nicht entpacken**. Ein verändertes Byte,
+eine falsche oder fehlende Signatur, ein fremder Schlüssel oder eine falsche Prüfsumme werden abgelehnt
+(`tests/test_ap14_lieferkette.py`; in der CI prüft `tools/install_check.py` vor dem Entpacken und zusätzlich, dass eine Kopie
+mit einem veränderten Byte abgelehnt wird).
+
+**Verfahren und Begründung:** Ed25519 wie bei den Sicherungssätzen (`sales_tool/schluessel.py`, gleiches Schlüsselformat,
+keine neue Abhängigkeit). Gewählt statt einer GitHub-Attestierung (Sigstore), weil die Prüfung offline und ohne GitHub-Konto
+geht, auch mit OpenSSL allein, und keine weitere Action mit Schreibrechten nötig ist. Der private Schlüssel liegt nur als
+GitHub-Secret `SIGNALDESK_RELEASE_SIGNING_KEY` vor, nie im Repository (Regel 10). Ist das Secret nicht gesetzt (Forks, Pull
+Requests, vor der Einrichtung), signiert die CI mit einem Einmal-Schlüssel und schreibt **„PROBESIGNATUR – kein
+Herkunftsnachweis“** in Protokoll und Zusammenfassung; die Datei `probe-signatur.pub` liegt dann neben dem ZIP. Eine
+Probesignatur prüft nur den Weg; gegen `deploy/release-signatur.pub` geprüft scheitert sie.
+
+**Einrichtung durch den Eigentümer (einmalig):**
+
+1. Auf einem vertrauenswürdigen Rechner, **außerhalb** des Repositorys:
+   `python tools/release_signatur.py schluessel-erzeugen --ordner ~/signaldesk-release-schluessel`
+2. `release-ed25519.pub` nach `deploy/release-signatur.pub` kopieren und einchecken (erst danach das Secret setzen – mit
+   Secret, aber ohne eingecheckten Schlüssel bricht die CI ab).
+3. Inhalt von `release-ed25519.key` als Repository-Secret `SIGNALDESK_RELEASE_SIGNING_KEY` hinterlegen
+   (`gh secret set SIGNALDESK_RELEASE_SIGNING_KEY < ~/signaldesk-release-schluessel/release-ed25519.key`).
+4. Den privaten Schlüssel offline verwahren (Tresor/Passwort-Manager) und vom Rechner löschen. Schlüsselwechsel: neues Paar,
+   neuer öffentlicher Schlüssel im Repository, Secret ersetzen; ältere Releases bleiben mit dem alten Schlüssel prüfbar.
 
 ## 3. Erste Organisation und erstes Konto
 
@@ -277,15 +319,90 @@ Umgebung bremsen sich gleichzeitige Threads eines Python-Prozesses stark gegense
 Zielserver auch so ist, zeigt erst eine Messung im Staging; mögliche Abhilfen (Zahl gleichzeitiger Anfragen begrenzen, mehrere
 Prozesse) sind eine Entscheidung für den Betrieb.
 
+## 7c. Ausgangsregeln: Egress Default-Deny (ab 2.0.0-dev83, R6.1)
+
+Im Programm prüfen `safe_urls.resolve_public` (Website-Abruf mit IP-Pinning) und `hosting.check_service_host` (Kalender,
+Postfach) jede Adresse. `deploy/egress/egress.nft` ist die zweite, davon unabhängige Grenze auf Netzebene: Für den Benutzer
+des Dienstes sind nur **neue Verbindungen zu öffentlichen Adressen auf TCP 80, 443 und 993** erlaubt, dazu DNS an **genau einen**
+Resolver (`SIGNALDESK_DNS` in `/etc/signaldesk/umgebung`, mit systemd-resolved `127.0.0.53`). Abgewiesen werden alle
+internen Bereiche – 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16 (Metadaten), 100.64/10, 0/8, Multicast und reserviert;
+IPv6 ::1, fc00::/7, fe80::/10, IPv4-gemappte, NAT64- und 6to4-Adressen – und alles, was nicht ausdrücklich erlaubt ist.
+Antworten auf eingehende Verbindungen (Proxy → Dienst) bleiben erlaubt; andere Benutzer des Rechners betrifft die Tabelle nicht.
+
+- `signaldesk-egress.service` lädt die Regeln (`nft -D sd_user=signaldesk -D dns_server=… -f /etc/signaldesk/egress.nft`).
+  `signaldesk-mandanten.service` verlangt diese Einheit: ohne Regeln kein Start, Regeln gestoppt → Dienst gestoppt.
+- Zusätzlich sperrt `IPAddressDeny=` in `signaldesk-mandanten.service` interne Netze außer Loopback. Läuft der Proxy auf
+  einem anderen Rechner im internen Netz oder fragt der Dienst einen Resolver dort direkt, diese Adresse mit
+  `IPAddressAllow=` freigeben.
+- Prüfen: `sudo nft list table inet signaldesk_egress` (Zähler je Regel). Ein Abruf eines internen Ziels endet im Programm
+  sofort mit „No route to host“.
+- Folgen: Eine lokale KI (Ollama auf 127.0.0.1) ist für den Dienst nicht erreichbar; im Server für mehrere Organisationen ist
+  das Sprachmodell ohnehin aus. DNS über den erlaubten Resolver bleibt ein schmaler Kanal nach außen (Namensauflösung).
+- **Fetch-Gateway:** Einen eigenen Abrufprozess gibt es nicht. Der kontrollierte Abruf (IP-Pinning, robots.txt, Grenzen) läuft
+  im Dienst; die Netzregeln gelten für den ganzen Dienst. Eine Trennung des Abrufs in einen eigenen Prozess mit eigenem
+  Benutzer ist offen (Entscheidung Betrieb/Engineering).
+
+**Containertest** (`python tools/egress_container_test.py [--out DATEI]`, CI-Job „egress“): Gateway aus `deploy/egress/Dockerfile`,
+erfundene Ziele in eigenen Docker-Netzen, Prüfprozess als Benutzer 10001 mit rohen TCP-Verbindungen (ohne die Prüfungen im
+Programm). Ohne Regeln sind die Ziele erreichbar (Gegenprobe), mit Regeln wird jedes interne Ziel und jeder Sonderport auf
+Netzebene abgewiesen, 203.0.113.10:443 (Stellvertreter für „öffentlich“) und DNS gehen. Lauf vom 06.12.2026 in der
+Entwicklungsumgebung (Docker 29.9.2): bestanden, `docs/bench/ap14-egress-container.json`. IPv6 war dort nicht verfügbar und
+ist nur statisch geprüft (`tests/test_ap14_lieferkette.py`). Ein Test auf dem echten Staging-Server steht aus (E6).
+
+## 7d. Rate-Limit je Client am Proxy und Lastprobe (ab 2.0.0-dev83, R6.4)
+
+`deploy/nginx.beispiel.conf` begrenzt je Client-IP auf 20 Anfragen/s mit Puffer 60 (eine Seite lädt rund 30 Dateien auf einmal),
+Anmeldung, Code und Registrierung auf 1/s mit Puffer 5 und 30 gleichzeitige Verbindungen; darüber HTTP 429. Das kommt zu den
+Grenzen im Dienst hinzu (Fehlversuche je IP, Kontingente je Organisation). `deploy/Caddyfile.beispiel` enthält dieselben
+Werte, braucht aber ein Caddy mit dem Zusatzmodul `github.com/mholt/caddy-ratelimit` (Bau mit xcaddy, Version und Lizenz prüft
+der Betrieb vor dem Bau). Ohne das Modul startet Caddy mit dieser Datei absichtlich nicht.
+
+**Lastprobe gegen den eigenen Staging-Server** (nur lesend, ohne Anmeldung):
+
+```
+python tools/load_test.py --ziel https://staging.example.org --nur-eigener-server [--ca staging-ca.pem] --clients 8 --sekunden 15 --out probe.json
+```
+
+Ohne `--nur-eigener-server` nimmt das Werkzeug nur 127.0.0.1/localhost an. Die TLS-Prüfung bleibt immer an. Für „je Client“
+die Probe gleichzeitig von zwei Rechnern starten: Jede IP muss ihr eigenes Budget bekommen. Lokale Probe der Vorlage vom
+06.12.2026 (Abschnitt 7e, alles auf einem Rechner, selbst signiertes Zertifikat): zwei Clients mit verschiedenen IPs bekamen
+gleichzeitig je genau 360 Anfragen in 15 s durch (Puffer 60 + 20/s), alles darüber 429, keine Verbindungsfehler –
+`docs/bench/ap14-proxy-lastprobe.json`. **Das ist kein Staging-Nachweis:** Die Messung auf dem echten Staging-Server mit echtem
+Zertifikat und echter Netzstrecke bleibt beim Betrieb (E6); danach Rate und Puffer festlegen.
+
+## 7e. Staging mit Docker (Vorlage, ab 2.0.0-dev83)
+
+`deploy/docker-compose.staging.yml` setzt die Bausteine zusammen: `egress` (einziger Container mit `NET_ADMIN`, lädt
+`egress.nft` und wartet; fällt es aus, haben Dienst und Proxy kein Netz), `signaldesk` (Benutzer 10001, nur lesbares
+Dateisystem, keine Capabilities, Netz von `egress`) und `proxy` (nginx mit `nginx.beispiel.conf`, spricht den Dienst über
+127.0.0.1 an). Abbilder per Digest gepinnt; das Gateway installiert `nftables` in fester Version aus dem signierten
+Ubuntu-Archiv. Vorbereitung und Aufruf stehen am Kopf der Datei. Der Dienst läuft dort in der Variante „basis“ (Sicherungssätze
+unsigniert); ein Abbild mit der Variante „team“ gibt es noch nicht. Verwaltung: `docker compose … exec signaldesk python -m
+sales_tool.betreiber --root /srv/signaldesk …`.
+
+Fremde Bestandteile der Vorlage (nicht im Programm, nicht in der SBOM; Rückbau: Compose-Datei und `deploy/egress/` nicht
+verwenden, der Dienst läuft dann wie in Abschnitt 2 unter systemd):
+
+| Bestandteil | Stand | Herkunft | Lizenz |
+|---|---|---|---|
+| `ubuntu:24.04` (Basis des Gateways) | Digest `sha256:168a88cc…`, 23.11.2026 | Docker Hub, offizielles Abbild | Pakete unter freien Lizenzen (Ubuntu) |
+| `nftables` | 1.0.9-1ubuntu0.2 | Ubuntu-Archiv (signiert) | GPL-2.0 |
+| `python:3.12-slim` (Dienst, Containertest) | Digest `sha256:5b5fe805…`, Python 3.12.16 | Docker Hub, offizielles Abbild | PSF-2.0 (Python), Debian-Pakete |
+| `nginx:1.28-alpine` (Proxy) | Digest `sha256:a8b39bd9…`, nginx 1.28.3 | Docker Hub, offizielles Abbild | BSD-2-Clause (nginx) |
+
+Digests anheben nur bewusst (Skill `dependency-security`): neues Abbild ziehen, Digest in Compose-Datei, Dockerfile und
+`tools/egress_container_test.py` eintragen, Containertest laufen lassen.
+
 ## 8. Was noch fehlt
 
-- Kein Betrieb mit echten Organisationen, keine externe Sicherheitsprüfung. Der Lasttest (`tools/load_test.py`) läuft nur
-  lokal; eine Messung auf einem Staging-Server mit TLS-Proxy fehlt.
+- Kein Betrieb mit echten Organisationen, keine externe Sicherheitsprüfung. Lasttest und Proxy-Probe (`tools/load_test.py`)
+  liefen nur lokal; die Messung auf einem echten Staging-Server mit TLS-Proxy und der Egress-Test dort fehlen (E6).
+- Release-Signatur: Solange der Eigentümer keinen Schlüssel eingerichtet hat (Abschnitt 2a), signiert die CI nur zur Probe.
 - Der zweite Ort ist ein Ordner; Hochladen zu einem Speicheranbieter und Zeitplan (cron/systemd-Timer) richtet der
   Betreiber ein. Die Wiederherstellung der ganzen Installation ist getestet, aber noch nicht auf einem echten Server geübt.
 - Kein WebAuthn/Passkey, kein OIDC/Single Sign-on (das Geheimnis des zweiten Faktors liegt seit 2.0.0-dev68 verschlüsselt mit
   `mfa.key` im Verzeichnis).
 - Kein E-Mail-Versand (nur Postausgang als Datei), kein Zahlungsanbieter, keine festgelegten Preise.
-- Kein Container-Abbild und keine Metriken im Prometheus-Format; Überwachung über `/healthz`, `/readyz` und die Protokolle.
+- Kein eigenes Container-Abbild des Dienstes (die Staging-Vorlage nutzt das Python-Abbild mit dem entpackten Release) und keine Metriken im Prometheus-Format; Überwachung über `/healthz`, `/readyz` und die Protokolle.
 - Für Datenschutz und Vertrag (Auftragsverarbeitung, TOMs, Verzeichnis der Verarbeitungstätigkeiten, Aufbewahrungsfristen
   für Protokolle) gibt es Bausteine, aber keine geprüften Unterlagen.

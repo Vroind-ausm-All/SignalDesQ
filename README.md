@@ -1,6 +1,6 @@
 # SignalDesk – Kunden finden, bewerten, erreichen, abrechnen (lokal)
 
-> **Stand 2.0.0-dev82: Entwicklungsstand, kein fertiges Release.** Geprüft mit automatischen Tests unter Linux und Windows (Python 3.11, 3.13, 3.14) und im Browser. Weiterentwicklung nach Phasen R0–R7: [`docs/MASTERPLAN_OPEN_INTELLIGENCE.md`](docs/MASTERPLAN_OPEN_INTELLIGENCE.md); Oberfläche nach dem UX-Programm U1–U10 ([`docs/UX_BESTANDSAUFNAHME.md`](docs/UX_BESTANDSAUFNAHME.md)). Erste Messung an echten Quellen: [`docs/PRAXISTEST_70191.md`](docs/PRAXISTEST_70191.md); Website-Zuordnung noch ungemessen. Vor der Nutzung vorhandener Daten eine Sicherung erstellen.
+> **Stand 2.0.0-dev83: Entwicklungsstand, kein fertiges Release.** Geprüft mit automatischen Tests unter Linux und Windows (Python 3.11, 3.13, 3.14) und im Browser. Weiterentwicklung nach Phasen R0–R7: [`docs/MASTERPLAN_OPEN_INTELLIGENCE.md`](docs/MASTERPLAN_OPEN_INTELLIGENCE.md); Oberfläche nach dem UX-Programm U1–U10 ([`docs/UX_BESTANDSAUFNAHME.md`](docs/UX_BESTANDSAUFNAHME.md)). Erste Messung an echten Quellen: [`docs/PRAXISTEST_70191.md`](docs/PRAXISTEST_70191.md); Website-Zuordnung noch ungemessen. Vor der Nutzung vorhandener Daten eine Sicherung erstellen.
 
 SignalDesk ist ein Vertriebsarbeitsplatz für Soloselbstständige und kleine Dienstleister. Es läuft auf deinem Rechner, speichert alles in einer lokalen Datei und versendet nichts.
 
@@ -20,6 +20,7 @@ Beim **ersten Start** richtet SignalDesk alles selbst ein: Es sucht Python 3.11+
 
 - Das schwarze Fenster offen lassen, solange du arbeitest. Schließen = SignalDesk beenden.
 - Ohne Internet startet SignalDesk trotzdem; nur die Website-Recherche fehlt, bis der Crawler installiert ist (neuer Versuch einmal täglich oder mit `--reinstall`).
+- Release-Pakete (ab 2.0.0-dev83) haben eine Prüfsumme (`.sha256`) und eine Signatur (`.sig`); vor dem Entpacken prüfen, wie in [`docs/BETRIEB_SERVER.md`](docs/BETRIEB_SERVER.md) Abschnitt 2a beschrieben. Bis der Release-Schlüssel eingerichtet ist, signiert die CI nur zur Probe.
 - Deine Daten liegen außerhalb des Programmordners (`%USERPROFILE%\.akquise-tool\`). Ein Update heißt: neue ZIP entpacken, alte Startdatei nicht mehr verwenden – die Daten bleiben erhalten. Vorher trotzdem ein Backup anlegen.
 
 Ganz automatisch beim Herunterladen kann nichts starten: Browser und Betriebssystem führen heruntergeladene Dateien aus Sicherheitsgründen nie selbst aus. Ein Doppelklick ist das Minimum.

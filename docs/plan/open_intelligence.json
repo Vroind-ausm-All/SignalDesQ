@@ -1005,13 +1005,17 @@
         "sales_tool/multi_server.py"
       ],
       "neu": [
-        "deploy/ Egress-Regeln"
+        "deploy/egress/egress.nft",
+        "deploy/signaldesk-egress.service",
+        "deploy/egress/Dockerfile",
+        "deploy/docker-compose.staging.yml",
+        "tools/egress_container_test.py"
       ],
       "abhaengig_von": [],
       "abnahme": [
         "Staging-Test: Abruf interner Ziele scheitert auf Netzebene"
       ],
-      "nachweis": "SDQ-037: Legacy-Abruf, Browser und lokale Ziele im Mehrmandanten-Server gesperrt; Netzebene offen"
+      "nachweis": "SDQ-037: Legacy-Abruf, Browser und lokale Ziele im Mehrmandanten-Server gesperrt. 2.0.0-dev83 (AP14): Egress Default-Deny als Deploy-Konfiguration – deploy/egress/egress.nft (nftables: für den Dienst nur öffentliche Ziele auf TCP 80/443/993 und DNS an einen Resolver; 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, 100.64/10, ::1, fc00::/7, fe80::/10 u. a. abgewiesen), deploy/signaldesk-egress.service (Dienst startet nur mit Regeln), IPAddressDeny im Dienst, Egress-Gateway deploy/egress/Dockerfile und deploy/docker-compose.staging.yml. Containertest tools/egress_container_test.py (CI-Job egress) in der Entwicklungsumgebung gelaufen: ohne Regeln alle Ziele erreichbar, mit Regeln jedes interne Ziel und jeder Sonderport auf Netzebene abgewiesen (EHOSTUNREACH), öffentlich:443 und DNS erreichbar (docs/bench/ap14-egress-container.json); statische Prüfung tests/test_ap14_lieferkette.py::EgressConfigTests. Offen: Test auf dem echten Staging-Server (E6), IPv6 nur statisch geprüft, kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt"
     },
     {
       "id": "R6.2",
@@ -1043,14 +1047,16 @@
         "tools/build_release.py",
         "requirements-lock-*.txt"
       ],
-      "neu": [],
+      "neu": [
+        "tools/release_signatur.py"
+      ],
       "abhaengig_von": [
         "E5"
       ],
       "abnahme": [
         "Signatur in CI erzeugt und bei der Installation geprüft"
       ],
-      "nachweis": "SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. Offen: Release-Signatur"
+      "nachweis": "SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. 2.0.0-dev83 (AP14): Release-Signatur Ed25519 über die Bytes des ZIPs (tools/release_signatur.py, Hilfen in sales_tool/schluessel.py geteilt mit den Sicherungen); CI-Jobs install und release signieren mit dem Secret SIGNALDESK_RELEASE_SIGNING_KEY, ohne Secret als gekennzeichnete Probesignatur; tools/install_check.py prüft Prüfsumme und Signatur vor dem Entpacken und lehnt eine Kopie mit verändertem Byte ab; offline auch mit openssl pkeyutl -verify -rawin. tests/test_ap14_lieferkette.py (Signatur, Manipulation, falscher Schlüssel, Prüfsumme, Probesignatur, Schlüssel nie im Repository). Offen: Release-Schlüssel durch den Eigentümer (deploy/release-signatur.pub einchecken, Secret setzen) – bis dahin nur Probesignatur; Nachweis im CI-Lauf nach dem Push"
     },
     {
       "id": "R6.4",
@@ -1064,13 +1070,13 @@
         "docs/BETRIEB_SERVER.md"
       ],
       "neu": [
-        "Staging-Umgebung"
+        "deploy/docker-compose.staging.yml"
       ],
       "abhaengig_von": [],
       "abnahme": [
         "Lastprobe hinter dem Proxy zeigt Limits je Client"
       ],
-      "nachweis": "SDQ-039 im Code; Staging-Nachweis offen"
+      "nachweis": "SDQ-039 im Code. 2.0.0-dev83 (AP14): Rate-Limit je Client-IP in deploy/nginx.beispiel.conf (20/s, Puffer 60, Anmeldung 1/s, 429) und deploy/Caddyfile.beispiel (Modul caddy-ratelimit nötig, ungeprüft); Staging-Vorlage deploy/docker-compose.staging.yml; Proxy-Probe tools/load_test.py --ziel (nur eigener Server). Lokale Probe der Vorlage (nginx 1.28.3, Dienst im Egress-Netz, alles auf einem Rechner): zwei Client-IPs je 360 Anfragen in 15 s durchgelassen, Rest 429 (docs/bench/ap14-proxy-lastprobe.json). Offen: Lastprobe im echten Staging hinter echtem TLS-Proxy (E6)"
     },
     {
       "id": "R6.5",
@@ -1652,9 +1658,10 @@
       "gate_tests": [
         "tests/test_sdq033_pruefbericht.py::ResearchSettingsTests::test_hosted_org_cannot_choose_legacy_or_browser",
         "tests/test_sdq033_pruefbericht.py::ResearchSettingsTests::test_hosted_connector_targets_must_be_public",
-        "tests/test_sprintS1_fetch.py::FetchTests::test_dns_rebinding_blocked_by_pinning"
+        "tests/test_sprintS1_fetch.py::FetchTests::test_dns_rebinding_blocked_by_pinning",
+        "tests/test_ap14_lieferkette.py::EgressConfigTests::test_internal_ranges_are_blocked"
       ],
-      "offen": "Firewall/Netztrennung im Staging; DNS-Rebinding für CalDAV/IMAP (R6.1)"
+      "offen": "Netzregeln als Deploy-Konfiguration mit Containertest seit 2.0.0-dev83 (AP14); offen: Test im echten Staging, IPv6 im Container, eigener Abrufprozess (R6.1)"
     },
     {
       "id": "F06",
@@ -1685,9 +1692,10 @@
       "verantwortlich": "Engineering",
       "gate_tests": [
         "tests/test_sdq033_pruefbericht.py::SupplyChainTests::test_team_lock_has_fixed_cryptography",
-        "tests/test_sdq033_pruefbericht.py::SupplyChainTests::test_missing_lock_refuses_install"
+        "tests/test_sdq033_pruefbericht.py::SupplyChainTests::test_missing_lock_refuses_install",
+        "tests/test_ap14_lieferkette.py::ReleaseSignatureTests::test_tampered_package_is_rejected"
       ],
-      "offen": "Release-Signatur/Attestierung (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5)"
+      "offen": "Release-Signatur seit 2.0.0-dev83 im Code und in der CI (AP14), bis zum Release-Schlüssel des Eigentümers nur Probesignatur (R6.3); Python 3.10 seit dev75 gestrichen (E5); Advisory-Prüfung in CI (R0.5)"
     },
     {
       "id": "F08",
@@ -1699,9 +1707,10 @@
       "verantwortlich": "Betrieb",
       "gate_tests": [
         "tests/test_sdq033_pruefbericht.py::ProxyAndReadinessTests::test_forwarded_for_only_from_trusted_proxy",
-        "tests/test_sdq033_pruefbericht.py::ProxyAndReadinessTests::test_untrusted_forwarded_for_is_ignored"
+        "tests/test_sdq033_pruefbericht.py::ProxyAndReadinessTests::test_untrusted_forwarded_for_is_ignored",
+        "tests/test_ap14_lieferkette.py::ProxyRateLimitTests::test_nginx_limits_per_client_ip"
       ],
-      "offen": "Staging hinter echtem TLS-Proxy, Rate-Limit je Client messen (R6.4)"
+      "offen": "Rate-Limit je Client in den Proxy-Beispielen und lokale Probe seit 2.0.0-dev83 (AP14); offen: Messung im echten Staging hinter TLS-Proxy (R6.4, E6)"
     },
     {
       "id": "F09",
@@ -2139,7 +2148,7 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "04.12.2026",
+    "stand": "06.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
@@ -2149,7 +2158,8 @@
       "Seit 2.0.0-dev81 (AP05) zählt SignalDesk Betriebe eines OpenStreetMap-Auszugs je Bundesland und liest auch sehr große Auszüge mit Speichergrenze, Abbruch und Fortsetzen ein (gemessen nur an einem erfundenen Auszug). Die Zahl für ganz Deutschland ist nicht gemessen: Der Auszug war aus der Entwicklungsumgebung nicht erreichbar; Befehl für den Eigentümer in docs/OPENSTREETMAP_LOKAL.md.",
       "Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.",
       "Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.",
-      "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Für R6.3 fehlt noch die Release-Signatur (AP14).",
+      "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.",
+      "Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
       "Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar."
@@ -2624,7 +2634,7 @@
       {
         "id": "AP14",
         "titel": "Lieferkette und Staging-Bausteine",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "R6.3",
@@ -2651,7 +2661,8 @@
           "Signatur in der CI erzeugt und bei der Installation geprüft",
           "Containertest: Abruf interner Ziele scheitert auf Netzebene",
           "Nachweis im echten Staging bleibt beim Betrieb (E6)"
-        ]
+        ],
+        "nachweis": "2.0.0-dev83: Release-Signatur Ed25519 (tools/release_signatur.py) in den CI-Jobs install und release, Prüfung von Prüfsumme und Signatur vor dem Entpacken in tools/install_check.py mit Gegenprobe (verändertes Byte abgelehnt) – lokal mit dem gebauten Paket gelaufen; Egress Default-Deny (deploy/egress/, signaldesk-egress.service, IPAddressDeny), Containertest tools/egress_container_test.py in der Entwicklungsumgebung bestanden (docs/bench/ap14-egress-container.json); Staging-Vorlage deploy/docker-compose.staging.yml mit nginx und Rate-Limit je Client, lokale Proxy-Probe (docs/bench/ap14-proxy-lastprobe.json). tests/test_ap14_lieferkette.py (21). Kein Schemawechsel. Offen: Release-Schlüssel des Eigentümers (bis dahin Probesignatur), CI-Lauf nach dem Push, Nachweis im echten Staging (E6), IPv6 im Container, Caddy-Modul ungeprüft"
       },
       {
         "id": "AP15",
