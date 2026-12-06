@@ -109,7 +109,8 @@ def html_to_text(raw: bytes):
         text = raw
     parser = _TextAndLinks()
     parser.feed(text)
-    joined = ''.join(parser.parts).replace('\xa0', ' ')
+    from .research.evidence import strip_invisible
+    joined = strip_invisible(''.join(parser.parts)).replace('\xa0', ' ')  # AP13: keine unsichtbaren Zeichen, die Werte zerteilen
     lines = [re.sub(r'[ \t\r\f\v]+', ' ', l).strip() for l in joined.split('\n')]
     return '\n'.join(l for l in lines if l), parser.links, parser.mailtos
 
@@ -374,7 +375,9 @@ def _email(lines, mailtos, site_domain):
 
 def extract(text, mailtos=(), site_domain='', include_persons=True):
     """Deterministische Extraktion aus Impressumstext. Fehlende Felder bleiben None."""
-    lines = [l.strip() for l in (text or '').splitlines() if l.strip()]
+    from .research.evidence import strip_invisible
+    lines = [l.strip() for l in strip_invisible(text).splitlines() if l.strip()]  # AP13: auch PDF- und Fremdtext
+    mailtos = [strip_invisible(m) for m in mailtos]
     entities = _entities(lines)
     primary = next((e for e in entities if not e['role']), entities[0] if entities else None)
     fields = {k: None for k in ('legal_name', 'legal_form', 'street', 'zip', 'city', 'register_court', 'register_number',

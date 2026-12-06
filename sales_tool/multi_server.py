@@ -32,7 +32,7 @@ from urllib.parse import urlparse
 
 import re
 
-from . import hosting, abrechnung, accounts, auth, einladungen, ops, tenancy
+from . import hosting, abrechnung, accounts, auth, einladungen, kontingent, ops, tenancy
 from .model import connect
 from .server import (CSP, LOOPBACK_HOSTS, PUBLIC, STATIC_FILES, _CountingReader, _host_name, bind_server, drain_request, make_handler,
                      prepare_database)
@@ -71,6 +71,7 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
         with lock:
             if slug not in classes:
                 hosting.register(db_path)  # SDQ-037: Betriebsgrenzen (Legacy-Abruf, Browser, lokale Ziele, Web-Restore)
+                kontingent.register(db_path, directory)  # AP13 (F10): Kontingente für Speicher, Import und Aufträge
                 classes[slug] = type('OrgHandler', (_RequestMeta, make_handler(db_path, allowed_hosts)), {})
                 if scheduler:
                     from .quality import start_scheduler
@@ -227,6 +228,13 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
             blocked = abrechnung.blocks(directory, slug, method, route)
             if blocked:  # SDQ-028: Testphase/Tarif abgelaufen – nur lesen und exportieren
                 return self._send(402, {'error': blocked['notice'], 'subscription': blocked})
+            handler_cls = org_class(slug, db_path)
+            if (method, route) == ('GET', '/api/kontingent'):  # AP13: Stand für die Oberfläche (Prüfung vor großen Uploads)
+                return self._send(200, kontingent.usage(directory, db_path))
+            try:  # AP13 (R6.6, F10): Kontingente der Organisation – vor dem Lesen des Anfragekörpers
+                kontingent.check_request(directory, db_path, method, self.headers.get('Content-Length'))
+            except kontingent.Exceeded as exc:
+                return self._send(exc.status, {'error': str(exc), 'kontingent': exc.kind})
             if (method, route) == ('GET', '/api/auth/status'):  # wie im Team-Betrieb, dazu Organisation und Hinweis „zentral“
                 with connect(db_path) as conn:
                     st = auth.status(conn, auth.session_user(conn, self.headers.get('Cookie', '')))
@@ -234,7 +242,6 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
                                         'organization': {'slug': slug, 'name': directory.get(slug)['name']},
                                         'subscription': abrechnung.state(directory, slug),
                                         'notice': 'Konten, Passwörter und Rollen verwaltet der Betreiber zentral.'})
-            handler_cls = org_class(slug, db_path)
             h = handler_cls.__new__(handler_cls)
             h.__dict__.update(self.__dict__)
             do = getattr(h, 'do_' + method, None)

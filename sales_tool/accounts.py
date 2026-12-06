@@ -134,6 +134,9 @@ SETTINGS = {
     'testphase_tage': None,              # Länge der Testphase einer selbst registrierten Organisation
     'leerlauf_minuten': None,            # Abmelden nach so vielen Minuten ohne Anfrage (Standard 60, 0 = aus)
     'mfa_frist_tage': None,              # AP12: Frist für den zweiten Faktor der Verwaltungskonten (Standard 14, 0 = sofort)
+    'kontingent_speicher_mb': None,      # AP13 (R6.6): Kontingente je Organisation, Prüfung und Vorgaben in kontingent.py
+    'kontingent_import_mb': None,
+    'kontingent_auftraege': None,
 }
 IDLE_DEFAULT = 60
 ADMIN_MFA_DAYS = 14
@@ -162,6 +165,9 @@ def set_setting(directory, key, value, actor=None):
         raise ValueError('leerlauf_minuten: 5 bis 720, oder 0 für aus.')
     if key == 'mfa_frist_tage' and not (value.isdigit() and 0 <= int(value) <= 90):
         raise ValueError('mfa_frist_tage: 0 (sofort) bis 90.')
+    if key.startswith('kontingent_'):
+        from . import kontingent
+        kontingent.check_setting(key, value)
     init(directory)
     with directory._connect() as conn:
         conn.execute('INSERT INTO directory_settings(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',

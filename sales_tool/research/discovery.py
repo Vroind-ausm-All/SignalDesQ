@@ -59,10 +59,26 @@ def safe_xml(data):
     head = bytes(data[:4096]).lower()
     if b'<!doctype' in head or b'<!entity' in bytes(data).lower():
         raise XmlRejected('XML mit DTD/Entitäten abgewiesen (Schutz vor XXE und Entitäten-Bomben)')
+    _refuse_dtd(bytes(data))
     try:
         return ET.fromstring(bytes(data))
     except ET.ParseError as exc:
         raise XmlRejected(f'kein gültiges XML: {exc}') from exc
+
+
+def _refuse_dtd(data):
+    """AP13 (R6.9): DTD auch in UTF-16 oder anderer Kodierung erkennen – die Bytesuche oben sieht dort kein „<!ENTITY“.
+    Ein Vorlauf mit expat meldet jede Dokumenttyp- und Entitätsdeklaration, bevor ElementTree etwas auflöst."""
+    from xml.parsers import expat
+
+    def refuse(*_args):
+        raise XmlRejected('XML mit DTD/Entitäten abgewiesen (Schutz vor XXE und Entitäten-Bomben)')
+    p = expat.ParserCreate()
+    p.StartDoctypeDeclHandler = p.EntityDeclHandler = refuse
+    try:
+        p.Parse(data, True)
+    except expat.ExpatError:
+        pass  # Formfehler meldet ET.fromstring mit eigenem Grund
 
 
 def _local(tag):

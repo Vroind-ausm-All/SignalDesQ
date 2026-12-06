@@ -93,7 +93,8 @@ def parse(data, kind=None, filename='', timeout=None, limits=None):
         raise DocumentRejected('Dokument-Parser ohne Ergebnis beendet' + (' (Speichergrenze)' if reason == 'memory' else '') + '.', reason)
     if not result.get('ok'):
         raise DocumentRejected(result.get('error') or 'Dokument abgewiesen.', result.get('reason') or 'rejected')
-    return Document(kind=result['kind'], segments=result['segments'], warnings=result.get('warnings', []), pages=result.get('pages', 0),
+    segments = [{**seg, 'text': ev.strip_invisible(seg.get('text', ''))} for seg in result['segments']]  # AP13: Unicode-Tricks
+    return Document(kind=result['kind'], segments=segments, warnings=result.get('warnings', []), pages=result.get('pages', 0),
                     content_hash=ev.content_hash(bytes(data)))
 
 

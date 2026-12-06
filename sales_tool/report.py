@@ -102,7 +102,13 @@ def create_reports(conn, data, db_path, start=True):
             cur = conn.execute('INSERT INTO company_reports(lead_id, steps_json) VALUES (?,?)', (lid, json.dumps(steps, ensure_ascii=False)))
             queued.append({'report_id': cur.lastrowid, 'lead_id': lid})
     conn.commit()
-    job = _report_job(conn, [q['report_id'] for q in queued], db_path, start, mode) if queued else None
+    from .kontingent import Exceeded
+    try:
+        job = _report_job(conn, [q['report_id'] for q in queued], db_path, start, mode) if queued else None
+    except Exceeded:  # AP13: Auftrags-Kontingent – keine Berichte ohne Auftrag zurücklassen
+        conn.execute(f"DELETE FROM company_reports WHERE id IN ({','.join('?' * len(queued))})", [q['report_id'] for q in queued])
+        conn.commit()
+        raise
     return {'queued': queued, 'skipped': skipped, 'created_lead': created_lead, 'job_id': job['id'] if job else None}
 
 

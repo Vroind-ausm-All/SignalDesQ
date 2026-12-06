@@ -33,7 +33,9 @@ def register(db_path):
 
 
 def unregister_all():  # Tests
+    from . import kontingent
     _HOSTED.clear()
+    kontingent.unregister_all()
 
 
 def hosted(key=None):

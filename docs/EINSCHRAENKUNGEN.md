@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev81)
+# Bekannte Einschränkungen (Stand 2.0.0-dev82)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -581,3 +581,27 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Speichergrenze:** gemessen wird der Arbeitsspeicher des Prozesses (Linux: aktueller Wert; macOS: Spitzenwert). Unter
   Windows liefert die Standardbibliothek keinen Wert; dort wirkt `--max-mb` nicht. Geprüft wird nach jedem Block; ein einzelner
   Block (bis 64 MB entpackt) kann die Grenze kurz überschreiten.
+
+## Kontingente, Angriffsflächen, Lasttest (2.0.0-dev82, AP13)
+
+- **Kontingente nur im Server für mehrere Organisationen.** Einzelplatz und kleines Team (`sales_tool.server`) haben keine
+  Grenzen für Speicher, Import oder Aufträge.
+- **Import zählt alle Anfragekörper** (Uploads, Importe, aber auch Formulare) je Kalendertag des Servers. Eine Wiederherstellung
+  setzt den Zähler auf den Stand der Sicherung.
+- **Speicherstand bis zu 30 Sekunden alt.** Angenommene Uploads zählen sofort mit; was laufende Aufträge schreiben
+  (Bildschirmfotos, Katalog), erst beim nächsten Zählen. Laufende Aufträge können die Speichergrenze deshalb überschreiten.
+- **Abgewiesene Aufträge:** Bei Firmenberichten und der Frische der Firmenakte bleibt nichts zurück. Andere Wege (Website-Bewertung,
+  Karriereseiten, Sammelsuche, Impressum-Sammelprüfung) können vorbereitete Einträge mit „wartet“ hinterlassen, die erst mit dem
+  nächsten angenommenen Auftrag abgearbeitet werden.
+- **Großer abgewiesener Upload:** Ist der Anfragekörper größer als 1 MB, schließt der Server nach der Abweisung die Verbindung,
+  ohne den Rest zu lesen. Je nach Browser erscheint dann statt der deutschen Meldung nur ein Verbindungsfehler. Die Oberfläche
+  fragt den Stand (`GET /api/kontingent`) vor dem Upload noch nicht ab.
+- **Homoglyphen-Regel:** Werte mit einem Wort aus lateinischen und kyrillischen oder griechischen Buchstaben werden verworfen –
+  auch legitime Schreibweisen wie „μTec“. Unsichtbare Formatzeichen (Null-Breite, Bidi-Steuerzeichen, weiches Trennzeichen)
+  werden vor dem Abgleich mit der Fundstelle entfernt.
+- **Lasttest nur lokal.** `tools/load_test.py` misst Server und Last auf demselben Rechner ohne TLS-Proxy. In der Messumgebung
+  (Linux-VM, 4 Kerne, Python 3.13) liegt der Median bei 12 gleichzeitigen Nutzern um 1 s, obwohl eine einzelne Anfrage
+  10–17 ms braucht: Gleichzeitige Threads eines Prozesses bremsen sich gegenseitig. Eine Messung im Staging fehlt (R6.4).
+- **Angriffsflächen (R6.9) teilweise:** Negativtests für Anweisungen in Webseiten und Dokumenten, übergroße Sitemaps und Feeds,
+  Weiterleitungsketten und Unicode-Tricks gibt es (`tests/test_intelligence_attacks.py`). Für HTML-/Markdown-XSS, falsche
+  Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ist kein eigener Negativtest zugeordnet.

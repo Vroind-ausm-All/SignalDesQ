@@ -1,6 +1,6 @@
 # Skills- und Werkzeugregister (R0.4)
 
-Stand 2.0.0-dev70. Skills steuern die Arbeit von Claude Code; sie sind **keine Laufzeitfunktion und keine Sicherheitsgrenze** –
+Stand 2.0.0-dev82. Skills steuern die Arbeit von Claude Code; sie sind **keine Laufzeitfunktion und keine Sicherheitsgrenze** –
 die Regeln setzt das Programm durch (siehe [`CLAUDE.md`](../CLAUDE.md)). Dieses Register ist die einzige Stelle, an der
 Skills, externe Skill-Sammlungen und Entwicklungswerkzeuge aufgenommen werden. `tests/test_skills_registry.py` prüft, dass jeder
 Skill unter `.claude/skills/` hier steht und das vorgeschriebene Format hat.
@@ -28,7 +28,7 @@ Skill unter `.claude/skills/` hier steht und das vorgeschriebene Format hat.
 | `ponytail` | jede Code-Änderung, Fehlerbehebung, Paketwahl; „einfachste Lösung“ | `tests/test_skills_registry.py` (Format, Pin des Originals); Regeln selbst über die Gate-Tests aus `CLAUDE.md` | R0.4 | vorhanden (dev70, externes Original) |
 | `document-intelligence` | PDF/XML/CSV | isolierter Parser | R3.5 | geplant |
 | `organization-graph` | Beziehung → Typ, Beleg, Status, Zyklen, Export | `tests/test_r4_org_graph.py`, `tests/test_r4_graph_properties.py` | R4.7 | vorhanden (dev74) |
-| `saas-operations` | Deployment, Betrieb | Restore-, Mandanten-, Sicherheitstests | R6.11 | geplant |
+| `saas-operations` | Deployment, Release/SBOM, Sicherung und Wiederherstellung, Kontingente, Mandantentrennung | `tests/test_gate_isolation.py`, `tests/test_sdq014_multi_tenant.py`, `tests/test_sdq017_operations.py`, `tests/test_sdq020_deploy.py`, `tests/test_ap13_kontingente.py`, `tools/load_test.py` | R6.11 | vorhanden (dev82) |
 
 ## Entwicklungswerkzeuge (in Gebrauch)
 

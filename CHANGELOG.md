@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0.0-dev82 – AP13 Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations
+
+- **Kontingente je Organisation (R6.6, F10):** Im Server für mehrere Organisationen gelten je Organisation Grenzen für Speicher
+  (`kontingent_speicher_mb`, Vorgabe 5120; HTTP 507, lesen, exportieren und löschen geht weiter), Import je Kalendertag
+  (`kontingent_import_mb`, Vorgabe 2048; HTTP 429) und offene Arbeitsschritte der Recherche-Aufträge (`kontingent_auftraege`,
+  Vorgabe 5000; HTTP 429). Einstellbar mit `betreiber … einstellung`, Stand mit `betreiber … kontingent <slug>` und
+  `GET /api/kontingent`. Neue Aufträge werden zentral in `research.jobs.submit` geprüft (Oberfläche, Planer, Firmenakte); ein
+  abgewiesener Bericht hinterlässt keine Berichtszeilen, ein abgewiesener Upload keine Datei. Die Firmenakte öffnet auch bei
+  vollem Kontingent. Neues Modul `sales_tool/kontingent.py`, kein Schemawechsel (Schema 53).
+- **Lasttest:** `tools/load_test.py` (nur 127.0.0.1, eigener Serverprozess, erfundene Organisationen im Offline-Modus, Profil
+  im Betriebshandbuch). Messwerte mit Umgebung in `docs/bench/ap13-lastprofil.json` und `…-ohne-laut.json`: die laute
+  Organisation wird abgewiesen, die anderen bekommen keine Fehler, keine Serverfehler. Offener Befund: Median um 1 s bei
+  12 gleichzeitigen Nutzern in der Messumgebung.
+- **Angriffsflächen (R6.9, teilweise):** `tests/test_intelligence_attacks.py` mit je einem Negativtest für Anweisungen in
+  Webseiten und Dokumenten, übergroße Sitemaps und Feeds, Weiterleitungsketten und SSRF über Weiterleitung sowie Unicode-Tricks.
+  Neu abgewehrt: DTD und Entitäten in UTF-16 (Sitemap, Feed, Dokument – Vorprüfung mit expat), unsichtbare Formatzeichen, die
+  Registernummer, Telefon, E-Mail oder USt-IdNr. abschnitten, und Werte mit gemischter Schrift (Homoglyphen).
+- **Skill `saas-operations` (R6.11):** Prüfliste für Mandantentrennung, Kontingente, Deployment, Sicherung und
+  Wiederherstellung, Paket und SBOM – mit den zugehörigen Restore- und Mandantentests; im Skills-Register.
+- **Sicherheitsupdate Prüfwerkzeuge:** `filelock` 4.2.10 → 4.3.0 in `tools/requirements-lock-dev.txt`. pip-audit meldete 30 Schwachstellen
+  (u. a. CVE-2026-144352); 4.3.0 ist jünger als die Wartezeit von 14 Tagen und deshalb in `requirements-dev.txt` ausdrücklich gepinnt.
+  Prüfsummen selbst nachgerechnet. Betrifft nur die CI-Werkzeuge, nicht das Paket.
+- **Tests:** `tests/test_ap13_kontingente.py` (7), `tests/test_intelligence_attacks.py` (12). Keine neue Abhängigkeit, keine
+  Änderung der Oberfläche.
+
 ## 2.0.0-dev81 – AP05 D0/D1: OpenStreetMap-Bestand Deutschland zählen und lokal einlesen
 
 - **Zählen ohne Einlesen (D0):** `python -m sales_tool.research.osm_local zaehlen <auszug.osm.pbf>` zählt benannte Betriebe,

@@ -77,7 +77,9 @@ def parse_html(html, url='', use=None):
     which = use or engine()
     if which == 'scrapling':
         try:
-            return _parse_scrapling(html, url)
+            out = _parse_scrapling(html, url)
+            from .evidence import strip_invisible
+            return {**out, 'text': strip_invisible(out.get('text', ''))}  # AP13: wie html_to_text, ohne unsichtbare Zeichen
         except Exception as exc:  # noqa: BLE001 – Zusatz darf den Ablauf nie stoppen
             out = _parse_stdlib(html, url)
             out['warning'] = f'Scrapling-Auswertung fehlgeschlagen ({exc.__class__.__name__}) – eingebauter Parser genutzt.'

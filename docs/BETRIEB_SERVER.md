@@ -228,9 +228,59 @@ sudo -u signaldesk … betreiber --root $R sicherung-kopieren "$(ls /var/backups
   `protokoll-pruefen --anker DATEI` zeigt, ob das Protokoll seitdem gekürzt wurde.
 - `/readyz` von außen wird höchstens alle 30 Sekunden neu berechnet; vom Server selbst (Überwachung) immer frisch.
 
+## 7b. Kontingente je Organisation (ab 2.0.0-dev82)
+
+Eine Organisation darf die anderen nicht ausbremsen. Drei Grenzen gelten für jede Organisation einzeln; eingestellt werden sie
+für die ganze Installation (wie `mfa_frist_tage`), `0` heißt keine Grenze:
+
+| Einstellung | Vorgabe | Bereich | Was zählt | Bei Überschreitung |
+|---|---|---|---|---|
+| `kontingent_speicher_mb` | 5120 | 50–1 000 000 | Datenbank mit WAL, Bildschirmfotos, Firmenkatalog, hochgeladene Dateien (ohne Sicherungssätze) | HTTP 507 für jede schreibende Anfrage; lesen, exportieren und löschen (`DELETE`) geht weiter. Ein Upload, der die Grenze überschreiten würde, wird vorher abgewiesen. |
+| `kontingent_import_mb` | 2048 | 1–100 000 | alle Anfragekörper der Organisation je Kalendertag (Uploads, Importe, Formulare) | HTTP 429 bis zum nächsten Tag |
+| `kontingent_auftraege` | 5000 | 10–1 000 000 | offene Arbeitsschritte der Recherche-Aufträge (wartend, laufend, pausiert, in Quarantäne) | HTTP 429; der neue Auftrag wird nicht angelegt – egal ob aus der Oberfläche, dem Planer oder beim Öffnen einer Firmenakte |
+
+```bash
+sudo -u signaldesk ./.venv/bin/python -m sales_tool.betreiber --root /var/lib/signaldesk einstellung kontingent_import_mb 500
+sudo -u signaldesk ./.venv/bin/python -m sales_tool.betreiber --root /var/lib/signaldesk kontingent studio-nord   # Grenze, belegt, Rest
+```
+
+Die Meldung an die Nutzer ist deutsch und nennt Verbrauch und Grenze (Feld `error`, dazu `kontingent`: `speicher`, `import`
+oder `auftraege`). Angemeldete Nutzer sehen ihren Stand unter `GET /api/kontingent`. Der Speicherstand wird höchstens alle
+30 Sekunden neu gezählt; angenommene Uploads zählen sofort mit. Der Import-Zähler steht in der Datenbank der Organisation und
+übersteht einen Neustart (eine Wiederherstellung setzt ihn auf den Stand der Sicherung). Einzelplatz und Team-Betrieb haben
+keine Kontingente.
+
+### Lastprofil
+
+`python tools/load_test.py [--orgs 3] [--clients 4] [--sekunden 20] [--ohne-laut] [--out DATEI]` startet in einem
+temporären Ordner einen eigenen Server (nur 127.0.0.1, ohne Planer, alle Organisationen im Offline-Modus, erfundene Firmen)
+und lässt je Organisation mehrere Nutzer gleichzeitig arbeiten: 60 % Firmenliste lesen, 15 % Firma anlegen, 15 % Kennzahlen,
+10 % Upload 256 KB. Eine „laute“ Organisation lädt stattdessen ständig 1 MB hoch und legt Berichtsaufträge an, bis ihre
+Kontingente (im Test: Import 20 MB, Aufträge 50) greifen. Ausgabe je Organisation: Anfragen, Status, Median, 95. Perzentil,
+Maximum. Der Rückgabewert ist 1, sobald ein Serverfehler (5xx außer 507) auftritt.
+
+Messung 2.0.0-dev82 (3 Organisationen × 4 Nutzer, 20 s; Linux-VM mit 4 Kernen, Python 3.13, Server und Last auf demselben
+Rechner, ohne TLS-Proxy; `docs/bench/ap13-lastprofil.json`, `docs/bench/ap13-lastprofil-ohne-laut.json`):
+
+| Lauf | Organisation | Anfragen | Status | Median | 95 % | Maximum |
+|---|---|---|---|---|---|---|
+| mit lauter Organisation | org0 (laut) | 126 | 77 × 202, 49 × 429 | 619 ms | 979 ms | 1104 ms |
+| | org1 | 88 | 63 × 200, 18 × 201, 7 × 202 | 783 ms | 1679 ms | 1727 ms |
+| | org2 | 90 | 68 × 200, 14 × 201, 8 × 202 | 801 ms | 1688 ms | 1799 ms |
+| ohne laute Organisation | org0–org2 | je 62–63 | nur 2xx | 1284–1323 ms | 2101–2107 ms | 2180–2291 ms |
+
+Ergebnis: Die Kontingente greifen (429 für die laute Organisation), die anderen bekommen keine Fehler, und kein Lauf hatte
+einen Serverfehler. Die laute Organisation macht die anderen nicht langsamer – sie sind im Gegenteil schneller als im Lauf
+ohne sie, weil abgewiesene Anfragen kurz sind und es dann insgesamt weniger gleichzeitige teure Anfragen gibt.
+**Offener Befund:** Eine einzelne Anfrage braucht 10–17 ms, bei 12 gleichzeitigen Nutzern liegt der Median um 1 s. In dieser
+Umgebung bremsen sich gleichzeitige Threads eines Python-Prozesses stark gegenseitig aus (schon vor dev82 so). Ob das auf dem
+Zielserver auch so ist, zeigt erst eine Messung im Staging; mögliche Abhilfen (Zahl gleichzeitiger Anfragen begrenzen, mehrere
+Prozesse) sind eine Entscheidung für den Betrieb.
+
 ## 8. Was noch fehlt
 
-- Kein Betrieb mit echten Organisationen, keine externe Sicherheitsprüfung, kein Lasttest.
+- Kein Betrieb mit echten Organisationen, keine externe Sicherheitsprüfung. Der Lasttest (`tools/load_test.py`) läuft nur
+  lokal; eine Messung auf einem Staging-Server mit TLS-Proxy fehlt.
 - Der zweite Ort ist ein Ordner; Hochladen zu einem Speicheranbieter und Zeitplan (cron/systemd-Timer) richtet der
   Betreiber ein. Die Wiederherstellung der ganzen Installation ist getestet, aber noch nicht auf einem echten Server geübt.
 - Kein WebAuthn/Passkey, kein OIDC/Single Sign-on (das Geheimnis des zweiten Faktors liegt seit 2.0.0-dev68 verschlüsselt mit
