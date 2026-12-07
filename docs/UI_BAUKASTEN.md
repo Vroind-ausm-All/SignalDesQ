@@ -102,6 +102,17 @@ Dazu das **Kontextlayout** `.ui-with-side` mit `.ui-side`: Inhalt links, rechts 
 | Rand von Eingabefeldern | `--control-line` in jedem Theme (≥3:1 zur Fläche, WCAG 1.4.11) | gilt für Felder und Auswahllisten; Kästchen und Schalter behalten ihre eigene Darstellung |
 | Zustand „abgebrochen“ | `.ui-state.is-abgebrochen`, Knopf `[data-ui-cancel]` im Ladestreifen | Hintergrundabfragen über `apiQuiet()`, damit sie weder den Ladestreifen noch den Abbruch auslösen; jede Ummantelung von `api()` reicht das vierte Argument durch |
 
+### Ergänzungen seit dev86 (AP17): Kontakte, Vergleich, Zustand je Konto
+
+| Baustein | Klassen / Tokens | Regel |
+|---|---|---|
+| Sortierbarer Spaltenkopf | `button.ll-sort[data-ll-sort]` bzw. `[data-ct-sort]` im `th`, `aria-sort` am `th` | Klick oder Enter: aufsteigend → absteigend → aus; der Fokus bleibt am Knopf; leere Werte stehen immer am Ende |
+| Zustand je Konto | `PUT /api/ui/prefs` (`prefs.TABLES` legt erlaubte Spalten und Sortierungen fest), verzögert 300 ms | eine späte Antwort beim Laden überschreibt keine Änderung des Nutzers (`touched`); neue Listen tragen sich in `prefs.TABLES` ein, nicht in eine eigene Einstellung |
+| Geteilte Ansicht | ◆ vor dem Namen, `data-ll-shared`, Löschen über `data-ll-del-shared` | enthält nur Name, Filter, Spalten, Sortierung (`focus._clean_view`); nie Firmen, Personen oder Werte aus Zeilen |
+| Personenliste | Reiter `[data-ct-tab]` „Im CRM“ / „Kandidaten zur Prüfung“, Pille „Kontaktsperre“ mit Begründung im `title` | nie E-Mail-Adressen oder Telefonnummern in Übersichten; Übernahme nur in der Akte |
+| Vergleichstabelle | `.cmp-wrap` (`role="region"`, `tabindex="0"`) um `.cmp-table`, erste Spalte `.cmp-label` haftet | die Tabelle rollt in ihrem Rahmen, die Seite nie seitlich; „Nur Unterschiede“ blendet gleiche Zeilen aus; Entfernen gibt den Fokus an den nächsten Entfernen-Knopf |
+| Vergleichen aus der Schnellansicht | `[data-ll-compare]`, `[data-ll-compare-open]` | höchstens 4 Firmen; nach dem Hinzufügen Fokus auf „Vergleich öffnen“ |
+
 ## Regeln der Anwenderlogik
 
 1. **Aufbau jeder Seite:** Seitenkopf (40 px) → Werkzeugzeile (36 px) → Inhalt. Keine Erklärtexte zwischen Kopf und Inhalt.

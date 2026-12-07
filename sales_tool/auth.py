@@ -43,7 +43,8 @@ ADMIN_WRITE_PATTERNS = (r'/api/sources/.+', r'/api/research/quarantaene/.+')
 ACCOUNTING = r'/api/accounting/.*|/rechnung/.*'
 # R4.6 (2.0.0-dev74): Exporte mit Personenbezug (Organisationsgraph) nur für Verwaltung und Vertrieb – nicht „lesen“/„buchhaltung“
 EXPORT_PATTERNS = (r'/api/leads/\d+/graph/export',)
-SELF_SERVICE = {('POST', '/api/auth/logout'), ('POST', '/api/auth/password')}
+# 2.0.0-dev86 (AP17, U5): Darstellung und Ansichtszustand gelten je Konto – auch die Rolle „lesen“ darf ihre eigene Wahl speichern
+SELF_SERVICE = {('POST', '/api/auth/logout'), ('POST', '/api/auth/password'), ('PUT', '/api/ui/appearance'), ('PUT', '/api/ui/prefs')}
 
 
 def init_auth(conn):

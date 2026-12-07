@@ -20,6 +20,10 @@
   const CONTACT = ['qualifiziert', 'kontakt', 'antwort', 'termin', 'angebot'];
   const COLS_KEY = 'signaldesk.leadlist.cols', FACETS_KEY = 'signaldesk.leadlist.facets', SIZE_KEY = 'signaldesk.leadlist.pagesize';
   let preset = 'alle', saved = [], extra = readCols();
+  // 2.0.0-dev86 (AP17, U5): Ansichtszustand je Konto – Spalten, Sortierung, Seitengröße und Filterleiste liegen auf dem Server
+  // (/api/ui/prefs, mit Login je Konto); localStorage ist nur die schnelle Kopie für den ersten Aufbau. Geteilte Ansichten des
+  // Teams (shared) enthalten nur Filter, Spalten und Sortierung – nie Firmen.
+  let shared = [], personal = false, sortKey = '', sortDir = 'asc', prefTimer = null;
   // 2.0.0-dev85 (AP20, U9): Seiten statt einer Tabelle mit allen Firmen – bei 5.000 Firmen zeichnet die Liste nur die gewählte Seite
   const SIZES = [50, 100, 250];
   let size = SIZES.includes(readNum(SIZE_KEY)) ? readNum(SIZE_KEY) : 100, page = 0, lastSig = '';
@@ -81,6 +85,20 @@
   const COLS = {last: ['LETZTER KONTAKT', '120px'], signal: ['KAUFSIGNAL', 'minmax(0,1.2fr)'], offer: ['LEISTUNG', 'minmax(0,1fr)']};
   const OPTIONAL = ['last', 'signal', 'offer'];
   const shown = () => OPTIONAL.filter(k => extra.includes(k));
+  const STAGE_ORDER = ['recherche', 'qualifiziert', 'kontakt', 'antwort', 'termin', 'angebot', 'gewonnen', 'verloren', 'gesperrt'];
+  const txt = v => String(v || '').toLocaleLowerCase('de-DE');
+  // Leere Werte stehen in beiden Richtungen am Ende
+  const SORTS = {
+    company: l => txt(l.company), next: l => txt(l.next_step), due: l => l.next_date || '', stage: l => STAGE_ORDER.indexOf(l.stage),
+    fit: l => rank(l.id), last: l => l.last_contact || '', signal: l => txt(l.signal_type === 'kein_signal' ? '' : config.signals[l.signal_type]?.[1]),
+    offer: l => txt(l.offer && config.offers[l.offer] ? config.offers[l.offer].title : ''),
+  };
+  function bySort(a, b) {
+    const va = SORTS[sortKey](a), vb = SORTS[sortKey](b), ea = va === '' || va === -1, eb = vb === '' || vb === -1;
+    if (ea !== eb) return ea ? 1 : -1;
+    const c = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb), 'de-DE');
+    return (sortDir === 'desc' ? -c : c) || a.id - b.id;
+  }
   const shortDate = d => new Intl.DateTimeFormat('de-DE', {day: 'numeric', month: 'short'}).format(new Date(`${d}T12:00:00`));
 
   function nextCell(l) {
@@ -102,8 +120,14 @@
     return `<span class="ui-pill${tone}">${esc(stageNames[stage] || stage)}</span>`;
   }
 
+  // Spaltenköpfe sortieren: erster Klick aufsteigend, zweiter absteigend, dritter zurück zur Reihenfolge der Ansicht
+  function th(key, label, cls = '') {
+    const on = sortKey === key, dir = on ? (sortDir === 'asc' ? 'ascending' : 'descending') : '';
+    const mark = on ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<th${cls ? ` class="${cls}"` : ''}${dir ? ` aria-sort="${dir}"` : ''}><button type="button" class="ll-sort" data-ll-sort="${key}" title="Nach ${esc(label.toLowerCase())} sortieren">${esc(label)}${mark}</button></th>`;
+  }
   function head() {
-    return `<tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th class="ll-stage">PHASE</th><th>PASSUNG</th>${shown().map(k => `<th>${COLS[k][0]}</th>`).join('')}<th><span class="ui-sr">Schnellansicht</span></th></tr>`;
+    return `<tr class="ui-row-head">${th('company', 'FIRMA')}${th('next', 'NÄCHSTER SCHRITT')}${th('due', 'FÄLLIG')}${th('stage', 'PHASE', 'll-stage')}${th('fit', 'PASSUNG')}${shown().map(k => th(k, COLS[k][0])).join('')}<th><span class="ui-sr">Schnellansicht</span></th></tr>`;
   }
 
   // Spaltenbreiten folgen den zugeschalteten Spalten (CSSOM, die CSP erlaubt keine style-Attribute im HTML)
@@ -168,9 +192,19 @@
         </dl>
         ${l.note ? `<p class="ll-peek-note">${esc(short(l.note, 300))}</p>` : ''}
         <div class="ll-peek-actions"><button type="button" class="btn btn-primary" data-ll-peek-open>Akte öffnen</button>
+          ${compareButtons(l)}
           <button type="button" class="btn btn-ghost" data-ll-peek-step="-1" ${idx <= 0 && !(source === 'leads' && page > 0) ? 'disabled' : ''}>‹ Vorherige</button>
           <button type="button" class="btn btn-ghost" data-ll-peek-step="1" ${idx < 0 || (idx >= n - 1 && !more) ? 'disabled' : ''}>Nächste ›</button></div>
         <p class="ui-small">Nur Anzeige. Ändern, Kontakt planen und Belege prüfen in der Firmenakte.</p>`;
+    }
+
+    // 2.0.0-dev86 (AP17): Firma in den Vergleich (Company Compare, vergleich.js) – höchstens vier
+    function compareButtons(l) {
+      const cv = window.compareView;
+      if (!cv) return '';
+      const n = cv.ids.length, has = cv.ids.includes(l.id);
+      return `<button type="button" class="btn btn-ghost" data-ll-compare="${l.id}" ${has || n >= 4 ? 'disabled' : ''}>${has ? 'Im Vergleich' : 'Vergleichen'}</button>`
+        + (n ? `<button type="button" class="btn btn-ghost" data-ll-compare-open>Vergleich öffnen (${n})</button>` : '');
     }
 
     function show(id, focus = true, from) {
@@ -224,25 +258,28 @@
   const sameFacets = v => Object.keys(facets).every(k => JSON.stringify([...(v.facets?.[k] || [])].sort()) === JSON.stringify([...facets[k]].sort()));
   const isSaved = (v, q, stage) => v.preset === preset && v.q === q && v.stage === stage && sameFacets(v);
 
+  const allViews = () => saved.map((v, i) => ({v, attr: `data-ll-view="${i}"`, mark: '★', kind: 'eigene'}))
+    .concat(shared.map((v, i) => ({v, attr: `data-ll-shared="${i}"`, mark: '◆', kind: 'Team'})));
   function tabs(q, stage) {
     const count = p => leads.filter(l => matches(l, '', '', p, true)).length;
-    const savedOn = saved.some(v => isSaved(v, q, stage));
+    const savedOn = allViews().some(x => isSaved(x.v, q, stage));
     const pre = PRESETS.filter(p => FREQUENT.includes(p.key)).map(p => {
       const on = p.key === preset && !savedOn;
       return `<button type="button" class="ui-tab ${on ? 'is-active' : ''}" data-ll-preset="${p.key}" aria-pressed="${on}">${esc(p.label)} <small class="ui-count">${count(p.key)}</small></button>`;
     }).join('');
-    const own = saved.map((v, i) => `<button type="button" class="ui-tab ${isSaved(v, q, stage) ? 'is-active' : ''}" data-ll-view="${i}" aria-pressed="${isSaved(v, q, stage)}">★ ${esc(v.name)}</button>`).join('');
+    const own = allViews().map(({v, attr, mark, kind}) => `<button type="button" class="ui-tab ${isSaved(v, q, stage) ? 'is-active' : ''}" ${attr} aria-pressed="${isSaved(v, q, stage)}" title="${kind === 'Team' ? 'Ansicht des Teams' : 'Eigene Ansicht'}">${mark} ${esc(v.name)}</button>`).join('');
     return pre + own;
   }
 
   function more(q, stage) {
     const count = p => leads.filter(l => matches(l, '', '', p, true)).length;
-    const savedOn = saved.some(v => isSaved(v, q, stage));
+    const savedOn = allViews().some(x => isSaved(x.v, q, stage));
     const rest = PRESETS.filter(p => !FREQUENT.includes(p.key)).map(p => {
       const on = p.key === preset && !savedOn;
       return `<button type="button" class="ui-menu-item ${on ? 'is-active' : ''}" data-ll-preset="${p.key}" aria-pressed="${on}">${esc(p.label)} <small class="ui-count">${count(p.key)}</small></button>`;
     }).join('');
-    const del = saved.length ? `<div class="ui-menu-sep">Eigene Ansichten</div>` + saved.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>★ ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del="${i}" aria-label="Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '';
+    const del = (saved.length ? `<div class="ui-menu-sep">Eigene Ansichten</div>` + saved.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>★ ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del="${i}" aria-label="Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '')
+      + (shared.length ? `<div class="ui-menu-sep">Ansichten des Teams</div>` + shared.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>◆ ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del-shared="${i}" aria-label="Team-Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '');
     return `${rest}<div class="ui-menu-sep"></div><button type="button" class="ui-menu-item" data-ll-save>＋ Ansicht speichern</button>${del}`;
   }
 
@@ -250,16 +287,16 @@
     const q = $('#leadSearch').value.toLowerCase().trim(), stage = $('#stageFilter').value;
     let list = leads.filter(l => matches(l, q, stage, preset));
     // Andere Filter → wieder Seite 1; Neuladen derselben Liste behält die Seite
-    const sig = JSON.stringify([q, stage, preset, facets, size]);
+    const sig = JSON.stringify([q, stage, preset, facets, size, sortKey, sortDir]);
     if (sig !== lastSig) { page = 0; lastSig = sig; }
     const pages = Math.max(1, Math.ceil(list.length / size));
     page = Math.min(page, pages - 1);
-    list.sort(preset === 'heute' ? (a, b) => (a.next_date || '').localeCompare(b.next_date || '') || rank(a.id) - rank(b.id)
+    list.sort(SORTS[sortKey] ? bySort : preset === 'heute' ? (a, b) => (a.next_date || '').localeCompare(b.next_date || '') || rank(a.id) - rank(b.id)
       : (a, b) => rank(a.id) - rank(b.id) || b.score - a.score || b.id - a.id);
     $('#leadViews').innerHTML = tabs($('#leadSearch').value.trim(), stage);
     if ($('#leadMoreBody')) $('#leadMoreBody').innerHTML = more($('#leadSearch').value.trim(), stage);
     // „Weitere ▾“ nennt die gewählte Ansicht, wenn sie dort liegt – so bleibt sichtbar, was gerade filtert
-    const inMore = !FREQUENT.includes(preset) && !saved.some(v => isSaved(v, $('#leadSearch').value.trim(), stage));
+    const inMore = !FREQUENT.includes(preset) && !allViews().some(x => isSaved(x.v, $('#leadSearch').value.trim(), stage));
     if ($('#leadMoreBtn')) { $('#leadMoreBtn').textContent = inMore ? `${PRESETS.find(p => p.key === preset).label} ▾` : 'Weitere ▾'; $('#leadMoreBtn').classList.toggle('is-active', inMore); }
     $('#leadHead').innerHTML = head();
     columns();
@@ -304,7 +341,7 @@
 
   function toggleFacets(on = !facetsOn) {
     facetsOn = on;
-    try { localStorage.setItem(FACETS_KEY, on ? '1' : '0'); } catch (e) { /* nur für diese Sitzung */ }
+    savePrefs();
     if (typeof leads !== 'undefined') window.renderLeads();
     if (on) $('#leadFacets input')?.focus();
   }
@@ -326,10 +363,36 @@
     if (sync) document.dispatchEvent(new CustomEvent('signaldesk:leadfilter'));
   }
 
-  async function storeViews(views) {
-    const r = await api('/lead-views', 'PUT', {views});
-    saved = r.views;
+  async function storeViews(views, team = false) {
+    const r = await api('/lead-views', 'PUT', team ? {shared: views} : {views});
+    takeViews(r);
     window.renderLeads();
+  }
+  function takeViews(r) { saved = r.views || []; shared = r.shared || []; personal = !!r.personal; }
+
+  // Ansichtszustand je Konto: verzögert speichern (mehrere Klicks → eine Anfrage); ohne Server bleibt die Kopie im Browser
+  // touched: Nach der ersten Änderung durch den Nutzer überschreibt eine späte Server-Antwort nichts mehr.
+  let touched = false;
+  function savePrefs() {
+    touched = true;
+    writeCols();
+    try { localStorage.setItem(SIZE_KEY, String(size)); localStorage.setItem(FACETS_KEY, facetsOn ? '1' : '0'); } catch (e) { /* nur für diese Sitzung */ }
+    clearTimeout(prefTimer);
+    prefTimer = setTimeout(() => api('/ui/prefs', 'PUT', {leads: {cols: extra, sort: sortKey, dir: sortDir, size, facets_open: facetsOn}}).catch(() => {}), 300);
+  }
+  function takePrefs(p) {
+    if (!p || touched) return;
+    if (Array.isArray(p.cols)) extra = p.cols.filter(c => OPTIONAL.includes(c));
+    if (typeof p.sort === 'string') sortKey = SORTS[p.sort] ? p.sort : '';
+    if (p.dir === 'asc' || p.dir === 'desc') sortDir = p.dir;
+    if (SIZES.includes(p.size)) size = p.size;
+    if (typeof p.facets_open === 'boolean') facetsOn = p.facets_open;
+  }
+  // Spalten und Sortierung einer gespeicherten Ansicht übernehmen (ältere Ansichten haben keine – dann bleibt der Stand)
+  function applyLayout(v) {
+    if (Array.isArray(v.cols)) extra = v.cols.filter(c => OPTIONAL.includes(c));
+    if ('sort' in v) { sortKey = SORTS[v.sort] ? v.sort : ''; sortDir = v.dir === 'desc' ? 'desc' : 'asc'; }
+    savePrefs();
   }
 
   function reset() {
@@ -364,8 +427,17 @@
       const p = e.target.closest('[data-ll-preset]');
       if (p) return setPreset(p.dataset.llPreset);
       const v = e.target.closest('[data-ll-view]');
-      if (v) { const s = saved[Number(v.dataset.llView)]; $('#leadSearch').value = s.q; $('#stageFilter').value = s.stage; facets = {passung: [...(s.facets?.passung || [])], faellig: [...(s.facets?.faellig || [])], erlaubnis: [...(s.facets?.erlaubnis || [])]}; return setPreset(s.preset); }
+      const sh = e.target.closest('[data-ll-shared]');
+      const s0 = v ? saved[Number(v.dataset.llView)] : sh ? shared[Number(sh.dataset.llShared)] : null;
+      if (s0) { const s = s0; applyLayout(s); $('#leadSearch').value = s.q; $('#stageFilter').value = s.stage; facets = {passung: [...(s.facets?.passung || [])], faellig: [...(s.facets?.faellig || [])], erlaubnis: [...(s.facets?.erlaubnis || [])]}; return setPreset(s.preset); }
       if (e.target.closest('[data-ll-reset]') || e.target.closest('#resetFilter')) return reset();
+      const ds = e.target.closest('[data-ll-del-shared]');
+      if (ds) {
+        const s = shared[Number(ds.dataset.llDelShared)];
+        if (!confirm(`Team-Ansicht „${s.name}“ für alle löschen? Die Firmen bleiben unverändert.`)) return;
+        try { await storeViews(shared.filter((_, i) => i !== Number(ds.dataset.llDelShared)), true); toast('Team-Ansicht gelöscht'); } catch (err) { toast(err.message, true); }
+        return;
+      }
       const d = e.target.closest('[data-ll-del]');
       if (d) {
         const s = saved[Number(d.dataset.llDel)];
@@ -376,12 +448,24 @@
       if (e.target.closest('[data-ll-save]')) {
         const name = (prompt('Name der Ansicht (z. B. „Heute fällig in Stuttgart“):') || '').trim();
         if (!name) return;
-        try { await storeViews([...saved, {name, preset, stage: $('#stageFilter').value, q: $('#leadSearch').value.trim(), facets: JSON.parse(JSON.stringify(facets))}]); toast(`Ansicht „${name}“ gespeichert`); }
+        const view = {name, preset, stage: $('#stageFilter').value, q: $('#leadSearch').value.trim(), facets: JSON.parse(JSON.stringify(facets)), cols: [...extra], sort: sortKey, dir: sortDir};
+        // Mit Login: wahlweise für das Team freigeben – geteilt werden nur Filter, Spalten und Sortierung, keine Firmen
+        const team = personal && confirm(`Ansicht „${name}“ für das ganze Team freigeben?\n\nOK: Team-Ansicht (alle sehen Filter, Spalten und Sortierung – keine Firmen).\nAbbrechen: nur für dich.`);
+        try { await storeViews(team ? [...shared, view] : [...saved, view], team); toast(team ? `Team-Ansicht „${name}“ gespeichert` : `Ansicht „${name}“ gespeichert`); }
         catch (err) { toast(err.message, true); }
       }
     });
     document.addEventListener('click', e => {
       if (e.target.closest('#leadFacetsBtn')) return toggleFacets();
+      const so = e.target.closest('[data-ll-sort]');
+      if (so) {
+        const k = so.dataset.llSort;
+        if (sortKey !== k) { sortKey = k; sortDir = 'asc'; } else if (sortDir === 'asc') sortDir = 'desc'; else sortKey = '';
+        savePrefs();
+        window.renderLeads();
+        $(`[data-ll-sort="${k}"]`)?.focus();
+        return;
+      }
       const pg = e.target.closest('[data-ll-page]');
       if (pg) {
         const dir = Number(pg.dataset.llPage);
@@ -404,7 +488,7 @@
       const sz = e.target.closest('[data-ll-size]');
       if (sz) {
         size = Number(sz.value);
-        try { localStorage.setItem(SIZE_KEY, String(size)); } catch (err) { /* nur für diese Sitzung */ }
+        savePrefs();
         window.renderLeads();
         $('[data-ll-size]')?.focus();
         return;
@@ -412,13 +496,15 @@
       const c = e.target.closest('[data-ll-col]');
       if (!c) return;
       extra = extra.filter(x => x !== c.dataset.llCol).concat(c.checked ? [c.dataset.llCol] : []);
-      writeCols();
+      savePrefs();
       window.renderLeads();
     });
-    api('/lead-views').then(r => { saved = r.views; if (typeof leads !== 'undefined' && leads.length) window.renderLeads(); }).catch(() => {});
+    const quiet = window.apiQuiet || api;  // Hintergrund: zählt nicht in den Ladezustand der Ansicht
+    quiet('/lead-views').then(r => { takeViews(r); if (typeof leads !== 'undefined' && leads.length) window.renderLeads(); }).catch(() => {});
+    quiet('/ui/prefs').then(r => { takePrefs(r.prefs && r.prefs.leads); if (typeof leads !== 'undefined' && leads.length) window.renderLeads(); }).catch(() => {});
   }
 
   window.leadList = {PRESETS, get preset() { return preset; }, setPreset, peek, setFacets, facetParams, toggleFacets,
-    get page() { return page; }, set page(n) { page = n; }, get size() { return size; }};
+    get page() { return page; }, set page(n) { page = n; }, get size() { return size; }, get sort() { return [sortKey, sortDir]; }};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

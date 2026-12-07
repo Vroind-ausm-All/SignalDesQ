@@ -3,7 +3,7 @@
 - Schnellansicht (472 px) neben der Firmenliste: Leertaste oder Knopf öffnet, Pfeiltasten blättern, Escape schließt und gibt den
   Fokus an die Zeile zurück; Klick/Enter auf die Zeile öffnet wie bisher die Firmenakte; nur mit der Tastatur bis in die Akte.
 - Zustände: laden, fehler (mit Wiederholen), teil, offline, rechte (403 für die Rolle Vertrieb), veraltet; leer zeigt die Ansicht.
-- Alle 24 Ansichten bei 1280 und 390 px, hell und dunkel: kein seitliches Scrollen, keine sichtbare Schrift unter 11 px,
+- Alle 26 Ansichten (seit 2.0.0-dev86 mit Kontakte und Vergleich) bei 1280 und 390 px, hell und dunkel: kein seitliches Scrollen, keine sichtbare Schrift unter 11 px,
   Textkontrast nach WCAG 2.2 AA (aus den berechneten Farben), keine Skriptfehler, kein Fehlerzustand. Die übrigen vier Themes bei 1280 px.
 Fiktive Firmen, keine Abrufe nach außen."""
 import json
@@ -26,7 +26,7 @@ from sales_tool.model import connect, init_db
 from sales_tool.server import make_handler
 
 VIEWS = ('dashboard', 'tasks', 'workspace', 'sichten', 'finder', 'datacheck', 'center', 'research', 'scoring', 'signals', 'report',
-         'leads', 'pipeline', 'quality', 'quotes', 'orders', 'insights', 'accounting', 'expenses', 'revenue', 'tax', 'settings', 'studio',
+         'leads', 'contacts', 'pipeline', 'compare', 'quality', 'quotes', 'orders', 'insights', 'accounting', 'expenses', 'revenue', 'tax', 'settings', 'studio',
          'playbook')
 PW = 'Fiktiv-Passwort-2026!x'
 

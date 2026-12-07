@@ -345,6 +345,41 @@ class FindenBrowserTests(unittest.TestCase):
                 thread.join(timeout=5)
                 jobs.stop_all_workers()
 
+    def test_late_list_answer_never_overwrites_new_view(self):
+        """Eine späte Antwort der vorigen Ansicht überschreibt nie die gerade gewählte (CI-Fund vom 07.12.2026)."""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            db = Path(tmp) / 'f.sqlite3'
+            seed(db)
+            server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(db))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as playwright:
+                    browser = playwright.chromium.launch(executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None)
+                    try:
+                        page = browser.new_page(viewport={'width': 1280, 'height': 720})
+                        errors = []
+                        page.on('pageerror', lambda exc: errors.append(str(exc)))
+                        page.goto(f'http://127.0.0.1:{server.server_port}/#/finden/sichten')
+                        page.wait_for_function('() => document.querySelectorAll(".sw-item").length === 11')
+                        # Abfragen der Ansicht „Offen“ (ohne website=1) kommen künstlich 800 ms später an
+                        page.evaluate("""() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o);
+                          if (String(u).includes('/sweep-candidates?') && !String(u).includes('website=1')) await new Promise(ok => setTimeout(ok, 800));
+                          return r; }; }""")
+                        page.locator('#swViews [data-sw-view="offen"]').click()
+                        page.locator('#swViews [data-sw-view="website"]').click()
+                        page.wait_for_timeout(1500)  # die verzögerte Antwort ist inzwischen da
+                        self.assertEqual(page.evaluate('() => document.querySelector("#swViews .ui-tab.is-active")?.dataset.swView'), 'website')
+                        self.assertEqual(page.locator('.sw-item').count(), 7, 'Liste passt zur gewählten Ansicht „Mit Website“')
+                        self.assertEqual(errors, [])
+                    finally:
+                        browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=5)
+                jobs.stop_all_workers()
+
 
 if __name__ == '__main__':
     unittest.main()

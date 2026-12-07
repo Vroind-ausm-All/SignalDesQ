@@ -138,8 +138,8 @@
   // ---------------------------------------------------------------- Befehle für Strg+K
   const VIEW_NAMES = {dashboard: 'Heute · Übersicht', tasks: 'Heute · Aufgaben', workspace: 'Heute · Kontakt & Termine',
     sichten: 'Finden · Sichten', finder: 'Finden · Neue Suche', datacheck: 'Finden · Import', center: 'Finden · Recherche & Berichte',
-    research: 'Finden · URL-Recherche', scoring: 'Finden · Website-Scoring', signals: 'Finden · Kaufsignale',
-    leads: 'Firmen · Firmenliste', pipeline: 'Firmen · Pipeline', quality: 'Firmen · Datenpflege',
+    research: 'Finden · URL-Recherche', scoring: 'Finden · Website-Scoring', signals: 'Finden · Kaufsignale', report: 'Finden · Firmen-Bericht',
+    leads: 'Firmen · Firmenliste', contacts: 'Firmen · Kontakte', pipeline: 'Firmen · Pipeline', compare: 'Firmen · Vergleich', quality: 'Firmen · Datenpflege',
     quotes: 'Angebote · Angebote', orders: 'Angebote · Aufträge & Betreuung', insights: 'Angebote · Auswertung',
     accounting: 'Abrechnen · Rechnungen', expenses: 'Abrechnen · Ausgaben', revenue: 'Abrechnen · Auswertung', tax: 'Abrechnen · Steuer & Export',
     settings: 'Einstellungen', studio: 'Einstellungen · KI-Werkzeuge', playbook: 'Einstellungen · Hilfe & Leitfaden'};

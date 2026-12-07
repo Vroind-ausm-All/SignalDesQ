@@ -12,6 +12,7 @@ import re
 from . import reach
 from .quality import get_setting, put_setting
 from .model import PERMISSIONS
+from .prefs import _clean_table, owner, scoped
 from .today import wiedervorlage
 
 # ---------------------------------------------------------------- Fokus
@@ -143,37 +144,68 @@ def _clean_facets(raw):
     return out
 
 
-def lead_views(conn):
+def lead_views(conn, who=''):
+    """Eigene Ansichten. Mit Login je Konto (2.0.0-dev86, AP17), ohne Login die Liste der Installation."""
+    v = get_setting(conn, scoped(VIEWS_KEY, who), [])
+    return v if isinstance(v, list) else []
+
+
+def shared_views(conn):
+    """Geteilte Ansichten des Teams (nur mit Login). Es ist die bisherige Liste der Installation – nichts geht verloren."""
     v = get_setting(conn, VIEWS_KEY, [])
     return v if isinstance(v, list) else []
 
 
-def save_lead_views(conn, data):
-    views = data.get('views') if isinstance(data, dict) else None
+def _clean_view(v):
+    """Eine Ansicht enthält nur Filter, Spalten und Sortierung – nie Daten aus der Liste (U5: geteilte Ansicht ohne Daten).
+    Unbekannte Schlüssel fallen weg; unbekannte Werte werden abgelehnt."""
+    if not isinstance(v, dict):
+        raise ValueError('Ungültige Ansicht.')
+    name = re.sub(r'\s+', ' ', str(v.get('name') or '')).strip()
+    if not 1 <= len(name) <= 40:
+        raise ValueError('Name der Ansicht: 1 bis 40 Zeichen.')
+    preset = str(v.get('preset') or 'alle')
+    stage = str(v.get('stage') or '')
+    q = re.sub(r'\s+', ' ', str(v.get('q') or '')).strip()[:120]
+    if preset not in PRESETS:
+        raise ValueError('Unbekannte Arbeitsansicht.')
+    if stage and stage not in _STAGES:
+        raise ValueError('Unbekannte Phase.')
+    view = {'name': name, 'preset': preset, 'stage': stage, 'q': q}
+    facets = _clean_facets(v.get('facets'))
+    if facets:
+        view['facets'] = facets
+    # 2.0.0-dev86 (AP17): Spalten und Sortierung gehören zur Ansicht (dieselben Regeln wie der Ansichtszustand je Konto)
+    table = _clean_table('leads', {k: v[k] for k in ('cols', 'sort', 'dir') if k in v})
+    view.update(table)
+    return view
+
+
+def _clean_views(views):
     if not isinstance(views, list) or len(views) > 12:
         raise ValueError('Höchstens 12 gespeicherte Ansichten.')
     clean, names = [], set()
     for v in views:
-        if not isinstance(v, dict):
-            raise ValueError('Ungültige Ansicht.')
-        name = re.sub(r'\s+', ' ', str(v.get('name') or '')).strip()
-        if not 1 <= len(name) <= 40:
-            raise ValueError('Name der Ansicht: 1 bis 40 Zeichen.')
-        if name.casefold() in names:
-            raise ValueError(f'Ansicht „{name}“ gibt es schon.')
-        names.add(name.casefold())
-        preset = str(v.get('preset') or 'alle')
-        stage = str(v.get('stage') or '')
-        q = re.sub(r'\s+', ' ', str(v.get('q') or '')).strip()[:120]
-        if preset not in PRESETS:
-            raise ValueError('Unbekannte Arbeitsansicht.')
-        if stage and stage not in _STAGES:
-            raise ValueError('Unbekannte Phase.')
-        view = {'name': name, 'preset': preset, 'stage': stage, 'q': q}
-        facets = _clean_facets(v.get('facets'))
-        if facets:
-            view['facets'] = facets
+        view = _clean_view(v)
+        if view['name'].casefold() in names:
+            raise ValueError(f'Ansicht „{view["name"]}“ gibt es schon.')
+        names.add(view['name'].casefold())
         clean.append(view)
+    return clean
+
+
+def save_lead_views(conn, data, who=''):
+    views = data.get('views') if isinstance(data, dict) else None
+    clean = _clean_views(views)
+    put_setting(conn, scoped(VIEWS_KEY, who), clean)
+    conn.commit()
+    return clean
+
+
+def save_shared_views(conn, data, who):
+    if not who:
+        raise ValueError('Geteilte Ansichten gibt es nur mit Anmeldung (Team-Betrieb).')
+    clean = _clean_views(data.get('shared') if isinstance(data, dict) else None)
     put_setting(conn, VIEWS_KEY, clean)
     conn.commit()
     return clean
@@ -199,10 +231,17 @@ def route(h, conn, method, path):
         h._send(200, set_onboarding(conn, h._body(max_len=1024)))
         return True
     if path == '/api/lead-views':
-        if method == 'GET':
-            h._send(200, {'views': lead_views(conn), 'presets': list(PRESETS)})
-            return True
+        who = owner(h)
         if method in ('PUT', 'POST'):
-            h._send(200, {'views': save_lead_views(conn, h._body(max_len=16384)), 'presets': list(PRESETS)})
+            body = h._body(max_len=32768)
+            if not isinstance(body, dict) or not body or set(body) - {'views', 'shared'}:
+                raise ValueError('Erwartet: views (eigene) oder shared (geteilte Ansichten).')
+            if 'views' in body:
+                save_lead_views(conn, body, who)
+            if 'shared' in body:
+                save_shared_views(conn, body, who)
+        if method in ('GET', 'PUT', 'POST'):
+            h._send(200, {'views': lead_views(conn, who), 'shared': shared_views(conn) if who else [],
+                          'personal': bool(who), 'presets': list(PRESETS)})
             return True
     return False

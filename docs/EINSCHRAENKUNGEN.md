@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev85)
+# Bekannte Einschränkungen (Stand 2.0.0-dev86)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -658,3 +658,28 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   WCAG 2.2 AA ist damit nicht bescheinigt.
 - **Filterleiste nur in der Firmenliste.** Die übrigen Listen behalten ihre bisherigen Filter. Die Filterwerte sind fest
   (Passung, Fälligkeit, Kontakterlaubnis); eigene Filter lassen sich nicht anlegen.
+
+## Kontakte, Vergleich, Ansichten je Konto, Bewertung je Ansicht (2.0.0-dev86, AP17)
+
+- **Contact Explorer nur lesend.** Die Übersicht zeigt CRM-Kontakte und Kandidaten getrennt, aber ohne E-Mail-Adressen und
+  Telefonnummern. Übernehmen oder Verwerfen geht weiter nur in der Firmenakte. Je Liste höchstens 2.000 Personen (Hinweis
+  erscheint); Filter, Sortierung und Seiten laufen im Browser, nicht auf dem Server.
+- **Company Compare höchstens vier Firmen.** Die Auswahl steht nur in der Adresse, nicht im Konto. Verglichen werden die Angaben der
+  Akte. Es gibt keine eigene Gewichtung und keinen Export des Vergleichs.
+- **Ansichtszustand je Konto nur für Firmenliste und Kontakte.** Gespeichert werden Spalten, Sortierung, Seitengröße und offene
+  Filterleiste, dazu Darstellung (Theme, Modus, Dichte) und eigene Ansichten. Nicht umgesetzt aus U5: Spaltenbreiten,
+  fixierte Spalten, Gruppierung, eine Standardansicht je Konto und gespeicherte Panel-Breiten. Die übrigen Listen
+  (Angebote, Rechnungen, Aufgaben) merken sich ihren Zustand nicht je Konto.
+- **Ohne Anmeldung gilt eine gemeinsame Einstellung** für die Installation, wie bisher. Im Team- und Mehrmandantenbetrieb
+  hat jedes Konto eigene Werte. Ohne eigene Werte gilt die Einstellung der Installation als Vorgabe. Die Kopie im Browser
+  (localStorage) teilen sich Konten, die denselben Browser nutzen; maßgeblich ist nach dem Laden der Server.
+- **Geteilte Ansichten (Team) enthalten nur Name, Filter, Spalten und Sortierung**, keine Firmen oder Personen. Sie gelten für die
+  ganze Organisation. Freigeben oder Löschen darf jedes Konto mit Schreibrecht. Eine Freigabe für einzelne Personen gibt es nicht.
+- **Einstellungen gelöschter Konten bleiben gespeichert** (Schlüssel `…@user:<id>` in `app_settings`), bis sie überschrieben werden.
+  Sie enthalten keine Personendaten.
+- **Bewertung je Ansicht (U10) misst Testabdeckung, keine Gestaltungsqualität.** Siehe `docs/UX_BEWERTUNG.md`. Durchschnitt 60 von
+  100, Höchstwert 90. Es gibt keine visuelle Regression (Bildvergleich). Tastaturbedienung ist nur für 5 von 26 Ansichten einzeln
+  belegt. Alle sieben Zustände sind nur in der Firmenliste durchgespielt. Zehn Ansichten liegen bei 50 Punkten. Es gibt keine
+  Nutzerstudie, und eine Marktreife wird nicht behauptet.
+- **Zielbild U4 nicht vollständig.** Von 13 Arbeitsansichten sind Contact Explorer und Company Compare neu. Research Workspace,
+  Signal Intelligence, Watchlists, Geo Explorer und Analytics bleiben Teilansichten der bestehenden Reiter.

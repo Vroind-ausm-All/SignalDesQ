@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.0-dev86 – AP17 UX II: Contact Explorer, Company Compare, Ansichten je Konto (U4, U5, U10)
+
+- **Contact Explorer (Firmen · Kontakte):** Alle Personen über alle Firmen in zwei Reitern, CRM-Kontakte und Kandidaten zur
+  Prüfung, getrennt und mit Zähler. Filter: Suche, Rolle, Status, „Gesperrte Firmen ausblenden“. Sortierung über die
+  Spaltenköpfe (Tastatur, `aria-sort`), Seiten mit 50, 100 oder 250 Einträgen. Jede Zeile zeigt eine bestehende Kontaktsperre
+  mit Begründung. Die Ansicht ist nur lesend und zeigt keine E-Mail-Adressen oder Telefonnummern. Eine Zeile öffnet die Akte, und
+  nur dort werden Kandidaten übernommen oder verworfen.
+- **Company Compare (Firmen · Vergleich):** Zwei bis vier Firmen nebeneinander mit Phase, Kontaktsperre, Kontakterlaubnis,
+  Kanal-Ampel, Passung, Prüfsiegeln, Ansprechpartnern, Chancen, nächstem Schritt, Aufgaben, Kaufsignal, Leistung und Datenstand.
+  Firmen kommen über „Vergleichen“ in der Schnellansicht oder über das Feld „Firma hinzufügen“ dazu. Die Auswahl steht in der
+  Adresse (`#/firmen/vergleich?firmen=1,2`). „Nur Unterschiede“ blendet gleiche Zeilen aus. Auf schmalen Bildschirmen rollt die
+  Tabelle in ihrem Rahmen.
+- **Ansichtszustand je Konto (U5):** Spalten, Sortierung, Seitengröße und Filterleiste der Firmenliste sowie Sortierung und
+  Seitengröße der Kontakte speichert der Server je Konto (`/api/ui/prefs`). Die Firmenliste sortiert jetzt über die
+  Spaltenköpfe. Darstellung (Theme, Modus, Dichte) und eigene Ansichten gelten im Team- und Mehrmandantenbetrieb je Konto. Ohne
+  eigene Werte gilt die bisherige Einstellung der Installation, deshalb gibt es keine Migration. Die Rolle „lesen“ darf ihre eigene
+  Darstellung speichern, aber keine Ansichten.
+- **Geteilte Ansichten:** Mit Anmeldung lässt sich eine gespeicherte Ansicht für das Team freigeben. Sie enthält nur Name, Filter,
+  Spalten und Sortierung. Der Server verwirft alle anderen Schlüssel, Daten werden nie gespeichert.
+- **Bewertung je Ansicht (U10):** `docs/UX_BEWERTUNG.md` bewertet alle 26 Ansichten mit 0–100 Punkten nach sechs festen
+  Kriterien, die Tests belegen (Durchschnitt 60, Höchstwert 90). `tests/test_ap17_ux_score.py` rechnet die Tabelle nach.
+  Die Restschwächen stehen in EINSCHRAENKUNGEN.
+- **Korrekturen:** Strg+K findet jetzt auch den Firmen-Bericht. Auf schmalen Bildschirmen brechen die Reiter eines Bereichs
+  in eine zweite Zeile um, statt aus dem Bild zu rollen. Eine späte Antwort beim Laden der Einstellungen überschreibt keine
+  Änderung mehr, die man inzwischen gemacht hat. In „Finden · Sichten“ überschreibt eine späte Antwort der vorigen Ansicht (etwa
+  nach „Website passt“) nicht mehr die gerade gewählte Ansicht (CI-Fund). Der Signaltest hält sein Datum fest und bleibt bei
+  einem Lauf über Mitternacht grün.
+- Tests: `tests/test_ap17_explorer.py`, `tests/test_ap17_ux_score.py`, `tests/e2e/test_ap17_explorer_browser.py`; die
+  Browser-Prüfungen aller Ansichten (AP16/AP20) laufen jetzt über 26 Ansichten.
+
 ## 2.0.0-dev85 – AP20 UX III: Application Shell und Zustände vervollständigt (U3, U9)
 
 - **Navigation einklappbar (U3):** Auf dem Desktop (ab 791 px) klappt ein Knopf unten in der Seitenleiste die Navigation auf
