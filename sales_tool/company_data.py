@@ -273,6 +273,13 @@ def set_fact_status(conn, fact_id, status):
     if not fact:
         raise LookupError('Beleg nicht gefunden.')
     conn.execute("UPDATE company_facts SET status=?, checked_at=datetime('now') WHERE id=?", (status, fact_id))
+    if fact['field'] in LEAD_COMPANY_COLUMNS:  # 2.0.0-dev87 (AP21, U7): Entscheidung eines Menschen ändert den Wert → protokollieren
+        from .akte_belege import log_manual
+        row = conn.execute('SELECT * FROM leads WHERE id=?', (fact['lead_id'],)).fetchone()
+        if row and status == 'bestaetigt':
+            log_manual(conn, row, {fact['field']: fact['value']})
+        elif row and status in ('verworfen', 'veraltet') and row[fact['field']] == fact['value']:
+            log_manual(conn, row, {fact['field']: ''})
     if status == 'bestaetigt' and fact['field'] in LEAD_COMPANY_COLUMNS:
         conn.execute(f"UPDATE leads SET {fact['field']}=?, updated_at=datetime('now') WHERE id=?", (fact['value'], fact['lead_id']))
     if status in ('verworfen', 'veraltet') and fact['field'] in LEAD_COMPANY_COLUMNS:

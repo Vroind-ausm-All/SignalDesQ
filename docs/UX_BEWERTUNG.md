@@ -28,7 +28,7 @@ Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 
 | Ansicht | Bezeichnung | A | B | C | D | E | F | Summe | Dateien | Tastatur |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `dashboard` | Heute | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 15 | – |
+| `dashboard` | Heute | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 16 | – |
 | `tasks` | Heute · Aufgaben | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `workspace` | Heute · Kontakt & Termine | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `sichten` | Finden · Sichten | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
@@ -39,7 +39,7 @@ Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 | `scoring` | Finden · Website-Scoring | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `signals` | Finden · Kaufsignale | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `report` | Finden · Bericht | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
-| `leads` | Firmen · Liste | 30 | 20 | 10 | 20 | 10 | 0 | **90** | 24 | `test_ap16_ux_browser::test_quick_view_beside_list_and_keyboard_only_to_file` |
+| `leads` | Firmen · Liste | 30 | 20 | 10 | 20 | 10 | 0 | **90** | 25 | `test_ap16_ux_browser::test_quick_view_beside_list_and_keyboard_only_to_file` |
 | `contacts` | Firmen · Kontakte | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_ap17_explorer_browser::test_contact_explorer` |
 | `pipeline` | Firmen · Pipeline | 30 | 20 | 10 | 20 | 0 | 0 | **80** | 4 | `test_ap20_shell_browser::test_quick_view_beside_pipeline` |
 | `compare` | Firmen · Vergleich | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_ap17_explorer_browser::test_company_compare` |

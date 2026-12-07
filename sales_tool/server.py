@@ -50,7 +50,7 @@ from . import __version__
 from . import qualification
 from . import reach
 from . import postcalc
-from . import appearance, explorer, prefs
+from . import appearance, dimensionen, explorer, prefs, suchfilter
 from . import focus as focus_mod
 from .research import osm_local
 from . import kontingent, netpolicy, tenancy
@@ -470,6 +470,10 @@ def make_handler(db_path, allowed_hosts=None):
                     return
                 if prefs.route(self, conn, method, route):  # 2.0.0-dev86 (AP17, U5): Ansichtszustand je Konto
                     return
+                if dimensionen.route(self, conn, method, route):  # 2.0.0-dev87 (AP21, U6): vier Dimensionen je Firma
+                    return
+                if suchfilter.route(self, conn, method, route, query):  # 2.0.0-dev87 (AP21, U8): Text → sichtbare Filter
+                    return
                 if osm_local.route(self, conn, method, route, query, db_path):  # 2.0.0-dev7: OpenStreetMap aus lokalem Auszug
                     return
                 if route_profiles(self, conn, method, route, query, db_path):
@@ -839,6 +843,7 @@ def make_handler(db_path, allowed_hosts=None):
                         elif data.get("stage") == "gesperrt":
                             data["permission"] = "nicht_kontaktieren"
                         set_clause = ", ".join(f"{key} = ?" for key in data)
+                        akte_belege.log_manual(conn, row, data)  # 2.0.0-dev87 (AP21, U7): Handänderung an Firmenangaben sichtbar machen
                         conn.execute(f"UPDATE leads SET {set_clause}, updated_at=datetime('now') WHERE id = ?", (*data.values(), ident))
                         if data.get("stage") == "gesperrt":
                             suppress_lead(conn, ident)

@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev86)
+# Bekannte Einschränkungen (Stand 2.0.0-dev87)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -683,3 +683,18 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Nutzerstudie, und eine Marktreife wird nicht behauptet.
 - **Zielbild U4 nicht vollständig.** Von 13 Arbeitsansichten sind Contact Explorer und Company Compare neu. Research Workspace,
   Signal Intelligence, Watchlists, Geo Explorer und Analytics bleiben Teilansichten der bestehenden Reiter.
+
+## Suche als Filter, vier Dimensionen, Angaben je Feld (2.0.0-dev87, AP21)
+
+- **Die Suche kennt nur feste Wörter.** Erkannt werden Passung (A/B/C, „A-Firmen“), Fälligkeit (überfällig, heute fällig, diese
+  Woche, ohne Termin), Kontakterlaubnis (Opt-in, Bestandskunde, gesperrt …) und Phasennamen. Freie Sprache wie „Firmen, die
+  letzte Woche geantwortet haben“ wird nicht verstanden, der Text bleibt dann als Suche stehen. Es gibt kein Sprachmodell. Die
+  Filter gelten nur für die Firmenliste. Mehrere Phasen gleichzeitig sind nicht möglich, es gilt die erste.
+- **Signalrelevanz ohne eigene Prüfung.** Die Dimension zeigt nur belegte Anlässe und Gegenhinweise. Wie wichtig ein Signal ist,
+  bewertet das Programm noch nicht (AP11).
+- **Keine Konfidenz je Feld.** Eine Zahl wäre geschätzt. Sichtbar sind Prüfstatus, Beleg, Widerspruch und Datenalter.
+- **Nutzungsrechte vereinfacht.** „Klar“ heißt nur: Die Quelle nennt eine offene Lizenz (CC0, CC BY, ODbL). Firmen-Websites,
+  Registerdokumente und Angaben ohne Beleg gelten als „unklar“. Eine rechtliche Prüfung je Feld ist das nicht.
+- **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
+  Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
+- **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.

@@ -1455,7 +1455,7 @@
           "Jede Dimension mit Begründung und Lücken",
           "Kontaktierbarkeit hebt nie die Kontaktsperre auf"
         ],
-        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht"
+        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Offen: Signalrelevanz aus eigener Prüfung (AP11), konfigurierbare Zielprofile über das eine Profil hinaus"
       },
       {
         "id": "U7",
@@ -1474,12 +1474,12 @@
           "Feld ohne Fundstelle wird nicht angezeigt",
           "Lizenz „unklar“ ist sichtbar markiert"
         ],
-        "nachweis": "vorhanden: Evidence-Vertrag v2 und Source Registry; seit 2.0.0-dev78 (AP09) in der Firmenakte je Firmenangabe Quelle, Fundstelle, Abruf-/Prüfdatum, Prüfstatus, Verfahren und Prüfsumme (Klappzeile „Firmendaten mit Fundstelle“). Abweichung: Felder ohne Fundstelle werden nach Vorgabe von AP09 sichtbar als „ohne Beleg“ gezeigt statt ausgeblendet – die Abnahme „wird nicht angezeigt“ ist damit bewusst nicht erfüllt (Entscheidung offen). Offen: Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz."
+        "nachweis": "vorhanden: Evidence-Vertrag v2 und Source Registry; seit 2.0.0-dev78 (AP09) in der Firmenakte je Firmenangabe Quelle, Fundstelle, Abruf-/Prüfdatum, Prüfstatus, Verfahren und Prüfsumme (Klappzeile „Firmendaten mit Fundstelle“). Abweichung: Felder ohne Fundstelle werden nach Vorgabe von AP09 sichtbar als „ohne Beleg“ gezeigt statt ausgeblendet – die Abnahme „wird nicht angezeigt“ ist damit bewusst nicht erfüllt (Entscheidung offen). Offen: Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz.; 2.0.0-dev87 (AP21): je Feld Nutzungsrechte aus der Source Registry, „Lizenz unklar“ sichtbar markiert (Abnahme erfüllt, tests/test_ap21_ux_standards.py::FieldMetaTests), Widersprüche zwischen Belegen, Handänderungen (ab dev87 protokolliert), Ereignisdatum laut Quelle. Offen: Konfidenz je Feld (bewusst nicht geschätzt) und die Entscheidung zu „ohne Beleg“"
       },
       {
         "id": "U8",
         "titel": "Suche und Akquise-Ablauf",
-        "status": "teilweise",
+        "status": "erledigt",
         "inhalt": "Natürlichsprachliche Suche wird in sichtbare, änderbare Filter übersetzt; Ablauf Recherche → Qualifizierung → Ansprechpartner → Bedarfsanalyse → Prüfung Kontaktweg → Kontaktaufnahme → Gespräch → Wiedervorlage → Angebot; keine automatische Kontaktaufnahme.",
         "basis": [
           "sales_tool/public/search.js",
@@ -1490,7 +1490,7 @@
           "Jeder erkannte Filter ist sichtbar und entfernbar",
           "Kontaktaufnahme nur nach Sperrprüfung (Regel 1)"
         ],
-        "nachweis": "vorhanden: Strg+K-Suche, Suchprofile mit Budget, Ablauf-Schritte in der Firmenakte"
+        "nachweis": "vorhanden: Strg+K-Suche, Suchprofile mit Budget, Ablauf-Schritte in der Firmenakte; 2.0.0-dev87 (AP21): Suchtext wird in sichtbare Filter übersetzt (Passung, Fälligkeit, Kontakterlaubnis, Phase, Rest als Suche); jeder Filter erscheint als Chip und lässt sich per Tastatur einzeln entfernen (tests/e2e/test_ap21_ux_browser.py); Kontaktaufnahme weiter nur nach Sperrprüfung (Regel 1). Grenzen: nur feste Wörter, keine freie Sprache; Filter nur für die Firmenliste"
       },
       {
         "id": "U9",
@@ -2847,6 +2847,36 @@
           "Automatische WCAG-Prüfung aller Ansichten in der CI; Panel, Navigation und Befehle per Tastatur, Fokus kehrt zurück"
         ],
         "nachweis": "2.0.0-dev85: shell.js (Navigation einklappen, Benachrichtigungen, Befehle für Strg+K), Filterleiste, Seiten und Schnellansicht in leadlist.js/pipeline.js, abbrechbares Laden (app.js reload/cancelLoad, zustand.js „abgebrochen“), Randfarbe --control-line (≥3:1) in allen Themes, gespeicherte Ansichten mit geprüften Filtern (focus.py), Wiedervorlage ohne quadratischen Vergleich (today.py), vorbereitete Branchenmuster (industries.py). Tests: tests/test_ap20_shell.py, tests/e2e/test_ap20_shell_browser.py (5.000 Firmen, WCAG in allen 24 Ansichten bei 1280/390 px hell und dunkel, XSS in allen Ansichten). Grenzen: „gelesen“ bei Benachrichtigungen gilt je Browser; die Seiten der Firmenliste sind clientseitig (alle Firmen werden geladen, gezeichnet wird nur die Seite); WCAG wird automatisch nur in Teilen geprüft (Kontrast Text und Bedienelemente, Namen, Rollen, Fokus, Überschriften, Breite) – kein Test mit Bildschirmleser von Hand; Exporte wurden in AP12 geprüft"
+      },
+      {
+        "id": "AP21",
+        "titel": "UX IV: übrige UX-Standards abgleichen (Suche als Filter, vier Dimensionen, Angaben je Feld)",
+        "status": "erledigt",
+        "fenster": 2,
+        "bezug": [
+          "U6",
+          "U7",
+          "U8"
+        ],
+        "abhaengig_von": [
+          "AP17"
+        ],
+        "skills": [
+          "privacy-and-contact-guardrails",
+          "qa-release-gate"
+        ],
+        "ziel": "Was von U6, U7 und U8 ohne neue Quellen oder Bewertungsverfahren möglich ist, ist umgesetzt; der Rest ist mit seiner Abhängigkeit benannt.",
+        "aufgaben": [
+          "Suchtext → sichtbare, einzeln entfernbare Filter der Firmenliste (Strg+K, Chips)",
+          "Vier Dimensionen je Firma mit Begründung und Lücken in der Akte; fehlende Daten neutral, Sperre schlägt Kontaktierbarkeit",
+          "Je Feld: Nutzungsrechte („unklar“ markiert), Widersprüche zwischen Belegen, Handänderungen (protokolliert), Ereignisdatum"
+        ],
+        "abnahme": [
+          "Jeder erkannte Filter ist sichtbar und entfernbar (Browser-Test)",
+          "Jede Dimension mit Begründung und Lücken (Test)",
+          "Lizenz „unklar“ ist sichtbar markiert (Test)"
+        ],
+        "nachweis": "2.0.0-dev87: suchfilter.py (/api/suche/filter, nur feste Wörter, Werte nur aus focus.FACETS und model.STAGES), Chips mit Entfernen in leadlist.js, Eintrag „Firmenliste filtern“ in search.js; dimensionen.py (Fit, Signalrelevanz, Datenqualität, Kontaktierbarkeit) in der Akte; akte_belege.field_evidence mit license, conflicts, manual, published_at; Handänderungen als change_events „manuell“ (PATCH Website, Bestätigen/Verwerfen von Belegen). Tests: tests/test_ap21_ux_standards.py, tests/e2e/test_ap21_ux_browser.py. Grenzen: Signalrelevanz aus eigener Prüfung fehlt (AP11); keine Konfidenz je Feld (wäre geschätzt); Felder ohne Fundstelle werden weiter als „ohne Beleg“ gezeigt (Entscheidung offen); Handänderungen erst ab dev87 protokolliert; der Übersetzer kennt nur feste Wörter, keine freie Sprache"
       }
     ]
   }

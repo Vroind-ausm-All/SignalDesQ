@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev86**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev87**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -50,7 +50,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 5 teilweise · 5 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 4 teilweise · 6 erledigt. Arbeitspakete: 7 offen · 2 teilweise · 11 erledigt.
+Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 7 offen · 2 teilweise · 12 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -99,9 +99,8 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | Alarmkette getestet | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
 | **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter) | AP17 |
-| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht | AP10, AP11 |
-| **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz | AP09 |
-| **U8** | Suche und Akquise-Ablauf | teilweise | Engineering | Jeder erkannte Filter ist sichtbar und entfernbar | AP06 |
+| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Offen: Signalrelevanz aus eigener Prüfung (AP11), konfigurierbare Zielprofile über das eine Profil hinaus | AP10, AP11, AP21 |
+| **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz.; 2.0.0-dev87 (AP21): je Feld Nutzungsrechte aus der Source Registry, „Lizenz unklar“ sichtbar markiert (Abnahme erfüllt, tests/test_ap21_ux_standards.py::FieldMetaTests), Widersprüche zwischen Belegen, Handänderungen (ab dev87 protokolliert), Ereignisdatum laut Quelle. Offen: Konfidenz je Feld (bewusst nicht geschätzt) und die Entscheidung zu „ohne Beleg“ | AP09, AP21 |
 
 ## Restliche Roadmap
 
@@ -152,6 +151,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
 | **AP20** | UX III: Application Shell und Zustände vervollständigen | erledigt | 2 | U3, U9 | AP16 | – |
+| **AP21** | UX IV: übrige UX-Standards abgleichen (Suche als Filter, vier Dimensionen, Angaben je Feld) | erledigt | 2 | U6, U7, U8 | AP17 | – |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -548,6 +548,26 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Automatische WCAG-Prüfung aller Ansichten in der CI; Panel, Navigation und Befehle per Tastatur, Fokus kehrt zurück
 
 **Stand:** 2.0.0-dev85: shell.js (Navigation einklappen, Benachrichtigungen, Befehle für Strg+K), Filterleiste, Seiten und Schnellansicht in leadlist.js/pipeline.js, abbrechbares Laden (app.js reload/cancelLoad, zustand.js „abgebrochen“), Randfarbe --control-line (≥3:1) in allen Themes, gespeicherte Ansichten mit geprüften Filtern (focus.py), Wiedervorlage ohne quadratischen Vergleich (today.py), vorbereitete Branchenmuster (industries.py). Tests: tests/test_ap20_shell.py, tests/e2e/test_ap20_shell_browser.py (5.000 Firmen, WCAG in allen 24 Ansichten bei 1280/390 px hell und dunkel, XSS in allen Ansichten). Grenzen: „gelesen“ bei Benachrichtigungen gilt je Browser; die Seiten der Firmenliste sind clientseitig (alle Firmen werden geladen, gezeichnet wird nur die Seite); WCAG wird automatisch nur in Teilen geprüft (Kontrast Text und Bedienelemente, Namen, Rollen, Fokus, Überschriften, Breite) – kein Test mit Bildschirmleser von Hand; Exporte wurden in AP12 geprüft
+
+### AP21 – UX IV: übrige UX-Standards abgleichen (Suche als Filter, vier Dimensionen, Angaben je Feld)
+
+**Status:** erledigt · **Fenster:** 2 · **Bezug:** U6, U7, U8 · **Hängt ab von:** AP17 · **Skills:** privacy-and-contact-guardrails, qa-release-gate
+
+**Ziel.** Was von U6, U7 und U8 ohne neue Quellen oder Bewertungsverfahren möglich ist, ist umgesetzt; der Rest ist mit seiner Abhängigkeit benannt.
+
+**Aufgaben**
+
+- Suchtext → sichtbare, einzeln entfernbare Filter der Firmenliste (Strg+K, Chips)
+- Vier Dimensionen je Firma mit Begründung und Lücken in der Akte; fehlende Daten neutral, Sperre schlägt Kontaktierbarkeit
+- Je Feld: Nutzungsrechte („unklar“ markiert), Widersprüche zwischen Belegen, Handänderungen (protokolliert), Ereignisdatum
+
+**Abnahme**
+
+- Jeder erkannte Filter ist sichtbar und entfernbar (Browser-Test)
+- Jede Dimension mit Begründung und Lücken (Test)
+- Lizenz „unklar“ ist sichtbar markiert (Test)
+
+**Stand:** 2.0.0-dev87: suchfilter.py (/api/suche/filter, nur feste Wörter, Werte nur aus focus.FACETS und model.STAGES), Chips mit Entfernen in leadlist.js, Eintrag „Firmenliste filtern“ in search.js; dimensionen.py (Fit, Signalrelevanz, Datenqualität, Kontaktierbarkeit) in der Akte; akte_belege.field_evidence mit license, conflicts, manual, published_at; Handänderungen als change_events „manuell“ (PATCH Website, Bestätigen/Verwerfen von Belegen). Tests: tests/test_ap21_ux_standards.py, tests/e2e/test_ap21_ux_browser.py. Grenzen: Signalrelevanz aus eigener Prüfung fehlt (AP11); keine Konfidenz je Feld (wäre geschätzt); Felder ohne Fundstelle werden weiter als „ohne Beleg“ gezeigt (Entscheidung offen); Handänderungen erst ab dev87 protokolliert; der Übersetzer kennt nur feste Wörter, keine freie Sprache
 
 ## Was nur der Eigentümer liefern kann
 

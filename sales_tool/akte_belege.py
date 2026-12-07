@@ -98,7 +98,46 @@ def _evidence(fact, hashes):
             'source': SOURCE_LABELS.get(fact['source_type'], fact['source_type']), 'url': url if url.startswith(('http://', 'https://')) else '',
             'document': url.split(':', 1)[1] if url.startswith('upload:') else '', 'where': where, 'excerpt': fact['excerpt'],
             'method': fact['method'], 'found_at': fact['found_at'], 'checked_at': fact['checked_at'],
+            'published_at': fact['published_at'] if 'published_at' in fact.keys() else '',  # Ereignisdatum laut Quelle (U7), leer wenn unbekannt
             'sha256': h[0] if h else '', 'hash_of': h[1] if h else ''}
+
+
+# 2.0.0-dev87 (AP21, U7): Nutzungsrechte je Feld aus der Source Registry. „unklar“ heißt: die Quelle legt keine Lizenz für
+# die Daten fest (Firmen-Websites: je Website; Registerdokumente: Nutzungsordnung des Registers, vom Nutzer hochgeladen).
+# Ohne Beleg ist die Herkunft unbekannt – auch das ist „unklar“, nicht „frei“.
+SOURCE_REGISTRY = {'impressum_html': 'firmenwebsite', 'impressum_pdf': 'firmenwebsite', 'website_strukturiert': 'firmenwebsite',
+                   'gleif_katalog': 'gleif', 'registerdokument': 'handelsregister'}
+CLEAR_LICENSES = ('CC0', 'CC BY', 'ODbL')
+
+
+def license_of(source_type):
+    from .research import sources
+    src = sources.REGISTRY.get(SOURCE_REGISTRY.get(source_type or '', ''))
+    if not src:
+        return {'state': 'unklar', 'text': 'Herkunft ohne Beleg – Nutzungsrechte unklar'}
+    if src.license.startswith(CLEAR_LICENSES):
+        return {'state': 'klar', 'text': f'{src.license} ({src.title})'}
+    return {'state': 'unklar', 'text': f'Nutzungsrechte unklar: {src.license} ({src.title})'}
+
+
+def _manual(conn, lead_id):
+    """Letzte von Hand geänderte Werte je Feld (change_events, Art „manuell“, seit 2.0.0-dev87 protokolliert)."""
+    out = {}
+    for r in conn.execute("""SELECT field, old_value, new_value, detected_at FROM change_events
+                             WHERE lead_id=? AND kind='manuell' ORDER BY id DESC""", (lead_id,)):
+        out.setdefault(r['field'], {'old': r['old_value'], 'new': r['new_value'], 'at': r['detected_at']})
+    return out
+
+
+def log_manual(conn, lead_row, data):
+    """Von Hand geänderte Firmenangaben protokollieren (nur Felder der Akte, nur echte Änderungen). Ändert keine Werte."""
+    import time
+    for key, _label in FIELDS:
+        if key in data and key in lead_row.keys() and str(data[key] or '') != str(lead_row[key] or ''):
+            conn.execute("""INSERT OR IGNORE INTO change_events(lead_id, kind, field, old_value, new_value, ref, status, decided_at)
+                            VALUES (?, 'manuell', ?, ?, ?, ?, 'erledigt', datetime('now'))""",
+                         (lead_row['id'], key, str(lead_row[key] or ''), str(data[key] or ''),
+                          f"manuell:{lead_row['id']}:{key}:{time.time_ns()}"))
 
 
 def field_evidence(conn, lead, facts=None):
@@ -108,6 +147,7 @@ def field_evidence(conn, lead, facts=None):
         """SELECT * FROM company_facts WHERE lead_id=? AND status IN ('bestaetigt','ungeprueft')
            ORDER BY (status='bestaetigt') DESC, id DESC""", (lid,)).fetchall()
     hashes = _hashes(conn, lid, facts)
+    manual = _manual(conn, lid)
     site = normalize_domain(lead['website'] or '')
     out = []
     for key, label in FIELDS:
@@ -126,8 +166,13 @@ def field_evidence(conn, lead, facts=None):
         if not value:
             continue
         ev = _evidence(match, hashes) if match else None
+        # Widerspruch: ein Beleg derselben Angabe nennt einen anderen Wert (Website: über den Firmennamen geprüft, daher ohne)
+        conflicts = [] if key == 'website' else [
+            {'value': f['value'], 'source': SOURCE_LABELS.get(f['source_type'], f['source_type']), 'found_at': f['found_at'], 'status': f['status']}
+            for f in facts if f['field'] == key and _norm(key, f['value']) != _norm(key, value)]
         out.append({'field': key, 'label': label, 'value': value, 'state': 'belegt' if ev and ev['complete'] else ('ungeprueft' if ev else 'ohne_beleg'),
-                    'evidence': ev})
+                    'evidence': ev, 'license': license_of(match['source_type'] if match else ''), 'conflicts': conflicts[:3],
+                    'manual': manual.get(key)})
     return out
 
 
