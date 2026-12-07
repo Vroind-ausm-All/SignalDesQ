@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0-dev87 – AP21 UX IV: Suche als Filter, vier Dimensionen, Angaben je Feld (U6, U7, U8)
+
+- **Suche wird zu Filtern (U8):** Strg+K übersetzt einen Suchtext wie „A-Firmen überfällig mit Opt-in in Phase Angebot
+  Maschinenbau“ in Filter: Passung A, Fälligkeit überfällig, Kontakterlaubnis Opt-in, Phase Angebot und Suche „maschinenbau“.
+  Der Eintrag „Firmenliste filtern“ wendet sie an. Erkannt werden nur feste Wörter, Unbekanntes bleibt Suchtext. Die
+  Firmenliste zeigt jeden aktiven Filter als Chip mit „×“, per Tastatur einzeln entfernbar; der Fokus springt zum nächsten Chip.
+  Die Suche der Firmenliste prüft jetzt jedes Wort einzeln, in beliebiger Reihenfolge, auch in Branche und Ort.
+- **Vier Dimensionen (U6):** Die Akte zeigt unter „Einordnung“ Zielkunden-Fit, Signalrelevanz, Datenqualität und
+  Kontaktierbarkeit getrennt, jede mit Begründung und Lücken. Fehlende Angaben gelten als „unbekannt“, nie als schlecht. Bei
+  Kontaktsperre steht die Kontaktierbarkeit immer auf „gesperrt“. Eine eigene Relevanzbewertung der Signale fehlt noch (AP11)
+  und wird als Lücke genannt.
+- **Angaben je Feld (U7):** Unter „Firmendaten mit Fundstelle“ zeigt jede Angabe ihre Nutzungsrechte aus der Quellenliste
+  („Lizenz unklar“ bei Firmen-Websites, Registerdokumenten und Angaben ohne Beleg). Dazu kommen Widersprüche, wenn eine andere
+  Quelle einen anderen Wert nennt, das Ereignisdatum laut Quelle und Handänderungen. Handänderungen werden ab dieser Version
+  protokolliert: Website geändert sowie Beleg bestätigt oder verworfen.
+- Tests: `tests/test_ap21_ux_standards.py`, `tests/e2e/test_ap21_ux_browser.py`.
+
 ## 2.0.0-dev86 – AP17 UX II: Contact Explorer, Company Compare, Ansichten je Konto (U4, U5, U10)
 
 - **Contact Explorer (Firmen · Kontakte):** Alle Personen über alle Firmen in zwei Reitern, CRM-Kontakte und Kandidaten zur

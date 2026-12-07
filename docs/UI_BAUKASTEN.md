@@ -113,6 +113,15 @@ Dazu das **Kontextlayout** `.ui-with-side` mit `.ui-side`: Inhalt links, rechts 
 | Vergleichstabelle | `.cmp-wrap` (`role="region"`, `tabindex="0"`) um `.cmp-table`, erste Spalte `.cmp-label` haftet | die Tabelle rollt in ihrem Rahmen, die Seite nie seitlich; „Nur Unterschiede“ blendet gleiche Zeilen aus; Entfernen gibt den Fokus an den nächsten Entfernen-Knopf |
 | Vergleichen aus der Schnellansicht | `[data-ll-compare]`, `[data-ll-compare-open]` | höchstens 4 Firmen; nach dem Hinzufügen Fokus auf „Vergleich öffnen“ |
 
+### Ergänzungen seit dev87 (AP21): Filter-Chips, Einordnung, Angaben je Feld
+
+| Baustein | Klassen / Tokens | Regel |
+|---|---|---|
+| Filter-Chips | `.ll-chips` (`role="list"`) mit `.ui-chip` und `button[data-ll-chip]` | jeder aktive Filter als Chip; „×“ mit `aria-label` „Filter … entfernen“; danach Fokus auf den nächsten Chip, sonst ins Suchfeld |
+| Suche → Filter | `GET /api/suche/filter`, Eintrag „Firmenliste filtern“ in Strg+K, `leadList.applyFilters()` | ersetzt die bisherigen Filter; Werte nur aus `focus.FACETS` und `model.STAGES`, Unbekanntes bleibt Suchtext |
+| Einordnung | `#lfDims` mit `.lf-dims` / `.lf-dim[data-lf-dim]` | vier Karten mit Wert, Begründung und Lücken; „unbekannt“ ohne Farbe, nie rot |
+| Angaben je Feld | `[data-lf-license]` „Lizenz unklar“, `[data-lf-conflict]` „Widerspruch“, `[data-lf-manual]`, `.lf-proof-note` | Kennzeichen als `.sw-web`; Werte aus Quellen nur über `esc()` |
+
 ## Regeln der Anwenderlogik
 
 1. **Aufbau jeder Seite:** Seitenkopf (40 px) → Werkzeugzeile (36 px) → Inhalt. Keine Erklärtexte zwischen Kopf und Inhalt.

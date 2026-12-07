@@ -477,6 +477,7 @@ def lead_file(conn, lead_id):
     from .akte_belege import view as proof_view
     from .qualification import assessment
     from .kanal_ampel import ampel
+    from .dimensionen import for_lead as dimensions_for
     privacy = [dict(r) for r in conn.execute("""SELECT id, kind, retention_until, art14_informed_at FROM privacy_records
                                                 WHERE lead_id=? AND kind='einzelunternehmen'""", (lead_id,))]
     return {'privacy': privacy, 'company_data': company_data_status(conn, lead_id),
@@ -484,7 +485,8 @@ def lead_file(conn, lead_id):
             'score_reasons': lv['score_reasons'], 'lock': lock, 'steps': steps, 'next': nxt, 'need': need_status(conn, lead_id),
             'assessment': assessment(conn, lead), 'coverage': evidence_coverage(conn, lead), 'open_tasks': open_tasks, 'timeline': timeline(conn, lead_id),
             'proof': proof_view(conn, lead),  # AP09: Prüfsiegel, Quelle je Feld, Frische
-            'channels': ampel(conn, lead, lock)}  # AP10: Kanal-Ampel je Firma und Person – eine Sperre schlägt jede Ampel
+            'channels': ampel(conn, lead, lock),  # AP10: Kanal-Ampel je Firma und Person – eine Sperre schlägt jede Ampel
+            'dimensions': dimensions_for(conn, lead)}  # AP21 (U6): vier erklärte Dimensionen mit Begründung und Lücken
 
 
 # ---------------------------------------------------------------- Tagesabschluss

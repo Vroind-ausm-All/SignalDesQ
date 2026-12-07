@@ -237,6 +237,7 @@
       <details class="ui-fold${n.action ? ' ui-fold-act' : ''} lf-next${n.blocked ? ' blocked' : ''}" id="lfNext"><summary><b>Empfehlung</b><span>${esc(n.label)}${n.detail && !n.blocked ? ': ' + esc(n.detail) : ''}</span>${n.action ? `<button type="button" class="ui-txt" data-lf-go='${esc(JSON.stringify(n.action))}'>${esc(n.action.label)}</button>` : ''}</summary>
         <div class="ui-fold-body"><p class="ui-small">Vorschlag des Programms aus dem Ablauf – nicht mit dem Kunden vereinbart.${n.blocked ? ' ' + esc(n.detail) : ''}</p>${stepBar(f.steps)}</div></details>
       ${needFold(f.need, svcs)}
+      ${f.dimensions ? dimsFold(f.dimensions) : ''}
       ${f.assessment ? `<details class="ui-fold" id="lfFit"><summary><b>Passung ${fit.grade && fit.grade !== 'X' ? esc(fit.grade) : fit.grade === 'X' ? '✕' : '?'}</b><span>${esc(fitLabel(fit.grade))} · ${known} von ${fit.criteria.length} Kriterien bekannt · Qualifizierung: ${esc(q.status_label)}</span></summary>
         <div class="ui-fold-body">${window.renderAssessment ? window.renderAssessment(f.assessment) : ''}</div></details>` : ''}
       <details class="ui-fold" id="lfWeb"><summary><b>Website-Bewertung</b><span>${esc(item('website').detail)}</span></summary>
@@ -265,7 +266,18 @@
         <dt>Auszug</dt><dd><q>${esc(ev.excerpt || '–')}</q></dd>
         <dt>Abgerufen</dt><dd>${day(ev.found_at)}${ev.checked_at && ev.checked_at.slice(0, 10) !== String(ev.found_at).slice(0, 10) ? ' · geprüft ' + day(ev.checked_at) : ''}</dd>
         <dt>Prüfsumme</dt><dd class="lf-hash">${ev.sha256 ? `<code>${esc(ev.sha256)}</code><small>${esc(ev.hash_of)}</small>` : '<span class="muted">nicht gespeichert (älterer Beleg)</span>'}</dd>
-        <dt>Verfahren</dt><dd>${esc(ev.method || '–')}</dd></dl>`;
+        <dt>Verfahren</dt><dd>${esc(ev.method || '–')}</dd>
+        <dt>Ereignisdatum</dt><dd>${ev.published_at ? day(ev.published_at) : '<span class="muted">laut Quelle unbekannt</span>'}</dd></dl>`;
+  }
+
+  // AP21 (2.0.0-dev87, U6): vier Dimensionen getrennt, je mit Begründung und Lücken. Unbekannt ist neutral, nie „schlecht“;
+  // die Kontaktierbarkeit zeigt bei Sperre „gesperrt“, egal was die anderen sagen.
+  function dimsFold(d) {
+    const list = (items, cls, title) => (items.length ? `<p class="ui-small ${cls}">${title}</p><ul class="lf-dim-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+    const cards = d.dimensions.map(x => `<li class="lf-dim" data-lf-dim="${esc(x.key)}"><b>${esc(x.label)}</b>
+        <span class="ui-pill ${x.tone}">${esc(x.value)}</span>${list(x.reasons, '', 'Begründung')}${list(x.gaps, 'lf-dim-gap', 'Lücken')}</li>`).join('');
+    return `<details class="ui-fold" id="lfDims"><summary><b>Einordnung</b><span>${d.dimensions.map(x => `${esc(x.label)}: ${esc(x.level)}`).join(' · ')}</span></summary>
+      <div class="ui-fold-body"><ul class="lf-dims">${cards}</ul><p class="ui-small">${esc(d.notice)}</p></div></details>`;
   }
 
   function proofFold(p) {
@@ -273,7 +285,11 @@
     const rows = p.fields.map(f => {
       const st = FIELD_STATE[f.state];
       return `<li class="lf-proof-row" data-lf-field="${esc(f.field)}"><span class="lf-proof-k">${esc(f.label)}</span><b class="lf-proof-v">${esc(f.value)}</b>
-        <span class="sw-web ${st[1]}">${st[0]}</span>${f.evidence ? `<details class="lf-fund"><summary class="ui-txt">Fundstelle</summary>${fundstelle(f.evidence)}</details>` : ''}</li>`;
+        <span class="sw-web ${st[1]}">${st[0]}</span>${f.license && f.license.state === 'unklar' ? ` <span class="sw-web mid" data-lf-license title="${esc(f.license.text)}">Lizenz unklar</span>` : ''}${(f.conflicts || []).length ? ` <span class="sw-web bad" data-lf-conflict>Widerspruch</span>` : ''}
+        ${f.evidence ? `<details class="lf-fund"><summary class="ui-txt">Fundstelle</summary>${fundstelle(f.evidence)}</details>` : ''}
+        ${(f.conflicts || []).length ? `<small class="lf-proof-note">Andere Quelle nennt: ${f.conflicts.map(c => `„${esc(c.value)}“ (${esc(c.source)}, ${day(c.found_at)})`).join('; ')}</small>` : ''}
+        ${f.manual ? `<small class="lf-proof-note" data-lf-manual>Von Hand geändert am ${day(f.manual.at)}${f.manual.old ? `, vorher „${esc(f.manual.old)}“` : ''}</small>` : ''}
+        ${f.license ? `<small class="lf-proof-note">Nutzungsrechte: ${esc(f.license.text)}</small>` : ''}</li>`;
     }).join('');
     return `<details class="ui-fold" id="lfProof"><summary><b>Firmendaten mit Fundstelle</b><span>${p.fields.length ? `${n} von ${p.fields.length} Angaben belegt${without ? ` · ${without} ohne Beleg` : ''}` : 'noch keine Firmendaten'}</span></summary>
       <div class="ui-fold-body"><ul class="lf-proof">${rows || '<li class="ui-empty">Noch keine Firmendaten – Impressum lesen oder Registerdokument hochladen.</li>'}</ul>

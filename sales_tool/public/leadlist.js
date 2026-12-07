@@ -66,7 +66,11 @@
   const facetOk = (l, skip) => skip === true || Object.entries(facets).every(([k, v]) => k === skip || !v.length || FACETS[k].test(l, v));
 
   function matches(l, q, stage, p, skip) {
-    return TEST[p](l) && (!stage || l.stage === stage) && facetOk(l, skip) && (!q || (l.company + ' ' + l.signal_note + ' ' + l.note + ' ' + (l.next_step || '')).toLowerCase().includes(q));
+    if (!(TEST[p](l) && (!stage || l.stage === stage) && facetOk(l, skip))) return false;
+    if (!q) return true;
+    // 2.0.0-dev87 (U8): jedes Wort muss vorkommen (Reihenfolge egal); dazu Branche und Ort
+    const hay = [l.company, l.signal_note, l.note, l.next_step, l.industry, l.location, l.city].join(' ').toLowerCase();
+    return q.split(/\s+/).every(w => hay.includes(w));
   }
 
   function facetPanel(q, stage) {
@@ -283,6 +287,45 @@
     return `${rest}<div class="ui-menu-sep"></div><button type="button" class="ui-menu-item" data-ll-save>＋ Ansicht speichern</button>${del}`;
   }
 
+  // 2.0.0-dev87 (AP21, U8): jeder aktive Filter als Chip mit „entfernen“ – auch die aus der Suche übersetzten
+  function chips(q, stage) {
+    const out = [];
+    if (preset !== 'alle') out.push({id: 'preset', label: PRESETS.find(p => p.key === preset).label});
+    if (stage) out.push({id: 'phase', label: 'Phase ' + (stageNames[stage] || stage)});
+    if (q) out.push({id: 'suche', label: `Suche „${$('#leadSearch').value.trim()}“`});
+    for (const [k, vs] of Object.entries(facets)) {
+      for (const v of vs) out.push({id: `${k}:${v}`, label: `${FACETS[k].label}: ${(FACETS[k].opts().find(o => o[0] === v) || [v, v])[1]}`});
+    }
+    return out;
+  }
+  function dropChip(id) {
+    const all = [...document.querySelectorAll('[data-ll-chip]')].map(b => b.dataset.llChip), i = all.indexOf(id);
+    if (id === 'preset') preset = 'alle';
+    else if (id === 'phase') $('#stageFilter').value = '';
+    else if (id === 'suche') $('#leadSearch').value = '';
+    else { const cut = id.indexOf(':'), k = id.slice(0, cut), v = id.slice(cut + 1); if (facets[k]) facets[k] = facets[k].filter(x => x !== v); }
+    window.renderLeads();
+    document.dispatchEvent(new CustomEvent('signaldesk:leadfilter'));
+    const rest = [...document.querySelectorAll('[data-ll-chip]')];
+    (rest[Math.min(i, rest.length - 1)] || $('#leadSearch'))?.focus();
+  }
+  // Übersetzte Suche anwenden: ersetzt die bisherigen Filter, damit die Liste genau das zeigt, was dasteht
+  function applyFilters(list) {
+    facets = {passung: [], faellig: [], erlaubnis: []};
+    $('#leadSearch').value = '';
+    $('#stageFilter').value = '';
+    preset = 'alle';
+    for (const f of list || []) {
+      if (f.key === 'suche') $('#leadSearch').value = f.value;
+      else if (f.key === 'phase') { if (!$('#stageFilter').value) $('#stageFilter').value = f.value; }
+      else if (facets[f.key] && FACETS[f.key].opts().some(o => o[0] === f.value) && !facets[f.key].includes(f.value)) facets[f.key].push(f.value);
+    }
+    if (typeof currentView === 'undefined' || currentView !== 'leads') window.switchView('leads');
+    window.renderLeads();
+    document.dispatchEvent(new CustomEvent('signaldesk:leadfilter'));
+    $('[data-ll-chip]')?.focus();
+  }
+
   window.renderLeads = function () {
     const q = $('#leadSearch').value.toLowerCase().trim(), stage = $('#stageFilter').value;
     let list = leads.filter(l => matches(l, q, stage, preset));
@@ -300,9 +343,9 @@
     if ($('#leadMoreBtn')) { $('#leadMoreBtn').textContent = inMore ? `${PRESETS.find(p => p.key === preset).label} ▾` : 'Weitere ▾'; $('#leadMoreBtn').classList.toggle('is-active', inMore); }
     $('#leadHead').innerHTML = head();
     columns();
-    const facetText = Object.entries(facets).filter(([, v]) => v.length).map(([k, v]) => `${FACETS[k].label}: ${v.map(x => (FACETS[k].opts().find(o => o[0] === x) || [x, x])[1]).join(' oder ')}`);
-    const active = [preset !== 'alle' ? PRESETS.find(p => p.key === preset).label : '', stage ? 'Phase ' + (stageNames[stage] || stage) : '', q ? `Suche „${$('#leadSearch').value.trim()}“` : '', ...facetText].filter(Boolean);
-    $('#leadFilterInfo').innerHTML = active.length ? `<b>${list.length} von ${leads.length} Firmen</b> · ${active.map(esc).join(' · ')} <button type="button" class="ui-txt" data-ll-reset>Filter zurücksetzen</button>`
+    const chipList = chips(q, stage), active = chipList.map(c => c.label);
+    $('#leadFilterInfo').innerHTML = active.length ? `<b>${list.length} von ${leads.length} Firmen</b> <span class="ll-chips" role="list" aria-label="Aktive Filter">${chipList.map(c =>
+      `<span class="ui-chip" role="listitem">${esc(c.label)}<button type="button" data-ll-chip="${esc(c.id)}" aria-label="Filter ${esc(c.label)} entfernen">×</button></span>`).join('')}</span> <button type="button" class="ui-txt" data-ll-reset>Filter zurücksetzen</button>`
       : `<b>${leads.length} ${leads.length === 1 ? 'Firma' : 'Firmen'}</b>`;
     const from = page * size, shownList = list.slice(from, from + size);
     $('#leadRows').innerHTML = shownList.map(row).join('') || (leads.length
@@ -431,6 +474,8 @@
       const s0 = v ? saved[Number(v.dataset.llView)] : sh ? shared[Number(sh.dataset.llShared)] : null;
       if (s0) { const s = s0; applyLayout(s); $('#leadSearch').value = s.q; $('#stageFilter').value = s.stage; facets = {passung: [...(s.facets?.passung || [])], faellig: [...(s.facets?.faellig || [])], erlaubnis: [...(s.facets?.erlaubnis || [])]}; return setPreset(s.preset); }
       if (e.target.closest('[data-ll-reset]') || e.target.closest('#resetFilter')) return reset();
+      const ch = e.target.closest('[data-ll-chip]');
+      if (ch) return dropChip(ch.dataset.llChip);
       const ds = e.target.closest('[data-ll-del-shared]');
       if (ds) {
         const s = shared[Number(ds.dataset.llDelShared)];
@@ -504,7 +549,7 @@
     quiet('/ui/prefs').then(r => { takePrefs(r.prefs && r.prefs.leads); if (typeof leads !== 'undefined' && leads.length) window.renderLeads(); }).catch(() => {});
   }
 
-  window.leadList = {PRESETS, get preset() { return preset; }, setPreset, peek, setFacets, facetParams, toggleFacets,
+  window.leadList = {PRESETS, get preset() { return preset; }, setPreset, peek, setFacets, facetParams, toggleFacets, applyFilters,
     get page() { return page; }, set page(n) { page = n; }, get size() { return size; }, get sort() { return [sortKey, sortDir]; }};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

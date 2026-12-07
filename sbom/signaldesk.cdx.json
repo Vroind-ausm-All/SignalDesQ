@@ -1,7 +1,7 @@
 {
  "bomFormat": "CycloneDX",
  "specVersion": "1.5",
- "serialNumber": "urn:uuid:c23f8ac8-93d2-5392-8c9c-121c7a8e0aba",
+ "serialNumber": "urn:uuid:a34048e3-6ff1-52b2-bb9a-267d5aca669b",
  "version": 1,
  "metadata": {
   "tools": {
@@ -9,7 +9,7 @@
     {
      "type": "application",
      "name": "tools/make_sbom.py",
-     "version": "2.0.0-dev86"
+     "version": "2.0.0-dev87"
     }
    ]
   },
@@ -17,7 +17,7 @@
    "type": "application",
    "bom-ref": "signaldesk",
    "name": "SignalDesk",
-   "version": "2.0.0-dev86",
+   "version": "2.0.0-dev87",
    "licenses": [
     {
      "license": {

@@ -54,11 +54,16 @@
     if (q.length < 2) { showCommands(q); return; }
     ctl = new AbortController();
     try {
-      const r = await (window.apiQuiet ? window.apiQuiet('/suche?q=' + encodeURIComponent(q), {signal: ctl.signal}) : api('/suche?q=' + encodeURIComponent(q), 'GET', undefined, {signal: ctl.signal}));
+      const get = path => (window.apiQuiet ? window.apiQuiet(path, {signal: ctl.signal}) : api(path, 'GET', undefined, {signal: ctl.signal}));
+      const [r, fl] = await Promise.all([get('/suche?q=' + encodeURIComponent(q)), get('/suche/filter?q=' + encodeURIComponent(q)).catch(() => null)]);
       if (mine !== seq) return;  // veraltete Antwort
       items = [];
       const cmds = allCommands().filter(c => fits(c, q)).slice(0, 8);
-      $('#gsResults').innerHTML = r.groups.map(g => `<li class="gs-group" role="presentation">${esc(g.label)}</li>` + g.items.map(option).join('')).join('') + commandGroup(cmds);
+      // 2.0.0-dev87 (AP21, U8): erkannte Filter als eigener Eintrag – sie erscheinen in der Liste als Chips und lassen sich einzeln entfernen
+      const asFilter = fl && fl.recognized && window.leadList ? [{kind: 'filter', title: 'Firmenliste filtern: ' + fl.filters.map(f => f.label).join(' · '),
+        detail: 'Jeder Filter erscheint in der Liste und lässt sich einzeln entfernen', run: () => window.leadList.applyFilters(fl.filters)}] : [];
+      $('#gsResults').innerHTML = (asFilter.length ? '<li class="gs-group" role="presentation">Als Filter</li>' + asFilter.map(option).join('') : '')
+        + r.groups.map(g => `<li class="gs-group" role="presentation">${esc(g.label)}</li>` + g.items.map(option).join('')).join('') + commandGroup(cmds);
       $('#gsNotice').textContent = r.notice || `${r.total} Treffer – Enter öffnet, Escape schließt.`;
       active = -1;
       if (items.length) select(0);

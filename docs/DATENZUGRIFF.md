@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1679 SQL-Aufrufe in 80 Modulen: 1495 mit festem SQL-Text, 143 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1684 SQL-Aufrufe in 81 Modulen: 1500 mit festem SQL-Text, 143 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 88 von 88 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -23,12 +23,12 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `batch_items` | Firmenfindung | organisation | nein | kurz | akte_belege.py, lead_imprint.py, report.py, research/jobs.py, research_center.py | imprint_batch.py, quality.py |
 | `batch_runs` | Firmenfindung | organisation | nein | kurz | research/jobs.py, research_center.py | backup_restore.py, imprint_batch.py |
 | `briefing_answers` | Bedarf und Chancen | organisation | nein | fachlich | – | briefing.py |
-| `buying_signals` | Recherche | organisation | nein | fachlich | buying_center.py, qualification.py, quality.py, research_center.py, workday.py | buying_signals.py |
+| `buying_signals` | Recherche | organisation | nein | fachlich | buying_center.py, dimensionen.py, qualification.py, quality.py, research_center.py, workday.py | buying_signals.py |
 | `caldav_busy` | Firmen und Kontakt | organisation | nein | kurz | reach.py | caldav.py |
 | `caldav_sync` | Firmen und Kontakt | organisation | nein | kurz | – | caldav.py |
 | `calls` | Firmen und Kontakt | organisation | nein | fachlich | focus.py, qualification.py, server.py, today.py, workday.py | sales_workspace.py |
 | `care_contracts` | Angebote und Projekte | organisation | nein | fachlich | – | care.py |
-| `change_events` | Recherche | organisation | nein | fachlich | akte_belege.py, research_center.py | quality.py |
+| `change_events` | Recherche | organisation | nein | fachlich | research_center.py | akte_belege.py, quality.py |
 | `claim_reviews` | Recherche | organisation | nein | fachlich | – | org_graph.py |
 | `company_facts` | Recherche | organisation | nein | fachlich | akte_belege.py, buying_center.py, research/benchmark.py, research_center.py, workday.py | company_data.py, quality.py, register_docs.py |
 | `company_reports` | Recherche | organisation | nein | kurz | lead_imprint.py, research/homepage.py, research_center.py, today.py, workday.py | report.py |
@@ -65,7 +65,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `kickoff_items` | Angebote und Projekte | organisation | ja | fachlich | – | kickoff.py |
 | `kickoffs` | Angebote und Projekte | organisation | nein | fachlich | – | kickoff.py |
 | `lead_not_duplicate` | Firmen und Kontakt | organisation | nein | fachlich | – | duplicates.py |
-| `leads` | Firmen und Kontakt | organisation | ja | fachlich | accounting.py, ai_lab.py, akte_belege.py, backup_restore.py, buying_center.py, caldav.py, calendar_feed.py, candidates.py, care.py, customer_report.py, decision_finder.py, expert_review.py, explorer.py, focus.py, handover.py, imap_drafts.py, kickoff.py, messages.py, model.py, offer_print.py, org_graph.py, postcalc.py, qualification.py, reach.py, register_docs.py, research/jobs.py, sales_integration.py, search.py, studies.py, website_scorer.py | buying_signals.py, chances.py, company_data.py, duplicates.py, imprint_batch.py, lead_finder.py, lead_imprint.py, offer_flow.py, quality.py, quickscan.py, report.py, research_center.py, sales_workspace.py, server.py, sweep.py, today.py, workday.py |
+| `leads` | Firmen und Kontakt | organisation | ja | fachlich | accounting.py, ai_lab.py, akte_belege.py, backup_restore.py, buying_center.py, caldav.py, calendar_feed.py, candidates.py, care.py, customer_report.py, decision_finder.py, dimensionen.py, expert_review.py, explorer.py, focus.py, handover.py, imap_drafts.py, kickoff.py, messages.py, model.py, offer_print.py, org_graph.py, postcalc.py, qualification.py, reach.py, register_docs.py, research/jobs.py, sales_integration.py, search.py, studies.py, website_scorer.py | buying_signals.py, chances.py, company_data.py, duplicates.py, imprint_batch.py, lead_finder.py, lead_imprint.py, offer_flow.py, quality.py, quickscan.py, report.py, research_center.py, sales_workspace.py, server.py, sweep.py, today.py, workday.py |
 | `login_failures` | Mandantenverzeichnis (eigene Datei) | zugang | nein | fachlich | – | accounts.py |
 | `mail_drafts` | Firmen und Kontakt | organisation | nein | fachlich | server.py, workday.py | imap_drafts.py, kanal_ampel.py, sales_workspace.py |
 | `meetings` | Firmen und Kontakt | organisation | nein | fachlich | caldav.py, calendar_feed.py, focus.py, messages.py, reach.py, sales_integration.py, today.py, workday.py | chances.py, sales_workspace.py, server.py |
@@ -128,7 +128,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `accounts.py` | 82 | 0 | 10 |
 | `addenda.py` | 5 | 0 | 1 |
 | `ai_lab.py` | 3 | 0 | 4 |
-| `akte_belege.py` | 13 | 0 | 10 |
+| `akte_belege.py` | 15 | 0 | 10 |
 | `analysis_jobs.py` | 6 | 0 | 2 |
 | `area.py` | 5 | 0 | 2 |
 | `audit_trail.py` | 11 | 0 | 1 |
@@ -143,11 +143,12 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `candidates.py` | 27 | 0 | 4 |
 | `care.py` | 12 | 0 | 6 |
 | `chances.py` | 33 | 0 | 6 |
-| `company_data.py` | 36 | 0 | 7 |
+| `company_data.py` | 37 | 0 | 7 |
 | `customer_report.py` | 8 | 0 | 6 |
 | `data_map.py` | 2 | 0 | 0 |
 | `datev.py` | 3 | 0 | 3 |
 | `decision_finder.py` | 2 | 0 | 2 |
+| `dimensionen.py` | 2 | 0 | 2 |
 | `duplicates.py` | 22 | 0 | 4 |
 | `einladungen.py` | 16 | 0 | 6 |
 | `einvoice.py` | 8 | 0 | 2 |
