@@ -24,7 +24,9 @@
   Die Restschwächen stehen in EINSCHRAENKUNGEN.
 - **Korrekturen:** Strg+K findet jetzt auch den Firmen-Bericht. Auf schmalen Bildschirmen brechen die Reiter eines Bereichs
   in eine zweite Zeile um, statt aus dem Bild zu rollen. Eine späte Antwort beim Laden der Einstellungen überschreibt keine
-  Änderung mehr, die man inzwischen gemacht hat.
+  Änderung mehr, die man inzwischen gemacht hat. In „Finden · Sichten“ überschreibt eine späte Antwort der vorigen Ansicht (etwa
+  nach „Website passt“) nicht mehr die gerade gewählte Ansicht (CI-Fund). Der Signaltest hält sein Datum fest und bleibt bei
+  einem Lauf über Mitternacht grün.
 - Tests: `tests/test_ap17_explorer.py`, `tests/test_ap17_ux_score.py`, `tests/e2e/test_ap17_explorer_browser.py`; die
   Browser-Prüfungen aller Ansichten (AP16/AP20) laufen jetzt über 26 Ansichten.
 

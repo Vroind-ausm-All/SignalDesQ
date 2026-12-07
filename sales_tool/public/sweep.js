@@ -216,14 +216,19 @@ function soleHint(p) {
     $('#swBulkBtn').textContent = chosen.size ? `Auswahl (${chosen.size}) ▾` : 'Auswahl ▾';
   }
 
+  // 2.0.0-dev86: nur die jüngste Abfrage zählt – eine späte Antwort (z. B. nach „Website passt“) überschrieb sonst eine neu gewählte Ansicht
+  let listSeq = 0;
   async function loadList() {
+    const mine = ++listSeq;
     const dups = $('#swStatus').value === 'dups';
     const qs = new URLSearchParams({status: dups ? 'neu' : $('#swStatus').value, dups: dups ? '1' : '', sweep_id: $('#swSweep').value, website: $('#swWeb').value, sort: $('#swSort').value,
       q: $('#swQ').value.trim(), offset: String(offset), limit: String(PAGE), city: $('#swCity').value, max_km: $('#swKm').value,
       no_ted: $('#swNoTed').checked ? '1' : ''});
     [...qs.keys()].filter(k => !qs.get(k)).forEach(k => qs.delete(k));
     try {
-      data = await api('/sweep-candidates?' + qs);
+      const fresh = await api('/sweep-candidates?' + qs);
+      if (mine !== listSeq) return;  // veraltete Antwort
+      data = fresh;
       cursor = Math.min(cursor, Math.max(0, data.items.length - 1));
       $('#swReview').style.setProperty('--ui-cols', COLS);  // Spalten per CSSOM (die CSP erlaubt keine style-Attribute)
       $('#swList').innerHTML = data.items.length ? data.items.map(row).join('')
@@ -251,7 +256,7 @@ function soleHint(p) {
       markViews();
       clearTimeout(pollWeb);
       if (data.items.some(x => ['wartet', 'laeuft'].includes(x.website_status))) pollWeb = setTimeout(loadList, 4000);
-    } catch (e) { $('#swList').innerHTML = `<div class="ui-empty">${esc(e.message)}</div>`; }
+    } catch (e) { if (mine === listSeq) $('#swList').innerHTML = `<div class="ui-empty">${esc(e.message)}</div>`; }
   }
   window.swReloadList = () => loadList();
 

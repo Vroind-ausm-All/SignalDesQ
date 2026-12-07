@@ -92,6 +92,10 @@ class Base(unittest.TestCase):
         self.conn = connect(self.db)
         init_db(self.conn)
         self._orig = (imprint.FETCH, imprint.SLEEP)
+        # Datum festhalten: TODAY gilt seit dem Import; ein Lauf über Mitternacht (z. B. langsamer Windows-Lauf) verschob sonst jedes Alter um einen Tag
+        today = mock.patch.object(bs, '_today', return_value=TODAY)
+        today.start()
+        self.addCleanup(today.stop)
         imprint.FETCH, imprint.SLEEP = FakeWeb(WEB), (lambda s: None)
         self.musterwerk = self.lead('Musterwerk Präzisionstechnik GmbH & Co. KG', 'https://musterwerk-beispiel.de', 'Amtsgericht Stuttgart', 'HRA 123456')
         self.pixel = self.lead('Pixelhafen UG (haftungsbeschränkt)', 'https://pixelhafen-beispiel.de', 'Amtsgericht Hamburg', 'HRB 998877')
