@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0.0-dev88 – AP15 Betrieb: Protokoll-Anker extern, Alarmkette, Incident- und Rollbackplan
+
+- **Protokoll-Anker extern (R6.8, F12):** `betreiber anker-ablegen --nach DIR` (Vorgabe `SIGNALDESK_ANKER_ZIEL`) prüft die
+  Hash-Kette des Verwaltungsprotokolls gegen den letzten abgelegten Anker und legt einen neuen ab. Vorhandene Anker werden nie
+  überschrieben; ein Ziel im Datenordner wird abgelehnt. Bei gekürzter oder veränderter Kette legt der Befehl nichts ab und
+  endet mit 1. Der Sicherungsdienst legt den Anker unmittelbar vor jedem Satz ab; so passt er zur späteren Wiederherstellung.
+- **Überwachung und Alarm (R7.4):** `betreiber ueberwachen` prüft alles aus `/readyz` sowie Alter und Passung des jüngsten
+  Ankers. Eine Sicherung, die älter als 26 Stunden ist, ist jetzt ein Alarm. Ein neuer Alarm wird sofort gemeldet, ein
+  anhaltender alle 24 Stunden, eine Entwarnung einmal. Eine Meldung, die der Webhook nicht angenommen hat, wiederholt der
+  nächste Lauf. Jede Meldung steht in `alarme.jsonl`, ohne Kennungen der Organisationen und ohne Token. Der Webhook
+  (`SIGNALDESK_ALARM_WEBHOOK` in `/etc/signaldesk/alarm.geheim`) muss HTTPS auf einem öffentlichen Ziel sein oder HTTP an
+  127.0.0.1; Weiterleitungen werden nicht verfolgt. Kein Mailversand. `betreiber alarm-test` sendet eine Probemeldung. Neu:
+  `deploy/signaldesk-ueberwachung.service` und `.timer` (alle 15 Minuten).
+- **Incident- und Rollbackplan (R7.1):** `docs/INCIDENT_UND_ROLLBACK.md` mit Rollen, Alarmkette, Einstufung, Ablauf und
+  Rollback von Release und Migration.
+- **Übung mit Protokoll:** `tools/betrieb_uebung.py` übt drei Fälle mit einer erfundenen Installation:
+  - Restore auf leerem System: verschlüsselter Satz, zweiter Ort, Totalverlust, `gesamt-wiederherstellen`, Anmeldung und Ankerprüfung.
+  - Alarmkette: Alarm, keine Wiederholung, Entwarnung, gekürztes Protokoll, Probemeldung.
+  - Rollback nach missglücktem Update.
+
+  Ergebnis: 24 von 24 Schritten bestanden (`docs/uebungen/AP15_BETRIEBSUEBUNG.md`, `docs/bench/ap15-uebung.json`). Die Übung
+  läuft in den Tests mit (`tests/test_ap15_betrieb.py`).
+- Kein Schemawechsel. Offen: Übung auf einem echten Staging-Server mit echtem Alarmdienst und Release-Rollback auf den Code der
+  Vorversion (E6).
+
 ## 2.0.0-dev87 – AP21 UX IV: Suche als Filter, vier Dimensionen, Angaben je Feld (U6, U7, U8)
 
 - **Suche wird zu Filtern (U8):** Strg+K übersetzt einen Suchtext wie „A-Firmen überfällig mit Opt-in in Phase Angebot

@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev87)
+# Bekannte Einschränkungen (Stand 2.0.0-dev88)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -698,3 +698,21 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
 - **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+
+## Alarm, Protokoll-Anker, Incident- und Rollbackplan (2.0.0-dev88, AP15)
+
+- **Nur mit erfundenen Daten geübt.** Restore auf leerem System, Alarmkette und Rollback liefen in der Entwicklungsumgebung
+  mit einer erfundenen Installation und einem Webhook-Empfänger auf 127.0.0.1 (`docs/uebungen/AP15_BETRIEBSUEBUNG.md`). Auf
+  einem echten Server mit echtem zweiten Ort, echtem Alarmdienst und echten Rollen ist nichts davon geübt (E6).
+- **Release-Rollback nicht geübt.** Geübt ist das Zurückspielen der Daten nach einem missglückten Update (`zurueckspielen`).
+  Das Zurückgehen auf den Code der Vorversion ist nur beschrieben (`docs/INCIDENT_UND_ROLLBACK.md`, Abschnitt 5a).
+- **Anker-Ablage ist ein Ordner.** Ob er wirklich getrennt und nicht löschbar ist (eigene Platte, Netzlaufwerk, WORM-Speicher),
+  entscheidet der Betreiber. Wer Schreibrechte auf Datenordner und Anker-Ordner hat, kann beide anpassen.
+- **Überwachung läuft auf demselben Rechner.** Fällt der Rechner aus, kommt kein Alarm. Dagegen hilft nur eine Abfrage von
+  `/healthz` und `/readyz` von außen.
+- **Webhook-Ziel einmal geprüft.** Die Adresse wird vor dem Senden auf öffentliche Ziele geprüft, aber die Verbindung ist nicht
+  auf die geprüfte IP festgelegt. Gegen DNS-Rebinding schützen hier nur die Ausgangsregeln (Abschnitt 7c des Handbuchs).
+- **Kein Mailversand, kein SMS.** Wie aus der Meldung eine Benachrichtigung wird (Telefon, Chat, Ticket), regelt der
+  Alarmdienst des Betreibers.
+- **Rollen und Erreichbarkeit leer.** Der Plan nennt die Rollen. Namen, Telefonnummern und Vertretung trägt der Betreiber in
+  seinen eigenen Unterlagen ein.

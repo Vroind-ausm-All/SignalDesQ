@@ -1,0 +1,11 @@
+# Alle 15 Minuten; ein anhaltender Alarm wird höchstens alle 24 Stunden erneut gemeldet, ein Wechsel sofort.
+[Unit]
+Description=SignalDesk Überwachung alle 15 Minuten
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

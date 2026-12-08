@@ -12,6 +12,12 @@ EnvironmentFile=/etc/signaldesk/umgebung
 # Passwort der Sicherung: eigene Datei, nur für root und signaldesk lesbar (chmod 0640), Inhalt eine Zeile
 #   SIGNALDESK_SICHERUNG_PASSWORT=…
 EnvironmentFile=/etc/signaldesk/sicherung.geheim
+# 2.0.0-dev88 (AP15): zuerst den Protokoll-Anker außerhalb ablegen (prüft die Kette gegen den letzten Anker). Vor der Sicherung,
+# damit der Anker ein Präfix des Satzes ist und sich eine Wiederherstellung gegen ihn prüfen lässt (protokoll-pruefen --anker).
+# „-“: Passt die Kette nicht mehr zum Anker, entsteht kein neuer Anker, die Sicherung läuft trotzdem; den Alarm „anker“ meldet
+# signaldesk-ueberwachung.service.
+ExecStartPre=-/opt/signaldesk/.venv/bin/python -m sales_tool.betreiber --root ${SIGNALDESK_ROOT} \
+    anker-ablegen --nach ${SIGNALDESK_ANKER_ZIEL}
 ExecStart=/opt/signaldesk/.venv/bin/python -m sales_tool.betreiber --root ${SIGNALDESK_ROOT} \
     sichern --verschluesselt --pruefen --ziel ${SIGNALDESK_SICHERUNG_ZIEL}
 NoNewPrivileges=yes
@@ -19,5 +25,6 @@ PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
 UMask=0077
+# "-": fehlt der Anker-Ordner, läuft die Sicherung trotzdem (die Überwachung meldet dann den fehlenden Anker).
 # /srv/signaldesk.schluessel: Signaturschlüssel der Sätze (dev68)
-ReadWritePaths=/srv/signaldesk /var/backups/signaldesk /srv/signaldesk.schluessel
+ReadWritePaths=/srv/signaldesk /var/backups/signaldesk /srv/signaldesk.schluessel -/mnt/signaldesk-anker

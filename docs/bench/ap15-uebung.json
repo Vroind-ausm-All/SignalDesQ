@@ -1,0 +1,181 @@
+{
+ "format": "signaldesk-betriebsuebung-1",
+ "datum": "2026-12-08",
+ "version": "2.0.0-dev88",
+ "python": "3.13.18",
+ "system": "Linux x86_64",
+ "ok": true,
+ "schritte": 24,
+ "bestanden": 24,
+ "dauer_s": 4.6,
+ "protokoll": [
+  {
+   "fall": "A",
+   "schritt": "Protokoll-Anker extern ablegen (vor der Sicherung)",
+   "ok": true,
+   "detail": "protokoll-anker-20261208-214307.json",
+   "s": 0.57
+  },
+  {
+   "fall": "A",
+   "schritt": "Sicherung verschlüsselt anlegen und Wiederherstellungstest",
+   "ok": true,
+   "detail": "Satz 20261208-214307",
+   "s": 1.11
+  },
+  {
+   "fall": "A",
+   "schritt": "Satz an zweiten Ort kopieren, Prüfsummen nachgerechnet",
+   "ok": true,
+   "detail": "20261208-214307 → zweiter Ort",
+   "s": 1.11
+  },
+  {
+   "fall": "A",
+   "schritt": "Ausfall simuliert: Datenordner, Schlüsselordner und lokale Sicherungen gelöscht",
+   "ok": true,
+   "detail": "",
+   "s": 1.12
+  },
+  {
+   "fall": "A",
+   "schritt": "gesamt-wiederherstellen in leeren Ordner (Signatur, Prüfsummen, Zeilenzahlen, Migration)",
+   "ok": true,
+   "detail": "0.23 s",
+   "s": 1.35
+  },
+  {
+   "fall": "A",
+   "schritt": "Zeilenzahlen der Firmen gleich dem Manifest",
+   "ok": true,
+   "detail": "{\"nord\": 2, \"sued\": 1}",
+   "s": 1.35
+  },
+  {
+   "fall": "A",
+   "schritt": "Dienst auf neuem Ordner: /readyz, Anmeldung, Firmenliste",
+   "ok": true,
+   "detail": "/readyz 200, 2 Firmen sichtbar",
+   "s": 2.07
+  },
+  {
+   "fall": "A",
+   "schritt": "Wiederhergestelltes Verwaltungsprotokoll gegen den externen Anker von vor der Sicherung geprüft",
+   "ok": true,
+   "detail": "7 Einträge",
+   "s": 2.08
+  },
+  {
+   "fall": "B",
+   "schritt": "Ohne Sicherung und Anker: Alarm, Rückgabewert 1",
+   "ok": true,
+   "detail": "anker, sicherung",
+   "s": 2.64
+  },
+  {
+   "fall": "B",
+   "schritt": "Webhook hat den Alarm erhalten",
+   "ok": true,
+   "detail": "",
+   "s": 2.64
+  },
+  {
+   "fall": "B",
+   "schritt": "Gleicher Alarm 15 min später: nicht erneut gemeldet (erst nach 24 h)",
+   "ok": true,
+   "detail": "",
+   "s": 2.65
+  },
+  {
+   "fall": "B",
+   "schritt": "Nach Sicherung und Anker: Entwarnung gemeldet, Rückgabewert 0",
+   "ok": true,
+   "detail": "",
+   "s": 2.75
+  },
+  {
+   "fall": "B",
+   "schritt": "Gekürztes Protokoll: Alarm „anker“ gemeldet",
+   "ok": true,
+   "detail": "",
+   "s": 2.77
+  },
+  {
+   "fall": "B",
+   "schritt": "Neuer Anker über gekürztes Protokoll verweigert",
+   "ok": true,
+   "detail": "",
+   "s": 2.78
+  },
+  {
+   "fall": "B",
+   "schritt": "alarm-test: Probemeldung angekommen",
+   "ok": true,
+   "detail": "",
+   "s": 2.79
+  },
+  {
+   "fall": "B",
+   "schritt": "Alarmprotokoll ohne Webhook-Token und ohne Kennungen der Organisationen",
+   "ok": true,
+   "detail": "4 Zeilen",
+   "s": 2.79
+  },
+  {
+   "fall": "B",
+   "schritt": "Meldungen ohne Kennungen der Organisationen und ohne Personendaten",
+   "ok": true,
+   "detail": "",
+   "s": 2.79
+  },
+  {
+   "fall": "C",
+   "schritt": "Vor dem Update: Sicherung mit Wiederherstellungstest",
+   "ok": true,
+   "detail": "20261208-214310",
+   "s": 3.96
+  },
+  {
+   "fall": "C",
+   "schritt": "Missglücktes Update: Zustand „nicht_bereit“",
+   "ok": true,
+   "detail": "",
+   "s": 3.98
+  },
+  {
+   "fall": "C",
+   "schritt": "Alarm „organisationen“ beim Webhook",
+   "ok": true,
+   "detail": "",
+   "s": 3.99
+  },
+  {
+   "fall": "C",
+   "schritt": "Rollback: Organisation aus dem Satz vor dem Update zurückgespielt (aktueller Stand vorher gesichert)",
+   "ok": true,
+   "detail": "zurückgespielt",
+   "s": 4.02
+  },
+  {
+   "fall": "C",
+   "schritt": "Stand vor dem Update wieder da",
+   "ok": true,
+   "detail": "Gamma Demo AG",
+   "s": 4.03
+  },
+  {
+   "fall": "C",
+   "schritt": "Zustand wieder „bereit“",
+   "ok": true,
+   "detail": "",
+   "s": 4.03
+  },
+  {
+   "fall": "C",
+   "schritt": "Entwarnung beim Webhook",
+   "ok": true,
+   "detail": "",
+   "s": 4.04
+  }
+ ]
+}
