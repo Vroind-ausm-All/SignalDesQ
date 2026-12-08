@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 2 offen · 11 teilweise · 33 erledigt · 10 blockiert.
+**Stand aller 56 Arbeitspakete:** 1 offen · 11 teilweise · 34 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -71,8 +71,8 @@ flowchart LR
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 5 erledigt |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
 | **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert |
-| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 5 teilweise · 5 erledigt · 2 blockiert |
-| **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 1 offen · 1 teilweise · 3 blockiert |
+| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 4 teilweise · 6 erledigt · 2 blockiert |
+| **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 2 teilweise · 3 blockiert |
 
 \* Grobe Schätzung des Plans für einen Entwickler mit Claude-Unterstützung, ohne Garantie; R0–R6 seriell etwa 13–21 Wochen. Abhängigkeiten und Freigaben gehen vor Kalenderdaten.
 
@@ -315,7 +315,7 @@ flowchart LR
 | **R6.5** | Auth härten (F09) | P0 | erledigt | Engineering | – | Tests für Pflicht, Regeln und verschlüsselte Seeds |
 | **R6.6** | Kontingente und Lasttests (F10) | P1 | erledigt | Engineering | R1.4 | Überschreitung wird je Mandant abgewiesen (Test)<br>Lastprofil dokumentiert |
 | **R6.7** | Exportsicherheit (F11) | P1 | erledigt | Engineering | – | Formeltest für jeden CSV-/Tabellen-Export |
-| **R6.8** | Audit und Recovery (F12) | P1 | teilweise | Betrieb | – | Geübter Restore mit Protokoll |
+| **R6.8** | Audit und Recovery (F12) | P1 | erledigt | Betrieb | – | Geübter Restore mit Protokoll |
 | **R6.9** | Angriffsflächen der Intelligence Engine | P0 | teilweise | Engineering | R3.1, R2.4 | Ein Negativtest je Angriffsfläche |
 | **R6.10** | Unabhängige Security-Nachprüfung | P0 | blockiert | Extern | R6.1, R6.2, R6.3, R6.4, R6.5, R6.9 | Keine offenen hohen/kritischen Befunde |
 | **R6.11** | Skill saas-operations | P1 | erledigt | Engineering | R0.4 | Prüfpunkte mit Restore- und Mandantentest |
@@ -347,8 +347,8 @@ flowchart LR
   Baut auf: `sales_tool/datev.py`, `sales_tool/pilot.py` (CSV-Export).
   Stand: SDQ-042 für DATEV. 2.0.0-dev80 (AP12): Inventar aller acht CSV-/Tabellen-Exporte in sales_tool/exports.py::INVENTORY und docs/EXPORTE.md; einheitlicher Formelschutz exports.safe_cell/csv_text (Apostroph vor =, +, -, @, Tabulator, Wagenrücklauf; reine Zahlen bleiben), DATEV entfernt die Zeichen am Feldanfang; tests/test_ap12_exports.py: ein Formeltest je Export und ein Test, der bei einem neuen, nicht inventarisierten Export rot wird. DATEV-Probeimport bleibt bei R5.6.
 - **R6.8 Audit und Recovery (F12).** Externer Log-Anker, Backup-Alarm, Restore auf leerem System geübt.
-  Baut auf: `sales_tool/audit_trail.py`, `sales_tool/betreiber.py`.
-  Stand: SDQ-043 Protokoll-Anker; Ablage/Alarm offen.
+  Baut auf: `sales_tool/audit_trail.py`, `sales_tool/betreiber.py`, `sales_tool/ueberwachung.py`, `tools/betrieb_uebung.py`.
+  Stand: 2.0.0-dev88 (AP15): Protokoll-Anker extern (betreiber anker-ablegen, vor jeder Sicherung, nie überschrieben, verweigert bei gekürzter Kette), Alarm bei ausbleibender Sicherung und fehlendem/altem/unpassendem Anker (betreiber ueberwachen), Restore auf leerem System mit Ankerprüfung geübt: docs/uebungen/AP15_BETRIEBSUEBUNG.md, tests/test_ap15_betrieb.py. Übung auf echtem Staging-Server offen (E6).
 - **R6.9 Angriffsflächen der Intelligence Engine.** Tests für SSRF/DNS-Rebinding, HTML-/Markdown-XSS, Prompt Injection, XML-XXE, PDF-/ZIP-Bomben, Pfadmanipulation, falsche Personen-Merges, Datenabfluss über Modelle, mandantenübergreifende Caches.
   Baut auf: `tests/test_sdq033_pruefbericht.py`.
   Neu: `tests/test_intelligence_attacks.py`.
@@ -368,7 +368,7 @@ flowchart LR
 
 | ID | Paket | Prio | Status | Verantwortlich | Abhängig von | Abnahme |
 |---|---|---|---|---|---|---|
-| **R7.1** | Support, Incident- und Rollbackplan | P0 | offen | Betrieb | R6.8 | Übung mit Protokoll |
+| **R7.1** | Support, Incident- und Rollbackplan | P0 | teilweise | Betrieb | R6.8 | Übung mit Protokoll |
 | **R7.2** | Tarif, Onboarding, Betreiberworkflow | P1 | blockiert | Eigentümer | E1 | Entscheidung dokumentiert und umgesetzt |
 | **R7.3** | Rechtliche Freigabe | P0 | blockiert | Recht | R1.1 | Schriftliche Freigabe |
 | **R7.4** | Beobachtbarkeit | P1 | teilweise | Betrieb | R6.4 | Alarmkette getestet |
@@ -377,13 +377,14 @@ flowchart LR
 - **R7.1 Support, Incident- und Rollbackplan.** Erreichbarkeit, Eskalation, Rollback eines Releases und einer Migration geübt.
   Baut auf: `docs/BETRIEB_SERVER.md`.
   Neu: `docs/INCIDENT_UND_ROLLBACK.md`.
+  Stand: 2.0.0-dev88 (AP15): docs/INCIDENT_UND_ROLLBACK.md (Rollen, Einstufung, Ablauf, Rollback von Release und Migration); Rollback einer Migration per zurueckspielen geübt (docs/uebungen/AP15_BETRIEBSUEBUNG.md, Fall C). Offen: Rollback eines Releases auf den Code der Vorversion und Übung mit echten Rollen auf Staging (E6).
 - **R7.2 Tarif, Onboarding, Betreiberworkflow.** Tarif und Zahlungsweg entscheiden; vor öffentlichem Verkauf Betreiberworkflow oder freigegebene Integration; Transaktionsmails nur nach Freigabe.
   Baut auf: `sales_tool/abrechnung.py` (Tarifstatus, SDQ-028), `sales_tool/einladungen.py`.
 - **R7.3 Rechtliche Freigabe.** Zweck, Rechtsgrundlage, Art. 14/21 DSGVO, § 7 UWG, Quellen- und Exportrechte, AVV.
   Baut auf: `docs/RECHTLICHES.md`.
 - **R7.4 Beobachtbarkeit.** Monitoring, Alarme, Kapazität; Grundlage für PostgreSQL-/Queue-Entscheidung erst nach Messwerten.
   Baut auf: /healthz, /readyz (SDQ-017), Betriebsprotokoll (SDQ-019).
-  Stand: Health-Endpunkte und JSON-Betriebsprotokoll seit dev63.
+  Stand: Health-Endpunkte und JSON-Betriebsprotokoll seit dev63; 2.0.0-dev88 (AP15): Alarmkette betreiber ueberwachen → alarme.jsonl und Webhook, Timer alle 15 min, getestet mit Empfänger auf 127.0.0.1 (tests/test_ap15_betrieb.py, Übung Fall B). Offen: echter Alarmdienst, Kapazitätsmessung auf Staging (E6).
 - **R7.5 Öffentlicher Start.** Nur bei erfüllten Gates (siehe Kennzahlen und Sicherheitsbefunde).
 
 ## Sicherheitsbefunde F01–F12
@@ -405,7 +406,7 @@ Gate-Tests laufen in jeder CI; die Planprüfung stellt sicher, dass jeder genann
 | F09 | Auth: MFA Admins, Passwortregeln, Seeds | teilweise (SDQ-041) | Engineering | `test_sdq033_pruefbericht.py` test_old_hash_upgraded_on_login_only<br>`test_dev68_schluessel.py` test_secret_never_in_plain_text_and_key_outside_data<br>`test_dev68_passwort_zweitfaktor.py` test_every_way_to_set_a_password_checks_the_rule<br>`test_ap12_sicherheit.py` test_after_deadline_administration_locked_setup_still_possible | Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10) | R6.5 |
 | F10 | Ressourcen: Kontingente, Lasttests | teilweise (SDQ-040) | Engineering | `test_sdq033_pruefbericht.py` test_public_readiness_is_cached<br>`test_ap13_kontingente.py` test_job_quota_per_organization | Kontingente und Lasttest vorhanden (2.0.0-dev82); offen: Messung im Staging (R6.4) und Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess (Messumgebung: Median um 1 s bei 12 gleichzeitigen Nutzern) | R6.6 |
 | F11 | Export: DATEV-Probeimport, Formeltests | DATEV-Fix laut Doku (SDQ-042) | Engineering | `test_sdq033_pruefbericht.py` test_formula_starts_removed<br>`test_phase4_center.py` test_export_csv<br>`test_ap12_exports.py` test_no_new_export_without_inventory<br>`test_ap12_exports.py` test_export_recherche_uebersicht | Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6) | R5.6, R6.7 |
-| F12 | Audit/Recovery: Log-Anker, Alarm, Restore leer | teilweise (SDQ-043) | Betrieb | `test_sdq033_pruefbericht.py` test_truncation_detected_with_anchor | externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8) | R6.8 |
+| F12 | Audit/Recovery: Log-Anker, Alarm, Restore leer | teilweise (SDQ-043) | Betrieb | `test_sdq033_pruefbericht.py` test_truncation_detected_with_anchor<br>`test_ap15_betrieb.py` test_anchor_stored_outside_never_overwritten<br>`test_ap15_betrieb.py` test_protocol_and_plan_in_repository | Übung auf echtem Staging-Server mit echtem zweiten Ort und Alarmdienst (E6); Ablage, Alarm und Restore auf leerem System seit 2.0.0-dev88 umgesetzt und mit erfundenen Daten geübt | R6.8 |
 
 **Release-Regel:** Keine öffentliche Registrierung oder Produktivfreigabe bei offenen hohen/kritischen Befunden, fehlender Gegenprüfung oder ungetesteter Wiederherstellung. SHA-256 allein authentifiziert keine Updates.
 

@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev87**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev88**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP15 Betrieb: Recovery, Alarm, Incident- und Rollbackplan.
+**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen.
 
 ## Status quo
 
@@ -47,10 +47,10 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R3** | Dokumente & Konzernbeziehungen | 5 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 6 erledigt · 1 blockiert | Null unbelegte bestätigte Kanten |
 | **R5** | Lokaler Pilot (M21) | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
-| **R6** | Staging & Sicherheit | 5 teilweise · 5 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
-| **R7** | Öffentlicher Start | 1 offen · 1 teilweise · 3 blockiert | Alle Gates erfüllt |
+| **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
+| **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 7 offen · 2 teilweise · 12 erledigt.
+Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 6 offen · 2 teilweise · 13 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -67,7 +67,7 @@ Alle 56 R-Pakete: 2 offen · 11 teilweise · 33 erledigt · 10 blockiert. UX-Pro
 | **F09** | Code-Teil erledigt seit 2.0.0-dev80 (AP12): MFA-Pflicht für die Verwaltung mit Übergangsfrist (Standard 14 Tage); seit dev68 Passwortregel und verschlüsselte TOTP-Seeds. Offen: unabhängige Nachprüfung (R6.10) | R6.5 | AP12 |
 | **F10** | Kontingente und Lasttest vorhanden (2.0.0-dev82); offen: Messung im Staging (R6.4) und Antwortzeiten bei vielen gleichzeitigen Anfragen in einem Prozess (Messumgebung: Median um 1 s bei 12 gleichzeitigen Nutzern) | R6.6 | AP13 |
 | **F11** | Formeltests aller Exporte erledigt seit 2.0.0-dev80 (R6.7, docs/EXPORTE.md). Offen (organisatorisch): DATEV-Probeimport bei der Steuerberatung und Sichtprüfung in Excel/LibreOffice (R5.6) | R5.6, R6.7 | AP12 |
-| **F12** | externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8) | R6.8 | AP15 |
+| **F12** | Übung auf echtem Staging-Server mit echtem zweiten Ort und Alarmdienst (E6); Ablage, Alarm und Restore auf leerem System seit 2.0.0-dev88 umgesetzt und mit erfundenen Daten geübt | R6.8 | AP15 |
 
 ## Offene Aufgaben
 
@@ -89,14 +89,13 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt | AP14 |
 | **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Schlüssel durch den Eigentümer (deploy/release-signatur.pub einchecken, Secret setzen) – bis dahin nur Probesignatur; Nachweis im CI-Lauf nach dem Push | AP02, AP14 |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe im echten Staging hinter echtem TLS-Proxy (E6) | AP14 |
-| **R6.8** | Audit und Recovery (F12) | teilweise | Betrieb | Geübter Restore mit Protokoll | AP15 |
 | **R6.9** | Angriffsflächen der Intelligence Engine | teilweise | Engineering | HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest | AP13 |
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
 | **R6.12** | Geschlossene Beta | blockiert | Eigentümer | Freigabe dokumentiert | – |
-| **R7.1** | Support, Incident- und Rollbackplan | offen | Betrieb | Übung mit Protokoll | AP15 |
+| **R7.1** | Support, Incident- und Rollbackplan | teilweise | Betrieb | Rollback eines Releases auf den Code der Vorversion und Übung mit echten Rollen auf Staging (E6) | AP15 |
 | **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | – |
 | **R7.3** | Rechtliche Freigabe | blockiert | Recht | Schriftliche Freigabe | – |
-| **R7.4** | Beobachtbarkeit | teilweise | Betrieb | Alarmkette getestet | AP15 |
+| **R7.4** | Beobachtbarkeit | teilweise | Betrieb | echter Alarmdienst, Kapazitätsmessung auf Staging (E6) | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
 | **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter) | AP17 |
 | **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Offen: Signalrelevanz aus eigener Prüfung (AP11), konfigurierbare Zielprofile über das eine Profil hinaus | AP10, AP11, AP21 |
@@ -112,8 +111,8 @@ Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öf
 | **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R4.3 | – |
 | **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.5, R5.6 | – |
-| **R6** | Staging & Sicherheit | R6.1, R6.3, R6.4, R6.8, R6.9, R6.10, R6.12 | R6.1, R6.4, R6.9 |
-| **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | – |
+| **R6** | Staging & Sicherheit | R6.1, R6.3, R6.4, R6.9, R6.10, R6.12 | R6.1, R6.4, R6.9 |
+| **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | R7.1 |
 
 **Datenbasis und USP (D0–D4).** Quelle: Strategiepapier „Mehr Firmen, belegte Ansprechpartner, ein echtes Alleinstellungsmerkmal“ vom 26.11.2026 (Projektdateien, Ordner datenbasis). Nicht um die größte Firmenzahl konkurrieren, sondern um die meisten belegten und rechtssicher ansprechbaren Firmen: lokaler Grundbestand aus OpenStreetMap und GLEIF, gedrosselter Impressum-Abgleich mit Fundstelle, vier USP-Funktionen. Laufende Datenkosten 0 €; einmalig Rechtsprüfung (E8).
 
@@ -145,7 +144,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | erledigt | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | – |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | erledigt | 1 | R6.6, R6.9, R6.11, F10 | – | – |
 | **AP14** | Lieferkette und Staging-Bausteine | erledigt | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
-| **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | offen | 1 | R6.8, R7.1, R7.4, F12 | AP14 | ja |
+| **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | erledigt | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
 | **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | erledigt | 1 | U2, U3, U9 | AP01 | – |
 | **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | erledigt | 1 | U4, U5, U10 | AP16 | – |
 | **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
@@ -436,7 +435,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP15 – Betrieb: Recovery, Alarm, Incident- und Rollbackplan
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** R6.8, R7.1, R7.4, F12 · **Hängt ab von:** AP14 · **Skills:** qa-release-gate
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** R6.8, R7.1, R7.4, F12 · **Hängt ab von:** AP14 · **Skills:** qa-release-gate, saas-operations
 
 **Ziel.** Ein Restore auf leerem System ist geübt, Alarme kommen an, und es gibt einen geübten Incident- und Rollbackplan.
 
@@ -452,6 +451,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Geübter Restore mit Protokoll
 - Alarmkette getestet
 - Übungsprotokoll im Repository
+
+**Stand:** 2.0.0-dev88: sales_tool/ueberwachung.py (Anker-Ablage außerhalb des Datenordners, Prüfungen aus /readyz plus Anker, Meldung bei Wechsel/24 h/Fehlzustellung an alarme.jsonl und HTTPS-Webhook ohne Weiterleitungen, kein Mailversand), Betreiber-Befehle anker-ablegen, ueberwachen, alarm-test, deploy/signaldesk-ueberwachung.service + .timer, Anker vor jeder Sicherung; tools/betrieb_uebung.py mit Restore auf leerem System, Alarmkette und Rollback nach missglücktem Update: 24/24 bestanden (docs/uebungen/AP15_BETRIEBSUEBUNG.md, docs/bench/ap15-uebung.json); docs/INCIDENT_UND_ROLLBACK.md; tests/test_ap15_betrieb.py. Kein Schemawechsel. Offen: Übung auf echtem Staging mit echtem Alarmdienst und Release-Rollback auf Vorversionscode (E6)
 
 ### AP16 – UX I: Designsystem bereinigen, Zustände, Barrierefreiheit
 

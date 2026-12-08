@@ -38,7 +38,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import abrechnung, accounts, audit_trail, kontingent, mailer, ops, tenancy
+from . import abrechnung, accounts, audit_trail, kontingent, mailer, ops, tenancy, ueberwachung
 
 
 def _secret(env, prompt, confirm=True):
@@ -130,6 +130,15 @@ def _parser():
     pp = sub.add_parser('protokoll-pruefen', help='Hash-Kette des Protokolls nachrechnen')
     pp.add_argument('--anker', help='hinterlegte Anker-Datei (JSON) zusätzlich prüfen')
     sub.add_parser('protokoll-anker', help='Stand der Kette als JSON ausgeben – außerhalb des Servers hinterlegen')
+    # 2.0.0-dev88 (AP15): Anker extern ablegen, Überwachungslauf mit Alarm, Probe der Alarmkette
+    an = sub.add_parser('anker-ablegen', help='Kette gegen den letzten Anker prüfen und neuen Anker in einen Ordner außerhalb ablegen')
+    an.add_argument('--nach', default=os.environ.get('SIGNALDESK_ANKER_ZIEL'), help='Ordner (Standard: SIGNALDESK_ANKER_ZIEL)')
+    for name, text in (('ueberwachen', 'Zustand, Sicherung und Anker prüfen; Alarm ins Protokoll und an den Webhook (SIGNALDESK_ALARM_WEBHOOK)'),
+                       ('alarm-test', 'Probemeldung über die Alarmkette senden')):
+        u = sub.add_parser(name, help=text)
+        u.add_argument('--ziel', default=os.environ.get('SIGNALDESK_SICHERUNG_ZIEL'), help='Ordner der Sicherungssätze')
+        u.add_argument('--anker-ziel', dest='anker_ziel', default=os.environ.get('SIGNALDESK_ANKER_ZIEL'),
+                       help='Ordner der Protokoll-Anker (Standard: SIGNALDESK_ANKER_ZIEL)')
     return ap
 
 
@@ -240,6 +249,17 @@ def run(args, d):  # noqa: C901 – eine Verzweigung je Befehl
         return out, 0 if out['ok'] else 1
     if cmd == 'protokoll-anker':
         return audit_trail.anchor(d), 0
+    if cmd == 'anker-ablegen':
+        if not args.nach:
+            raise ValueError('Ablageort fehlt: --nach ORDNER oder SIGNALDESK_ANKER_ZIEL.')
+        out = ueberwachung.store_anchor(d, args.nach)
+        return out, 0 if out['ok'] else 1
+    if cmd == 'ueberwachen':
+        return ueberwachung.run(d, args.ziel, args.anker_ziel, webhook=os.environ.get(ueberwachung.WEBHOOK_ENV))
+    if cmd == 'alarm-test':
+        out = ueberwachung.notify(d, ueberwachung.collect(d, args.ziel, args.anker_ziel), webhook=os.environ.get(ueberwachung.WEBHOOK_ENV),
+                                  kind='test')
+        return out, 0 if out['ok'] else 1
     raise ValueError(f'Unbekannter Befehl {cmd}')
 
 

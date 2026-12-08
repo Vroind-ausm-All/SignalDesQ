@@ -15,6 +15,7 @@ von Hand durchspielen, externe Prüfung.
 |---|---|
 | `deploy/signaldesk-mandanten.service` | Dienst (systemd), gehärtet, nur Datenordner und Protokollordner beschreibbar |
 | `deploy/signaldesk-sicherung.service` + `.timer` | täglich 02:15 Uhr: verschlüsselter Sicherungssatz und Wiederherstellungstest |
+| `deploy/signaldesk-ueberwachung.service` + `.timer` | alle 15 min: Prüfungen von `/readyz` und Protokoll-Anker, Alarm an Webhook und Protokoll (ab dev88, Abschnitt 4a) |
 | `deploy/umgebung.beispiel` | Pfade und öffentlicher Hostname (keine Passwörter) |
 | `deploy/Caddyfile.beispiel`, `deploy/nginx.beispiel.conf` | TLS-Proxy davor, mit Rate-Limit je Client-IP (ab dev83; Caddy braucht dafür ein Zusatzmodul, Abschnitt 7d) |
 | `deploy/egress/egress.nft` + `deploy/signaldesk-egress.service` | Ausgangsregeln (nftables): Default-Deny für den Dienst, keine internen Ziele (ab dev83, Abschnitt 7c) |
@@ -30,13 +31,14 @@ sudo mkdir -p /opt/signaldesk /srv/signaldesk /srv/signaldesk.schluessel /var/lo
 cd /opt/signaldesk && sudo python3 -m venv .venv && sudo .venv/bin/pip install --require-hashes -r requirements-lock-team.txt
 sudo cp deploy/umgebung.beispiel /etc/signaldesk/umgebung        # Hostnamen eintragen
 sudo install -m 0640 -o root -g signaldesk /dev/null /etc/signaldesk/sicherung.geheim
+sudo install -m 0640 -o root -g signaldesk /dev/null /etc/signaldesk/alarm.geheim      # SIGNALDESK_ALARM_WEBHOOK=https://… (Abschnitt 4a)
 sudoedit /etc/signaldesk/sicherung.geheim                           # SIGNALDESK_SICHERUNG_PASSWORT=… (mind. 12 Zeichen)
 sudo chown -R signaldesk:signaldesk /srv/signaldesk /srv/signaldesk.schluessel /var/log/signaldesk /var/backups/signaldesk
 sudo chmod 0700 /srv/signaldesk /srv/signaldesk.schluessel /var/backups/signaldesk
 sudo install -m 0644 deploy/egress/egress.nft /etc/signaldesk/egress.nft   # Ausgangsregeln (Abschnitt 7c)
-sudo cp deploy/signaldesk-*.service deploy/signaldesk-sicherung.timer /etc/systemd/system/
+sudo cp deploy/signaldesk-*.service deploy/signaldesk-sicherung.timer deploy/signaldesk-ueberwachung.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now signaldesk-egress signaldesk-mandanten signaldesk-sicherung.timer
+sudo systemctl enable --now signaldesk-egress signaldesk-mandanten signaldesk-sicherung.timer signaldesk-ueberwachung.timer
 ```
 
 Das Passwort der Sicherung **zusätzlich getrennt vom Server aufbewahren** (Passwort-Manager, Tresor). Ohne es ist keine
@@ -167,6 +169,29 @@ sudo -u signaldesk … betreiber --root $R tarif studio-nord --plan team --statu
 
 Von außen (über den Proxy) liefert `/readyz` nur das Ergebnis, keine Einzelheiten. Ein externer Überwachungsdienst kann
 `https://app.example.org/healthz` und `/readyz` abfragen.
+
+## 4a. Alarm und Protokoll-Anker (ab 2.0.0-dev88, AP15)
+
+Ablauf bei einem Alarm, Einstufung und Rollback: [INCIDENT_UND_ROLLBACK.md](INCIDENT_UND_ROLLBACK.md).
+
+- **Protokoll-Anker extern:** `betreiber … anker-ablegen --nach /mnt/signaldesk-anker` (Vorgabe `SIGNALDESK_ANKER_ZIEL`)
+  prüft die Hash-Kette gegen den letzten Anker dort und legt einen neuen `protokoll-anker-<Zeit>.json` ab; vorhandene Anker
+  werden nie überschrieben. Ist das Protokoll seit dem letzten Anker gekürzt oder verändert, legt der Befehl nichts ab und
+  endet mit 1. Das Ziel muss außerhalb des Datenordners liegen (eigene Platte, Netzlaufwerk, nur für `signaldesk`
+  beschreibbar, nicht löschbar). Die Sicherung legt den Anker unmittelbar vor jedem Satz ab (`ExecStartPre`), so passt er zur
+  Wiederherstellung.
+- **Überwachung:** `betreiber … ueberwachen --ziel /var/backups/signaldesk --anker-ziel /mnt/signaldesk-anker` prüft alles aus
+  `/readyz`, ob die letzte geprüfte Sicherung jünger als 26 Stunden ist und ob der jüngste Anker vorhanden, jünger als 26 Stunden
+  und zum Protokoll passend ist. Rückgabewert 1 bei Alarm. Gemeldet wird ein neuer oder veränderter Alarm sofort, ein
+  anhaltender alle 24 Stunden, eine Entwarnung einmal; jede Meldung steht in `$SIGNALDESK_ROOT/alarme.jsonl`
+  (Format `signaldesk-alarm-1`, ohne Kennungen der Organisationen). Der Timer `signaldesk-ueberwachung.timer` ruft das alle
+  15 Minuten auf: `systemctl enable --now signaldesk-ueberwachung.timer`.
+- **Webhook:** `/etc/signaldesk/alarm.geheim` mit `SIGNALDESK_ALARM_WEBHOOK=https://…` (0640, root:signaldesk). Nur HTTPS auf
+  Port 443 an öffentliche Adressen, HTTP nur an 127.0.0.1; Weiterleitungen werden nicht verfolgt. Wird eine Meldung nicht
+  angenommen, wiederholt der nächste Lauf sie. Kein Mailversand.
+- **Probe:** `betreiber … alarm-test` schickt eine Probemeldung an den Webhook (Rückgabewert 1, wenn sie nicht ankommt).
+- **Übung:** `python tools/betrieb_uebung.py --md protokoll.md` spielt Restore auf leerem System, Alarmkette und Rollback mit
+  einer erfundenen Installation durch; Ergebnis im Repository: `docs/uebungen/AP15_BETRIEBSUEBUNG.md`.
 
 ## 5. Protokolle
 
@@ -400,8 +425,10 @@ Digests anheben nur bewusst (Skill `dependency-security`): neues Abbild ziehen, 
 - Kein Betrieb mit echten Organisationen, keine externe Sicherheitsprüfung. Lasttest und Proxy-Probe (`tools/load_test.py`)
   liefen nur lokal; die Messung auf einem echten Staging-Server mit TLS-Proxy und der Egress-Test dort fehlen (E6).
 - Release-Signatur: Solange der Eigentümer keinen Schlüssel eingerichtet hat (Abschnitt 2a), signiert die CI nur zur Probe.
-- Der zweite Ort ist ein Ordner; Hochladen zu einem Speicheranbieter und Zeitplan (cron/systemd-Timer) richtet der
-  Betreiber ein. Die Wiederherstellung der ganzen Installation ist getestet, aber noch nicht auf einem echten Server geübt.
+- Der zweite Ort und der Ablageort der Protokoll-Anker sind Ordner; Hochladen zu einem Speicheranbieter und Zeitplan für das
+  Kopieren richtet der Betreiber ein. Wiederherstellung auf leerem System, Alarmkette und Rollback sind als Übung mit
+  erfundenen Daten im Repository protokolliert (`docs/uebungen/AP15_BETRIEBSUEBUNG.md`), aber noch nicht auf einem echten
+  Server mit echtem Alarmdienst geübt (E6).
 - Kein WebAuthn/Passkey, kein OIDC/Single Sign-on (das Geheimnis des zweiten Faktors liegt seit 2.0.0-dev68 verschlüsselt mit
   `mfa.key` im Verzeichnis).
 - Kein E-Mail-Versand (nur Postausgang als Datei), kein Zahlungsanbieter, keine festgelegten Preise.

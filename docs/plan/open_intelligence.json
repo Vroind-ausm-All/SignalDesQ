@@ -1142,19 +1142,21 @@
       "id": "R6.8",
       "titel": "Audit und Recovery (F12)",
       "prio": "P1",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Betrieb",
       "inhalt": "Externer Log-Anker, Backup-Alarm, Restore auf leerem System geübt.",
       "basis": [
         "sales_tool/audit_trail.py",
-        "sales_tool/betreiber.py"
+        "sales_tool/betreiber.py",
+        "sales_tool/ueberwachung.py",
+        "tools/betrieb_uebung.py"
       ],
       "neu": [],
       "abhaengig_von": [],
       "abnahme": [
         "Geübter Restore mit Protokoll"
       ],
-      "nachweis": "SDQ-043 Protokoll-Anker; Ablage/Alarm offen"
+      "nachweis": "2.0.0-dev88 (AP15): Protokoll-Anker extern (betreiber anker-ablegen, vor jeder Sicherung, nie überschrieben, verweigert bei gekürzter Kette), Alarm bei ausbleibender Sicherung und fehlendem/altem/unpassendem Anker (betreiber ueberwachen), Restore auf leerem System mit Ankerprüfung geübt: docs/uebungen/AP15_BETRIEBSUEBUNG.md, tests/test_ap15_betrieb.py. Übung auf echtem Staging-Server offen (E6)"
     },
     {
       "id": "R6.9",
@@ -1246,7 +1248,7 @@
       "id": "R7.1",
       "titel": "Support, Incident- und Rollbackplan",
       "prio": "P0",
-      "status": "offen",
+      "status": "teilweise",
       "verantwortlich": "Betrieb",
       "inhalt": "Erreichbarkeit, Eskalation, Rollback eines Releases und einer Migration geübt.",
       "basis": [
@@ -1260,7 +1262,8 @@
       ],
       "abnahme": [
         "Übung mit Protokoll"
-      ]
+      ],
+      "nachweis": "2.0.0-dev88 (AP15): docs/INCIDENT_UND_ROLLBACK.md (Rollen, Einstufung, Ablauf, Rollback von Release und Migration); Rollback einer Migration per zurueckspielen geübt (docs/uebungen/AP15_BETRIEBSUEBUNG.md, Fall C). Offen: Rollback eines Releases auf den Code der Vorversion und Übung mit echten Rollen auf Staging (E6)"
     },
     {
       "id": "R7.2",
@@ -1317,7 +1320,7 @@
       "abnahme": [
         "Alarmkette getestet"
       ],
-      "nachweis": "Health-Endpunkte und JSON-Betriebsprotokoll seit dev63"
+      "nachweis": "Health-Endpunkte und JSON-Betriebsprotokoll seit dev63; 2.0.0-dev88 (AP15): Alarmkette betreiber ueberwachen → alarme.jsonl und Webhook, Timer alle 15 min, getestet mit Empfänger auf 127.0.0.1 (tests/test_ap15_betrieb.py, Übung Fall B). Offen: echter Alarmdienst, Kapazitätsmessung auf Staging (E6)"
     },
     {
       "id": "R7.5",
@@ -1770,9 +1773,11 @@
       ],
       "verantwortlich": "Betrieb",
       "gate_tests": [
-        "tests/test_sdq033_pruefbericht.py::AuditAnchorTests::test_truncation_detected_with_anchor"
+        "tests/test_sdq033_pruefbericht.py::AuditAnchorTests::test_truncation_detected_with_anchor",
+        "tests/test_ap15_betrieb.py::AnchorTests::test_anchor_stored_outside_never_overwritten",
+        "tests/test_ap15_betrieb.py::DeployAndExerciseTests::test_protocol_and_plan_in_repository"
       ],
-      "offen": "externer Ablageort für Anker, Backup-Alarm, Restore auf leerem System geübt (R6.8)"
+      "offen": "Übung auf echtem Staging-Server mit echtem zweiten Ort und Alarmdienst (E6); Ablage, Alarm und Restore auf leerem System seit 2.0.0-dev88 umgesetzt und mit erfundenen Daten geübt"
     }
   ],
   "kennzahlen": [
@@ -2669,7 +2674,7 @@
       {
         "id": "AP15",
         "titel": "Betrieb: Recovery, Alarm, Incident- und Rollbackplan",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "R6.8",
@@ -2681,7 +2686,8 @@
           "AP14"
         ],
         "skills": [
-          "qa-release-gate"
+          "qa-release-gate",
+          "saas-operations"
         ],
         "ziel": "Ein Restore auf leerem System ist geübt, Alarme kommen an, und es gibt einen geübten Incident- und Rollbackplan.",
         "aufgaben": [
@@ -2694,7 +2700,8 @@
           "Geübter Restore mit Protokoll",
           "Alarmkette getestet",
           "Übungsprotokoll im Repository"
-        ]
+        ],
+        "nachweis": "2.0.0-dev88: sales_tool/ueberwachung.py (Anker-Ablage außerhalb des Datenordners, Prüfungen aus /readyz plus Anker, Meldung bei Wechsel/24 h/Fehlzustellung an alarme.jsonl und HTTPS-Webhook ohne Weiterleitungen, kein Mailversand), Betreiber-Befehle anker-ablegen, ueberwachen, alarm-test, deploy/signaldesk-ueberwachung.service + .timer, Anker vor jeder Sicherung; tools/betrieb_uebung.py mit Restore auf leerem System, Alarmkette und Rollback nach missglücktem Update: 24/24 bestanden (docs/uebungen/AP15_BETRIEBSUEBUNG.md, docs/bench/ap15-uebung.json); docs/INCIDENT_UND_ROLLBACK.md; tests/test_ap15_betrieb.py. Kein Schemawechsel. Offen: Übung auf echtem Staging mit echtem Alarmdienst und Release-Rollback auf Vorversionscode (E6)"
       },
       {
         "id": "AP16",

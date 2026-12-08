@@ -1,0 +1,25 @@
+# SignalDesk – Überwachungslauf mit Alarm (2.0.0-dev88, AP15), gestartet von signaldesk-ueberwachung.timer.
+# Prüft Verzeichnis, Organisationen, Speicher, letzte geprüfte Sicherung und den extern abgelegten Protokoll-Anker.
+# Alarm: JSON-Zeile in ${SIGNALDESK_ROOT}/alarme.jsonl, Rückgabewert 1 (systemctl --failed) und – falls eingerichtet –
+# HTTPS-POST an den Webhook des Betreibers. Kein Mailversand aus dem Programm.
+[Unit]
+Description=SignalDesk Überwachung und Alarm
+
+[Service]
+Type=oneshot
+User=signaldesk
+Group=signaldesk
+WorkingDirectory=/opt/signaldesk
+EnvironmentFile=/etc/signaldesk/umgebung
+# Webhook-Adresse mit Token: eigene Datei, nur für root und signaldesk lesbar (chmod 0640), Inhalt eine Zeile
+#   SIGNALDESK_ALARM_WEBHOOK=https://alarm.example.org/hook/…
+# Fehlt die Datei, meldet der Lauf nur über Protokoll und Rückgabewert.
+EnvironmentFile=-/etc/signaldesk/alarm.geheim
+ExecStart=/opt/signaldesk/.venv/bin/python -m sales_tool.betreiber --root ${SIGNALDESK_ROOT} ueberwachen
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+ReadWritePaths=/srv/signaldesk
+ReadOnlyPaths=/var/backups/signaldesk -/mnt/signaldesk-anker
