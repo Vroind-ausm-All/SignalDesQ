@@ -211,6 +211,23 @@ class GroupRelationTests(Base):
         child = cat.group_relations(self.cat, CHILD)
         self.assertEqual(child['exceptions'], [], 'gemeldete direkte Mutter geht der älteren Ausnahme vor')
 
+    def test_exceptions_in_golden_copy_spelling_2026(self):
+        """Echte Golden Copy (Stand 2026-12-09): „Exception.Category“, „Exception.Reason.1…5“, „Exception.Reference.1…5“ mit
+        Punkt. Vorher wurde die Datei als „keine GLEIF-Datei“ abgelehnt (AP03, Spaltenabgleich an der echten Datei)."""
+        head = ('"LEI","Exception.Category","Exception.Reason.1","Exception.Reason.2","Exception.Reason.3","Exception.Reason.4",'
+                '"Exception.Reason.5","Exception.Reference.1","Exception.Reference.2","Exception.Reference.3",'
+                '"Exception.Reference.4","Exception.Reference.5"\n')
+        tail = ',"","","","","","","","",""\n'
+        self.load('lei.csv', LEVEL1)
+        self.load('repex.csv', head + f'"{MOTHER}","DIRECT_ACCOUNTING_CONSOLIDATION_PARENT","NON_CONSOLIDATING"' + tail
+                  + f'"{MOTHER}","ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT","NO_KNOWN_PERSON"' + tail)
+        got = cat.group_relations(self.cat, MOTHER)['exceptions']
+        self.assertEqual({(e['kind'], e['reason']) for e in got},
+                         {('direct_parent', 'NON_CONSOLIDATING'), ('ultimate_parent', 'NO_KNOWN_PERSON')})
+        ref = got[0]['evidence']
+        self.assertEqual(evidence.check_ref(ref), [])
+        self.assertEqual((ref['locator']['row'], ref['locator']['column']), (2, 'Exception.Reason.1'))
+
     def test_golden_copy_replaces_and_delta_changes(self):
         self.load('lei.csv', LEVEL1)
         self.load('rr.csv', RR)

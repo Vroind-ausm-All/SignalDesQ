@@ -1,0 +1,153 @@
+{
+ "format": "signaldesk-messung-1",
+ "paket": "AP03 / R3.3",
+ "datum": "2026-12-09",
+ "quelle": "GLEIF Golden Copy, CSV (CC0 1.0), Stand 2026-12-09 00:00 UTC",
+ "dateien": {
+  "lei2": {
+   "name": "20261209-0000-gleif-goldencopy-lei2-golden-copy.csv.zip",
+   "bytes": 514393028,
+   "sha256": "b5ddc968d0587c2af197362ad328e56f4b9fbca82ab69b57195da7a017e7f75b",
+   "spalten": 338
+  },
+  "rr": {
+   "name": "20261209-0000-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "bytes": 24612519,
+   "sha256": "6c8e932bbe08b3438e32e0afc4fa19ad8049d3497822096f4b2997d7d5c7f995",
+   "spalten": 54
+  },
+  "repex": {
+   "name": "20261209-0000-gleif-goldencopy-repex-golden-copy.csv.zip",
+   "bytes": 63302579,
+   "sha256": "f7d7d03b0446db2fa00f3817a5b8833157d3747381859478e159060c4b7f32a2",
+   "spalten": 12
+  }
+ },
+ "umgebung": "Entwicklungsumgebung (Linux x86_64, 4 Kerne, Python 3.13.18), Katalog auf lokaler Platte",
+ "spaltenabgleich": {
+  "vorher": "lei2 und rr: alle gelesenen Spalten vorhanden; repex: nicht erkannt (Golden Copy schreibt „Exception.Category“, „Exception.Reason.1…5“, „Exception.Reference.1…5“ mit Punkt, SignalDesk erwartete „ExceptionCategory“) – echter Import wäre als „keine GLEIF-Datei“ abgelehnt worden",
+  "nachher": "alle drei Dateien: alle gelesenen Spalten vorhanden (python tools/make_gleif_sample.py --check)"
+ },
+ "import_de": {
+  "lei2": {
+   "status": "fertig",
+   "rows": 3521685,
+   "inserted": 261791,
+   "skipped": {
+    "ausland": 3259894,
+    "ohne_lei": 0
+   },
+   "s": 149.9
+  },
+  "rr": {
+   "status": "fertig",
+   "rows": 494947,
+   "inserted": 14768,
+   "skipped": {
+    "andere_art": 232893,
+    "nicht_im_katalog": 247286
+   },
+   "s": 3.5
+  },
+  "repex": {
+   "status": "fertig",
+   "rows": 6535113,
+   "inserted": 483212,
+   "skipped": {
+    "andere_art": 0,
+    "nicht_im_katalog": 6051901
+   },
+   "s": 18.9
+  }
+ },
+ "katalog": {
+  "entities_de": 261791,
+  "aktiv": 244705,
+  "beziehungen": {
+   "direct_parent": 7259,
+   "ultimate_parent": 7509
+  },
+  "ausnahmen": {
+   "direct_parent": 241867,
+   "ultimate_parent": 241345
+  },
+  "gruende": {
+   "NO_KNOWN_PERSON": 302455,
+   "NATURAL_PERSONS": 87264,
+   "NON_CONSOLIDATING": 78999,
+   "NO_LEI": 7658,
+   "NON_PUBLIC": 6631,
+   "CONSENT_NOT_OBTAINED": 155,
+   "LEGAL_OBSTACLES": 34,
+   "DETRIMENT_NOT_EXCLUDED": 11,
+   "DISCLOSURE_DETRIMENTAL": 4,
+   "BINDING_LEGAL_COMMITMENTS": 1
+  }
+ },
+ "katalog_mb": 189,
+ "spitzen_ram_mb": 35,
+ "stichprobe": {
+  "eltern": 2,
+  "beleg_ok": true,
+  "ausnahmen": 2,
+  "ausnahme_beleg_ok": true
+ },
+ "werte_weltweit": {
+  "repex_kategorien": {
+   "DIRECT_ACCOUNTING_CONSOLIDATION_PARENT": 3271190,
+   "ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT": 3263923
+  },
+  "repex_gruende": {
+   "NATURAL_PERSONS": 2474733,
+   "NON_CONSOLIDATING": 2239669,
+   "NO_KNOWN_PERSON": 1348116,
+   "NO_LEI": 249714,
+   "NON_PUBLIC": 218888,
+   "CONSENT_NOT_OBTAINED": 2781,
+   "BINDING_LEGAL_COMMITMENTS": 362,
+   "DETRIMENT_NOT_EXCLUDED": 326,
+   "DISCLOSURE_DETRIMENTAL": 301,
+   "LEGAL_OBSTACLES": 223
+  },
+  "rr_beziehungsarten": {
+   "IS_FUND-MANAGED_BY": 153972,
+   "IS_ULTIMATELY_CONSOLIDATED_BY": 134125,
+   "IS_DIRECTLY_CONSOLIDATED_BY": 127929,
+   "IS_SUBFUND_OF": 75491,
+   "IS_INTERNATIONAL_BRANCH_OF": 2021,
+   "IS_FEEDER_TO": 1409
+  },
+  "rr_validierung_konsolidierung": {
+   "FULLY_CORROBORATED": 136076,
+   "ENTITY_SUPPLIED_ONLY": 109585,
+   "PARTIALLY_CORROBORATED": 16393
+  }
+ },
+ "werte_de": {
+  "entity_category": {
+   "GENERAL": 248589,
+   "FUND": 11212,
+   "SOLE_PROPRIETOR": 1688,
+   "RESIDENT_GOVERNMENT_ENTITY": 173,
+   "BRANCH": 127,
+   "INTERNATIONAL_ORGANIZATION": 2
+  },
+  "entity_status": {
+   "ACTIVE": 244705,
+   "INACTIVE": 16255,
+   "NULL": 831
+  },
+  "registration_status": {
+   "ISSUED": 187970,
+   "LAPSED": 56636,
+   "RETIRED": 16348,
+   "DUPLICATE": 529,
+   "ANNULLED": 209,
+   "PENDING_TRANSFER": 52,
+   "PENDING_ARCHIVAL": 47
+  },
+  "hinweis_entity_status_null": "831 Einträge mit EntityStatus „NULL“; alle mit Registrierungsstatus DUPLICATE, ANNULLED oder RETIRED, daher zu Recht inaktiv"
+ },
+ "bekannt": "Alle vorkommenden Kategorien, Gründe und Validierungsquellen stehen in den Bezeichnungslisten von research/catalog.py.",
+ "nicht_gemessen": "Delta-Dateien, Golden Copy anderer Länder; Personendaten enthält die Golden Copy nicht, gespeichert wurden nur Zahlen."
+}

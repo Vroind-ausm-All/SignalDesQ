@@ -43,14 +43,17 @@ RR_HEADER = ['Relationship.StartNode.NodeID', 'Relationship.StartNode.NodeIDType
              'Registration.InitialRegistrationDate', 'Registration.LastUpdateDate', 'Registration.RegistrationStatus',
              'Registration.ValidationSources', 'Relationship.Period.1.startDate', 'Relationship.Period.1.endDate',
              'Relationship.Period.1.periodType']
-REPEX_HEADER = ['LEI', 'ExceptionCategory', 'ExceptionReason.1', 'ExceptionReference.1']
+# Spalten wie in der echten Golden Copy (geprüft am Stand 2026-12-09, 12 Spalten: je fünf Gründe und Verweise)
+REPEX_HEADER = ['LEI', 'Exception.Category'] + [f'Exception.Reason.{i}' for i in range(1, 6)] + \
+    [f'Exception.Reference.{i}' for i in range(1, 6)]
 # Gelesen, aber unter zwei möglichen Namen (je Fassung der GLEIF-Datei): eine der Alternativen genügt
 ALTERNATIVES = {'rr': [('Relationship.Period.1.startDate', 'Relationship.Period1.startDate')],
-                'repex': [('ExceptionReason', 'ExceptionReason.1'), ('ExceptionReference', 'ExceptionReference.1')]}
+                'repex': [cat.REPEX_CATEGORY, ('Exception.Reason.1', 'ExceptionReason', 'ExceptionReason.1'),
+                          ('Exception.Reference.1', 'ExceptionReference', 'ExceptionReference.1')]}
 READ = {'level1': (cat.REQUIRED, LEVEL1_READ),
         'rr': (cat.RR_REQUIRED, ('Relationship.RelationshipStatus', 'Registration.RegistrationStatus', 'Registration.LastUpdateDate',
                                  'Registration.ValidationSources')),
-        'repex': (cat.REPEX_REQUIRED, ())}
+        'repex': (('LEI',), ())}
 
 
 def lei(i):
@@ -105,7 +108,7 @@ def rr_rows(n):
 
 def repex_rows(n):
     for i in range(5, n, 10):
-        yield [lei(i), 'DIRECT_ACCOUNTING_CONSOLIDATION_PARENT', 'NATURAL_PERSONS', '']
+        yield [lei(i), 'DIRECT_ACCOUNTING_CONSOLIDATION_PARENT', 'NATURAL_PERSONS'] + [''] * 9
 
 
 def write_level2(path, kind, n):
@@ -137,7 +140,7 @@ def check(path):
     Lesespalten. → dict; ``ok`` nur, wenn alles, was SignalDesk liest, in der Datei steht."""
     name, header = _header(path)
     head = set(header)
-    kind = 'rr' if all(c in head for c in cat.RR_REQUIRED) else 'repex' if all(c in head for c in cat.REPEX_REQUIRED) and \
+    kind = 'rr' if all(c in head for c in cat.RR_REQUIRED) else 'repex' if 'LEI' in head and any(c in head for c in cat.REPEX_CATEGORY) and \
         'Entity.LegalName' not in head else 'level1' if all(c in head for c in cat.REQUIRED) else ''
     stamp = re.search(r'(20\d{2})(\d{2})(\d{2})(?:-(\d{4}))?', name)
     out = {'file': name, 'stand': f'{stamp.group(1)}-{stamp.group(2)}-{stamp.group(3)}' if stamp else 'unbekannt', 'art': kind or 'unbekannt',

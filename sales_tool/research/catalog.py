@@ -43,7 +43,10 @@ INACTIVE_REG = {'RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'CANCELLED'}
 REQUIRED = ('LEI', 'Entity.LegalName')
 # R3.3: Level 2 – Spalten der GLEIF-CSV-Fassungen von RR-CDF und Reporting Exceptions
 RR_REQUIRED = ('Relationship.StartNode.NodeID', 'Relationship.EndNode.NodeID', 'Relationship.RelationshipType')
-REPEX_REQUIRED = ('LEI', 'ExceptionCategory')
+# Golden Copy seit mindestens 2026-12-09: „Exception.Category“, „Exception.Reason.1…5“, „Exception.Reference.1…5“ (mit Punkt);
+# ältere Fassungen und eigene Testdateien ohne Punkt. Beide werden gelesen (geprüft an der echten Datei, AP03).
+REPEX_CATEGORY = ('Exception.Category', 'ExceptionCategory')
+REPEX_REQUIRED = ('LEI', REPEX_CATEGORY[0])  # Pflicht laut aktueller Golden Copy; REPEX_CATEGORY[1] gilt gleichwertig
 SOURCE_RR = 'GLEIF Golden Copy / Delta (RR-CDF, CSV)'
 SOURCE_REPEX = 'GLEIF Golden Copy / Delta (Reporting Exceptions, CSV)'
 PARENT_KINDS = {'IS_DIRECTLY_CONSOLIDATED_BY': 'direct_parent', 'IS_ULTIMATELY_CONSOLIDATED_BY': 'ultimate_parent'}
@@ -212,7 +215,7 @@ def import_file(cat_path, src_path, kind='golden', countries=('DE',), filename='
         level2 = _level2_format(header)
         if not level2 and not all(c in header for c in REQUIRED):
             raise ValueError('Keine GLEIF-Datei: Spalten „LEI“ und „Entity.LegalName“ (Level 1) bzw. „Relationship.StartNode.NodeID“ '
-                             '(Beziehungen) oder „ExceptionCategory“ (Meldeausnahmen) fehlen – Golden Copy/Delta im CSV-Format laden.')
+                             '(Beziehungen) oder „Exception.Category“ (Meldeausnahmen) fehlen – Golden Copy/Delta im CSV-Format laden.')
         reader = csv.DictReader(stream, fieldnames=header, delimiter=delimiter)
         if level2:
             status, error = _import_level2(conn, imp, level2, kind, reader, header, (filename or 'GLEIF') + ('/' + str(getattr(stream, 'name', '')) if isinstance(raw, zipfile.ZipFile) else ''),
@@ -294,14 +297,20 @@ def import_file(cat_path, src_path, kind='golden', countries=('DE',), filename='
 def _level2_format(header):
     if all(c in header for c in RR_REQUIRED):
         return 'rr'
-    if all(c in header for c in REPEX_REQUIRED) and 'Entity.LegalName' not in header:
+    if 'LEI' in header and _repex_column(header, 'Category') and 'Entity.LegalName' not in header:
         return 'repex'
     return ''
 
 
+def _repex_column(header, part):
+    """Erste Spalte einer Meldeausnahme-Angabe (``part``: Category, Reason, Reference) in einer der GLEIF-Schreibweisen:
+    „Exception.Reason.1“ (Golden Copy 2026), „ExceptionReason.1“ oder „ExceptionReason“."""
+    pat = re.compile(rf'Exception\.?{part}(\.\d+)?')
+    return next((c for c in header if pat.fullmatch(c)), '')
+
+
 def _reason_column(header):
-    """GLEIF nennt die Spalte je nach Fassung „ExceptionReason“ oder „ExceptionReason.1“."""
-    return next((c for c in header if c == 'ExceptionReason' or c.startswith('ExceptionReason.')), '')
+    return _repex_column(header, 'Reason')
 
 
 def _import_level2(conn, imp, fmt, kind, reader, header, file_name, stats, skipped, progress, cancelled, size):
@@ -313,6 +322,7 @@ def _import_level2(conn, imp, fmt, kind, reader, header, file_name, stats, skipp
                          'im Katalog gespeichert.')
     conn.execute('UPDATE imports SET source=? WHERE id=?', (SOURCE_RR if fmt == 'rr' else SOURCE_REPEX, imp))
     reason_col = _reason_column(header)
+    cat_col, ref_col = _repex_column(header, 'Category'), _repex_column(header, 'Reference')
     skipped.clear()
     skipped.update({'andere_art': 0, 'nicht_im_katalog': 0})
     batch = []
@@ -357,12 +367,11 @@ def _import_level2(conn, imp, fmt, kind, reader, header, file_name, stats, skipp
                           g(r, 'Registration.ValidationSources').upper()[:40],
                           (g(r, 'Relationship.Period.1.startDate') or g(r, 'Relationship.Period1.startDate'))[:25], row_no, file_name[:200], imp))
         else:
-            rel = EXCEPTION_KINDS.get(g(r, 'ExceptionCategory').upper())
+            rel = EXCEPTION_KINDS.get(g(r, cat_col).upper())
             lei = g(r, 'LEI').upper()
             if not rel or not lei:
                 skipped['andere_art'] += 1
                 continue
-            ref_col = next((c for c in header if c == 'ExceptionReference' or c.startswith('ExceptionReference.')), '')
             batch.append((lei, rel, g(r, reason_col).upper()[:40] if reason_col else '', reason_col, g(r, ref_col)[:200] if ref_col else '',
                           row_no, file_name[:200], imp))
         if len(batch) >= BATCH:
@@ -410,7 +419,7 @@ def group_relations(cat_path, lei):
             if r['kind'] in reported:
                 continue
             ref = ev.make_ref(r['kind'], r['reason'], f'https://search.gleif.org/#/record/{lei}', LEVEL2_EXTRACTOR,
-                              {'kind': 'csv', 'row': r['file_row'], 'column': r['reason_column'] or 'ExceptionCategory',
+                              {'kind': 'csv', 'row': r['file_row'], 'column': r['reason_column'] or REPEX_CATEGORY[0],
                                'quote': r['reason'], 'member': r['file_name']}, fetched_at=r['imported_at'] or '') if r['reason'] else None
             out['exceptions'].append({'kind': r['kind'], 'label': KIND_LABELS[r['kind']], 'reason': r['reason'],
                                       'reason_label': EXCEPTION_REASONS.get(r['reason'], r['reason'] or 'ohne Angabe'),

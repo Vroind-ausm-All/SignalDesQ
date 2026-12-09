@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.0-dev89 – AP03 abgeschlossen: GLEIF-Spalten an der echten Golden Copy geprüft
+
+- **Fehler gefunden und behoben (R3.3):** Die echte Golden Copy vom 09.12.2026 schreibt die Spalten der Meldeausnahmen mit
+  Punkt: `Exception.Category`, `Exception.Reason.1…5`, `Exception.Reference.1…5`. SignalDesk erwartete `ExceptionCategory` und
+  hätte eine echte REPEX-Datei als „keine GLEIF-Datei“ abgelehnt. Der Import liest jetzt beide Schreibweisen, der Beleg nennt die
+  echte Spalte. Neuer Regressionstest mit der echten Kopfzeile und erfundenen LEIs.
+- **Spaltenabgleich:** `python tools/make_gleif_sample.py --check` meldet für LEI2 (338 Spalten), RR (54) und REPEX (12): alle
+  gelesenen Spalten vorhanden. Die Beispieldateien des Werkzeugs folgen jetzt der echten REPEX-Kopfzeile.
+- **Echter Import Deutschland** in der Entwicklungsumgebung:
+  - 261.791 LEIs, davon 244.705 aktiv;
+  - 14.768 Konzernbeziehungen und 483.212 Meldeausnahmen;
+  - Spitzen-RAM 35 MB, Laufzeit rund 3 Minuten, Katalog 189 MB.
+
+  Alle vorkommenden Kategorien, Gründe und Prüfstufen sind bekannt. 831 Einträge mit `EntityStatus` „NULL“ sind ausnahmslos
+  Dubletten, annulliert oder stillgelegt und gelten zu Recht als inaktiv. Dateistand, Prüfsummen und Zahlen (ohne Namen):
+  `docs/bench/ap03-gleif-golden-copy.json`.
+- Kein Schemawechsel. Offen: Delta-Dateien an echten Daten.
+
 ## 2.0.0-dev88 – AP15 Betrieb: Protokoll-Anker extern, Alarmkette, Incident- und Rollbackplan
 
 - **Protokoll-Anker extern (R6.8, F12):** `betreiber anker-ablegen --nach DIR` (Vorgabe `SIGNALDESK_ANKER_ZIEL`) prüft die
