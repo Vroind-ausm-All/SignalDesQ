@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev88**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev89**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP03 Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten; AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen.
+**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP11 D3 Bedarfssignale aus eigener Prüfung.
 
 ## Status quo
 
@@ -50,7 +50,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 6 offen · 2 teilweise · 13 erledigt.
+Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 6 offen · 1 teilweise · 14 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -132,7 +132,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 |---|---|---|---|---|---|---|
 | **AP01** | R4 zusammenführen und Plan nachziehen | erledigt | 1 | R4.1, R4.2, R4.4, R4.5, R4.6, R4.7 | – | – |
 | **AP02** | Stabile Basis: Regression, Python 3.10 streichen, neue Baseline | erledigt | 1 | R5.4, R6.3, F07 | AP01, E5 | – |
-| **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | teilweise | 1 | R3.2, R3.4, R4.2 | AP01 | ja |
+| **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | erledigt | 1 | R3.2, R3.4, R4.2 | AP01 | – |
 | **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | erledigt | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | – |
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | teilweise | 1 | D0, D1 | – | ja |
 | **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | offen | 1 | D1, D3, R1.5, U8 | AP05 | – |
@@ -140,7 +140,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
 | **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
-| **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | – |
+| **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | ja |
 | **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | erledigt | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | – |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | erledigt | 1 | R6.6, R6.9, R6.11, F10 | – | – |
 | **AP14** | Lieferkette und Staging-Bausteine | erledigt | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
@@ -197,7 +197,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP03 – Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten
 
-**Status:** teilweise · **Fenster:** 1 · **Bezug:** R3.2, R3.4, R4.2 · **Hängt ab von:** AP01 · **Skills:** document-intelligence, dependency-security, organization-graph
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** R3.2, R3.4, R4.2 · **Hängt ab von:** AP01 · **Skills:** document-intelligence, dependency-security, organization-graph
 
 **Ziel.** Registerdokumente liefern auch bei eingebetteten Schriften Text mit Seitenbeleg, und gemeldete Mütter aus Uploads erscheinen als Hypothesen im Graphen.
 
@@ -216,7 +216,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Spaltenabgleich mit Datum der geprüften Datei im Nachweis von R3.3
 - R3.2 erledigt
 
-**Stand:** 2.0.0-dev76: PDF-Text aus eingebetteten Schriften (ToUnicode, Hex, Type0) im isolierten Parser mit eigenem Code, ohne neue Abhängigkeit; Messung 0/32 → 32/32 Werte mit Seite an Chromium- und LibreOffice-PDFs; Tabellen (pdfplumber) gemessen, kein Zusatznutzen (2/4 gegenüber 4/4), bewusst nicht eingebaut; Mutter-Hypothese aus Gesellschafterliste mit Seite, nie bestätigt, gesperrte Firma ohne Auswertung, keine Personen; Angriffsbeispiele (XXE, Bomben, Pfad, neu: ToUnicode-Bombe, riesige CMap) abgewiesen; R3.2 erledigt. Offen: GLEIF-Spaltenabgleich an einer echten Golden-Copy-Datei – Download aus der Entwicklungsumgebung gesperrt; Eigentümer lädt LEI2-, RR- und REPEX-Golden-Copy (CSV) und führt python tools/make_gleif_sample.py --check <Dateien> aus, Ergebnis und Dateistand in den Nachweis von R3.3
+**Stand:** 2.0.0-dev76: PDF-Text aus eingebetteten Schriften (ToUnicode, Hex, Type0) im isolierten Parser mit eigenem Code, ohne neue Abhängigkeit; Messung 0/32 → 32/32 Werte mit Seite an Chromium- und LibreOffice-PDFs; Tabellen (pdfplumber) gemessen, kein Zusatznutzen (2/4 gegenüber 4/4), bewusst nicht eingebaut; Mutter-Hypothese aus Gesellschafterliste mit Seite, nie bestätigt, gesperrte Firma ohne Auswertung, keine Personen; Angriffsbeispiele (XXE, Bomben, Pfad, neu: ToUnicode-Bombe, riesige CMap) abgewiesen; R3.2 erledigt. 2.0.0-dev89: GLEIF-Spaltenabgleich an der echten Golden Copy vom 2026-12-09 (LEI2, RR, REPEX): Fehler in den REPEX-Spaltennamen gefunden und behoben (Schreibweise mit Punkt), make_gleif_sample.py angeglichen, echter Import für Deutschland gelaufen; Dateistand, Prüfsummen und Zahlen in docs/bench/ap03-gleif-golden-copy.json und im Nachweis von R3.3
 
 ### AP04 – D0 Messbar machen: Referenzliste einlesen und auswerten
 

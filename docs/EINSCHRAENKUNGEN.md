@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev88)
+# Bekannte Einschränkungen (Stand 2.0.0-dev89)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -102,10 +102,9 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   der Messung keinen Zusatznutzen und ist bewusst nicht eingebaut.
 - Konzernbeziehungen kommen nur aus dem lokalen GLEIF-Katalog: zuerst LEI-CDF (Level 1), dann RR-CDF und Reporting Exceptions laden.
   Gespeichert werden nur Beziehungen von Firmen im Level-1-Katalog; eine Mutter außerhalb des Katalogs erscheint nur mit ihrer LEI.
-  Die Spaltennamen folgen dem GLEIF-CSV-Format; ein Abgleich mit einer echten Golden-Copy-Datei steht noch aus (der Download war aus der
-  Entwicklungsumgebung gesperrt). Prüfen: Golden Copy (LEI2, RR, REPEX im CSV-Format) laden und
-  `python tools/make_gleif_sample.py --check <Dateien>` ausführen – das Werkzeug liest nur die Kopfzeilen und nennt Art, Stand und
-  fehlende Spalten.
+  Die Spaltennamen sind an der echten Golden Copy vom 09.12.2026 geprüft (2.0.0-dev89, `docs/bench/ap03-gleif-golden-copy.json`).
+  Ändert GLEIF das Format erneut, zeigt `python tools/make_gleif_sample.py --check <Dateien>` die fehlenden Spalten. Delta-Dateien
+  und die Golden Copy anderer Länder sind nicht an echten Dateien geprüft.
 - „Mutter“ heißt gemeldete Konsolidierung im Konzernabschluss, nicht Eigentum oder Weisungsrecht. In den Organisationsgraphen gelangen
   die Meldungen als Hypothesen (2.0.0-dev74, R4).
 
