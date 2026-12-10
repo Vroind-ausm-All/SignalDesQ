@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.0-dev90 – AP11 Bedarfssignale aus eigener Prüfung
+
+- **Neue Signalquellen ohne neuen Abruf (D3):** „Signale prüfen“ wertet aus, was SignalDesk schon lokal hat:
+  - auffällige, nicht verworfene Befunde der letzten Website-Bewertung;
+  - übernommene TED-Ausschreibungen der letzten 365 Tage, bei denen die Firma Auftraggeber ist;
+  - Neugründung bzw. neu vergebene LEI laut lokalem GLEIF-Katalog;
+  - Konzernwechsel aus GLEIF Level 2: neu gemeldete oder nicht mehr gemeldete Mutter.
+
+  Offene Stellen kommen weiter aus der Prüfung der eigenen Karriereseite. Ein zweiter Lauf führt gleiche Signale zusammen.
+- **Jedes Signal mit Beleg:** Fundstelle nach Beleg v2 (Textstelle, Datenfeld oder CSV-Zeile), Quelle, Datum und Bezug zu einer
+  Angebotsvorlage. Ein Signal ohne Quelle (Adresse oder Verweis) wird abgelehnt – auch über andere Wege.
+- **Relevanz und Beleg getrennt (U6, R4.4):** Die Relevanz ergibt sich aus Art des Anlasses, Angebotsbezug und Aktualität. Die
+  Belegqualität hängt an Fundstelle und Prüfung. Die Stärke ist der schwächere der beiden Werte: Hohe Relevanz gleicht einen
+  schwachen Beleg nicht aus. Jede Bewertung nennt ihre Gründe.
+- **Signal ≠ Kontakterlaubnis:** Gesperrte Firmen werden nicht geprüft. Die Prüfung ändert weder Phase noch Kontakterlaubnis
+  noch andere Firmenfelder.
+- **Oberfläche:**
+  - Unter Finden → Kaufsignale: Knopf „Signale prüfen“ und neue Filter (Website-Mängel, Ausschreibungen, GLEIF, Relevanz hoch,
+    Stärke stark/mittel).
+  - In der Firmenakte (Recherche): Knopf „Signale prüfen“.
+  - Jede Karte zeigt Relevanz, Beleg, Stärke, Fundstelle und Angebotsbezug.
+  - Die Dimension „Signalrelevanz“ in der Einordnung nutzt diese Bewertung.
+- Kein Schemawechsel. Neue Tests: `tests/test_ap11_signale.py` (11), `tests/e2e/test_ap11_signale_browser.py`.
+
 ## 2.0.0-dev89 – AP03 abgeschlossen: GLEIF-Spalten an der echten Golden Copy geprüft
 
 - **Fehler gefunden und behoben (R3.3):** Die echte Golden Copy vom 09.12.2026 schreibt die Spalten der Meldeausnahmen mit

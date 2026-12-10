@@ -96,7 +96,7 @@ class DimensionTests(Db):
                 self.assertNotEqual(x['level'], 'schwach', 'fehlende Daten sind nie negativ')
                 self.assertTrue(x['gaps'], 'Lücken werden genannt')
         sig = d['dimensions'][1]
-        self.assertTrue(any('AP11' in g for g in sig['gaps']), 'eigene Relevanzprüfung als Lücke benannt, nicht geschätzt')
+        self.assertTrue(any('eigene Prüfung' in g for g in sig['gaps']), 'fehlende eigene Prüfung als Lücke benannt, nicht geschätzt (AP11)')
 
     def test_lock_beats_contactability(self):
         lid = self.lead('Gesperrt Fiktiv AG', permission='opt_in', business_email='info@gesperrt.example')

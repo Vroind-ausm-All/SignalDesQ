@@ -499,7 +499,7 @@
  <section class="panel sales-section sg-pane hidden" data-sg-pane="career"><span class="eyebrow">EIGENE DOMAIN & OFFIZIELLE FEEDS</span><h2>Karriereseiten der Firmen prüfen</h2><p class="muted">Liest die Karriereseite der Firma (inkl. strukturierter schema.org-Stellendaten) bzw. den offiziellen Personio-Feed. Fremde Jobportale werden nicht ausgelesen. Max. 20 Firmen pro Durchgang.</p>
   <input class="search" id="sgCareerSearch" placeholder="⌕  Firma suchen…"><div id="sgCareerPicker" class="sc-picker"></div><button type="button" class="btn btn-primary" id="sgCareerStart" disabled>Karriereseiten prüfen ↗</button><div id="sgScans" class="sales-list"></div></section>
  <div class="sales-cols sg-cols">
-  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">SIGNALE</span><h2>Signal-Feed</h2></div><div class="acc-btn-group"><select id="sgFilter" aria-label="Filter"><option value="">Alle</option><option value="new">Nur neue</option><option value="unassigned">Nicht zugeordnet</option><option value="register">Register</option><option value="job">Stellen</option><option value="bestaetigt">Bestätigt</option></select></div></div><div id="sgFeed" class="sg-feed"></div></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">SIGNALE</span><h2>Signal-Feed</h2></div><div class="acc-btn-group"><select id="sgFilter" aria-label="Filter"><option value="">Alle</option><option value="new">Nur neue</option><option value="unassigned">Nicht zugeordnet</option><option value="register">Register</option><option value="job">Stellen</option><option value="website">Website-Mängel</option><option value="tender">Ausschreibungen</option><option value="gleif">GLEIF (LEI, Konzern)</option><option value="bestaetigt">Bestätigt</option><option value="hoch">Relevanz hoch</option><option value="stark">Stärke stark</option><option value="mittel">Stärke mittel</option></select><button type="button" class="btn btn-ghost" id="sgCheckAll" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog aller nicht gesperrten Firmen prüfen – ohne neuen Abruf">Signale prüfen</button></div></div><div id="sgFeed" class="sg-feed"></div></section>
   <section class="panel sales-section"><span class="eyebrow">KORRELATION</span><h2>Hypothesen je Firma</h2><p class="muted">Verbindet Register-, Stellen-, Firmen- und Website-Signale. Zeigt Gegenhinweise, Widersprüche und was zur Bestätigung fehlt.</p><div id="sgLeadList" class="sales-list"></div><div id="sgCorrelation"></div></section>
  </div>
 </div>
@@ -1015,7 +1015,7 @@
   <div id="leadScoreResult"></div>
 </section>
 <section class="ui-card" aria-labelledby="sigTitle">
-  <div class="audit-title"><div><h3 id="sigTitle">Kaufsignale & Hypothesen</h3></div><button type="button" class="btn btn-ghost" id="leadCorrelateBtn">Signale verknüpfen ↗</button></div>
+  <div class="audit-title"><div><h3 id="sigTitle">Kaufsignale & Hypothesen</h3></div><div class="acc-btn-group"><button type="button" class="btn btn-ghost" id="leadCheckSignalsBtn" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog dieser Firma prüfen – ohne neuen Abruf">Signale prüfen</button><button type="button" class="btn btn-ghost" id="leadCorrelateBtn">Signale verknüpfen ↗</button></div></div>
   <div id="leadSignals"></div>
 </section>
 <section class="ui-card" aria-labelledby="rdTitle" id="regDocsCard">

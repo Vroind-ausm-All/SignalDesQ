@@ -291,6 +291,10 @@
 .sg-hyp{margin-top:12px;background:rgba(13,148,136,.04)}.sg-hyp .eyebrow{margin-bottom:4px}
 .sg-strength{font-size:11px;font-weight:800;padding:3px 9px;border-radius:var(--r-lg);white-space:nowrap;background:var(--warn-bg);color:var(--warn-fg)}
 .sg-strength.stark{background:var(--accent-soft);color:var(--accent-ink)}
+.sg-kind.tender{background:var(--accent-soft);color:var(--accent-ink)}.sg-kind.gleif{background:var(--surface-3);color:var(--ink-2)}
+.sg-rating{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.sg-rating small{display:inline;margin:0}
+.sg-rate{font-size:11px;padding:2px 8px;border-radius:var(--r-lg);background:var(--warn-bg);color:var(--warn-fg)}
+.sg-rate.mittel{background:var(--surface-3);color:var(--ink-2)}.sg-rate.stark{background:var(--ok-bg);color:var(--ok-fg)}
 @media(max-width:800px){.sg-two{grid-template-columns:1fr}}
 
 /* v1.6 Research Command Center */

@@ -812,7 +812,7 @@
       "abnahme": [
         "Test: hoher Fit gleicht schlechte Belegqualität nicht aus"
       ],
-      "nachweis": "2.0.0-dev74: sales_tool/buying_center.py – Buying Center (Entscheidung, Fachbereich, Technik, Budget; belegt/Hypothese/offen) und vier getrennte Bewertungen Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf; kein Gesamtwert (combined=None), keine Kontakterlaubnis; nächster Schritt in der Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen. Test: hoher Fit gleicht schlechte Belegqualität nicht aus (tests/test_r4_org_graph.py::BuyingCenterTests); 2.0.0-dev79 (AP10): Kanal-Ampel je Firma und Person als erklärte Kontaktierbarkeit – keine Bewertung erteilt eine Kontakterlaubnis, jede Sperre schlägt jede Ampel (sales_tool/kanal_ampel.py, tests/test_ap10_kanal_ampel.py)"
+      "nachweis": "2.0.0-dev74: sales_tool/buying_center.py – Buying Center (Entscheidung, Fachbereich, Technik, Budget; belegt/Hypothese/offen) und vier getrennte Bewertungen Unternehmenspassung, Quellenqualität, Rollenrelevanz, bestätigter Bedarf; kein Gesamtwert (combined=None), keine Kontakterlaubnis; nächster Schritt in der Reihenfolge Sperre → Rechtsstatus → Belege → Bedarf → Rollen. Test: hoher Fit gleicht schlechte Belegqualität nicht aus (tests/test_r4_org_graph.py::BuyingCenterTests); 2.0.0-dev79 (AP10): Kanal-Ampel je Firma und Person als erklärte Kontaktierbarkeit – keine Bewertung erteilt eine Kontakterlaubnis, jede Sperre schlägt jede Ampel (sales_tool/kanal_ampel.py, tests/test_ap10_kanal_ampel.py); 2.0.0-dev90 (AP11): Signalrelevanz als eigene Bewertung neben der Belegqualität – hohe Relevanz gleicht schlechte Belegqualität nicht aus, kein Signal setzt die Kontakterlaubnis (tests/test_ap11_signale.py::AcceptanceTests)"
     },
     {
       "id": "R4.5",
@@ -1458,7 +1458,7 @@
           "Jede Dimension mit Begründung und Lücken",
           "Kontaktierbarkeit hebt nie die Kontaktsperre auf"
         ],
-        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Offen: Signalrelevanz aus eigener Prüfung (AP11), konfigurierbare Zielprofile über das eine Profil hinaus"
+        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Seit 2.0.0-dev90 (AP11) Signalrelevanz aus eigener Prüfung: Relevanz und Belegqualität je Signal getrennt, Stärke nie über dem Beleg (tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence). Offen: konfigurierbare Zielprofile über das eine Profil hinaus"
       },
       {
         "id": "U7",
@@ -2155,16 +2155,17 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "06.12.2026",
+    "stand": "10.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
       "R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).",
-      "Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
+      "Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen; seit 2.0.0-dev89 sind die GLEIF-Spaltennamen an der echten Golden Copy vom 09.12.2026 geprüft (docs/bench/ap03-gleif-golden-copy.json). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).",
       "Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).",
       "Seit 2.0.0-dev81 (AP05) zählt SignalDesk Betriebe eines OpenStreetMap-Auszugs je Bundesland und liest auch sehr große Auszüge mit Speichergrenze, Abbruch und Fortsetzen ein (gemessen nur an einem erfundenen Auszug). Die Zahl für ganz Deutschland ist nicht gemessen: Der Auszug war aus der Entwicklungsumgebung nicht erreichbar; Befehl für den Eigentümer in docs/OPENSTREETMAP_LOKAL.md.",
       "Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.",
       "Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.",
+      "Seit 2.0.0-dev90 (AP11) prüft SignalDesk lokale Daten auf Bedarfssignale – Website-Mängel, Ausschreibungen (TED), Neugründung/neue LEI und Konzernwechsel (GLEIF) – jeweils mit Beleg, Datum und Bezug zum Angebot; Relevanz und Belegqualität sind getrennt, die Stärke folgt dem schwächeren Wert. Ein Signal setzt nie die Kontakterlaubnis.",
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.",
       "Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
@@ -2552,7 +2553,7 @@
       {
         "id": "AP11",
         "titel": "D3 Bedarfssignale aus eigener Prüfung",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "D3",
@@ -2576,7 +2577,8 @@
           "Jedes Signal mit Beleg (Test)",
           "Hohe Signalrelevanz gleicht schlechte Belegqualität nicht aus (Test)",
           "Signal setzt nie die Kontakterlaubnis"
-        ]
+        ],
+        "nachweis": "2.0.0-dev90: sales_tool/signal_pruefung.py – Bedarfssignale aus lokalen Daten ohne neuen Abruf: Website-Mängel (auffällige, nicht verworfene Befunde der letzten Website-Bewertung, Textstelle), Ausschreibungen (übernommene TED-Bekanntmachungen der letzten 365 Tage, Veröffentlichungsnummer in der Notiz), Neugründung bzw. neue LEI (GLEIF-Katalog, JSON-Feld) und Konzernwechsel (neu gemeldete bzw. nicht mehr gemeldete Mutter aus GLEIF Level 2, CSV-Zeile); offene Stellen weiter über die Karriereseiten-Prüfung (buying_signals.scan_career). Je Signal Beleg v2, Datum und Bezug zu einer Angebotsvorlage; buying_signals.upsert_signal lehnt jedes Signal ohne Quelle ab. Bewertung getrennt: Relevanz (Art, Angebotsbezug, Aktualität), Belegqualität (Fundstelle, Prüfung) und Stärke = die schwächere der beiden. Gesperrte Firmen werden nicht geprüft; keine Firmenfelder werden geändert. Oberfläche: „Signale prüfen“ und Filter (Website, Ausschreibung, GLEIF, Relevanz, Stärke) unter Finden → Kaufsignale, „Signale prüfen“ in der Firmenakte, je Karte Relevanz, Beleg, Stärke und Fundstelle; Dimension Signalrelevanz in der Einordnung nutzt die Bewertung. Tests: tests/test_ap11_signale.py::AcceptanceTests::test_every_signal_has_evidence, tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence, tests/test_ap11_signale.py::AcceptanceTests::test_signal_never_sets_contact_permission, tests/e2e/test_ap11_signale_browser.py. Kein Schemawechsel. Offen: Relevanzpunkte sind eine Regel, keine gemessene Trefferquote (braucht Pilotdaten, E3)"
       },
       {
         "id": "AP12",
