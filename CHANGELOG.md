@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.0-dev91 – AP06 Abgleich der Quellen und ehrliche Abdeckungsanzeige
+
+- **Abgleich CRM, OpenStreetMap und GLEIF (D1):** Unter Einstellungen → Datenquellen → „Abdeckung und Abgleich“ startet ein
+  Hintergrundauftrag. Er verknüpft die drei lokalen Quellen nach den Identitätsstufen:
+  - LEI;
+  - Registergericht + Nummer;
+  - Domain + Adresse.
+
+  Name und Anschrift allein ergeben nur „zu prüfen“. Nichts wird zusammengeführt, angelegt, geändert oder abgerufen. Jede
+  Verknüpfung nennt Stufe, Grund und die verglichenen Werte beider Seiten.
+- **Konflikte bleiben getrennt:** Zwei Fälle werden als Konflikt angezeigt und nie als „gleich“ gewertet:
+  - gleiche Domain, anderer Rechtsträger (andere Rechtsform, anderer Name, andere Registernummer oder LEI);
+  - gleiche Registernummer bei anderem Gericht.
+
+  Regressionstests für beide Fälle.
+- **Zähler je Quelle und Bundesland:**
+  - CRM, OSM, GLEIF und eindeutig bekannte Betriebe. Sicher gleiche Datensätze zählen dabei einmal, „zu prüfen“ und
+    Konflikte doppelt.
+  - Je Land die Branchen, die im OSM-Bestand fehlen, dazu die Branchen, die sich über OSM gar nicht zählen lassen.
+- **Abdeckung nur mit Statistik:** Eine selbst geladene CSV-Datei „Bundesland;Betriebe“ braucht Quelle, Lizenz und Stand; die
+  Anzeige nennt alle drei. Dann steht dort „bekannt x von etwa y Betrieben laut Statistik“. Ohne Datei steht dort „nicht
+  berechenbar“, nie eine geschätzte Zahl. SignalDesk ruft keine Statistik ab.
+- **Lokaler Bestand statt leerer Liste:**
+  - Die Startseite ohne Fälliges und die leere Firmenliste nennen den lokalen Bestand.
+  - Eine Suche ohne Treffer in der Firmenliste zeigt Treffer aus OSM und GLEIF. Gesperrte Firmen erscheinen dort nicht.
+- **Messung an erfundenen Daten** (`tools/bench_bestand.py`, `docs/bench/ap06-abgleich.json`): 500.000 OSM-Einträge,
+  100.000 GLEIF- und 2.000 CRM-Firmen in rund 14 Sekunden bei 164 MB Spitzenspeicher.
+- **Schema 53 → 54** (`bestand_links`, `bestand_runs`, `bestand_statistik`) mit Migrationstest. Neue Tests:
+  `tests/test_ap06_bestand.py` (9) und `tests/e2e/test_ap06_bestand_browser.py`.
+
 ## 2.0.0-dev90 – AP11 Bedarfssignale aus eigener Prüfung
 
 - **Neue Signalquellen ohne neuen Abruf (D3):** „Signale prüfen“ wertet aus, was SignalDesk schon lokal hat:

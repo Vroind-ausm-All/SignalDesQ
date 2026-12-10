@@ -167,7 +167,7 @@
     document.querySelectorAll('#viewSettings .es-sec').forEach(s => s.classList.toggle('hidden', s.dataset.es !== key));
     mode('settings', false);
     mark(key);
-    if (key === 'datenquellen') window.refreshOsmLocal?.();
+    if (key === 'datenquellen') { window.refreshOsmLocal?.(); if ($('#bestandBox')?.open) window.refreshBestand?.(); }
     if (key === 'firma') window.accLoadSettings?.();
   }
   function showList() {

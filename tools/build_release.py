@@ -29,7 +29,7 @@ EXCLUDE_DIRS = ('tests/', 'tools/', '.github/', 'docs/bench/', 'docs/quellen/', 
 EXCLUDE_FILES = ('.gitignore', '.gitattributes', '.source-date-epoch', 'requirements-dev.txt', '.gitleaks.toml', 'CLAUDE.md')
 # Neue, noch nicht eingecheckte Dateien müssen im lokalen Entwicklungs-Release enthalten sein.
 # Eine feste Liste verhindert, dass beliebige Nutzerdaten in das Paket geraten.
-RELEASE_ADDITIONS = ('sales_tool/signal_pruefung.py', 'sales_tool/ueberwachung.py', 'deploy/signaldesk-ueberwachung.service', 'deploy/signaldesk-ueberwachung.timer', 'docs/INCIDENT_UND_ROLLBACK.md', 'docs/uebungen/AP15_BETRIEBSUEBUNG.md',
+RELEASE_ADDITIONS = ('sales_tool/bestand.py', 'sales_tool/public/bestand.js', 'sales_tool/signal_pruefung.py', 'sales_tool/ueberwachung.py', 'deploy/signaldesk-ueberwachung.service', 'deploy/signaldesk-ueberwachung.timer', 'docs/INCIDENT_UND_ROLLBACK.md', 'docs/uebungen/AP15_BETRIEBSUEBUNG.md',
                      'deploy/egress/egress.nft', 'deploy/egress/Dockerfile', 'deploy/docker-compose.staging.yml', 'deploy/signaldesk-egress.service',
                      'sales_tool/kontingent.py', 'sales_tool/exports.py', 'docs/EXPORTE.md', 'sales_tool/kanal_ampel.py', 'sales_tool/akte_belege.py', 'sales_tool/research/service_profile.py', 'docs/REFERENZLISTE_ANLEITUNG.md', 'docs/MASTERPLAN_SOLOSELBSTAENDIGE.md',
                      'docs/V2_ENTWICKLUNGSSTAND.md', 'docs/UEBERGABE_FABLE.md', 'sales_tool/qualification.py',

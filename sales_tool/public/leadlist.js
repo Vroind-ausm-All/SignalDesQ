@@ -349,8 +349,8 @@
       : `<b>${leads.length} ${leads.length === 1 ? 'Firma' : 'Firmen'}</b>`;
     const from = page * size, shownList = list.slice(from, from + size);
     $('#leadRows').innerHTML = shownList.map(row).join('') || (leads.length
-      ? `<tr class="ui-empty"><td class="ll-empty"><b>Keine Firma passt zu diesen Filtern.</b> ${active.map(esc).join(' · ')} <button type="button" class="btn btn-ghost" data-ll-reset>Filter zurücksetzen</button></td></tr>`
-      : `<tr class="ui-empty"><td class="ll-empty"><b>Noch keine Firmen.</b> Finde Firmen in offenen Quellen oder erfasse eine Anfrage direkt. <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'finder'}))}'>Firmen finden</button> <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'new_lead'}))}'>Firma erfassen</button></td></tr>`);
+      ? `<tr class="ui-empty"><td class="ll-empty"><b>Keine Firma passt zu diesen Filtern.</b> ${active.map(esc).join(' · ')} <button type="button" class="btn btn-ghost" data-ll-reset>Filter zurücksetzen</button>${q ? `<div data-bestand-suche="${esc(q)}"></div>` : ''}</td></tr>`
+      : `<tr class="ui-empty"><td class="ll-empty"><b>Noch keine Firmen.</b> Finde Firmen in offenen Quellen oder erfasse eine Anfrage direkt. <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'finder'}))}'>Firmen finden</button> <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'new_lead'}))}'>Firma erfassen</button><div data-bestand-kurz></div></td></tr>`);
     document.querySelectorAll('[data-ll-col]').forEach(c => { c.checked = extra.includes(c.dataset.llCol); });
     pager(list.length, pages);
     facetView(q, stage);

@@ -6,7 +6,7 @@
   const STATUS = {queued: ['wartet', 'wait'], running: ['läuft', 'wait'], paused: ['pausiert', 'mid'], done: ['fertig', 'ok'],
     partial: ['teilweise fertig', 'mid'], failed: ['fehlgeschlagen', 'bad'], cancelled: ['abgebrochen', 'off'], skipped: ['übersprungen', 'off'],
     quarantaene: ['Quarantäne – Freigabe unter Einstellungen → Sicherung', 'mid']};
-  const KIND = {sweep: 'Sammelsuche', website: 'Website-Suche', report: 'Firmen-Berichte', catalog_import: 'GLEIF-Katalog'};
+  const KIND = {sweep: 'Sammelsuche', website: 'Website-Suche', report: 'Firmen-Berichte', catalog_import: 'GLEIF-Katalog', bestand_abgleich: 'Abgleich lokaler Bestand'};
   const open = new Set();
   let timer = null;
 

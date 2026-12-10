@@ -320,7 +320,7 @@ def run_one(db_path, kinds=None):
 LEAD_OF = {'website_audit': 'audit_id', 'career_scan': 'scan_id', 'ki_analyse': 'run_id', 'schnellpruefung': 'run_id',
            'ansprechpartner': 'run_id', 'lead_imprint': 'lead_id', 'akte_frische': 'lead_id'}
 # Der Firmen-Bericht prüft die Sperre je Schritt selbst und zeigt „übersprungen“ (report.run_report).
-UNGUARDED = {'report', 'sweep_source', 'sweep_finish', 'osm_import', 'catalog_import'}
+UNGUARDED = {'report', 'sweep_source', 'sweep_finish', 'osm_import', 'catalog_import', 'bestand_abgleich'}  # AP06: nur lokaler Abgleich, kein Abruf
 # R1.4: Auftragsarten, die Websites abrufen und deshalb warten, solange das Tagesbudget der Organisation aufgebraucht ist.
 WEB_KINDS = ('website', 'report', 'lead_imprint', 'website_audit', 'career_scan', 'schnellpruefung', 'ansprechpartner', 'akte_frische')
 
