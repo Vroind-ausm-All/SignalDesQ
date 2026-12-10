@@ -51,6 +51,7 @@ from . import qualification
 from . import reach
 from . import postcalc
 from . import appearance, dimensionen, explorer, prefs, suchfilter
+from . import signal_pruefung
 from . import focus as focus_mod
 from .research import osm_local
 from . import kontingent, netpolicy, tenancy
@@ -412,6 +413,8 @@ def make_handler(db_path, allowed_hosts=None):
                 if route_scoring(self, conn, method, route, query, db_path):
                     return
                 if route_signals(self, conn, method, route, query, db_path):
+                    return
+                if signal_pruefung.route(self, conn, method, route, db_path):  # 2.0.0-dev90 (AP11): Signale aus eigener Prüfung
                     return
                 if route_today(self, conn, method, route, query):
                     return

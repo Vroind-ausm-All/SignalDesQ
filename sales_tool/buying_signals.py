@@ -685,7 +685,11 @@ _register_scan_handlers()
 # ---------------------------------------------------------------- Signale speichern & zusammenführen
 
 def upsert_signal(conn, s):
-    """Neues Signal oder – bei gleichem Ereignis aus weiterer Quelle – Quelle am bestehenden Signal ergänzen."""
+    """Neues Signal oder – bei gleichem Ereignis aus weiterer Quelle – Quelle am bestehenden Signal ergänzen.
+    Kein Signal ohne Beleg (AP11): die Quelle braucht eine Adresse oder einen Verweis auf den gespeicherten Fund."""
+    src = s.get('source')
+    if not isinstance(src, dict) or not (str(src.get('url') or '').strip() or str(src.get('ref') or '').strip()):
+        raise ValueError('Kein Signal ohne Beleg: Quelle (Adresse oder Verweis) fehlt.')
     window = 30
     if s.get('lead_id') or s.get('company'):
         cond, params = ('lead_id=?', [s['lead_id']]) if s.get('lead_id') else ('lead_id IS NULL AND company=?', [s['company']])
@@ -732,6 +736,8 @@ def signal_view(row):
     d['age_days'] = age_days(d['published_at']) if d['published_at'] else None
     d['recency'] = recency_weight(d['published_at'])
     d['old'] = d['age_days'] is not None and d['age_days'] > OLD_SIGNAL_DAYS
+    from .signal_pruefung import assess  # AP11: Relevanz, Belegqualität und Stärke getrennt
+    d.update(assess(d))
     return d
 
 
@@ -740,7 +746,7 @@ def list_signals(conn, params):
     if params.get('lead_id'):
         sql += ' AND s.lead_id=?'
         args.append(int(params['lead_id']))
-    if params.get('kind') in ('register', 'job', 'manual'):
+    if params.get('kind') in ('register', 'job', 'manual', 'website', 'tender', 'gleif'):
         sql += ' AND s.kind=?'
         args.append(params['kind'])
     if params.get('status') in SIGNAL_STATUSES:
@@ -751,7 +757,12 @@ def list_signals(conn, params):
     if params.get('unassigned') == '1':
         sql += ' AND s.lead_id IS NULL'
     sql += " ORDER BY s.is_new DESC, COALESCE(NULLIF(s.published_at,''), s.found_at) DESC, s.id DESC LIMIT 300"
-    return [signal_view(r) for r in conn.execute(sql, args)]
+    out = [signal_view(r) for r in conn.execute(sql, args)]
+    if params.get('relevanz') in ('hoch', 'mittel', 'gering', 'gegenhinweis'):  # AP11: Filter auf die eigene Bewertung
+        out = [s for s in out if s['relevanz']['stufe'] == params['relevanz']]
+    if params.get('staerke') in ('stark', 'mittel', 'schwach'):
+        out = [s for s in out if s['staerke'] == params['staerke']]
+    return out
 
 
 def update_signal(conn, signal_id, data):
@@ -809,16 +820,19 @@ def promote_to_lead(conn, signal_id):
 THEMES = {
     'brand': {'label': 'Markenauftritt & Corporate Design',
               'hypothesis': 'Möglicherweise besteht Bedarf, Markenauftritt und Gestaltung an die veränderte Unternehmenssituation anzupassen.',
-              'signals': {'umbenennung', 'neueintragung', 'struktur', 'gf_wechsel'}, 'job_areas': {'web'}, 'site_area': 'design', 'offers': ['brand']},
+              'signals': {'umbenennung', 'neueintragung', 'struktur', 'gf_wechsel', 'neugruendung', 'konzern_neu', 'konzern_ende'},
+              'job_areas': {'web'}, 'site_area': 'design', 'offers': ['brand']},
     'web': {'label': 'Website, Produktpräsentation & Anfragen',
             'hypothesis': 'Möglicherweise besteht Potenzial, die digitale Produktpräsentation und die Verarbeitung eingehender Anfragen zu verbessern.',
-            'signals': {'produktlaunch', 'digitalprojekt', 'sitzverlegung', 'umbenennung'}, 'job_areas': {'web'}, 'site_area': 'web', 'offers': ['conversion', 'pilot']},
+            'signals': {'produktlaunch', 'digitalprojekt', 'sitzverlegung', 'umbenennung', 'ausschreibung'}, 'job_areas': {'web'},
+            'site_area': 'web', 'offers': ['conversion', 'pilot']},
     'process': {'label': 'Digitalisierung von Kunden- oder Verwaltungsprozessen',
                 'hypothesis': 'Möglicherweise besteht Interesse, einen manuellen Kunden- oder Verwaltungsprozess als Portal oder Anwendung zu digitalisieren.',
                 'signals': {'prozessproblem', 'struktur'}, 'job_areas': {'process', 'software'}, 'site_area': 'process', 'offers': ['portal']},
     'growth': {'label': 'Wachstum & skalierbare Vertriebsprozesse',
                'hypothesis': 'Möglicherweise befindet sich das Unternehmen in einer Wachstumsphase, in der skalierbare Anfrage- und Vertriebsprozesse wichtiger werden.',
-               'signals': {'expansion', 'sitzverlegung', 'struktur', 'neueintragung'}, 'job_areas': {'web', 'process'}, 'site_area': None, 'offers': ['conversion', 'care']},
+               'signals': {'expansion', 'sitzverlegung', 'struktur', 'neueintragung', 'neugruendung', 'neue_lei', 'konzern_neu'},
+               'job_areas': {'web', 'process'}, 'site_area': None, 'offers': ['conversion', 'care']},
 }
 MISSING_DEFAULT = ['Bestätigung des Bedarfs im Gespräch (Problem, Auswirkung, gewünschtes Ergebnis)', 'Zuständige Person und Entscheidungsweg',
                    'Zeitrahmen und Budgetstatus', 'Ob die Leistung intern oder extern erbracht werden soll']
@@ -853,7 +867,7 @@ def correlate(conn, lead_id):
     for key, theme in THEMES.items():
         support = []
         for s in pros:
-            if s['kind'] in ('register', 'manual') and s['category'] in theme['signals']:
+            if s['kind'] in ('register', 'manual', 'tender', 'gleif') and s['category'] in theme['signals']:
                 support.append(s)
             elif s['kind'] == 'job' and set(s['areas']) & theme['job_areas']:
                 support.append(s)

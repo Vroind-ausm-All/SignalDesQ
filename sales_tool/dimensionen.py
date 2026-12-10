@@ -10,8 +10,8 @@ Regeln:
   Sie fällt nicht auf „schlecht“.
 - **Kontaktierbarkeit hebt nie die Kontaktsperre auf.** Bei Sperre steht die Dimension auf „gesperrt“, egal was die anderen sagen.
   Keine Dimension setzt eine Kontakterlaubnis (Projektregel 3: gefunden ist nicht erlaubt).
-- **Signalrelevanz** zeigt nur, was belegt ist. Eine eigene Relevanzbewertung der Signale gibt es noch nicht (AP11) und wird
-  als Lücke genannt, nicht geschätzt.
+- **Signalrelevanz** zeigt nur, was belegt ist. Seit 2.0.0-dev90 (AP11) hat jedes Signal eine eigene Relevanz und eine getrennte
+  Belegqualität (``signal_pruefung.assess``); die Stufe richtet sich nach der Stärke, also der schwächeren der beiden Angaben.
 Nur lesend.
 """
 from __future__ import annotations
@@ -61,8 +61,21 @@ def signal_dim(conn, lead):
         gaps.append(f'{pro - pro_ok} Hinweis(e) noch nicht geprüft')
     if contra:
         reasons.append(f'{contra} Gegenhinweis(e), z. B. eigene Stelle für die Aufgabe')
-    gaps.append('Relevanz je Signal aus eigener Prüfung fehlt noch (AP11)')
-    if pro_ok or (has_sig and src):
+    from .buying_signals import signal_view
+    views = [signal_view(r) for r in conn.execute("SELECT * FROM buying_signals WHERE lead_id=? AND status<>'verworfen'", (lead['id'],))]
+    strong = [v for v in views if v['staerke'] == 'stark']
+    medium = [v for v in views if v['staerke'] == 'mittel']
+    weak = [v for v in views if v['staerke'] == 'schwach']
+    if strong or medium:
+        best = max(strong or medium, key=lambda v: v['relevanz']['punkte'])
+        reasons.append(f"Stärkstes Signal: {best['title']} – Relevanz {best['relevanz']['stufe']}, Beleg {best['beleg']['stufe']}")
+    if weak:
+        gaps.append(f'{len(weak)} Signal(e) nur schwach: Relevanz gering oder Beleg ohne Fundstelle bzw. ungeprüft')
+    if not views:
+        gaps.append('Noch keine eigene Prüfung der Signale (Firmenakte → Recherche → „Signale prüfen“)')
+    if strong:
+        level, value = ('mittel', 'Starkes Signal, Gegenhinweise vorhanden') if contra else ('gut', f'{len(strong)} starke(s) Signal(e)')
+    elif pro_ok or (has_sig and src):
         level, value = ('mittel', 'Anlass belegt, Gegenhinweise vorhanden') if contra >= max(1, pro_ok) else ('gut', 'Anlass belegt')
     elif pro or has_sig:
         level, value = 'unbekannt', 'Hinweise ohne Prüfung'

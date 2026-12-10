@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev89)
+# Bekannte Einschränkungen (Stand 2.0.0-dev90)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -697,6 +697,20 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
 - **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+
+## Bedarfssignale aus eigener Prüfung (2.0.0-dev90, AP11)
+
+- **Relevanz ist eine Regel, keine Wahrscheinlichkeit.** Die Punkte (Art des Anlasses, Angebotsbezug, Aktualität) sind gesetzt,
+  nicht an Abschlüssen gemessen. Ob „hoch“ wirklich häufiger zu Aufträgen führt, zeigt erst die Pilotliste (E3).
+- **Keine neuen Abrufe.** Die Prüfung nutzt nur vorhandene Website-Bewertungen, übernommene TED-Treffer und den lokalen
+  GLEIF-Katalog. Ohne geladenen Katalog bzw. ohne LEI der Firma gibt es keine Signale zu Neugründung, LEI oder Konzern.
+- **TED-Beleg ist die übernommene Notiz.** Die Fundstelle ist die Veröffentlichungsnummer in der Notiz der Sichtung, nicht der
+  Text der Bekanntmachung selbst. Ob die Firma wirklich Auftraggeber ist, hängt an der Zuordnung in der Sichtung.
+- **Stellen ohne genaue Fundstelle.** Signale aus Karriereseiten und Stellenanzeigen nennen die Quelle, aber keine Fundstelle
+  nach Beleg v2. Ihre Belegqualität bleibt „schwach“, bis jemand sie bestätigt.
+- **Konzernwechsel nur, was GLEIF meldet.** „Neue Mutter“ braucht ein Startdatum der Beziehung in der Datei, „nicht mehr gemeldet“
+  braucht einen inaktiven Eintrag. Eine Beziehung, die in einer neuen Golden Copy einfach fehlt, ist entfernt und liefert kein Signal.
+- **Massenprüfung begrenzt.** Ohne Auswahl prüft „Signale prüfen“ höchstens 500 nicht gesperrte Firmen auf einmal.
 
 ## Alarm, Protokoll-Anker, Incident- und Rollbackplan (2.0.0-dev88, AP15)
 

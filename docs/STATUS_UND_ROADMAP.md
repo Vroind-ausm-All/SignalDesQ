@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev89**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 06.12.2026.
+Code-Stand: **2.0.0-dev90**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
 
 ## Inhalt
 
@@ -22,17 +22,18 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP11 D3 Bedarfssignale aus eigener Prüfung.
+**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen.
 
 ## Status quo
 
 - R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).
 - R4 (Organisationsgraph, Buying Center, Kontaktstrategie) ist mit PR #57 gemergt: 2.0.0-dev74, Schema 52. R4.1, R4.2 und R4.4–R4.7 sind erledigt; R4.3 (Graph-Ansicht) ist gebaut, wartet aber auf den UX-Test mit Pilotnutzern (E3).
-- Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen. Offen: GLEIF-Level-2-Spaltennamen an einer echten Golden-Copy-Datei prüfen (Download aus der Entwicklungsumgebung gesperrt; Prüfwerkzeug tools/make_gleif_sample.py --check liegt bereit). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
+- Seit 2.0.0-dev76 (AP03) erscheinen Mütter aus hochgeladenen Gesellschafterlisten als Hypothesen im Graphen; seit 2.0.0-dev89 sind die GLEIF-Spaltennamen an der echten Golden Copy vom 09.12.2026 geprüft (docs/bench/ap03-gleif-golden-copy.json). Der seltene Fehler in test_company_file_page ist seit 2.0.0-dev75 behoben (AP02, R5.4 erledigt).
 - Seit 2.0.0-dev77 (AP04) liefert tools/research_benchmark.py measure aus Referenzliste und SignalDesk-Datenbank alle Kennzahlen mit Zähler, Nenner und Wilson-Bereich (Abstimm-/Testmenge fest getrennt, Bericht ohne Namen); Anleitung docs/REFERENZLISTE_ANLEITUNG.md. Gemessen werden kann erst mit der echten Liste (E3).
 - Seit 2.0.0-dev81 (AP05) zählt SignalDesk Betriebe eines OpenStreetMap-Auszugs je Bundesland und liest auch sehr große Auszüge mit Speichergrenze, Abbruch und Fortsetzen ein (gemessen nur an einem erfundenen Auszug). Die Zahl für ganz Deutschland ist nicht gemessen: Der Auszug war aus der Entwicklungsumgebung nicht erreichbar; Befehl für den Eigentümer in docs/OPENSTREETMAP_LOKAL.md.
 - Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.
 - Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.
+- Seit 2.0.0-dev90 (AP11) prüft SignalDesk lokale Daten auf Bedarfssignale – Website-Mängel, Ausschreibungen (TED), Neugründung/neue LEI und Konzernwechsel (GLEIF) – jeweils mit Beleg, Datum und Bezug zum Angebot; Relevanz und Belegqualität sind getrennt, die Stärke folgt dem schwächeren Wert. Ein Signal setzt nie die Kontakterlaubnis.
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
@@ -50,7 +51,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 6 offen · 1 teilweise · 14 erledigt.
+Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 5 offen · 1 teilweise · 15 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -98,7 +99,7 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | echter Alarmdienst, Kapazitätsmessung auf Staging (E6) | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
 | **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter) | AP17 |
-| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Offen: Signalrelevanz aus eigener Prüfung (AP11), konfigurierbare Zielprofile über das eine Profil hinaus | AP10, AP11, AP21 |
+| **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Seit 2.0.0-dev90 (AP11) Signalrelevanz aus eigener Prüfung: Relevanz und Belegqualität je Signal getrennt, Stärke nie über dem Beleg (tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence). Offen: konfigurierbare Zielprofile über das eine Profil hinaus | AP10, AP11, AP21 |
 | **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz.; 2.0.0-dev87 (AP21): je Feld Nutzungsrechte aus der Source Registry, „Lizenz unklar“ sichtbar markiert (Abnahme erfüllt, tests/test_ap21_ux_standards.py::FieldMetaTests), Widersprüche zwischen Belegen, Handänderungen (ab dev87 protokolliert), Ereignisdatum laut Quelle. Offen: Konfidenz je Feld (bewusst nicht geschätzt) und die Entscheidung zu „ohne Beleg“ | AP09, AP21 |
 
 ## Restliche Roadmap
@@ -140,7 +141,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
 | **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
-| **AP11** | D3 Bedarfssignale aus eigener Prüfung | offen | 1 | D3, U6, R4.4 | AP03 | ja |
+| **AP11** | D3 Bedarfssignale aus eigener Prüfung | erledigt | 1 | D3, U6, R4.4 | AP03 | – |
 | **AP12** | Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln | erledigt | 1 | R6.2, R6.5, R6.7, F06, F09, F11 | – | – |
 | **AP13** | Sicherheit II: Kontingente, Angriffsflächen, Skill saas-operations | erledigt | 1 | R6.6, R6.9, R6.11, F10 | – | – |
 | **AP14** | Lieferkette und Staging-Bausteine | erledigt | 1 | R6.3, R6.1, R6.4, F05, F07, F08 | AP02 | – |
@@ -357,7 +358,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP11 – D3 Bedarfssignale aus eigener Prüfung
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** D3, U6, R4.4 · **Hängt ab von:** AP03 · **Skills:** research-source-policy, privacy-and-contact-guardrails
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** D3, U6, R4.4 · **Hängt ab von:** AP03 · **Skills:** research-source-policy, privacy-and-contact-guardrails
 
 **Ziel.** Konkrete Anlässe für den Brief werden belegt gesammelt und getrennt von der Passung bewertet.
 
@@ -372,6 +373,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Jedes Signal mit Beleg (Test)
 - Hohe Signalrelevanz gleicht schlechte Belegqualität nicht aus (Test)
 - Signal setzt nie die Kontakterlaubnis
+
+**Stand:** 2.0.0-dev90: sales_tool/signal_pruefung.py – Bedarfssignale aus lokalen Daten ohne neuen Abruf: Website-Mängel (auffällige, nicht verworfene Befunde der letzten Website-Bewertung, Textstelle), Ausschreibungen (übernommene TED-Bekanntmachungen der letzten 365 Tage, Veröffentlichungsnummer in der Notiz), Neugründung bzw. neue LEI (GLEIF-Katalog, JSON-Feld) und Konzernwechsel (neu gemeldete bzw. nicht mehr gemeldete Mutter aus GLEIF Level 2, CSV-Zeile); offene Stellen weiter über die Karriereseiten-Prüfung (buying_signals.scan_career). Je Signal Beleg v2, Datum und Bezug zu einer Angebotsvorlage; buying_signals.upsert_signal lehnt jedes Signal ohne Quelle ab. Bewertung getrennt: Relevanz (Art, Angebotsbezug, Aktualität), Belegqualität (Fundstelle, Prüfung) und Stärke = die schwächere der beiden. Gesperrte Firmen werden nicht geprüft; keine Firmenfelder werden geändert. Oberfläche: „Signale prüfen“ und Filter (Website, Ausschreibung, GLEIF, Relevanz, Stärke) unter Finden → Kaufsignale, „Signale prüfen“ in der Firmenakte, je Karte Relevanz, Beleg, Stärke und Fundstelle; Dimension Signalrelevanz in der Einordnung nutzt die Bewertung. Tests: tests/test_ap11_signale.py::AcceptanceTests::test_every_signal_has_evidence, tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence, tests/test_ap11_signale.py::AcceptanceTests::test_signal_never_sets_contact_permission, tests/e2e/test_ap11_signale_browser.py. Kein Schemawechsel. Offen: Relevanzpunkte sind eine Regel, keine gemessene Trefferquote (braucht Pilotdaten, E3)
 
 ### AP12 – Sicherheit I: Restore-Quarantäne, MFA-Pflicht, Exportformeln
 

@@ -106,7 +106,7 @@ class Ap21BrowserTests(unittest.TestCase):
             dims = page.locator('#lfDims .lf-dim > b').all_inner_texts()
             self.assertEqual(dims, ['Zielkunden-Fit', 'Signalrelevanz', 'Datenqualität', 'Kontaktierbarkeit'])
             self.assertIn('Lücken', page.inner_text('#lfDims'))
-            self.assertIn('AP11', page.inner_text('[data-lf-dim="signal"]'))
+            self.assertIn('eigene Prüfung', page.inner_text('[data-lf-dim="signal"]'))
             page.click('#lfProof summary')
             name = page.locator('#lfProof [data-lf-field="legal_name"]')
             self.assertIn('Lizenz unklar', name.inner_text())

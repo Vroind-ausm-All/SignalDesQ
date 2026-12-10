@@ -2,12 +2,26 @@
 // v1.5 Kaufsignale: Import, Signal-Feed, Zuordnung, Korrelation – alles mit Belegen, nichts automatisch übernommen.
 (function () {
   const esc = v => escapeHTML(String(v ?? ''));
-  const KIND = {register: 'Register', job: 'Stelle', manual: 'Signal aus der Firma', website: 'Website'};
+  const KIND = {register: 'Register', job: 'Stelle', manual: 'Signal aus der Firma', website: 'Website', tender: 'Ausschreibung', gleif: 'GLEIF'};
   const POL = {pro: 'Pro-Hinweis', contra: 'Gegenhinweis', neutral: 'neutral'};
   const STRENGTH = {'mehrere unabhängige Hinweise': 'stark', 'einzelner Hinweis': 'einzeln', schwach: 'schwach'};
   let csv = {reg: '', job: ''}, careerSel = new Set(), currentLead = null, scanPoll = null;
 
   const date = s => s ? fmtDate(s.slice(0, 10)) : 'unbekannt';
+  // AP11: Relevanz und Beleg getrennt; die Stärke ist die schwächere der beiden – hohe Relevanz gleicht keinen schwachen Beleg aus.
+  const LEVEL = {hoch: 'stark', gut: 'stark', stark: 'stark', mittel: 'mittel'};
+  function rating(s) {
+    if (!s.relevanz) return '';
+    const tip = x => esc((x.gruende || []).join(' · '));
+    const offers = (s.angebote || []).map(a => esc(a.title)).join(', ');
+    return `<div class="sg-rating" data-sg-rating="${s.id}"><span class="sg-rate ${LEVEL[s.relevanz.stufe] || 'schwach'}" title="${tip(s.relevanz)}">Relevanz: ${esc(s.relevanz.stufe)}</span><span class="sg-rate ${LEVEL[s.beleg.stufe] || 'schwach'}" title="${tip(s.beleg)}">Beleg: ${esc(s.beleg.stufe)}</span><span class="sg-rate ${LEVEL[s.staerke] || 'schwach'}"><b>Stärke: ${esc(s.staerke)}</b></span>${offers ? `<small>Bezug zum Angebot: ${offers}</small>` : ''}</div>`;
+  }
+  function locator(s) {
+    const ref = (s.sources || []).map(x => x.beleg).find(Boolean);
+    if (!ref || !ref.locator) return '';
+    const l = ref.locator, where = {text: 'Textstelle', json: 'Datenfeld ' + (l.path || []).join('.'), csv: `Zeile ${l.row}, Spalte ${l.column}`, pdf: `Seite ${l.page}`}[l.kind] || l.kind;
+    return `<small class="muted">Fundstelle: ${esc(where)}${l.quote ? ` – „${esc(String(l.quote).slice(0, 120))}“` : ''}</small>`;
+  }
 
   function signalCard(s, opts = {}) {
     const src = s.sources.map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.type)}</a>` : esc(x.type)).join(' · ');
@@ -16,7 +30,7 @@
       <div class="dc-item-head"><div><span class="sg-kind ${esc(s.kind)}">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.is_new ? ' <span class="nav-new">NEU</span>' : ''}
         <small>${esc(s.lead_company || s.company || 'nicht zugeordnet')} · veröffentlicht ${esc(date(s.published_at))} · gefunden ${esc(date(s.found_at))}${s.old ? ' · <b class="late">älter als 1 Jahr</b>' : ''}${s.suppressed ? ' · <b class="late">Sperrliste</b>' : ''}</small></div>
         <span class="sc-res ${s.polarity === 'contra' ? 'auffaellig' : 'ok'}">${esc(POL[s.polarity])}</span></div>
-      <p class="sg-evidence">„${esc(s.evidence)}“</p>
+      <p class="sg-evidence">„${esc(s.evidence)}“</p>${locator(s)}${rating(s)}
       ${opts.compact ? '' : `<div class="sg-two"><div><b>Mögliche Relevanz</b><ul>${s.pro.map(x => `<li>${esc(x)}</li>`).join('') || '<li>–</li>'}</ul></div><div><b>Gegenargumente</b><ul>${s.contra.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
       ${s.questions.length ? `<p><b>Gesprächsfrage:</b> ${esc(s.questions.join(' · '))}</p>` : ''}${s.uncertainties.length ? `<small class="muted">Unsicher: ${esc(s.uncertainties.join(' · '))}</small>` : ''}`}
       <div class="acc-btn-group"><small class="muted">Quelle(n): ${src}</small><select data-sg-status="${s.id}" aria-label="Prüfstatus">${['ungeprueft', 'bestaetigt', 'verworfen'].map(x => `<option value="${x}" ${x === s.status ? 'selected' : ''}>${{ungeprueft: 'ungeprüft', bestaetigt: 'bestätigt', verworfen: 'verworfen'}[x]}</option>`).join('')}</select>${s.status === 'bestaetigt' && s.lead_id && s.polarity === 'pro' ? `<button type="button" class="btn btn-ghost" data-sg-promote="${s.id}">Als Projektanlass bei der Firma übernehmen</button>` : ''}${assign}</div></article>`;
@@ -48,7 +62,7 @@
 
   async function loadFeed() {
     const f = $('#sgFilter').value;
-    const qs = {new: 'only_new=1', unassigned: 'unassigned=1', register: 'kind=register', job: 'kind=job', bestaetigt: 'status=bestaetigt'}[f] || '';
+    const qs = {new: 'only_new=1', unassigned: 'unassigned=1', register: 'kind=register', job: 'kind=job', website: 'kind=website', tender: 'kind=tender', gleif: 'kind=gleif', bestaetigt: 'status=bestaetigt', hoch: 'relevanz=hoch', stark: 'staerke=stark', mittel: 'staerke=mittel'}[f] || '';
     const list = await api('/signals' + (qs ? '?' + qs : ''));
     $('#sgFeed').innerHTML = list.length ? list.slice(0, 80).map(s => signalCard(s)).join('') : '<div class="empty">Noch keine Signale. Bekanntmachungen einfügen, Stellenanzeigen erfassen oder Karriereseiten prüfen.</div>';
   }
@@ -109,6 +123,19 @@
       catch (err) { toast(err.message, true); }
     });
     $('#sgFilter').addEventListener('change', loadFeed);
+    $('#sgCheckAll').addEventListener('click', async e => {
+      e.target.disabled = true;
+      try { const r = await api('/signals/pruefen', 'POST', {}); toast(`${r.geprueft} Firma/Firmen geprüft · ${r.neu} neue(s) Signal(e) · ${r.zusammengefuehrt} zusammengeführt${r.gesperrt ? ` · ${r.gesperrt} gesperrt, nicht geprüft` : ''}`); window.refreshSignals(); }
+      catch (err) { toast(err.message, true); } finally { e.target.disabled = false; }
+    });
+    $('#leadCheckSignalsBtn').addEventListener('click', async () => {
+      if (!currentLeadId) return;
+      try {
+        const r = await api(`/leads/${currentLeadId}/signale-pruefen`, 'POST', {});
+        toast(r.gesperrt ? `Nicht geprüft: Firma ist ${r.grund}` : `${r.neu} neue(s) Signal(e) · ${r.zusammengefuehrt} zusammengeführt`, r.gesperrt);
+        await window.loadLeadSignals(currentLeadId);
+      } catch (err) { toast(err.message, true); }
+    });
     $('#leadCorrelateBtn').addEventListener('click', async () => { if (!currentLeadId) return; await correlate(currentLeadId, '#leadCorrelation'); toast('Signale verknüpft'); });
     document.body.addEventListener('change', async e => {
       if (e.target.matches('[data-sg-career]')) {
