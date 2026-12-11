@@ -3,8 +3,6 @@
 // danach den Projektstart festlegen. Ersetzt im gespeicherten Angebot die freie Statusauswahl. SignalDesk versendet nichts.
 (function () {
   const esc = v => escapeHTML(String(v ?? ''));
-  const today = () => new Date().toISOString().slice(0, 10);
-  const plusDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const opt = (obj, sel) => Object.entries(obj).map(([k, v]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
   let current = null;
 
@@ -32,8 +30,8 @@
     if (['angenommen', 'abgelehnt'].includes(s.status)) return '';
     const sendBody = `<p class="muted">Erst nachdem du die freigegebene Fassung selbst verschickt hast.</p>
       <div class="sales-row"><label>Weg<select data-of-channel ${s.released ? '' : 'disabled'}>${opt(s.channels, 'email')}</select></label>
-      <label>Datum<input type="date" data-of-sentdate value="${today()}" max="${today()}" ${s.released ? '' : 'disabled'}></label></div>
-      <div class="sales-row"><label>Nachfassen am<input type="date" data-of-followdate value="${plusDays(today(), 7)}" min="${today()}" ${s.released ? '' : 'disabled'}></label>
+      <label>Datum<input type="date" data-of-sentdate value="${localIsoDate()}" max="${localIsoDate()}" ${s.released ? '' : 'disabled'}></label></div>
+      <div class="sales-row"><label>Nachfassen am<input type="date" data-of-followdate value="${addIsoDays(localIsoDate(), 7)}" min="${localIsoDate()}" ${s.released ? '' : 'disabled'}></label>
       <label>Anlass<input data-of-followreason maxlength="160" placeholder="z. B. Entscheidung nach der Gesellschafterrunde" ${s.released ? '' : 'disabled'}></label>
       <button type="button" class="btn btn-ghost" data-of-sent ${s.released ? '' : 'disabled'}>Als versendet dokumentieren</button></div>`;
     if (!s.released) return later('ofSend', '2 · Versand dokumentieren', 'folgt nach der Freigabe', sendBody);
@@ -48,7 +46,7 @@
     const live = s.status === 'gesendet_manuell';
     const open = f.open.map(i => `<div class="of-fu" data-of-fu-item="${i.id}"><p><b>${i.overdue ? '<span class="pill bad">überfällig</span> ' : ''}Fällig ${esc(fmtDate(i.due_date))}</b> · ${esc(i.reason)}</p>
       ${live ? `<div class="sales-row"><label>Ergebnis<select data-of-fu-outcome>${opt(f.outcomes, 'entscheidung_offen')}</select></label>
-      <label>Nächstes Nachfassen<input type="date" data-of-fu-next value="${esc(f.default_next)}" min="${today()}"></label></div>
+      <label>Nächstes Nachfassen<input type="date" data-of-fu-next value="${esc(f.default_next)}" min="${localIsoDate()}"></label></div>
       <div class="sales-row"><label>Notiz<input data-of-fu-note maxlength="500" placeholder="Was wurde gesagt?"></label>
       <label>Nächster Anlass<input data-of-fu-reason maxlength="160" placeholder="optional"></label>
       <button type="button" class="btn btn-ghost" data-of-fu="${i.id}">Ergebnis festhalten</button></div>` : '<p class="muted">Nach der Entscheidung beim Projektstart bzw. Abschluss beenden.</p>'}</div>`).join('');
@@ -65,7 +63,7 @@
     const decBody = `<p class="muted">Eine positive Rückmeldung mit Änderungswünschen ist noch keine Zusage zu diesem Stand.</p>
       <div class="sales-row"><label>Weg<select data-of-dchannel ${s.released ? '' : 'disabled'}>${opt(s.decision_channels, 'email')}</select></label>
       <label>Person<input data-of-person maxlength="120" placeholder="Wer hat entschieden?" ${s.released ? '' : 'disabled'}></label>
-      <label>Datum<input type="date" data-of-ddate value="${today()}" max="${today()}" ${s.released ? '' : 'disabled'}></label></div>
+      <label>Datum<input type="date" data-of-ddate value="${localIsoDate()}" max="${localIsoDate()}" ${s.released ? '' : 'disabled'}></label></div>
       <label>Notiz<input data-of-note maxlength="500" placeholder="z. B. Bestellnummer, Bedingungen" ${s.released ? '' : 'disabled'}></label>
       <div class="sales-row"><button type="button" class="btn btn-ghost" data-of-decide="angenommen" ${s.released ? '' : 'disabled'}>Zusage dokumentieren</button>
       <button type="button" class="btn btn-ghost" data-of-decide="abgelehnt" ${s.released ? '' : 'disabled'}>Absage dokumentieren</button></div>`;
@@ -105,7 +103,7 @@
         <input data-ko-addlabel maxlength="300" placeholder="Weitere Voraussetzung, z. B. Bildrechte klären" aria-label="Weitere Voraussetzung">
         <input type="date" data-ko-adddue aria-label="Bis wann"><input data-ko-addimpact maxlength="300" placeholder="Was geht ohne nicht?" aria-label="Auswirkung">
         <button type="button" class="btn btn-ghost" data-ko-add>Ergänzen</button></div>
-      ${started ? `<p>Gestartet am ${esc(fmtDate(k.started_at))}${k.start_note ? ' · ' + esc(k.start_note) : ''}</p>` : `<div class="sales-row"><label>Gestartet am<input type="date" data-ko-date value="${today()}" max="${today()}"></label>
+      ${started ? `<p>Gestartet am ${esc(fmtDate(k.started_at))}${k.start_note ? ' · ' + esc(k.start_note) : ''}</p>` : `<div class="sales-row"><label>Gestartet am<input type="date" data-ko-date value="${localIsoDate()}" max="${localIsoDate()}"></label>
         <label>Notiz<input data-ko-snote maxlength="300" placeholder="z. B. Kick-off per Video"></label>
         ${k.open ? '<label class="quote-addon"><input type="checkbox" data-ko-force><span>trotz offener Punkte starten</span></label>' : ''}
         <button type="button" class="btn btn-ghost" data-ko-start>Projektstart dokumentieren</button></div>`}</details></li>`;
@@ -132,18 +130,18 @@
     const hand = editable ? `<div class="sales-subhead">${h.round > 1 ? 'Erneut übergeben' : 'Übergabe dokumentieren'}</div>
       ${h.blocking ? `<p class="qb-check warn">! Noch ${h.blocking} Liefergegenstand/Nachbesserung offen – erledigen oder begründet entfallen lassen.</p>` : ''}
       <div class="sales-row"><label>Weg<select data-ho-channel>${opt(h.channels, 'email')}</select></label>
-      <label>Datum<input type="date" data-ho-date value="${today()}" max="${today()}"></label>
-      <label>Abnahme einholen bis<input type="date" data-ho-due value="${esc(h.default_due)}" min="${today()}"></label></div>
+      <label>Datum<input type="date" data-ho-date value="${localIsoDate()}" max="${localIsoDate()}"></label>
+      <label>Abnahme einholen bis<input type="date" data-ho-due value="${esc(h.default_due)}" min="${localIsoDate()}"></label></div>
       <div class="sales-row"><label>Notiz<input data-ho-hnote maxlength="500" placeholder="z. B. Zugänge übergeben, Einweisung erfolgt"></label>
       <button type="button" class="btn btn-ghost" data-ho-handover ${h.can_hand_over ? '' : 'disabled'}>Übergabe dokumentieren</button></div>` : '';
     const acc = h.can_accept ? `<div class="sales-subhead">Abnahme dokumentieren</div>
       <p class="muted">Übergeben am ${esc(fmtDate(h.handed_at))}. Restpunkte und Nachbesserungen bitte einzeln, je Zeile einer.</p>
       <div class="sales-row"><label>Ergebnis<select data-ho-result>${opt(h.results, 'abgenommen')}</select></label>
       <label>Weg<select data-ho-achannel>${opt(h.channels, 'email')}</select></label>
-      <label>Datum<input type="date" data-ho-adate value="${today()}" min="${esc(h.handed_at)}" max="${today()}"></label>
+      <label>Datum<input type="date" data-ho-adate value="${localIsoDate()}" min="${esc(h.handed_at)}" max="${localIsoDate()}"></label>
       <label>Person<input data-ho-person maxlength="120" placeholder="Wer hat abgenommen?"></label></div>
       <label>Restpunkte / Nachbesserungen<textarea data-ho-points rows="3" maxlength="3000" placeholder="leer lassen bei vollständiger Abnahme"></textarea></label>
-      <div class="sales-row"><label>Frist für die Punkte<input type="date" data-ho-pdue value="${esc(h.default_due)}" min="${today()}"></label>
+      <div class="sales-row"><label>Frist für die Punkte<input type="date" data-ho-pdue value="${esc(h.default_due)}" min="${localIsoDate()}"></label>
       <label>Notiz<input data-ho-anote maxlength="500"></label>
       <button type="button" class="btn btn-ghost" data-ho-accept>Abnahme dokumentieren</button></div>` : '';
     const result = finished ? `<p><b>${esc(h.result_label)}</b> am ${esc(fmtDate(h.accepted_at))}${h.accepted_person ? ' durch ' + esc(h.accepted_person) : ''}${h.rest_open ? ` · <span class="pill bad">${h.rest_open} Restpunkt(e) offen</span>` : ''}</p>
@@ -319,7 +317,7 @@
     document.addEventListener('change', e => {
       const sd = e.target.closest('#ofPanel [data-of-sentdate]');
       const fd = sd && $('#ofPanel [data-of-followdate]');
-      if (fd && !fd.dataset.touched && sd.value) fd.value = [plusDays(sd.value, 7), today()].sort().pop();
+      if (fd && !fd.dataset.touched && sd.value) fd.value = [addIsoDays(sd.value, 7), localIsoDate()].sort().pop();
       if (e.target.matches?.('#ofPanel [data-of-followdate]')) e.target.dataset.touched = '1';
       const ke = e.target.closest('#ofPanel [data-ko-state],#ofPanel [data-ko-owner],#ofPanel [data-ko-name],#ofPanel [data-ko-due],#ofPanel [data-ko-note]');
       if (ke && current) {

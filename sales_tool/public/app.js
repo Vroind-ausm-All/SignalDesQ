@@ -3,6 +3,19 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euros = n => new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number(n)||0);
+function localIsoDate(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function addIsoDays(iso, days) {
+  // ISO-Kalendertage ohne Uhrzeit lassen sich unabhängig von der Sommerzeit addieren.
+  const date = new Date(iso + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 const fmtDate = s => s ? new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(`${s}T12:00:00`)) : 'ohne Termin';
 const short = (s,n=75) => String(s||'').length>n ? String(s).slice(0,n-1)+'…' : String(s||'');
 const stageNames = {recherche:'Recherche',qualifiziert:'Qualifiziert',kontakt:'Kontakt geprüft',antwort:'Rückmeldung',termin:'Termin',angebot:'Angebot',gewonnen:'Gewonnen',verloren:'Verloren',gesperrt:'Gesperrt'};
@@ -35,7 +48,7 @@ function renderLeads(){const q=$('#leadSearch').value.toLowerCase().trim();const
 function applyDataWidths(root){root.querySelectorAll('[data-w]').forEach(el=>{el.style.width=Math.max(0,Math.min(100,Number(el.dataset.w)||0))+'%'})}
 function taskLine(t,today){return `<div class="task-line ${t.done?'done':''}"><input type="checkbox" aria-label="Aufgabe erledigt" data-done="${t.id}" ${t.done?'checked':''} ${!t.done&&['zu_pruefen','abgelehnt'].includes(t.permission_status)?'disabled title="Kontaktaktion erst freigeben"':''}><span><b>${escapeHTML(t.title)}</b> ${t.company?'<small>· '+escapeHTML(t.company)+'</small>':''}${t.permission_status&&t.permission_status!=='nicht_erforderlich'?` <span class="si-perm ${escapeHTML(t.permission_status)}">${{zu_pruefen:'Freigabe offen',freigegeben:'freigegeben',abgelehnt:'abgelehnt'}[t.permission_status]||escapeHTML(t.permission_status)}${t.channel?' · '+escapeHTML(t.channel):''}</span>`:''}</span><small class="${!t.done&&t.due_date&&t.due_date<=today?'late':''}">${fmtDate(t.due_date)}</small><button class="del-task" aria-label="Löschen" data-del-task="${t.id}">✕</button></div>`}
 // v1.13: offene Aufgaben gegliedert (tasks.js); hier nur die erledigten.
-function renderTasks(){const today=new Date().toISOString().slice(0,10);const done=tasks.filter(t=>t.done);
+function renderTasks(){const today=localIsoDate();const done=tasks.filter(t=>t.done);
  $('#taskRows').innerHTML=done.map(t=>taskLine(t,today)).join('')||'<div class="empty">Noch nichts erledigt.</div>';
  if(window.refreshTaskOverview)window.refreshTaskOverview()}
 function renderOffers(){let idx=0;$('#offerCards').innerHTML=Object.entries(config.offers).map(([key,o])=>`<div class="offer-card"><small>ANGEBOT 0${++idx}</small><h3>${escapeHTML(o.title)}</h3><strong>${escapeHTML(o.price_label||'')}</strong><p>${escapeHTML(o.weeks||'')} · ${escapeHTML(o.outcome)}</p><small class="muted">Vorlage laut Leistungskatalog – Preis aus den Positionen</small><button class="text-button" data-offer="${key}">Damit Firma anlegen ↗</button></div>`).join('')}

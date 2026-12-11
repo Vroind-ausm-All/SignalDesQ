@@ -72,7 +72,6 @@
   const TABS = ['ueberblick', 'kontakt', 'bedarf', 'recherche', 'stammdaten'];
   const panel = name => document.querySelector(`[data-lf-panel="${name}"]`);
   let headAction = null;
-  const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const shortDate = d => new Intl.DateTimeFormat('de-DE', {day: 'numeric', month: 'short'}).format(new Date(`${String(d).slice(0, 10)}T12:00:00`));
   const STAGE_TONE = s => (s === 'gewonnen' ? ' is-done' : ['verloren', 'gesperrt'].includes(s) ? ' is-overdue' : s === 'angebot' ? ' is-underway' : '');
   const stageName = s => (typeof stageNames !== 'undefined' && stageNames[s]) || s;
@@ -165,7 +164,7 @@
 
   // ---- Überblick: Vereinbart · Chancen · Klappzeilen; rechts Kontext und Phasen
   function dueText(d) {
-    const t = todayIso();
+    const t = localIsoDate();
     if (!d) return '<span class="muted">ohne Datum</span>';
     if (d < t) return `<span class="ui-pill is-overdue">überfällig seit ${esc(shortDate(d))}</span>`;
     if (d === t) return '<span class="ui-pill is-attention">fällig heute</span>';
@@ -207,7 +206,7 @@
     const rows = list.map(c => `<div class="ui-row lf-ch-row" role="button" tabindex="0" data-lf-ch="${c.id}" aria-label="Chance ${esc(c.title)} öffnen">
         <span class="ui-main"><b>${esc(c.title)}</b><small>${c.need_confirmed && c.confirmed_at ? 'Bedarf bestätigt am ' + esc(fmtDate(String(c.confirmed_at).slice(0, 10))) : esc(c.offer_title || 'Bedarf noch offen')}</small></span>
         <span class="ui-cut">${c.next_step ? esc(c.next_step) : '<span class="muted">–</span>'}</span>
-        <span>${c.next_date ? (c.next_date < todayIso() ? `<span class="ui-pill is-overdue">${esc(shortDate(c.next_date))}</span>` : c.next_date === todayIso() ? '<span class="ui-pill is-attention">heute</span>' : esc(shortDate(c.next_date))) : '<span class="muted">–</span>'}</span>
+        <span>${c.next_date ? (c.next_date < localIsoDate() ? `<span class="ui-pill is-overdue">${esc(shortDate(c.next_date))}</span>` : c.next_date === localIsoDate() ? '<span class="ui-pill is-attention">heute</span>' : esc(shortDate(c.next_date))) : '<span class="muted">–</span>'}</span>
         <span><span class="ui-pill${tone(c.stage)}">${esc(c.stage_label)}</span></span><span class="ui-num">${chanceValue(c, lead)}</span><span class="ui-chev" aria-hidden="true">›</span></div>`).join('');
     return `<div class="ui-list lf-chances" id="lfChances" aria-label="Chancen"><div class="ui-row-head"><span>Chance</span><span>Nächster Schritt</span><span>Fällig</span><span>Status</span><span class="ui-num">Wert</span><span class="ui-sr">Öffnen</span></div>
       ${rows || '<div class="ui-empty">Noch keine Chance – sie entsteht mit dem ersten Angebot oder über „＋ Neue Chance“ im Reiter „Bedarf &amp; Angebot“. <button type="button" class="ui-txt" data-lf-tabjump="bedarf">Zu Bedarf &amp; Angebot</button></div>'}</div>`;

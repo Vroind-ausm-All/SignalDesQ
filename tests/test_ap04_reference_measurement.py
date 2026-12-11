@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -256,8 +257,12 @@ class MeasureTests(unittest.TestCase):
             self.assertIn(line, local)
 
     def test_same_seed_same_numbers(self):
-        first, md1 = self.measure('test', name='eins')
-        second, md2 = self.measure('test', name='zwei')
+        # Der Speicher des auswertenden Prozesses zählt nicht zur gespeicherten Recherche.
+        with patch('sales_tool.impressum_stichprobe.peak_rss_mb', side_effect=[63.8, 63.9]) as ram:
+            first, md1 = self.measure('test', name='eins')
+            second, md2 = self.measure('test', name='zwei')
+        ram.assert_not_called()
+        self.assertIsNone(first['stichprobe']['kennzahl']['spitzen_ram_mb'])
         self.assertEqual(first, second)
         self.assertEqual(md1, md2)
         other, _ = self.measure('abstimmung', name='drei')

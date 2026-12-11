@@ -26,7 +26,7 @@
       <p class="${p.below_minimum || p.status === 'ueberzogen' ? 'rc-late' : ''}">${esc(p.verdict)}${p.closing_note ? ' · ' + esc(p.closing_note) : ''}</p>
       ${p.done ? `<button type="button" class="text-button" data-pk-reopen="${p.proposal_id}">Wieder öffnen</button>` : `
       ${posTable(p)}
-      <form class="pk-form" data-pk-form="${p.proposal_id}"><input type="date" name="work_date" aria-label="Datum" max="${new Date().toISOString().slice(0, 10)}">
+      <form class="pk-form" data-pk-form="${p.proposal_id}"><input type="date" name="work_date" aria-label="Datum" max="${localIsoDate()}">
         ${p.positions.length > 1 ? `<select name="position" aria-label="Position"><option value="">Auftrag allgemein</option>${p.positions.map(x => `<option value="${x.n}">Pos. ${x.n} ${esc(x.title)}</option>`).join('')}</select>` : ''}
         <input type="number" name="hours" min="0.1" max="200" step="any" placeholder="Stunden" aria-label="Stunden" required>
         <input name="note" maxlength="300" placeholder="Was? (optional)" aria-label="Notiz"><button type="submit" class="btn btn-ghost">Zeit erfassen</button></form>

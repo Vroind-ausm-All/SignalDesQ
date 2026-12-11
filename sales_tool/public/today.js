@@ -120,7 +120,6 @@
   // (Aufgabe, Eingang/Rückruf); sonst steht dort das besondere Ziel des Schritts (z. B. „Angebot öffnen“), wenn es nicht die Akte ist.
   const BUCKET = {zusage_ueberfaellig: ['überfällig', 'bad'], termin: ['Termin', 'wait'], zusage_heute: ['zugesagt', 'mid'], angebot_frist: ['Frist', 'mid'],
     nachfassen: ['nachfassen', 'wait'], angebot_entwurf: ['Entwurf', 'wait'], bedarfsanalyse: ['Bedarf', 'wait'], recherche: ['Recherche', 'off'], akquise: ['neuer Kontakt', 'off']};
-  const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const shortDate = d => new Intl.DateTimeFormat('de-DE', {day: 'numeric', month: 'short'}).format(new Date(`${d}T12:00:00`));
 
   // Was lässt sich direkt abhaken? Aufgaben über /tasks/ID, Eingänge über /inbound/ID/done – beides vorhandene Schnittstellen.
@@ -139,7 +138,7 @@
   }
 
   function dueCell(i) {
-    const t = todayIso();
+    const t = localIsoDate();
     if (!i.due) return '<span class="muted">–</span>';
     if (i.overdue || i.due < t) return `<span class="ui-pill is-overdue">überfällig</span><small>seit ${esc(shortDate(i.due))}</small>`;
     if (i.due === t) return '<span class="ui-pill is-attention">heute</span>';

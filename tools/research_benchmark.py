@@ -233,7 +233,7 @@ def sample_report(db):
     from sales_tool.model import connect
     with contextlib.closing(connect(db)) as conn:
         try:
-            return {'praezision': st.summary(conn), 'kennzahl': st.kennzahl(conn)}
+            return {'praezision': st.summary(conn), 'kennzahl': st.kennzahl(conn, mit_prozessspeicher=False)}
         except Exception as exc:  # noqa: BLE001 – ältere Datenbank ohne Stichprobentabellen
             return {'fehler': f'nicht auswertbar ({exc.__class__.__name__}) – Datenbank mit SignalDesk ab 2.0.0-dev93 öffnen'}
 

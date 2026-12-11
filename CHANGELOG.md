@@ -15,6 +15,9 @@
   Firmenstammdaten aktualisiert auch die bereits geöffnete Rechnungsliste den nächsten Schritt.
 - Beim Zurückgehen aus einem Angebot bleibt die Liste geöffnet. Wiederholte Ladeanfragen mit identischen Projektdaten
   erhalten Eingaben zur Zeiterfassung. Die Installationsprüfung lässt bestehende Desktop-Verknüpfungen unberührt.
+- Versanddatum, Nachfassfristen, Tagesaufgaben und Zeiterfassung verwenden den lokalen Kalendertag auch kurz nach Mitternacht.
+- Referenzberichte verwenden die gespeicherten Recherchekennzahlen. Der Arbeitsspeicher wird bei der laufenden Messung
+  ausgewiesen und bleibt bei der nachträglichen Auswertung einer Datenbank unbekannt.
 - Der optionale HTML-Parser nutzt lxml direkt. Installationen mit der früheren Parserwahl verwenden nach dem Update lxml.
 
 ## 2.0.0-dev93 – AP08 Stichprobe, Leistung und Kosten je geprüftem Kontakt

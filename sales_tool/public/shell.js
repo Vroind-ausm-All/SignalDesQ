@@ -37,7 +37,6 @@
   const JOB_NOTE = {done: ['fertig', 'ok'], partial: ['teilweise fertig', 'warn'], failed: ['fehlgeschlagen', 'bad'],
     quarantaene: ['wartet auf Freigabe nach Wiederherstellung', 'warn'], cancelled: ['abgebrochen', 'off']};
   let jobs = [], seen = new Set(store.get(SEEN_KEY, [])), backTo = null, pollTimer = null;
-  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
   function items() {
     const list = [];
@@ -48,7 +47,7 @@
       list.push({key: `job:${j.id}:${j.status}:${j.done}:${j.failed}`, tone: n[1], go: 'center',
         title: `${JOB_KIND[j.kind] || j.kind}: ${j.label}`, text: `${n[0]} · ${j.done + j.failed + j.skipped} von ${j.total}${j.failed ? ` · ${j.failed} mit Fehler` : ''}`});
     }
-    const t = today(), open = (typeof tasks !== 'undefined' ? tasks : []).filter(x => !x.done && x.due_date);
+    const t = localIsoDate(), open = (typeof tasks !== 'undefined' ? tasks : []).filter(x => !x.done && x.due_date);
     const over = open.filter(x => x.due_date < t), due = open.filter(x => x.due_date === t);
     if (over.length) list.push({key: `tasks:over:${t}:${over.map(x => x.id).join(',')}`, tone: 'bad', go: 'tasks', title: `${over.length} ${over.length === 1 ? 'Aufgabe überfällig' : 'Aufgaben überfällig'}`, text: over.slice(0, 3).map(x => x.title).join(' · ')});
     if (due.length) list.push({key: `tasks:due:${t}:${due.map(x => x.id).join(',')}`, tone: 'warn', go: 'tasks', title: `${due.length} ${due.length === 1 ? 'Aufgabe heute fällig' : 'Aufgaben heute fällig'}`, text: due.slice(0, 3).map(x => x.title).join(' · ')});

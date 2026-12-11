@@ -22,7 +22,6 @@
   }
   const esc = v => escapeHTML(String(v ?? ''));
   const deDate = s => s ? new Intl.DateTimeFormat('de-DE').format(new Date(`${s}T12:00:00`)) : '–';
-  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const statusNames = {entwurf: 'Entwurf', offen: 'Offen', teilbezahlt: 'Teilbezahlt', bezahlt: 'Bezahlt', storniert: 'Storniert'};
   const kindNames = {rechnung: 'Rechnung', abschlag: 'Abschlag', schluss: 'Schlussrechnung', storno: 'Storno'};
   const methodNames = {ueberweisung: 'Überweisung', lastschrift: 'Lastschrift', paypal: 'PayPal', bar: 'Bar', sonstiges: 'Sonstiges'};
@@ -134,7 +133,7 @@
   function dueCell(r) {
     if (!isOpen(r) || !r.due_date) return '<span class="ui-small">–</span>';
     if (r.overdue_days > 0) return `<span class="ui-pill is-overdue">${r.overdue_days === 1 ? '1 Tag' : r.overdue_days + ' Tage'} überfällig</span>`;
-    if (r.due_date === iso(new Date())) return '<span class="ui-pill is-attention">heute</span>';
+    if (r.due_date === localIsoDate()) return '<span class="ui-pill is-attention">heute</span>';
     return `<span class="acc-date">${short(r.due_date)}</span>`;
   }
   function statusPill(r) {
@@ -319,7 +318,7 @@
       <p class="muted">Die XRechnung ist die rechtlich maßgebliche E-Rechnung für Geschäftskunden; das PDF ist eine Ansichtskopie. Nichts wird automatisch versendet.</p><div id="accCheckResult" aria-live="polite"></div>
       <div class="sales-cols acc-detail-cols">
         <div><div class="sales-subhead">Zahlungseingänge</div><div class="sales-list">${payments}</div>
-          ${open ? `<form class="sales-form" id="accPaymentForm"><div class="acc-row3"><label>Betrag €<input name="amount_eur" inputmode="decimal" value="${(inv.outstanding_cents / 100).toFixed(2).replace('.', ',')}"></label><label>Datum<input type="date" name="paid_on" value="${iso(new Date())}"></label><label>Art<select name="method">${catalog.payment_methods.map(m => `<option value="${m}">${esc(methodNames[m])}</option>`).join('')}</select></label></div><label>Notiz (z. B. Kontoauszug-Nr.)<input name="note" maxlength="300"></label><button type="submit" class="btn btn-ghost">Zahlung erfassen</button></form>` : ''}</div>
+          ${open ? `<form class="sales-form" id="accPaymentForm"><div class="acc-row3"><label>Betrag €<input name="amount_eur" inputmode="decimal" value="${(inv.outstanding_cents / 100).toFixed(2).replace('.', ',')}"></label><label>Datum<input type="date" name="paid_on" value="${localIsoDate()}"></label><label>Art<select name="method">${catalog.payment_methods.map(m => `<option value="${m}">${esc(methodNames[m])}</option>`).join('')}</select></label></div><label>Notiz (z. B. Kontoauszug-Nr.)<input name="note" maxlength="300"></label><button type="submit" class="btn btn-ghost">Zahlung erfassen</button></form>` : ''}</div>
         <div><div class="sales-subhead">Mahnwesen</div>${dunning || '<div class="empty">Keine Mahnungen.</div>'}
           ${open && inv.overdue_days ? `<form class="sales-form" id="accDunningForm"><label>Stufe<select name="level">${Object.entries(catalog.dunning_levels).map(([k, v]) => `<option value="${k}" ${Number(k) === Math.min(3, (inv.dunning.at(-1)?.level || 0) + 1) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label><label class="quote-addon"><input type="checkbox" name="include_interest"><span>Verzugszinsen (§ 288 Abs. 2 BGB)<small>Basiszins + 9 Prozentpunkte, nur bei Verzug eines Geschäftskunden</small></span></label><label class="quote-addon"><input type="checkbox" name="include_fee"><span>Verzugspauschale 40 € (§ 288 Abs. 5 BGB)</span></label><button type="submit" class="btn btn-ghost">Mahnschreiben entwerfen</button></form><div id="accDunningPreview"></div>` : (open ? '<p class="muted">Noch nicht fällig.</p>' : '')}</div>
       </div></div>`;
@@ -350,7 +349,7 @@
     try {
       const [rows, docs] = await Promise.all([api('/accounting/expenses' + ($('#accShowCancelled').checked ? '?all=1' : '')), api('/accounting/documents')]);
       const f = $('#accExpenseForm');
-      if (!f.elements.expense_date.value) f.elements.expense_date.value = iso(new Date());
+      if (!f.elements.expense_date.value) f.elements.expense_date.value = localIsoDate();
       $('#accExpCount').textContent = `${rows.filter(x => x.status !== 'storniert').length} erfasst${docs.length ? ` · ${docs.length} E-Rechnung${docs.length === 1 ? '' : 'en'} archiviert` : ''}`;
       $('#accExpenseList').innerHTML = rows.length ? rows.map(x => `<div class="sales-item ${x.status === 'storniert' ? 'acc-cancelled' : ''}"><div><strong>${esc(x.supplier)} · ${money(x.gross_cents)}${x.reverse_charge ? ' · §13b' : ''}</strong><small>${deDate(x.expense_date)} · ${esc(x.category_label)} (${esc(x.account_skr03)}) · ${x.vat_cents ? 'USt. ' + money(x.vat_cents) : 'ohne USt.'} · ${x.paid_on ? 'bezahlt ' + deDate(x.paid_on) : 'unbezahlt'}${x.receipt_ref ? ' · ' + esc(x.receipt_ref) : ''}${x.status === 'storniert' ? ' · STORNIERT' : ''}</small>${x.warnings.map(w => `<small class="late">${esc(w)}</small>`).join('')}</div><div class="acc-btn-group">${x.status === 'aktiv' && !x.paid_on ? `<button type="button" class="btn btn-ghost" data-acc-exp-paid="${x.id}">Heute bezahlt</button>` : ''}${x.document_id ? `<a class="btn btn-ghost" href="/api/accounting/documents/${x.document_id}/xml" download>XML</a>` : ''}${x.status === 'aktiv' ? `<button type="button" class="btn btn-ghost" data-acc-exp-cancel="${x.id}">Storno</button>` : ''}</div></div>`).join('') : '<div class="empty">Noch keine Ausgaben erfasst.</div>';
       $('#accDocuments').innerHTML = docs.length ? docs.slice(0, 15).map(d => `<div class="sales-item"><div><strong>${esc(d.supplier || '?')} · ${esc(d.number || '?')}</strong><small>${esc(d.format)} · ${esc(d.created_at)} · ${d.expense_id ? 'gebucht' : 'noch nicht gebucht'}</small></div><a class="btn btn-ghost" href="/api/accounting/documents/${d.id}/xml" download>Original ↓</a></div>`).join('') : '<div class="empty">Noch keine E-Rechnung importiert.</div>';
@@ -368,7 +367,7 @@
     try {
       const x = await api('/accounting/expenses', 'POST', d);
       toast('Ausgabe gespeichert' + (x.warnings.length ? ' – bitte Hinweise beachten' : ''));
-      f.reset(); f.elements.document_id.value = ''; f.elements.expense_date.value = iso(new Date()); $('#accEinvoiceResult').innerHTML = '';
+      f.reset(); f.elements.document_id.value = ''; f.elements.expense_date.value = localIsoDate(); $('#accEinvoiceResult').innerHTML = '';
       loadExpenses();
     } catch (err) { toast(err.message, true); }
   }
@@ -403,7 +402,7 @@
       quarter: [new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 0)], prev_quarter: [new Date(y, q * 3 - 3, 1), new Date(y, q * 3, 0)],
       year: [new Date(y, 0, 1), new Date(y, 11, 31)], prev_year: [new Date(y - 1, 0, 1), new Date(y - 1, 11, 31)],
     }[kind];
-    return r ? r.map(iso) : null;
+    return r ? r.map(localIsoDate) : null;
   }
 
   function applyPreset() {
@@ -550,7 +549,7 @@
       const delPay = t.closest('[data-acc-del-payment]');
       if (delPay) { if (!confirm('Zahlung zurücknehmen? Der Vorgang wird protokolliert.')) return; try { const inv = await api('/accounting/payments/' + delPay.dataset.accDelPayment, 'DELETE'); showDetail(inv); loadInvoices(); } catch (err) { toast(err.message, true); } return; }
       const paid = t.closest('[data-acc-exp-paid]');
-      if (paid) { try { await api(`/accounting/expenses/${paid.dataset.accExpPaid}/paid`, 'POST', {paid_on: iso(new Date())}); loadExpenses(); } catch (err) { toast(err.message, true); } return; }
+      if (paid) { try { await api(`/accounting/expenses/${paid.dataset.accExpPaid}/paid`, 'POST', {paid_on: localIsoDate()}); loadExpenses(); } catch (err) { toast(err.message, true); } return; }
       const ec = t.closest('[data-acc-exp-cancel]');
       if (ec) { const reason = prompt('Ausgabe stornieren? Grund:'); if (reason === null) return; try { await api(`/accounting/expenses/${ec.dataset.accExpCancel}/cancel`, 'POST', {confirm: true, reason}); toast('Ausgabe storniert'); loadExpenses(); } catch (err) { toast(err.message, true); } }
     });

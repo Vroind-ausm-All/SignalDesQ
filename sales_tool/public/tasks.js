@@ -11,7 +11,7 @@
                  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privat */ } }};
 
   function itemLine(it) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localIsoDate();
     if (it.type === 'task') {
       return taskLine({id: it.id, done: 0, title: it.title, company: it.company === 'Allgemein' ? '' : it.company, permission_status: it.permission_status,
         channel: it.channel, due_date: it.due}, today);

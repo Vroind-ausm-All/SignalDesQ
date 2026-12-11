@@ -31,12 +31,11 @@
 
   function readCols() { try { const v = JSON.parse(localStorage.getItem(COLS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function writeCols() { try { localStorage.setItem(COLS_KEY, JSON.stringify(extra)); } catch (e) { /* ohne Speicher: nur für diese Sitzung */ } }
-  const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const rank = id => (window.leadGradeRank ? window.leadGradeRank(id) : 2);
 
   const TEST = {
     alle: () => true,
-    heute: l => !!l.next_date && l.next_date <= todayIso() && !CLOSED.includes(l.stage),
+    heute: l => !!l.next_date && l.next_date <= localIsoDate() && !CLOSED.includes(l.stage),
     ohne_schritt: l => CONTACT.includes(l.stage) && !l.next_date,
     angebote: l => l.stage === 'angebot',
     recherche: l => l.stage === 'recherche',
@@ -56,11 +55,11 @@
   };
   let facets = {passung: [], faellig: [], erlaubnis: []}, facetsOn = (() => { try { return localStorage.getItem(FACETS_KEY) === '1'; } catch (e) { return false; } })();
   function dueKey(l) {
-    const d = l.next_date || '', t = todayIso();
+    const d = l.next_date || '', t = localIsoDate();
     if (!d) return 'ohne';
     if (d < t) return 'ueber';
     if (d === t) return 'heute';
-    const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    const week = addIsoDays(t, 7);
     return d <= week ? 'woche' : 'spaeter';
   }
   const facetOk = (l, skip) => skip === true || Object.entries(facets).every(([k, v]) => k === skip || !v.length || FACETS[k].test(l, v));
@@ -112,7 +111,7 @@
 
   // Fälligkeit als Status-Pille: rot überfällig, gelb heute, sonst das Datum ohne Farbe
   function dueCell(l) {
-    const t = todayIso(), d = l.next_date || '';
+    const t = localIsoDate(), d = l.next_date || '';
     if (!d) return l.next_step ? '<span class="muted">ohne Datum</span>' : '<span class="muted">–</span>';
     if (d < t) return `<span class="ui-pill is-overdue" title="überfällig seit ${esc(fmtDate(d))}">überfällig</span><small>seit ${esc(shortDate(d))}</small>`;
     if (d === t) return '<span class="ui-pill is-attention">heute</span>';
