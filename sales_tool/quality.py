@@ -591,7 +591,10 @@ def scheduler_tick(db_path, paused=None):
         from .candidates import purge_expired
         if purge_expired(conn):  # R2.4: Frist für Personen-Kandidaten
             conn.commit()
-        return run_due(conn, db_path)
+        ran = run_due(conn, db_path)
+    from .imprint_batch import resume_waiting
+    resume_waiting(db_path)  # AP07: Breitenläufe nach dem Tagesbudget am nächsten Tag fortsetzen
+    return ran
 
 
 def start_scheduler(db_path, every_seconds=300, paused=None):

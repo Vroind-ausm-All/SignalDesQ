@@ -2167,6 +2167,7 @@
       "Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.",
       "Seit 2.0.0-dev90 (AP11) prüft SignalDesk lokale Daten auf Bedarfssignale – Website-Mängel, Ausschreibungen (TED), Neugründung/neue LEI und Konzernwechsel (GLEIF) – jeweils mit Beleg, Datum und Bezug zum Angebot; Relevanz und Belegqualität sind getrennt, die Stärke folgt dem schwächeren Wert. Ein Signal setzt nie die Kontakterlaubnis.",
       "Seit 2.0.0-dev91 (AP06) gleicht SignalDesk CRM, OpenStreetMap-Bestand und GLEIF-Katalog nach LEI, Registergericht + Nummer und Domain + Adresse ab, ohne etwas zusammenzuführen; Konflikte bleiben getrennt. Je Bundesland stehen bekannte Betriebe je Quelle; „bekannt x von etwa y“ erscheint nur mit einer geladenen Statistik mit Quelle, Lizenz und Stand. Echte Statistik und echter Deutschland-Bestand fehlen noch (E2, AP05).",
+      "Seit 2.0.0-dev92 (AP07) prüft SignalDesk Impressen in der Breite: Warteschlange in der Datenbank für bis zu 500.000 Domains aus CRM, OSM-Bestand oder CSV, höchstens 2 Seiten je Domain, 10 s Abstand je Host, Tagesbudget je Organisation mit Fortsetzen am nächsten Tag und nach Neustart; Sperre vor und nach jedem Abruf; Personen nur als Kandidaten mit Löschfrist. Gemessen nur mit Attrappen (1.000 Domains); echte Leistung und Rollenpräzision misst AP08.",
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.",
       "Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
@@ -2438,7 +2439,7 @@
       {
         "id": "AP07",
         "titel": "D2 Impressum in der Breite: Warteschlange mit Drosselung",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 2,
         "bezug": [
           "D2",
@@ -2463,7 +2464,8 @@
           "Attrappen-Test mit 1.000 Domains: Budget, Drosselung und Fortsetzen",
           "Gesperrte Firma wird nie abgerufen (Test)",
           "Kein Kandidat gelangt ohne Freigabe ins CRM (Test)"
-        ]
+        ],
+        "nachweis": "2.0.0-dev92: sales_tool/imprint_batch.py – Breitenlauf (Art „breite“) für bis zu 500.000 Domains aus CRM und OSM-Bestand (bestand_domains, ohne Plattform-Domains, geprüfte der letzten 180 Tage übersprungen) oder CSV; Warteschlange in batch_items mit Indizes, Anzeige seitenweise; höchstens 2 Seiten je Domain (Budget quick), robots.txt über den bestehenden Abruf, mindestens 10 s je Host (HostGate); Tagesbudget je Organisation (research/budget.py) – erschöpft → „wartet auf das Tagesbudget“, Fortsetzen über scheduler_tick/resume_waiting und nach Neustart (resume_after_restart); Fehler als Teilergebnis. Sperre beim Einreihen, vor und nach jedem Abruf; Personen nur als Kandidaten mit Beleg v2 (imprint._person_refs, candidates.store_all) bzw. an Domains ohne CRM-Firma mit Löschfrist (persons_until, purge_persons, purge_locked_persons). Behoben: parallele Abrufe liefen ohne Mandant und zählten nicht im Tagesbudget der Organisation. Schema 54 → 55. Tests: tests/test_ap07_impressum_breite.py::WideRunTests::test_thousand_domains_two_pages_and_host_throttle, tests/test_ap07_impressum_breite.py::WideRunTests::test_daily_budget_pauses_and_continues_next_day, tests/test_ap07_impressum_breite.py::WideRunTests::test_resume_after_restart, tests/test_ap07_impressum_breite.py::LockAndCandidateTests::test_locked_firms_are_never_fetched, tests/test_ap07_impressum_breite.py::LockAndCandidateTests::test_no_candidate_reaches_crm_without_review, tests/e2e/test_ap07_impressum_breite_browser.py (1280/390 px). Offen: Messung an echten Domains und Rollenpräzision/Recall (AP08, E3), Rechtsprüfung (E8)"
       },
       {
         "id": "AP08",

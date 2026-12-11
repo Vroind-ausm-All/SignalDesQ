@@ -33,7 +33,7 @@ Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 | `workspace` | Heute · Kontakt & Termine | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `sichten` | Finden · Sichten | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `finder` | Finden · Neue Suche | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
-| `datacheck` | Finden · Import | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
+| `datacheck` | Finden · Import | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 4 | – |
 | `center` | Finden · Recherche | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `research` | Finden · URL-Recherche | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `scoring` | Finden · Website-Scoring | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |

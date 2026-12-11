@@ -8,6 +8,12 @@
   const ITEM_STATUS = {pending: 'Wartet', running: 'Läuft …', done: 'Ausgelesen', failed: 'Fehler', kein_impressum: 'Kein Impressum',
     gesperrt: 'Gesperrt', abgebrochen: 'Abgebrochen'};
   const RUN_STATUS = {running: 'läuft', paused: 'pausiert', done: 'fertig', cancelled: 'abgebrochen'};
+  // AP07 (2.0.0-dev92): Grund einer Pause
+  const PAUSE = {tagesbudget: 'wartet auf das Tagesbudget (geht morgen weiter)', neustart: 'durch Neustart pausiert', nutzer: 'von dir pausiert',
+    quarantaene: 'in Quarantäne nach Wiederherstellung'};
+  const runState = r => esc(RUN_STATUS[r.status] || r.status) + (r.status === 'paused' && PAUSE[r.paused_reason] ? ' – ' + esc(PAUSE[r.paused_reason]) : '');
+  const fmtN = n => Number(n || 0).toLocaleString('de-DE');
+  let pageOffset = 0;
   const QUALITY = {hoch: 'hoch', mittel: 'mittel', niedrig: 'prüfen'};
   let currentRun = null, pollTimer = null, csvText = '';
 
@@ -21,7 +27,7 @@
     const runs = await api('/imprint/runs');
     $('#dcRuns').innerHTML = runs.length ? runs.slice(0, 15).map(r => {
       const pct = r.total ? Math.round(100 * r.processed / r.total) : 0;
-      return `<div class="sales-item"><div><strong>${esc(r.label)}</strong><small>${r.processed}/${r.total} geprüft · ${esc(RUN_STATUS[r.status] || r.status)}${r.review_open ? ` · <b>${r.review_open} zu prüfen</b>` : ''}${r.counts.failed ? ` · ${r.counts.failed} Fehler` : ''}</small><div class="priority-bar dc-bar"><i data-w="${pct}"></i></div></div><button type="button" class="btn btn-ghost" data-dc-run="${r.id}">Öffnen</button></div>`;
+      return `<div class="sales-item"><div><strong>${r.kind === 'breite' ? '<span class="pill">Breite</span> ' : ''}${esc(r.label)}</strong><small>${fmtN(r.processed)}/${fmtN(r.total)} geprüft · ${runState(r)}${r.review_open ? ` · <b>${r.review_open} zu prüfen</b>` : ''}${r.counts.failed ? ` · ${r.counts.failed} Fehler` : ''}</small><div class="priority-bar dc-bar"><i data-w="${pct}"></i></div></div><button type="button" class="btn btn-ghost" data-dc-run="${r.id}">Öffnen</button></div>`;
     }).join('') : '<div class="empty">Noch keine Prüfung gestartet.</div>';
     applyDataWidths($('#dcRuns'));
   }
@@ -41,11 +47,33 @@
     } catch (err) { toast(err.message, true); }
   }
 
-  async function openRun(id, quiet) {
+  async function startWide(e) {
+    e.preventDefault();
+    const f = e.target, quelle = f.elements.quelle.value;
+    const body = {quelle, parallel: Number(f.elements.parallel.value), include_persons: f.elements.include_persons.checked};
+    if (quelle === 'bestand') body.erneut = f.elements.erneut.checked;
+    else {
+      const file = $('#dcWideCsv').files[0];
+      if (!file) { toast('CSV-Datei wählen (Spalte „website“).', true); return; }
+      if (file.size > 40 * 1024 * 1024) { toast('Datei zu groß (höchstens 40 MB).', true); return; }
+      body.csv = await file.text();
+    }
+    try {
+      const run = await api('/imprint/runs/breite', 'POST', body);
+      toast(`${fmtN(run.total)} Domain(s) eingereiht${run.skipped_suppressed ? ` · ${fmtN(run.skipped_suppressed)} gesperrt, nicht abgerufen` : ''}${run.rejected_count ? ` · ${fmtN(run.rejected_count)} ungültige Zeile(n)` : ''}`);
+      $('#dcWideCsv').value = '';
+      await loadRuns();
+      openRun(run.id);
+    } catch (err) { toast(err.message, true); }
+  }
+
+  async function openRun(id, quiet, offset) {
+    if (id !== currentRun) pageOffset = 0;
+    if (offset !== undefined) pageOffset = offset;
     currentRun = id;
     clearTimeout(pollTimer);
     try {
-      const run = await api('/imprint/runs/' + id);
+      const run = await api('/imprint/runs/' + id + (pageOffset ? '?offset=' + pageOffset : ''));
       renderRun(run);
       if (run.status === 'running') pollTimer = setTimeout(() => { if (currentView === 'datacheck') { openRun(id, true); loadRuns(); } }, 2000);
       if (!quiet) $('#dcRunPanel').scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -56,7 +84,8 @@
     $('#dcRunTitle').textContent = run.label;
     const pct = run.total ? Math.round(100 * run.processed / run.total) : 0;
     const c = run.counts;
-    $('#dcProgress').innerHTML = `<div class="dc-progress"><div class="priority-bar dc-bar"><i data-w="${pct}"></i></div><small>${run.processed}/${run.total} · ${esc(RUN_STATUS[run.status] || run.status)} · ausgelesen ${c.done || 0} · kein Impressum ${c.kein_impressum || 0} · Fehler ${c.failed || 0} · gesperrt ${c.gesperrt || 0} · offen zur Prüfung ${run.review_open}</small></div>`;
+    const tb = run.tagesbudget ? ` · Tagesbudget ${fmtN(run.tagesbudget.pages)}${run.tagesbudget.max_pages ? ' von ' + fmtN(run.tagesbudget.max_pages) : ''} Seiten` : '';
+    $('#dcProgress').innerHTML = `<div class="dc-progress"><div class="priority-bar dc-bar"><i data-w="${pct}"></i></div><small>${fmtN(run.processed)}/${fmtN(run.total)} · ${runState(run)}${tb} · ausgelesen ${c.done || 0} · kein Impressum ${c.kein_impressum || 0} · Fehler ${c.failed || 0} · gesperrt ${c.gesperrt || 0} · offen zur Prüfung ${run.review_open}</small></div>`;
     applyDataWidths($('#dcProgress'));
     const act = [];
     if (run.status === 'running') act.push(`<button type="button" class="btn btn-ghost" data-dc-ctl="pause">Pausieren</button>`);
@@ -64,10 +93,14 @@
     if (['running', 'paused'].includes(run.status)) act.push(`<button type="button" class="btn btn-ghost" data-dc-ctl="cancel">Abbrechen</button>`);
     if (c.failed && run.status !== 'running') act.push(`<button type="button" class="btn btn-ghost" data-dc-ctl="retry_failed">Fehlgeschlagene erneut</button>`);
     $('#dcRunActions').innerHTML = act.join('');
-    $('#dcItems').innerHTML = run.items.map(renderItem).join('') || '<div class="empty">Keine Einträge.</div>';
+    $('#dcItems').innerHTML = run.items.map(i => renderItem(i, run.kind === 'breite')).join('') || '<div class="empty">Keine Einträge.</div>';
+    const pg = run.page || {}, lim = pg.limit;
+    $('#dcPager').innerHTML = lim && run.total > lim ? `<small>Einträge ${fmtN(pg.offset + 1)}–${fmtN(Math.min(pg.offset + lim, run.total))} von ${fmtN(run.total)}</small>`
+      + (pg.offset > 0 ? `<button type="button" class="btn btn-ghost" data-dc-page="${Math.max(0, pg.offset - lim)}">← Vorherige</button>` : '')
+      + (pg.offset + lim < run.total ? `<button type="button" class="btn btn-ghost" data-dc-page="${pg.offset + lim}">Nächste ${fmtN(lim)} →</button>` : '') : '';
   }
 
-  function renderItem(i) {
+  function renderItem(i, wide) {
     const head = `<div class="dc-item-head"><div><b>${esc(i.domain)}</b>${i.company_hint ? ` <small>· ${esc(i.company_hint)}</small>` : ''}<small>${esc(ITEM_STATUS[i.status] || i.status)}${i.error ? ' · ' + esc(i.error) : ''}${i.review_status !== 'offen' ? ' · ' + esc(i.review_status) : ''}</small></div>${i.duplicate_lead_id ? `<span class="pill offer">Bereits im CRM (#${i.duplicate_lead_id}, über ${esc(i.duplicate_reason || 'Domain')})</span>` : ''}</div>`;
     if (i.status !== 'done' || !i.result) {
       return `<article class="dc-item dc-item-muted">${head}${i.log.length ? `<details><summary>Protokoll</summary><ul>${i.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}</article>`;
@@ -76,7 +109,9 @@
     const rows = Object.entries(r.fields).filter(([, v]) => v).map(([k, v]) => `<tr><td>${open ? `<input type="checkbox" data-dc-field="${esc(k)}" checked aria-label="${esc(FIELD_LABELS[k])} übernehmen">` : ''}</td><td>${esc(FIELD_LABELS[k] || k)}</td><td><b>${esc(v.value)}</b>${v.note ? `<small>${esc(v.note)}</small>` : ''}</td><td><small class="dc-excerpt">„${esc(v.excerpt)}“</small></td><td><span class="dc-q ${esc(v.quality)}">${esc(QUALITY[v.quality] || v.quality)}</span></td></tr>`).join('');
     const missing = Object.entries(r.fields).filter(([, v]) => !v).map(([k]) => FIELD_LABELS[k] || k);
     const entities = r.entities.length > 1 ? `<div class="dc-entities"><b>Gesellschaften auf dieser Domain:</b>${r.entities.map((e, n) => `<label><input type="radio" name="dc-ent-${i.id}" value="${n}" ${n === 0 ? 'checked' : ''} ${open ? '' : 'disabled'}> ${esc(e.name)}${e.role ? ` <small>(${esc(e.role)})</small>` : ''}${e.register ? ` <small>· ${esc(e.register)}</small>` : ''}</label>`).join('')}</div>` : '';
-    const persons = r.representatives.length ? `<div class="dc-persons"><b>Vertretungsberechtigt laut Impressum:</b> ${r.representatives.map(p => `${esc(p.name)} <small>(${esc(p.role)})</small>`).join(', ')}${open ? `<label class="dc-inline"><input type="checkbox" data-dc-persons checked> als Kontakte übernehmen (mit Datenschutz-Nachweis)</label>` : ''}</div>` : '';
+    const keep = wide ? 'als Kandidaten zur Prüfung ablegen (mit Löschfrist)' : 'als Kontakte übernehmen (mit Datenschutz-Nachweis)';
+    const persons = r.representatives.length ? `<div class="dc-persons"><b>Vertretungsberechtigt laut Impressum:</b> ${r.representatives.map(p => `${esc(p.name)} <small>(${esc(p.role)})</small>`).join(', ')}${open ? `<label class="dc-inline"><input type="checkbox" data-dc-persons checked> ${keep}</label>` : ''}${wide && i.persons_until ? `<small class="muted">Wird ohne Übernahme gelöscht am ${esc(fmtDate(i.persons_until.slice(0, 10)))}.</small>` : ''}</div>`
+      : (r.representatives_as_candidates ? `<div class="dc-persons"><small>${fmtN(r.representatives_as_candidates)} Person(en) als Kandidat(en) bei der Firma abgelegt – Prüfung unter Ansprechpartner.</small></div>` : '');
     const actions = open ? `<div class="acc-btn-group">${i.duplicate_lead_id ? `<button type="button" class="btn btn-primary" data-dc-review="${i.id}" data-decision="ergaenzen">Firma #${i.duplicate_lead_id} ergänzen</button>` : `<button type="button" class="btn btn-primary" data-dc-review="${i.id}" data-decision="neu">Als neue Firma übernehmen</button>`}<label class="dc-inline"><input type="checkbox" data-dc-overwrite> bestehende Werte überschreiben</label><button type="button" class="btn btn-ghost" data-dc-review="${i.id}" data-decision="verwerfen">Verwerfen</button><a class="btn btn-ghost" href="${esc(r.imprint_url)}" target="_blank" rel="noopener noreferrer">Impressum öffnen ↗</a></div>` : (i.lead_id ? `<button type="button" class="text-button" data-dc-lead="${i.lead_id}">Firma öffnen ↗</button>` : '');
     return `<article class="dc-item" data-dc-item="${i.id}">${head}${r.warnings.map(w => `<div class="sales-banner sales-warning">${esc(w)}</div>`).join('')}${entities}<div class="table-wrap"><table class="acc-table dc-table"><thead><tr><th></th><th>Feld</th><th>Wert</th><th>Beleg (wörtlich)</th><th>Qualität</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">Keine Felder erkannt.</td></tr>'}</tbody></table></div>${missing.length ? `<small class="muted">Nicht gefunden (bleibt leer): ${esc(missing.join(', '))}</small>` : ''}${persons}${actions}</article>`;
   }
@@ -94,7 +129,7 @@
     }
     try {
       const res = await api(`/imprint/items/${id}/review`, 'POST', body);
-      toast(decision === 'verwerfen' ? 'Verworfen' : `Übernommen in Firma #${res.lead_id}: ${res.applied.length} Feld(er)${res.kept_existing.length ? `, ${res.kept_existing.length} bestehende Werte behalten` : ''}${res.persons_added ? `, ${res.persons_added} Person(en)` : ''}`);
+      toast(decision === 'verwerfen' ? 'Verworfen' : `Übernommen in Firma #${res.lead_id}: ${res.applied.length} Feld(er)${res.kept_existing.length ? `, ${res.kept_existing.length} bestehende Werte behalten` : ''}${res.persons_added ? `, ${res.persons_added} Person(en)` : ''}${res.candidates_added ? `, ${res.candidates_added} Kandidat(en) zur Prüfung` : ''}`);
       await reload(); openRun(currentRun, true); loadRuns(); loadPrivacy();
     } catch (err) { toast(err.message, true); }
   }
@@ -131,6 +166,8 @@
   function init() {
     if (!$('#viewDatacheck')) return;
     $('#dcForm').addEventListener('submit', startRun);
+    $('#dcWideForm').addEventListener('submit', startWide);
+    $('#dcPager').addEventListener('click', e => { const b = e.target.closest('[data-dc-page]'); if (b && currentRun) openRun(currentRun, true, Number(b.dataset.dcPage)); });
     $('#dcRefresh').addEventListener('click', () => window.refreshDatacheck());
     $('#dcCsv').addEventListener('change', async e => {
       const file = e.target.files[0];

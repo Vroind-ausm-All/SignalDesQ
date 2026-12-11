@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev91)
+# Bekannte Einschränkungen (Stand 2.0.0-dev92)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -697,6 +697,23 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
 - **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+
+## Impressum in der Breite (2.0.0-dev92, AP07)
+
+- **Nur mit Attrappen gemessen.** Geprüft ist ein Lauf mit 1.000 erfundenen Domains ohne echtes Netz. Wie lange 300.000 echte
+  Domains brauchen, wie viele Impressen gefunden werden und wie genau die Rollen sind, ist offen. Das misst AP08 mit der
+  Referenzliste (E3).
+- **Langsam mit Absicht.** Das Tagesbudget begrenzt den Lauf: Bei 1.000 Seiten pro Tag und 2 Seiten je Domain schafft er etwa
+  500 Domains am Tag, bei 5.000 Seiten etwa 2.500. 300.000 Domains brauchen damit Monate. Das Tagesbudget hebt nur die
+  Einstellung „Seiten pro Tag“.
+- **Drosselung je Host grob.** Als Host gilt die Domain ohne Unterdomain (letzte zwei Teile). Mehrere Firmen bei einem
+  gemeinsamen Anbieter mit eigenen Domains werden nicht gemeinsam gedrosselt. Die Pause gilt innerhalb eines laufenden Programms,
+  auch über Organisationen hinweg; getrennte Installationen wissen nichts voneinander. Andere Abrufe (Einzelrecherche, Website-
+  Bewertung) halten diese Pause nicht ein.
+- **Personen ohne CRM-Firma werden nicht Kandidat.** Ihre Namen bleiben am Eintrag, bis sie mit der Firma übernommen werden oder
+  die Frist abläuft. Für Domains aus OpenStreetMap entsteht also erst nach „Übernehmen“ ein Kandidat.
+- **Rechtsgrundlage offen.** Ob Geschäftsführer-Namen aus Impressen in dieser Breite verarbeitet werden dürfen (lit. f,
+  Art. 14 DSGVO), prüft E8.
 
 ## Abgleich der Quellen und Abdeckung (2.0.0-dev91, AP06)
 

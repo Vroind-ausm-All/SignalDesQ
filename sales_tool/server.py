@@ -1025,7 +1025,7 @@ def make_handler(db_path, allowed_hosts=None):
     return Handler
 
 
-SCHEMA_VERSION = 54  # 2.0.0-dev91 – bei Schemaänderungen erhöhen (AP06: bestand_links, bestand_runs, bestand_statistik)
+SCHEMA_VERSION = 55  # 2.0.0-dev92 – bei Schemaänderungen erhöhen (AP07: batch_items.persons_until, Warteschlangen-Index)
 
 
 def backup_before_migration(db):
