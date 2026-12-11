@@ -219,7 +219,7 @@ class MigrationTests(unittest.TestCase):
     """Schema 52 → 53: neue Spalten mit Vorgabewert, vorhandene OSM-Einträge und Einlesungen bleiben, Sicherung vor der Migration."""
     def test_old_database_gets_resume_columns(self):
         from sales_tool.server import SCHEMA_VERSION, prepare_database
-        self.assertEqual(SCHEMA_VERSION, 53)
+        self.assertGreaterEqual(SCHEMA_VERSION, 53)  # 53 = AP05; spätere Schemas behalten die Spalten
         tmp = tempfile.TemporaryDirectory()
         try:
             db = Path(tmp.name) / 'alt.sqlite3'

@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev90)
+# Bekannte Einschränkungen (Stand 2.0.0-dev91)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -697,6 +697,27 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
 - **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+
+## Abgleich der Quellen und Abdeckung (2.0.0-dev91, AP06)
+
+- **Nicht an echten Daten gemessen.** Der OpenStreetMap-Auszug für Deutschland fehlt (AP05). Gemessen ist nur ein erfundener
+  Bestand mit 500.000 Einträgen. Ob 4 Mio. Einträge in vertretbarer Zeit und mit vertretbarem Speicher durchlaufen, ist offen.
+- **Keine echte Statistik geladen.** Die Anzeige „bekannt x von etwa y“ ist nur mit einer selbst geladenen Datei aktiv. Welche
+  Statistik passt (Unternehmensregister, Regionalstatistik) und ob sie genutzt werden darf, entscheidet der Eigentümer (E2).
+  Statistik und OSM grenzen „Betrieb“ verschieden ab (Filialen, Vereine, Praxen); Anteile über 100 % sind möglich und werden so
+  benannt.
+- **OSM ↔ GLEIF nur „zu prüfen“.** OpenStreetMap kennt weder LEI noch Registernummer, der GLEIF-Katalog keine Domain. Zwischen
+  beiden gibt es deshalb nur Kandidaten über Kernname und Anschrift, nie „gleich“.
+- **Registergericht oft unbekannt.** GLEIF nennt meist nur „HRB 12345“ ohne Gericht. Gleiche Nummer gilt dann als gleich, wenn der
+  Ort passt; bei anderem Ort steht „zu prüfen“. Ein Konflikt wird nur erkannt, wenn beide Seiten das Gericht nennen.
+- **Bundesland über PLZ, sonst Näherung.** Ohne PLZ zählt die nächste Ortsmitte in 10 km (wie beim AP05-Zählen); an
+  Landesgrenzen unsicher. Ohne PLZ und ohne Lage steht der Eintrag unter „Ohne Bundesland“.
+- **Fehlende Branchen nur für OSM.** Gezählt werden die Branchen mit OSM-Merkmal; eine Lücke heißt „nicht im eingelesenen
+  Auszug“, nicht „gibt es dort nicht“.
+- **Verknüpfungen werden je Lauf neu berechnet.** Es gibt noch keine Entscheidung „zusammenführen / getrennt lassen“ je
+  Verknüpfung; Dubletten im CRM klärt weiter die Datenpflege.
+- **Sehr häufige Kernnamen** vergleicht der Abgleich je Schlüssel mit höchstens 50 Einträgen; darüber hinaus fehlen mögliche
+  „zu prüfen“-Kandidaten.
 
 ## Bedarfssignale aus eigener Prüfung (2.0.0-dev90, AP11)
 

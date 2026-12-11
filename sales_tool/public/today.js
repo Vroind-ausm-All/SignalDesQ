@@ -160,7 +160,7 @@
         <div class="ui-main"><b>${esc(i.title)}</b><small>${esc(i.company)}</small></div>
         <div class="ui-cut td-focus-why">${esc(i.why || label)}</div><div>${dueCell(i)}</div><div>${stageCell(i.lead_id)}</div><div>${act}</div><span class="ui-chev" aria-hidden="true">›</span></li>`;
     }).join('')
-      : `<li class="ui-empty td-focus-empty"><span>Nichts fällig, nichts zugesagt.</span> <button type="button" class="ui-txt" data-go-action="${enc({view: 'finder'})}">Neue Firmen finden</button></li>`;
+      : `<li class="ui-empty td-focus-empty"><span>Nichts fällig, nichts zugesagt.</span> <button type="button" class="ui-txt" data-go-action="${enc({view: 'finder'})}">Neue Firmen finden</button><div data-bestand-kurz></div></li>`;
     $('#tdFocusMore').textContent = f.more ? `+ ${f.more} weitere in der Wiedervorlage.` : '';
     $('#tdFocusNote').textContent = f.notice;
     renderStrip();

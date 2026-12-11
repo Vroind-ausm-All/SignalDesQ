@@ -1,0 +1,19 @@
+{
+  "paket": "AP06",
+  "datum": "2026-12-10",
+  "daten": "erfunden (500.000 OSM-Betriebe, 100.000 GLEIF-Firmen, 2.000 CRM-Firmen)",
+  "umgebung": "Entwicklungsumgebung, Linux x86_64, Python 3.13.18",
+  "sekunden": 13.8,
+  "spitzen_ram_mb_vor": 42,
+  "spitzen_ram_mb_nach": 164,
+  "datensaetze": {
+    "crm": 2000,
+    "osm": 500000,
+    "gleif": 100000
+  },
+  "verknuepfungen": {
+    "pruefen": 2066,
+    "konflikt": 3
+  },
+  "hinweis": "Nicht an echten Daten gemessen; der Deutschland-Auszug fehlt (AP05). Hochrechnung auf 4 Mio. OSM-Einträge nicht belegt."
+}

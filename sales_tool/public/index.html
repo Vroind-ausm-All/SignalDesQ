@@ -823,7 +823,7 @@
    <div id="avTemplates"></div>
   </section>
    </section>
-   <section class="es-sec hidden" data-es="datenquellen" aria-label="Datenquellen" data-es-words="OpenStreetMap OSM Overpass GLEIF Katalog LEI Quellen prüfen Freigabe Source Registry Wikidata TED Website-Abruf Scrapling Trafilatura Browser Recherche-Technik">
+   <section class="es-sec hidden" data-es="datenquellen" aria-label="Datenquellen" data-es-words="OpenStreetMap OSM Overpass GLEIF Katalog LEI Abdeckung Abgleich Statistik Konflikte Quellen prüfen Freigabe Source Registry Wikidata TED Website-Abruf Scrapling Trafilatura Browser Recherche-Technik">
     <section class="panel sales-section fd-sources" id="datenquellen" aria-labelledby="fdSrcTitle"><span class="eyebrow">DATENQUELLEN · FÜR DIE FIRMENSUCHE</span><h2 id="fdSrcTitle">OpenStreetMap-Auszug, GLEIF-Katalog, Erreichbarkeit</h2>
   <p class="muted">Läuft manuell: einmal eine Datei einlesen, danach sucht „Finden → Neue Suche“ offline darin. Die öffentlichen Server sind meist überlastet.</p>
   <div class="ui-list">
@@ -842,6 +842,24 @@
    <div id="catImports" class="cat-imports"></div>
    <form id="catSearch" class="cat-search"><input name="q" placeholder="Firmenname (Umlaute egal)" aria-label="Firmenname"><input name="zip" placeholder="PLZ-Anfang, z. B. 70" inputmode="numeric" maxlength="5" aria-label="PLZ-Anfang"><input name="city" placeholder="Ort" aria-label="Ort"><button type="submit" class="btn btn-ghost">Im Katalog suchen</button></form>
    <div id="catResults" class="cat-results"></div></div></details>
+  <details class="ui-fold sw-check" id="bestandBox"><summary><b>Abdeckung und Abgleich</b><span id="bstSummary">CRM, OpenStreetMap und GLEIF belegt zusammenführen – wie viel ist je Bundesland bekannt?</span></summary><div class="ui-fold-body">
+   <p class="muted">Abgleich über LEI, Registergericht + Nummer und Domain + Adresse. Gleiche Firmen werden nur verknüpft, nicht zusammengeführt; Konflikte (gleiche Domain, anderer Rechtsträger; gleiche Nummer, anderes Gericht) bleiben getrennt. Name und Anschrift allein ergeben nur „zu prüfen“. Nichts wird abgerufen oder angelegt.</p>
+   <p id="bstKurz" class="bst-kurz"></p>
+   <div class="sw-check-head"><button type="button" class="btn btn-ghost" id="bstRun">Abgleich starten</button></div>
+   <div class="jb-panel" data-jobs-panel="bestand_abgleich"></div>
+   <div id="bstTable"></div>
+   <p class="muted" id="bstNote"></p>
+   <h3 class="bst-h">Statistik zum Vergleich</h3>
+   <div id="bstStatState"></div>
+   <form id="bstStatForm" class="bst-stat-form"><label class="ui-field">CSV „Bundesland;Betriebe“<input type="file" name="datei" accept=".csv,text/csv"></label>
+    <label class="ui-field">Quelle<input name="quelle" maxlength="300" required placeholder="z. B. Unternehmensregister, Tabelle …"></label>
+    <label class="ui-field">Lizenz<input name="lizenz" maxlength="120" required placeholder="z. B. dl-de/by-2-0"></label>
+    <label class="ui-field">Stand<input name="stand" maxlength="40" required placeholder="z. B. 31.12.2024"></label>
+    <button type="submit" class="btn btn-ghost">Statistik laden</button></form>
+   <p class="muted">Die Datei lädst du selbst; SignalDesk ruft keine Statistik ab. Ob die Quelle genutzt werden darf, entscheidest du (Freigabe der Quellen, E2).</p>
+   <h3 class="bst-h">Verknüpfungen</h3>
+   <label class="ui-field bst-art">Art<select id="bstLinkArt"><option value="konflikt">Konflikte</option><option value="pruefen">Zu prüfen</option><option value="gleich">Gleiche Firma</option></select></label>
+   <div id="bstLinks" class="bst-links"></div></div></details>
   <details class="ui-fold sw-check" id="srcBox"><summary><b>Freigaben (Source Registry)</b><span id="srcSummary">Welche Quellen SignalDesk abrufen darf – Prüfstand, Lizenz, Rechtsgrundlage, letzter Abruf.</span></summary><div class="ui-fold-body">
    <p class="muted" id="srcNotice"></p>
    <div id="srcRows" class="sw-check-rows"></div></div></details>
@@ -1045,6 +1063,7 @@
 <script src="/datacheck.js" defer></script>
 <script src="/scoring.js" defer></script>
 <script src="/signals.js" defer></script>
+<script src="/bestand.js" defer></script>
 <script src="/center.js" defer></script>
 <script src="/salesint.js" defer></script>
 <script src="/quality.js" defer></script>

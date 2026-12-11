@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev90**, Schema **53** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
+Code-Stand: **2.0.0-dev91**, Schema **54** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen.
+**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP07 D2 Impressum in der Breite: Warteschlange mit Drosselung; AP18 D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl.
 
 ## Status quo
 
@@ -34,6 +34,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev78 (AP09) zeigt die Firmenakte zwei Prüfsiegel (Identität über Register, LEI oder Domain; Ansprechpartner nur aus dem CRM mit Fundstelle), je Firmenangabe Quelle, Datum, Prüfsumme und Fundstelle oder „ohne Beleg“, und prüft beim Öffnen Impressum und Website neu, wenn die letzte Prüfung älter als 30 Tage ist – über die Warteschlange, nur als Hinweis.
 - Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.
 - Seit 2.0.0-dev90 (AP11) prüft SignalDesk lokale Daten auf Bedarfssignale – Website-Mängel, Ausschreibungen (TED), Neugründung/neue LEI und Konzernwechsel (GLEIF) – jeweils mit Beleg, Datum und Bezug zum Angebot; Relevanz und Belegqualität sind getrennt, die Stärke folgt dem schwächeren Wert. Ein Signal setzt nie die Kontakterlaubnis.
+- Seit 2.0.0-dev91 (AP06) gleicht SignalDesk CRM, OpenStreetMap-Bestand und GLEIF-Katalog nach LEI, Registergericht + Nummer und Domain + Adresse ab, ohne etwas zusammenzuführen; Konflikte bleiben getrennt. Je Bundesland stehen bekannte Betriebe je Quelle; „bekannt x von etwa y“ erscheint nur mit einer geladenen Statistik mit Quelle, Lizenz und Stand. Echte Statistik und echter Deutschland-Bestand fehlen noch (E2, AP05).
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
@@ -51,7 +52,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 5 offen · 1 teilweise · 15 erledigt.
+Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 4 offen · 1 teilweise · 16 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -136,8 +137,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP03** | Dokumente vervollständigen: PDF-Text und Mütter aus Registerdokumenten | erledigt | 1 | R3.2, R3.4, R4.2 | AP01 | – |
 | **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | erledigt | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | – |
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | teilweise | 1 | D0, D1 | – | ja |
-| **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | offen | 1 | D1, D3, R1.5, U8 | AP05 | – |
-| **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | – |
+| **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | erledigt | 1 | D1, D3, R1.5, U8 | AP05 | – |
+| **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | ja |
 | **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
 | **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
@@ -148,7 +149,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | erledigt | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
 | **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | erledigt | 1 | U2, U3, U9 | AP01 | – |
 | **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | erledigt | 1 | U4, U5, U10 | AP16 | – |
-| **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | – |
+| **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | offen | 1 | D4, R1.1 | AP06, E2 | ja |
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
 | **AP20** | UX III: Application Shell und Zustände vervollständigen | erledigt | 2 | U3, U9 | AP16 | – |
 | **AP21** | UX IV: übrige UX-Standards abgleichen (Suche als Filter, vier Dimensionen, Angaben je Feld) | erledigt | 2 | U6, U7, U8 | AP17 | – |
@@ -264,7 +265,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP06 – D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** D1, D3, R1.5, U8 · **Hängt ab von:** AP05 · **Skills:** research-source-policy, research-benchmark
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** D1, D3, R1.5, U8 · **Hängt ab von:** AP05 · **Skills:** research-source-policy, research-benchmark
 
 **Ziel.** OSM, GLEIF-Katalog und CRM werden belegt zusammengeführt, und je Region steht offen, wie viel bekannt ist.
 
@@ -280,6 +281,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Regressionstests für Konfliktfälle (gleiche Domain, anderer Rechtsträger; gleiche Nummer, anderes Gericht)
 - Anzeige nennt Quelle und Stand der Statistik
 - Browser-Test 1280/390 px
+
+**Stand:** 2.0.0-dev91: sales_tool/bestand.py – Abgleich CRM, OpenStreetMap-Bestand und GLEIF-Katalog als Hintergrundauftrag „bestand_abgleich“ nach den Identitätsstufen LEI, Registergericht + Nummer, Domain + Adresse (research/identity.py); Name + Anschrift nur „zu prüfen“; Konflikte (gleiche Domain, anderer Rechtsträger; gleiche Nummer, anderes Gericht) bleiben getrennt; nichts wird zusammengeführt, angelegt oder abgerufen; jede Verknüpfung mit Stufe, Grund und Werten beider Seiten. Zähler je Quelle und Bundesland (Einstellungen → Datenquellen → Abdeckung und Abgleich), eindeutig Bekannte über „gleich“-Verknüpfungen, fehlende Branchen je Land; Abdeckung „bekannt x von etwa y Betrieben laut Statistik“ nur mit selbst geladener Statistikdatei mit Quelle, Lizenz und Stand, sonst „nicht berechenbar“; Startseite und leere Firmenliste zeigen den lokalen Bestand, eine Suche ohne Treffer Treffer aus OSM/GLEIF (ohne gesperrte). Schema 53 → 54. Tests: tests/test_ap06_bestand.py::CompareTests::test_same_domain_other_legal_entity_is_conflict, tests/test_ap06_bestand.py::CompareTests::test_same_number_other_court_is_conflict, tests/test_ap06_bestand.py::RunTests::test_statistics_need_source_license_and_date, tests/e2e/test_ap06_bestand_browser.py (1280/390 px). Messung an erfundenen Daten: tools/bench_bestand.py, docs/bench/ap06-abgleich.json. Begonnen vor dem AP05-Messlauf (Code von AP05 liegt vor). Offen: echte Statistikdatei (Auswahl und Freigabe E2) und Lauf am echten Deutschland-Bestand (AP05)
 
 ### AP07 – D2 Impressum in der Breite: Warteschlange mit Drosselung
 
