@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 1 offen · 11 teilweise · 34 erledigt · 10 blockiert.
+**Stand aller 56 Arbeitspakete:** 1 offen · 10 teilweise · 35 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -70,7 +70,7 @@ flowchart LR
 | **R2** | Extraktion & Kandidaten-Sichtung | 2–3 Wochen | R1 | Personen und Rollen aus strukturierten und unstrukturierten Seiten mit vollständigem Beleg; Sichtung ohne automatische CRM-Übernahme. | Präzision und Recall der Rollen auf der Referenzliste gemessen<br>Sperren erreichen Kandidaten<br>Kein Kandidat gelangt ohne menschliche Freigabe ins CRM | 3 teilweise · 3 erledigt |
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 5 erledigt |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
-| **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert |
+| **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 2 erledigt · 3 blockiert |
 | **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 4 teilweise · 6 erledigt · 2 blockiert |
 | **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 2 teilweise · 3 blockiert |
 
@@ -283,7 +283,7 @@ flowchart LR
 | **R5.2** | Pilot mit echten Aufgaben | P0 | blockiert | Eigentümer | R4.5 | ≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste |
 | **R5.3** | Fehlerbehebung aus Messung und Pilot | P0 | offen | Engineering | R5.1, R5.2 | Jede Korrektur mit Test, der vorher rot war |
 | **R5.4** | Regression Export, Angebot, Rechnung, Restore | P0 | erledigt | Engineering | R4.1 | T01–T15 grün nach der letzten Migration |
-| **R5.5** | Effizienz und Kosten je geprüftem Kontakt | P1 | teilweise | Engineering | R5.1 | Baseline → Verbesserung dokumentiert |
+| **R5.5** | Effizienz und Kosten je geprüftem Kontakt | P1 | erledigt | Engineering | R5.1 | Baseline → Verbesserung dokumentiert |
 | **R5.6** | Fachprüfung Abrechnung | P1 | blockiert | Steuerberatung | – | Validator- und Importprotokoll abgelegt |
 
 - **R5.1 Referenzmessung an 100 Firmen.** Messung gegen die Zielwerte (Kennzahlen); Ergebnis offenlegen, auch wenn Ziele verfehlt werden, mit Ursachen und Korrekturpaket.
@@ -298,7 +298,7 @@ flowchart LR
   Stand: 2.0.0-dev75 (AP02): T01–T15 nach Schema 52 grün (Unit-Suite unter 3.13 und 3.11, alle 67 Browser-Tests ohne Überspringen, docs/BASELINE_2.0.0-dev75.md). Seltener Fehler in test_company_file_page behoben: nav.js verschluckte bei „← Firmen“ das Verlaufsereignis einer zwischenzeitlich aufgerufenen Adresse und öffnete die frühere Akte wieder (vorher 1 von 30 bzw. 3 von 25 Wiederholungen); Verlaufseinträge tragen jetzt eine Kennung. tests/e2e/test_ap02_back_race_browser.py vorher rot, jetzt grün; 30 Wiederholungen von test_company_file_page ohne Fehler.
 - **R5.5 Effizienz und Kosten je geprüftem Kontakt.** p50/p95 Zeit, Requests, CPU/RAM, Prüferzeit; Kosten je geprüftem Kontakt aus Messwerten, keine Euro-Prognose ohne Lastprofil.
   Baut auf: `tools/perf_report.py`, `tools/bench_fetch.py`, `docs/bench/`.
-  Stand: Leistungsbericht seit v1.19 (Abruf, große Bestände); Kontaktkosten fehlen.
+  Stand: Leistungsbericht seit v1.19 (Abruf, große Bestände). 2.0.0-dev93 (AP08): Kosten je geprüftem Kontakt mit Zähler und Nenner (sales_tool/impressum_stichprobe.py::kennzahl, Leistungsbericht tools/perf_report.py, Abschnitt kontaktkosten), Prüferzeit aus der Stichprobe; Baseline → Verbesserung an 1.000 erfundenen Domains: Prozess-CPU 7,9 s → 1,5 s (2 parallel: 13,9 s → 1,8 s), gleiche Abrufe und Kontakte (docs/bench/ap08-kontaktkosten.json, docs/bench/ap08-kontaktkosten-parallel2.json, tools/bench_kontaktkosten.py). Keine Euro-Prognose: ohne Lastprofil echter Websites; Messung an echten Domains mit der Referenzliste (E3) offen.
 - **R5.6 Fachprüfung Abrechnung.** Offizieller XRechnung-Validator (KoSIT) und DATEV-Probeimport mit der Steuerberatung; keine GoBD-Zertifizierung behaupten.
   Baut auf: `sales_tool/einvoice_check.py` (SDQ-024), `sales_tool/datev.py` (SDQ-025, SDQ-042).
 

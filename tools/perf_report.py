@@ -5,6 +5,9 @@ python tools/perf_report.py [--out docs/bench/v1.19-performance.json] [--install
 1. Website-Abruf im Testgelände (33 fiktive Websites, tools/bench_fetch.py) – Vergleich mit v1.14 und v1.16.
 2. Anwendung mit großem Bestand (5.000 Leads, 2.000 Treffer): Start/Migration, Antwortzeiten der Hauptansichten über HTTP
    (P50/P95), Dubletten-Abgleich je Treffer, Sicherung und Wiederherstellung.
+3. Seit 2.0.0-dev93 (AP08): Kosten je geprüftem Kontakt im Impressum-Breitenlauf – Kennzahl mit Zähler und Nenner (Attrappe,
+   simulierter Prüfer), Hochrechnung für 300.000 Domains und der festgehaltene Vergleich Baseline → Verbesserung
+   (tools/bench_kontaktkosten.py, docs/bench/ap08-kontaktkosten.json).
 Alles lokal und fiktiv, keine Netzabfragen.
 """
 from __future__ import annotations
@@ -25,7 +28,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / 'tests')]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tests'), str(ROOT / 'tools')]
 
 from sales_tool import __version__  # noqa: E402
 
@@ -139,13 +142,24 @@ def app_bench():
     return out
 
 
+def contact_costs(domains=300):
+    """AP08: Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ mit Zähler und Nenner."""
+    import bench_kontaktkosten as bk
+    m = bk.measure(domains, parallel=1, repeat=1, label=f'v{__version__}')
+    k = m['kennzahl']
+    stored = json.loads((ROOT / 'docs' / 'bench' / 'ap08-kontaktkosten.json').read_text(encoding='utf-8'))
+    return {'zaehler': k['zaehler'], 'nenner': k['nenner'], 'je_kontakt': k['je_kontakt'], 'je_domain': k['je_domain'],
+            'prozess_cpu_ms_je_domain': m['je_domain']['prozess_cpu_ms'], 'hinweis': 'Attrappe ohne Netz; Prüfer simuliert (übernimmt jeden Kandidaten).',
+            'hochrechnung': bk.projection(m), 'baseline_verbesserung': stored.get('vergleich')}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(ROOT / 'docs' / 'bench' / f'v{__version__.rsplit(".", 1)[0]}-performance.json'))
     ap.add_argument('--install-report', action='append', default=[])
     a = ap.parse_args(argv)
     report = {'version': __version__, 'python': platform.python_version(), 'system': f'{platform.system()} {platform.machine()}',
-              'fetch': fetch_bench(Path(a.out).parent), 'app': app_bench()}
+              'fetch': fetch_bench(Path(a.out).parent), 'app': app_bench(), 'kontaktkosten': contact_costs()}
     cat = json.loads((ROOT / 'docs' / 'bench' / 'v1.17-catalog.json').read_text(encoding='utf-8'))
     report['catalog_v1.17'] = {r['engine']: {'import_s': r['import_s'], 'peak_rss_mb': r['peak_rss_mb']} for r in cat['runs']}
     if a.install_report:

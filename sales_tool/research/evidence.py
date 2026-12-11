@@ -7,6 +7,7 @@ sonst wird der Wert verworfen (bleibt leer/None). Es werden keine Werte erdacht 
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import hashlib
 import re
 import unicodedata
@@ -60,6 +61,13 @@ def mixed_script(value):
 
 
 def _norm(text):
+    return _norm_str(str(text or ''))
+
+
+@functools.lru_cache(maxsize=16)
+def _norm_str(text):
+    """2.0.0-dev93 (AP08, R5.5): zwischengespeichert – validate_fields prüft jedes Feld gegen denselben Seitentext; bisher wurde
+    der ganze Text für jedes Feld neu normalisiert (im Profil rund zwei Drittel der Rechenzeit je Impressum)."""
     t = unicodedata.normalize('NFKC', strip_invisible(text)).casefold()
     t = t.replace('ß', 'ss').replace('\xa0', ' ')
     return re.sub(r'\s+', ' ', t).strip()

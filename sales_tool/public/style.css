@@ -1458,6 +1458,23 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
 .dc-wide-src label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-wrap:anywhere}
 .dc-wide-src input[type=file]{max-width:100%;min-width:0}
 #dcPager{align-items:center;margin-top:var(--s2)}
+/* 2.0.0-dev93 (AP08): Stichprobe und Kosten je geprüftem Kontakt */
+.sp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--s4)}
+.sp-cols h3{margin:0 0 6px;font-size:14px}
+.sp-big{font-size:16px;font-weight:600;margin:0 0 var(--s2);overflow-wrap:anywhere}
+.sp-table{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
+.sp-table tbody tr{cursor:default}
+.sp-table tbody tr:hover{background:transparent}
+.sp-table th,.sp-table td{text-align:left;vertical-align:top;padding:4px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.sp-table th{color:var(--muted);font-weight:500;white-space:nowrap}
+.sp-prec{margin:0;padding-left:18px;display:grid;gap:4px}
+.sp-form{margin:var(--s3) 0;align-items:end;flex-wrap:wrap}
+.sp-items{display:grid;gap:var(--s2);margin-top:var(--s2)}
+.sp-item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s2) var(--s3);min-width:0}
+.sp-item>div:first-child{display:grid;gap:2px;min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+.sp-item.sp-done{border-color:var(--accent)}
+.sp-item.sp-gone{color:var(--muted)}
+.sp-quote{margin:4px 0;padding-left:8px;border-left:2px solid var(--line);color:var(--muted);font-size:12px}
 
 @font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/geist-400.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/geist-500.woff2) format('woff2')}

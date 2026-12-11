@@ -181,6 +181,8 @@ def review(conn, candidate_id, decision, confirm_conflict=False):
                      (r['lead_id'], r['full_name'], r['job_title'], 'unbekannt', r['source_url'],
                       'Quelle manuell freigegeben; Entscheidungsbefugnis noch nicht bestätigt. ' + quote,
                       r['business_phone'], r['phone_type'], 'eigene_recherche', r['business_email'], quote, r['evidence_json']))
+        from .imprint_batch import count_confirmed
+        count_confirmed(conn, r['run_id'])  # AP08: Nenner „geprüfte Kontakte“ für Kandidaten aus dem Impressum-Breitenlauf
     status = DECISIONS[decision]
     conn.execute("UPDATE contact_candidates SET status=?, reviewed_at=datetime('now') WHERE id=?", (status, candidate_id))
     if lead is not None:
