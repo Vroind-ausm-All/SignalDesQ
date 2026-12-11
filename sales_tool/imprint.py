@@ -509,6 +509,7 @@ def research_domain(domain_or_url, include_persons=True):
     result.update({'status': 'ok', 'home_url': home_url, 'imprint_url': final, 'source_type': stype,
                    'checked_at': _now(), 'log': log, 'site_domain': site_domain})
     _attach_evidence(result, best_source.get(final, ''), final)
+    _person_refs(result, best_source.get(final, ''), final)  # AP07: Name und Funktion mit Fundstelle (Beleg v2) für Kandidaten
     from .research.evidence import content_hash
     result['raw_sha256'] = content_hash(raw.get(final) or b'')
     result['structured'] = _structured(home_url, data)
@@ -524,6 +525,33 @@ def _attach_evidence(result, source_text, source_url):
     if rejected:
         result.setdefault('warnings', []).append('Nicht im Originaltext belegbar, daher verworfen: ' + ', '.join(rejected) + '.')
     result['completeness'] = {'found': sum(1 for v in checked.values() if v), 'total': len(checked)}
+
+
+ROLE_WORD = re.compile(r'Geschäftsführer(?:in|innen)?|Geschäftsführung|Geschäftsleitung|Vorstandsvorsitzende[r]?|Vorstände|Vorstand|'
+                       r'Inhaber(?:in)?|Vertretungsberechtigte[r]?|Vertreten durch|Managing Directors?|'
+                       r'Persönlich haftende[r]? Gesellschafter(?:in)?', re.I)
+
+
+def _person_refs(result, source_text, source_url):
+    """AP07: Beleg v2 für Name und Funktion jeder vertretungsberechtigten Person – beide wörtlich aus derselben Zeile oder
+    der Folgezeile (Name steht oft unter „Geschäftsführer:“). Ohne beide Fundstellen bleibt die Person ohne Beleg und wird
+    nie als Kandidat gespeichert (candidates.evidence_problems)."""
+    from .research import evidence as ev
+    for rep in result.get('representatives') or []:
+        line = rep.get('excerpt') or ''
+        start = source_text.find(line) if line else -1
+        if start < 0:
+            continue
+        nl = source_text.find('\n', start + len(line) + 1)
+        end = len(source_text) if nl < 0 else nl  # Zeile plus Folgezeile
+        role = ROLE_WORD.search(source_text, start, start + len(line))
+        if not role:
+            continue
+        name = ev.text_ref('full_name', rep['name'], source_text, source_url, METHOD, basis='visible_text', start_hint=start, end_hint=end)
+        title = ev.text_ref('job_title', role.group(0), source_text, source_url, METHOD, basis='visible_text',
+                            start_hint=role.start(), end_hint=role.end())
+        if name and title:
+            rep['evidence_refs'] = {'full_name': name, 'job_title': title}
 
 
 def _structured(home_url, data):

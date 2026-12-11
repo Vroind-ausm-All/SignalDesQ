@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev91**, Schema **54** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
+Code-Stand: **2.0.0-dev92**, Schema **55** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP07 D2 Impressum in der Breite: Warteschlange mit Drosselung; AP18 D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl.
+**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP08 D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt; AP18 D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl.
 
 ## Status quo
 
@@ -35,6 +35,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev79 (AP10) zeigt die Firmenakte je Firma und Person eine Kanal-Ampel (Brief grün, Telefon gelb mit Begründung, E-Mail rot ohne dokumentierte Einwilligung; jede Sperre macht jeden Weg rot), und der erste Briefentwurf je Empfänger enthält den Art.-14-Hinweis mit Quelle – Wortlaut vorläufig bis zur Rechtsprüfung (E8). Kennzahl „Erstkontakte mit Hinweis“ unter Import & Prüfung.
 - Seit 2.0.0-dev90 (AP11) prüft SignalDesk lokale Daten auf Bedarfssignale – Website-Mängel, Ausschreibungen (TED), Neugründung/neue LEI und Konzernwechsel (GLEIF) – jeweils mit Beleg, Datum und Bezug zum Angebot; Relevanz und Belegqualität sind getrennt, die Stärke folgt dem schwächeren Wert. Ein Signal setzt nie die Kontakterlaubnis.
 - Seit 2.0.0-dev91 (AP06) gleicht SignalDesk CRM, OpenStreetMap-Bestand und GLEIF-Katalog nach LEI, Registergericht + Nummer und Domain + Adresse ab, ohne etwas zusammenzuführen; Konflikte bleiben getrennt. Je Bundesland stehen bekannte Betriebe je Quelle; „bekannt x von etwa y“ erscheint nur mit einer geladenen Statistik mit Quelle, Lizenz und Stand. Echte Statistik und echter Deutschland-Bestand fehlen noch (E2, AP05).
+- Seit 2.0.0-dev92 (AP07) prüft SignalDesk Impressen in der Breite: Warteschlange in der Datenbank für bis zu 500.000 Domains aus CRM, OSM-Bestand oder CSV, höchstens 2 Seiten je Domain, 10 s Abstand je Host, Tagesbudget je Organisation mit Fortsetzen am nächsten Tag und nach Neustart; Sperre vor und nach jedem Abruf; Personen nur als Kandidaten mit Löschfrist. Gemessen nur mit Attrappen (1.000 Domains); echte Leistung und Rollenpräzision misst AP08.
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
@@ -52,7 +53,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 4 offen · 1 teilweise · 16 erledigt.
+Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 3 offen · 1 teilweise · 17 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -138,8 +139,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP04** | D0 Messbar machen: Referenzliste einlesen und auswerten | erledigt | 1 | D0, R1.6, R1.5, R2.2, R5.1 | – | – |
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | teilweise | 1 | D0, D1 | – | ja |
 | **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | erledigt | 1 | D1, D3, R1.5, U8 | AP05 | – |
-| **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | offen | 2 | D2, R1.4, R6.6 | AP06 | ja |
-| **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
+| **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | erledigt | 2 | D2, R1.4, R6.6 | AP06 | – |
+| **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | ja |
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
 | **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
 | **AP11** | D3 Bedarfssignale aus eigener Prüfung | erledigt | 1 | D3, U6, R4.4 | AP03 | – |
@@ -286,7 +287,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP07 – D2 Impressum in der Breite: Warteschlange mit Drosselung
 
-**Status:** offen · **Fenster:** 2 · **Bezug:** D2, R1.4, R6.6 · **Hängt ab von:** AP06 · **Skills:** research-source-policy, contact-entity-evidence, privacy-and-contact-guardrails
+**Status:** erledigt · **Fenster:** 2 · **Bezug:** D2, R1.4, R6.6 · **Hängt ab von:** AP06 · **Skills:** research-source-policy, contact-entity-evidence, privacy-and-contact-guardrails
 
 **Ziel.** Für jede Firma mit Website werden Rechtsform, Registernummer und Geschäftsführung mit Fundstelle gezogen, gedrosselt und fortsetzbar.
 
@@ -301,6 +302,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Attrappen-Test mit 1.000 Domains: Budget, Drosselung und Fortsetzen
 - Gesperrte Firma wird nie abgerufen (Test)
 - Kein Kandidat gelangt ohne Freigabe ins CRM (Test)
+
+**Stand:** 2.0.0-dev92: sales_tool/imprint_batch.py – Breitenlauf (Art „breite“) für bis zu 500.000 Domains aus CRM und OSM-Bestand (bestand_domains, ohne Plattform-Domains, geprüfte der letzten 180 Tage übersprungen) oder CSV; Warteschlange in batch_items mit Indizes, Anzeige seitenweise; höchstens 2 Seiten je Domain (Budget quick), robots.txt über den bestehenden Abruf, mindestens 10 s je Host (HostGate); Tagesbudget je Organisation (research/budget.py) – erschöpft → „wartet auf das Tagesbudget“, Fortsetzen über scheduler_tick/resume_waiting und nach Neustart (resume_after_restart); Fehler als Teilergebnis. Sperre beim Einreihen, vor und nach jedem Abruf; Personen nur als Kandidaten mit Beleg v2 (imprint._person_refs, candidates.store_all) bzw. an Domains ohne CRM-Firma mit Löschfrist (persons_until, purge_persons, purge_locked_persons). Behoben: parallele Abrufe liefen ohne Mandant und zählten nicht im Tagesbudget der Organisation. Schema 54 → 55. Tests: tests/test_ap07_impressum_breite.py::WideRunTests::test_thousand_domains_two_pages_and_host_throttle, tests/test_ap07_impressum_breite.py::WideRunTests::test_daily_budget_pauses_and_continues_next_day, tests/test_ap07_impressum_breite.py::WideRunTests::test_resume_after_restart, tests/test_ap07_impressum_breite.py::LockAndCandidateTests::test_locked_firms_are_never_fetched, tests/test_ap07_impressum_breite.py::LockAndCandidateTests::test_no_candidate_reaches_crm_without_review, tests/e2e/test_ap07_impressum_breite_browser.py (1280/390 px). Offen: Messung an echten Domains und Rollenpräzision/Recall (AP08, E3), Rechtsprüfung (E8)
 
 ### AP08 – D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt
 

@@ -195,7 +195,8 @@ def purge_expired(conn, now=None):
     n = conn.execute("DELETE FROM contact_candidates WHERE expires_at<>'' AND expires_at < ?", (stamp,)).rowcount
     if n:
         _audit(conn, None, 'kandidaten_abgelaufen', f'{n} Kandidat(en) nach Ablauf der Frist gelöscht')
-    return n
+    from .imprint_batch import purge_persons
+    return n + purge_persons(conn, now)  # AP07: dieselbe Frist für Personen im Ergebnis eines Breitenlaufs
 
 
 def purge_lead(conn, lead_id, why='Sperre'):
@@ -220,6 +221,8 @@ def purge_locked(conn):
             removed += conn.execute('DELETE FROM contact_candidates WHERE id=?', (r['id'],)).rowcount
     from .org_graph import purge_locked as purge_graph
     purge_graph(conn)  # R4.6: Personenkanten gesperrter Firmen und gesperrter E-Mail-Adressen
+    from .imprint_batch import purge_locked_persons
+    purge_locked_persons(conn)  # AP07: Personen im Ergebnis eines Breitenlaufs
     return removed
 
 

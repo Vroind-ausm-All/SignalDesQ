@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.0.0-dev92 – AP07 Impressum in der Breite: Warteschlange mit Drosselung
+
+- **Breitenlauf für große Bestände (D2):** Unter Finden → Import startet „Impressum in der Breite“ eine Prüfung für bis zu
+  500.000 Domains. Die Domains kommen wahlweise
+  - aus dem eigenen Bestand: CRM-Firmen mit Website, dann der eingelesene OpenStreetMap-Bestand; geprüfte Domains der letzten
+    180 Tage werden übersprungen, außer bei „erneut prüfen“;
+  - oder aus einer CSV-Liste.
+
+  Plattform-Domains (Baukästen, Portale) fallen heraus; Unterdomains bleiben. Die Warteschlange steht in der Datenbank und wird
+  seitenweise angezeigt.
+- **Drosselung und Grenzen:** Höchstens 2 Seiten je Domain (Startseite und Impressum), robots.txt wie bisher. Zwischen zwei
+  Abrufen desselben Hosts liegen mindestens 10 Sekunden; mehrere Domains eines Hosts teilen sich diese Pause.
+- **Tagesbudget je Organisation:** Ist das Tagesbudget („Seiten pro Tag“ in den Recherche-Einstellungen) aufgebraucht, wartet
+  der Lauf und geht am nächsten Tag selbst weiter. Ein Lauf setzt auch nach einem Neustart fort. Ein Fehler bei einer Domain ist
+  ein Teilergebnis, kein Abbruch.
+- **Sperre vor und nach jedem Abruf:** Gesperrte Firmen kommen gar nicht erst in die Warteschlange. Eine Sperre, die während der
+  Wartezeit dazukommt, verhindert den Abruf. Eine Sperre, die erst der Abruf aufdeckt (Registernummer auf der Sperrliste), lässt
+  das Ergebnis verwerfen; gefundene Personen werden gelöscht.
+- **Personen nur als Kandidaten:**
+  - Geschäftsführer aus dem Impressum werden zu Kandidaten mit Beleg für Name und Funktion und mit Löschfrist. Das gilt nur für
+    Firmen, die schon im CRM stehen. Ins CRM kommen sie erst nach der Prüfung unter Kontakte → Kandidaten.
+  - Bei Domains ohne CRM-Firma bleiben die Namen nur am Eintrag und werden nach der Frist ohne Übernahme gelöscht. Die Frist
+    steht am Eintrag. Eine neue Sperre löscht sie sofort.
+
+  Firmenwerte (Rechtsform, Register) werden zu Feldbelegen mit Fundstelle.
+- **Behoben: Tagesbudget im Sammelabruf ohne Mandant.** Die parallelen Abrufe eines Impressum-Laufs liefen ohne den Mandanten der
+  Organisation. Ihre Seiten zählten deshalb nicht im Tagesbudget dieser Organisation. Jetzt arbeitet jeder parallele Abruf in der
+  Datenbank seiner Organisation. Ein Test prüft den Zähler.
+- **Schema 54 → 55** (`batch_items.persons_until`, Indizes für Warteschlange und Domain) mit Migrationstest. Neue Tests:
+  `tests/test_ap07_impressum_breite.py` (9, darunter ein Attrappenlauf mit 1.000 Domains) und
+  `tests/e2e/test_ap07_impressum_breite_browser.py` (1280/390 px).
+
 ## 2.0.0-dev91 – AP06 Abgleich der Quellen und ehrliche Abdeckungsanzeige
 
 - **Abgleich CRM, OpenStreetMap und GLEIF (D1):** Unter Einstellungen → Datenquellen → „Abdeckung und Abgleich“ startet ein

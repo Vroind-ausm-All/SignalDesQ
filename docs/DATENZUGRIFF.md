@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1710 SQL-Aufrufe in 83 Modulen: 1525 mit festem SQL-Text, 144 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 91 von 91 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1739 SQL-Aufrufe in 83 Modulen: 1553 mit festem SQL-Text, 145 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 91 von 91 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -37,7 +37,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `company_reports` | Recherche | organisation | nein | kurz | lead_imprint.py, research/homepage.py, research_center.py, today.py, workday.py | report.py |
 | `company_settings` | Rechnung und Steuer | organisation | ja | gobd | company_data.py, lead_finder.py | accounting.py |
 | `contact_candidates` | Firmen und Kontakt | organisation | ja | fachlich | akte_belege.py, buying_center.py, explorer.py, org_graph.py, public_contacts.py, report.py, research/benchmark.py, research_center.py | candidates.py |
-| `contact_research_runs` | Firmen und Kontakt | organisation | nein | kurz | research_center.py | public_contacts.py, quickscan.py, report.py, research/jobs.py, server.py |
+| `contact_research_runs` | Firmen und Kontakt | organisation | nein | kurz | research_center.py | imprint_batch.py, public_contacts.py, quickscan.py, report.py, research/jobs.py, server.py |
 | `customer_reports` | Angebote und Projekte | organisation | nein | fachlich | – | customer_report.py |
 | `day_closings` | Firmen und Kontakt | organisation | nein | fachlich | – | workday.py |
 | `decision_contacts` | Firmen und Kontakt | organisation | ja | fachlich | akte_belege.py, explorer.py, kanal_ampel.py, messages.py, org_graph.py, qualification.py, report.py, research_center.py | candidates.py, decision_finder.py, imprint_batch.py, quality.py, sales_integration.py, server.py |
@@ -81,7 +81,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `org_units` | Recherche | organisation | nein | fachlich | – | org_graph.py |
 | `organizations` | Mandantenverzeichnis (eigene Datei) | installation | nein | fachlich | accounts.py, einladungen.py, ops.py | tenancy.py |
 | `osm_imports` | Firmenfindung | installation | nein | kurz | lead_finder.py | research/osm_local.py |
-| `osm_places` | Firmenfindung | installation | nein | kurz | bestand.py, qualification.py | research/osm_local.py |
+| `osm_places` | Firmenfindung | installation | nein | kurz | bestand.py, imprint_batch.py, qualification.py | research/osm_local.py |
 | `outbox` | Mandantenverzeichnis (eigene Datei) | installation | nein | fachlich | – | mailer.py |
 | `payments` | Rechnung und Steuer | organisation | nein | gobd | datev.py | accounting.py |
 | `pilot_items` | Firmenfindung | organisation | nein | fachlich | – | pilot.py |
@@ -162,7 +162,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `followups.py` | 11 | 0 | 3 |
 | `handover.py` | 23 | 0 | 6 |
 | `imap_drafts.py` | 6 | 0 | 2 |
-| `imprint_batch.py` | 52 | 0 | 5 |
+| `imprint_batch.py` | 81 | 0 | 7 |
 | `kanal_ampel.py` | 9 | 0 | 3 |
 | `kickoff.py` | 16 | 0 | 5 |
 | `kontingent.py` | 6 | 0 | 2 |
