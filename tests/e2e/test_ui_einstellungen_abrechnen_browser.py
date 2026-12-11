@@ -384,6 +384,8 @@ class UiEinstellungenAbrechnenBrowserTests(unittest.TestCase):
                         page.locator('#accSettingsForm button[type="submit"]').click()
                         page.wait_for_function('() => !document.querySelector("[data-es-state=firma] .ui-pill")', timeout=10000)
                         self.assertTrue(page.locator('#esFirmaMissing').is_hidden())
+                        # Der zwischengespeicherte Entwurf kennt den neuen Stand bereits vor dem nächsten Abruf.
+                        self.assertIn('Prüfen und festschreiben', row(ids[3]).text_content())
                         go('#/abrechnen')
                         page.wait_for_function('() => document.querySelectorAll("#accInvoiceRows .ui-row").length === 4')
                         page.wait_for_function('() => document.getElementById("accMasterFold").classList.contains("hidden")')

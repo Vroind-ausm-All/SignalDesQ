@@ -11,7 +11,8 @@
   Für die Kennzahl zählt die erste bestätigte Postaufgabe je Empfänger. Ein Entwurf allein verbraucht den Datenschutzhinweis nicht.
 - XRechnungen unterstützen die vom Kunden vergebene Lieferantennummer (BT-29) und die eigene Registernummer (BT-30).
   Vor der Festschreibung nennt der Entwurf fehlende XRechnungsangaben. Der XML-Download prüft die gespeicherte Fassung.
-  Druckrechnung und Zahlungsbuchung bleiben auch bei fehlenden XML-Angaben möglich.
+  Druckrechnung und Zahlungsbuchung bleiben auch bei fehlenden XML-Angaben möglich. Nach dem Speichern der
+  Firmenstammdaten aktualisiert auch die bereits geöffnete Rechnungsliste den nächsten Schritt.
 - Beim Zurückgehen aus einem Angebot bleibt die Liste geöffnet. Wiederholte Ladeanfragen mit identischen Projektdaten
   erhalten Eingaben zur Zeiterfassung. Die Installationsprüfung lässt bestehende Desktop-Verknüpfungen unberührt.
 - Der optionale HTML-Parser nutzt lxml direkt. Installationen mit der früheren Parserwahl verwenden nach dem Update lxml.

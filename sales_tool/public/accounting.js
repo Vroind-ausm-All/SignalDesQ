@@ -27,6 +27,7 @@
   const kindNames = {rechnung: 'Rechnung', abschlag: 'Abschlag', schluss: 'Schlussrechnung', storno: 'Storno'};
   const methodNames = {ueberweisung: 'Überweisung', lastschrift: 'Lastschrift', paypal: 'PayPal', bar: 'Bar', sonstiges: 'Sonstiges'};
   let catalog = null, settings = null, editingId = null, invoices = [], invView = 'alle';
+  let settingsRevision = 0;
   const VIEWS = ['accounting', 'expenses', 'revenue', 'tax'];
   const LOAD = {accounting: () => Promise.all([loadInvoices(), loadOverview()]), expenses: () => loadExpenses(),
     revenue: () => Promise.all([loadOverview(), loadReport()]), tax: () => loadReport()};
@@ -52,8 +53,21 @@
   // SDQ-003: Zurück/Vor auf #/abrechnen zeigt die Liste – ein Entwurf mit ungespeicherten Eingaben bleibt aber offen
   window.accShowList = () => { if ($('#viewAccounting').dataset.accMode !== 'list' && !editorDirty()) { setMode('list'); loadInvoices(); } };
 
+  function applySettings(value) {
+    const requiredChanged = Boolean(settings?.missing?.length) !== Boolean(value.missing?.length);
+    settings = value;
+    if (requiredChanged && invoices.length) renderInvoices();
+  }
+
+  async function readSettings() {
+    // Ein vor dem Speichern gestarteter Lesezugriff darf den bestätigten Stand nicht zurücksetzen.
+    const revision = settingsRevision;
+    const value = await api('/accounting/settings');
+    if (revision === settingsRevision) applySettings(value);
+  }
+
   window.refreshAccounting = async function (view) {
-    try { await loadCatalog(); settings = await api('/accounting/settings'); await LOAD[view || here()](); }
+    try { await loadCatalog(); await readSettings(); await LOAD[view || here()](); }
     catch (e) { toast(e.message, true); }
   };
 
@@ -433,7 +447,7 @@
   async function loadSettings() {
     if (!$('#accSettingsForm')) return;
     try {
-      settings = await api('/accounting/settings');
+      await readSettings();
       const f = $('#accSettingsForm');
       for (const el of f.elements) {
         if (!el.name || !(el.name in settings)) continue;
@@ -450,8 +464,13 @@
     const f = e.target, d = Object.fromEntries(new FormData(f).entries());
     d.small_business = f.elements.small_business.checked;
     d.payment_days = Number(d.payment_days || 0);
-    try { settings = await api('/accounting/settings', 'PUT', d); toast(settings.missing.length ? 'Gespeichert – noch fehlend: ' + settings.missing.join(', ') : 'Stammdaten gespeichert'); loadSettings(); }
-    catch (err) { toast(err.message, true); }
+    try {
+      const updated = await api('/accounting/settings', 'PUT', d);
+      settingsRevision++;
+      applySettings(updated);
+      toast(settings.missing.length ? 'Gespeichert – noch fehlend: ' + settings.missing.join(', ') : 'Stammdaten gespeichert');
+      loadSettings();
+    } catch (err) { toast(err.message, true); }
   }
 
   // ------------------------------------------------------------ Events
