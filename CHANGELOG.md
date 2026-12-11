@@ -3,7 +3,8 @@
 ## 2.0.0-dev94 – Von der Recherche bis zum Zahlungseingang
 
 - Die Firmenliste, die Sichtung und die Einzelsuche zeigen Lizenz und Abrufdatum. Lokale Importe und Altbestände ohne
-  belegtes Abrufdatum weisen die Lücke aus. Am Desktop folgen Firmenliste und Sichtung der gewählten Zeilendichte.
+  belegtes Abrufdatum weisen die Lücke aus. Im Desktop-Theme „Professionell“ folgen Firmenliste und Sichtung der gewählten
+  Zeilendichte. Die eingeklappte Navigation misst 64 px und die Filterleiste der Firmenliste 268 px.
 - Die Firmenakte führt vom angenommenen Angebot zum Rechnungsentwurf und zur offenen Zahlung. Weitere Angebote,
   Verkaufschancen und laufende Betreuung bleiben nach dem Bezahlen erreichbar.
 - In der Akte lassen sich Briefentwürfe wieder öffnen und tatsächliche Postaufgaben manuell dokumentieren.
