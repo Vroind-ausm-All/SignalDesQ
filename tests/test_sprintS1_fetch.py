@@ -1,4 +1,4 @@
-"""Masterplan 2.0 – Sprint 1: sichere Fetcher-Schnittstelle (IP-Pinning, robots.txt RFC 9309, Grenzen) + Scrapling-Auswertung.
+"""Masterplan 2.0 – Sprint 1: sichere Fetcher-Schnittstelle (IP-Pinning, robots.txt RFC 9309, Grenzen) + lxml-Auswertung.
 
 Alle Websites sind fiktiv (tests/fixtures/web); DNS und Verbindungen simuliert tests/webfixtures.py – keine echten Abrufe.
 """
@@ -19,7 +19,7 @@ from webfixtures import FAKE_PUBLIC_IP, FixtureServer, add_rebind_site, simulate
 from sales_tool import imprint  # noqa: E402
 from sales_tool import website_analyzer as wa  # noqa: E402
 from sales_tool.model import connect, init_db  # noqa: E402
-from sales_tool.research import FetchError, FetchPolicy, fetch, parse_html, scrapling_available, settings  # noqa: E402
+from sales_tool.research import FetchError, FetchPolicy, fetch, parse_html, lxml_available, settings  # noqa: E402
 from sales_tool.research import policy as pol  # noqa: E402
 from sales_tool.research.fetchers import browser  # noqa: E402
 from sales_tool.research.fetchers.base import decode_html  # noqa: E402
@@ -95,12 +95,13 @@ class ParseTests(unittest.TestCase):
     def test_stdlib(self):
         self.assertEqual(self.check('stdlib')['engine'], 'stdlib')
 
-    @unittest.skipUnless(scrapling_available(), 'Scrapling optional (requirements-research.txt)')
-    def test_scrapling(self):
-        self.assertEqual(self.check('scrapling')['engine'], 'scrapling')
+    @unittest.skipUnless(lxml_available(), 'lxml optional (requirements-research.txt)')
+    def test_lxml_and_legacy_choice(self):
+        self.assertEqual(self.check('lxml')['engine'], 'lxml')
+        self.assertEqual(self.check('scrapling')['engine'], 'lxml')
 
     def test_scrapling_failure_falls_back(self):
-        with mock.patch('sales_tool.research.parse._parse_scrapling', side_effect=RuntimeError('kaputt')):
+        with mock.patch('sales_tool.research.parse._parse_lxml', side_effect=RuntimeError('kaputt')):
             p = parse_html(self.HTML, use='scrapling')
         self.assertEqual(p['engine'], 'stdlib')
         self.assertIn('fehlgeschlagen', p['warning'])
@@ -257,7 +258,8 @@ class SettingsTests(unittest.TestCase):
                                                     'mode': 'quick', 'nlp': False, 'daily_pages': 0})
         st = settings.status()
         self.assertEqual(st['parser_in_use'], 'stdlib')
-        self.assertIn('Tarnung', st['notice'])
+        self.assertIn('lokal', st['notice'])
+        self.assertIn('installed', st['lxml'])
 
     def test_http_route(self):
         server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(self.db))

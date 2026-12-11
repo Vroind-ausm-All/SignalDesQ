@@ -331,10 +331,11 @@
     const persons = a.persons.map(p => `<details class="lf-kanal-p" data-lf-person="${p.id}"><summary>${esc(p.name)}${p.role ? ', ' + esc(p.role) : ''}${p.lock ? ' <span class="sw-web bad">gesperrt</span>' : ''}</summary>${lights(p.channels)}</details>`).join('');
     const opts = [`<option value="">Firma${hinted.has(0) ? '' : first}</option>`,
       ...a.persons.filter(p => !p.lock).map(p => `<option value="${p.id}">${esc(p.name)}${hinted.has(p.id) ? '' : first}</option>`)].join('');
+    const pending = a.pending_letters.map(p => `<li><button type="button" class="text-button" data-lf-letter-open="${p.id}">${esc(p.subject)} · ${esc(p.recipient || 'Firma')} · ${esc(p.created_at.slice(0, 10))}</button></li>`).join('');
     const form = a.lock ? '' : `<form id="lfLetterForm" class="lf-letter-form">
         <label class="ui-field">Empfänger<select name="contact_id">${opts}</select></label>
         <label class="ui-field">Betreff<input name="subject" maxlength="200" placeholder="z. B. Ihre Anfragen über die Website"></label>
-        <button type="submit" class="btn btn-ghost">Briefentwurf anlegen</button></form><div id="lfLetter" class="lf-letter" aria-live="polite"></div>`;
+        <button type="submit" class="btn btn-ghost">Briefentwurf anlegen</button></form>${pending ? `<details><summary>Offene Briefentwürfe (${a.pending_letters.length})</summary><ul>${pending}</ul></details>` : ''}<div id="lfLetter" class="lf-letter" aria-live="polite"></div>`;
     return `<section class="ui-card lf-kanal-card" id="lfAmpel" aria-labelledby="lfAmpelTitle"><h2 class="ui-section" id="lfAmpelTitle">Kanal-Ampel</h2>
         ${lights(a.company)}${persons ? `<div class="lf-kanal-ps"><span class="ui-small">Personen</span>${persons}</div>` : ''}
         <small class="muted">${esc(a.notice)}</small>${form}</section>`;
@@ -344,7 +345,8 @@
     return `<div class="lf-letter-head"><b>${r.art14 ? 'Erster Brief mit Hinweis nach Art. 14 DSGVO' : 'Folgebrief ohne erneuten Hinweis'}</b>${r.missing.length ? `<span class="sw-web mid">fehlt: ${r.missing.map(esc).join(', ')}</span>` : ''}</div>
       ${r.provisional ? `<p class="lf-letter-prov" role="note">${esc(r.provisional)}</p>` : ''}
       <pre class="lf-letter-body">${esc(r.body)}</pre>
-      <span class="acc-btn-group"><button type="button" class="text-button" data-lf-letter-copy>Text kopieren</button></span><small class="muted">${esc(r.notice)}</small>`;
+      <span class="acc-btn-group"><button type="button" class="text-button" data-lf-letter-copy>Text kopieren</button></span>
+      ${r.post_recorded_at ? `<p>Postaufgabe dokumentiert · ${esc(r.post_recorded_at.slice(0, 10))}</p>` : `<div>${r.art14 ? '<label><input type="checkbox" data-lf-included> Der angezeigte Datenschutzhinweis lag bei.</label>' : ''} <button type="button" class="btn btn-ghost" data-lf-letter-post>Manuelle Postaufgabe bestätigen</button></div>`}<small class="muted">${esc(r.notice)}</small>`;
   }
 
   const PHASES = [['Recherche', ['recherche'], 'recherche'], ['Qualifiziert', ['qualifiziert', 'kontakt', 'antwort'], 'ueberblick'],
@@ -427,10 +429,11 @@
   }
 
   async function go(action) {
+    if (action.view === 'chance') return openChance(action.ref);
     if (action.view === 'quote_from_need') return quoteFromNeed();
     if (action.focus === 'permission') { setTab('stammdaten'); $('#leadForm [name=permission]')?.focus(); $('#leadForm [name=permission]')?.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
     if (action.focus === 'need') { const d = $('#lfNeedForm')?.closest('details'); if (d) { setTab('ueberblick'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'center'}); } else { setTab('bedarf'); $('#discoveryForm')?.scrollIntoView({behavior: 'smooth'}); } return; }
-    if (action.view === 'signals' || action.view === 'accounting') { closeModal(); return switchView(action.view); }
+    if (action.view === 'signals') { closeModal(); return switchView(action.view); }
     closeModal();
     return window.goAction(action);
   }
@@ -467,6 +470,19 @@
       const row = e.target.closest('[data-lf-ch]');
       if (row) return openChance(row.dataset.lfCh);
       if (e.target.closest('[data-lf-quote]')) return quoteFromNeed();
+      const openLetter = e.target.closest('[data-lf-letter-open]');
+      if (openLetter || (e.target.closest('[data-lf-letter-post]') && letter)) {
+        const lid = currentLeadId;
+        try {
+          const id = openLetter ? openLetter.dataset.lfLetterOpen : letter.id;
+          const path = `/leads/${lid}/briefentwurf/${id}`;
+          const included = !!$('#lfLetter [data-lf-included]')?.checked;
+          if (!openLetter && !confirm('Wurde dieser Brief tatsächlich zur Post gegeben? ' + (included ? 'Der angezeigte Hinweis wird als beigefügt dokumentiert.' : 'Die Postaufgabe wird ohne beigefügten Hinweis dokumentiert.'))) return;
+          const r = openLetter ? await api(path) : await api(path + '/postaufgabe', 'POST', {confirmed: true, included_hint: included});
+          if (currentLeadId === lid) { letter = {...r, lead: lid}; await render(lid); }
+        } catch (err) { toast(err.message, true); }
+        return;
+      }
       if (e.target.closest('[data-lf-letter-copy]') && letter) { navigator.clipboard.writeText(letter.body).then(() => toast('Brieftext kopiert – nicht versendet')).catch(() => toast('Kopieren nicht erlaubt – Text bitte markieren', true)); return; }
       const sg = e.target.closest('[data-lf-sug]');
       if (sg) {

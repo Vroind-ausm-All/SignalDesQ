@@ -9,6 +9,7 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -60,7 +61,15 @@ class GeneratedInvoicesPass(CheckBase):
         data, _ = self.xml(tax_mode='reverse_charge', buyer_vat_id='ATU12345678', buyer_country='AT')
         self.assertTrue(check(data)['valid'], check(data)['errors'])
         acc.save_settings(self.conn, {'small_business': True, 'vat_id': ''})
+        data, archived = self.xml(tax_mode='kleinunternehmer')
+        self.assertIn('BR-CO-26', rules(check(data)))
+        acc.save_settings(self.conn, {'seller_registration_id': 'HRA 12345'})
+        self.assertIn('BR-CO-26', rules(check(xrechnung_xml(self.conn, archived['id'])[0])))
         data, _ = self.xml(tax_mode='kleinunternehmer')
+        self.assertTrue(check(data)['valid'], check(data)['errors'])
+        acc.save_settings(self.conn, {'seller_registration_id': ''})
+        data, _ = self.xml(tax_mode='kleinunternehmer', supplier_number='L-1038')
+        self.assertIn('BR-CO-26', rules(check(data.replace(b'<cbc:ID>L-1038', b'<cbc:ID schemeID="SEPA">L-1038'))))
         self.assertTrue(check(data)['valid'], check(data)['errors'])
 
     def test_missing_buyer_email_is_an_error_not_a_placeholder(self):
@@ -113,6 +122,8 @@ class CheckOverHttp(unittest.TestCase):
             acc.save_settings(conn, SELLER)
             inv = acc.finalize_invoice(conn, acc.create_invoice(conn, buyer(buyer_reference='X'))['id'])
             xml = xrechnung_xml(conn, inv['id'])[0]
+            acc.save_settings(conn, {'vat_id': ''})
+            incomplete = acc.finalize_invoice(conn, acc.create_invoice(conn, buyer(buyer_reference='X'))['id'])
         server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(db))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         base = f'http://127.0.0.1:{server.server_address[1]}'
@@ -121,6 +132,12 @@ class CheckOverHttp(unittest.TestCase):
                 body = json.loads(resp.read())
             self.assertTrue(body['valid'])
             self.assertEqual(body['generator_warnings'], [])
+            with self.assertRaises(HTTPError) as failed:
+                urlopen(f"{base}/api/accounting/invoices/{incomplete['id']}/xrechnung")
+            self.assertEqual(failed.exception.code, 400)
+            self.assertIn('BR-CO-26', failed.exception.read().decode())
+            with urlopen(f"{base}/api/accounting/invoices/{incomplete['id']}/xrechnung/check") as resp:
+                self.assertIn('BR-CO-26', rules(json.loads(resp.read())))
             req = Request(base + '/api/accounting/einvoice/import', method='POST', headers={'Content-Type': 'application/json'},
                           data=json.dumps({'filename': 'eigene.xml', 'xml': xml.decode().replace('DE89370400440532013000', 'DE00370400440532013000')}).encode())
             with urlopen(req) as resp:

@@ -42,8 +42,31 @@ class BillingStateTests(unittest.TestCase):
         lines = [{k: x[k] for k in ('description', 'quantity', 'unit', 'unit_price_cents', 'vat_rate')} for x in inv['lines']]
         return acc.finalize_invoice(self.conn, acc.update_invoice(self.conn, inv['id'], {**buyer(), 'lines': lines})['id'])
 
+    def test_next_action_reaches_the_paid_order_and_another_opportunity(self):
+        def nxt():
+            return lead_file(self.conn, self.lead_id)['next']
+
+        self.assertEqual(nxt()['action']['ref'], self.prop['id'])
+        draft = acc.invoice_from_proposal(self.conn, {'proposal_id': self.prop['id'], 'mode': 'voll'})
+        self.assertEqual((nxt()['action']['view'], nxt()['action']['ref']), ('accounting', draft['id']))
+        issued = self.issue(draft)
+        self.assertEqual(nxt()['label'], 'Zahlungseingang prüfen')
+        acc.add_payment(self.conn, issued['id'], {'amount_eur': acc.eur_dot(issued['gross_cents']), 'paid_on': issued['issue_date']})
+        self.assertEqual(nxt()['label'], 'Auftrag abgerechnet und bezahlt')
+        self.conn.execute("INSERT INTO opportunities(lead_id,title,stage,next_step) VALUES (?, 'Folgeauftrag','angebot','Budget klären')", (self.lead_id,))
+        self.assertEqual((nxt()['label'], nxt()['action']['view']), ('Budget klären', 'chance'))
+
     def deposit(self, pct=40):
         return acc.invoice_from_proposal(self.conn, {'proposal_id': self.prop['id'], 'mode': 'abschlag', 'percent': pct})
+
+    def test_direct_invoice_without_accepted_proposal(self):
+        self.conn.execute("UPDATE proposals SET status='abgelehnt' WHERE id=?", (self.prop['id'],))
+        draft = acc.create_invoice(self.conn, buyer(lead_id=self.lead_id))
+        self.assertEqual(lead_file(self.conn, self.lead_id)['next']['action']['ref'], draft['id'])
+        issued = acc.finalize_invoice(self.conn, draft['id'])
+        self.assertEqual(lead_file(self.conn, self.lead_id)['next']['label'], 'Zahlungseingang prüfen')
+        acc.add_payment(self.conn, issued['id'], {})
+        self.assertEqual(lead_file(self.conn, self.lead_id)['next']['label'], 'Rechnung bezahlt')
 
     def billing(self):
         return acc.proposal_billing(self.conn, self.prop['id'])

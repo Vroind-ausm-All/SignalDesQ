@@ -279,6 +279,26 @@ class RestoreTests(unittest.TestCase):
         names = [b['name'] for b in bkr.list_all(self.db)['backups']]
         self.assertTrue(any('vor-wiederherstellung' in n for n in names))
 
+    def test_schema_56_migrates_without_inventing_post_or_source_dates(self):
+        with connect(self.db) as c:
+            c.execute("INSERT INTO mail_drafts(lead_id,draft_type,subject,body) VALUES (1,'brief','Altentwurf','Text')")
+            c.execute("INSERT INTO invoices(status,number,seller_json) VALUES ('bezahlt','ALT-1','{}')")
+            c.execute('DROP TRIGGER trg_invoice_supplier_number_locked')
+            for table, field in (('mail_drafts', 'post_recorded_at'), ('mail_drafts', 'posted_hint'),
+                                 ('invoices', 'supplier_number'), ('company_settings', 'seller_registration_id'),
+                                 ('discovery_candidates', 'retrieved_at')):
+                c.execute(f'ALTER TABLE {table} DROP COLUMN {field}')
+            c.execute('PRAGMA user_version=56')
+        self.assertTrue(Path(prepare_database(self.db)).is_file())
+        self.assertIsNone(prepare_database(self.db))
+        with connect(self.db) as c:
+            self.assertEqual(tuple(c.execute('SELECT post_recorded_at,posted_hint FROM mail_drafts').fetchone()), ('', ''))
+            self.assertEqual(tuple(c.execute('SELECT number,seller_json,supplier_number FROM invoices').fetchone()), ('ALT-1', '{}', ''))
+            with self.assertRaises(sqlite3.IntegrityError):
+                c.execute("UPDATE invoices SET supplier_number='nachgetragen'")
+            self.assertEqual(c.execute('SELECT seller_registration_id FROM company_settings').fetchone()[0], '')
+            self.assertIn('retrieved_at', {r[1] for r in c.execute('PRAGMA table_info(discovery_candidates)')})
+
     def test_old_schema_is_migrated_and_newer_refused(self):
         old = Path(self.tmp.name) / 'alt.sqlite3'
         with connect(old) as c:  # Stand wie aus v1.17: jüngere Tabellen fehlen noch

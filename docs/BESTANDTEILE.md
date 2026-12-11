@@ -1,6 +1,6 @@
 # Bestandteile und Lizenzen (SBOM)
 
-Automatisch erzeugt mit `tools/make_sbom.py` für SignalDesk 2.0.0-dev93 (maschinenlesbar: `sbom/signaldesk.cdx.json`, CycloneDX 1.5). Nicht von Hand ändern.
+Automatisch erzeugt mit `tools/make_sbom.py` für SignalDesk 2.0.0-dev94 (maschinenlesbar: `sbom/signaldesk.cdx.json`, CycloneDX 1.5). Nicht von Hand ändern.
 
 **SignalDesk selbst:** MIT-Lizenz, Kern ohne Fremdpakete (nur Python-Standardbibliothek).
 
@@ -47,10 +47,8 @@ Feste Versionen mit SHA-256-Prüfsummen in `requirements-lock-*.txt`; installier
 | confection | 1.3.4 | MIT | nlp | 2026-10-26 |
 | courlan | 1.4.0 | Apache-2.0 | research | 2026-06-01 |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause | team | 2026-09-30 |
-| cssselect | 1.6.0 | BSD-3-Clause | research | 2026-10-09 |
 | cymem | 2.0.16 | MIT | nlp | 2026-10-24 |
 | dateparser | 1.5.0 | BSD-3-Clause | research | 2026-11-04 |
-| frostwork | 0.2.2 | Apache-2.0 | research | 2026-11-05 |
 | greenlet | 3.5.6 | MIT AND PSF-2.0 | browser | 2026-09-14 |
 | h11 | 0.16.0 | MIT | nlp | 2025-04-24 |
 | htmldate | 1.11.0 | Apache-2.0 | research | 2026-10-02 |
@@ -66,7 +64,6 @@ Feste Versionen mit SHA-256-Prüfsummen in `requirements-lock-*.txt`; installier
 | mdurl | 0.1.2 | MIT | nlp | 2022-08-14 |
 | murmurhash | 1.0.16 | MIT | nlp | 2026-10-24 |
 | numpy | 2.4.6 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | nlp | 2026-05-18 |
-| orjson | 3.13.0 | MPL-2.0 AND (Apache-2.0 OR MIT) | research | 2026-10-07 |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | nlp | 2026-08-04 |
 | playwright | 1.64.1 | Apache-2.0 | browser | 2026-11-11 |
 | preshed | 3.0.15 | MIT | nlp | 2026-10-25 |
@@ -81,7 +78,6 @@ Feste Versionen mit SHA-256-Prüfsummen in `requirements-lock-*.txt`; installier
 | regex | 2026.11.9 | Apache-2.0 AND CNRI-Python | research | 2026-11-09 |
 | requests | 2.34.2 | Apache-2.0 | nlp | 2026-05-14 |
 | rich | 15.0.0 | MIT | nlp | 2026-04-12 |
-| scrapling | 0.5.1 | BSD-3-Clause | research | 2026-11-04 |
 | setuptools | 84.2.1 | MIT | nlp | 2026-10-20 |
 | shellingham | 1.5.4 | ISC | nlp | 2023-10-24 |
 | smart-open | 9.0.3 | MIT | nlp | 2026-11-09 |
@@ -94,12 +90,11 @@ Feste Versionen mit SHA-256-Prüfsummen in `requirements-lock-*.txt`; installier
 | tqdm | 4.70.1 | MPL-2.0 AND MIT | nlp | 2026-09-11 |
 | trafilatura | 2.3.1 | Apache-2.0 | research | 2026-10-06 |
 | typer | 0.29.1 | MIT | nlp | 2026-11-11 |
-| typing-extensions | 4.16.0 | PSF-2.0 | browser, nlp, research | 2026-07-02 |
+| typing-extensions | 4.16.0 | PSF-2.0 | browser, nlp | 2026-07-02 |
 | typing-inspection | 0.4.5 | MIT | nlp | 2026-11-04 |
 | tzdata | 2026.6 | Apache-2.0 | research | 2026-10-28 |
 | tzlocal | 5.4.5 | MIT | research | 2026-10-22 |
 | urllib3 | 2.8.0 | MIT | nlp, research | 2026-09-15 |
-| w3lib | 2.6.0 | BSD-3-Clause | research | 2026-11-05 |
 | wasabi | 1.1.3 | MIT | nlp | 2024-05-31 |
 | weasel | 1.0.1 | MIT | nlp | 2026-10-26 |
 | wrapt | 2.5.2 | BSD-2-Clause | nlp | 2026-10-29 |
@@ -115,4 +110,4 @@ Feste Versionen mit SHA-256-Prüfsummen in `requirements-lock-*.txt`; installier
 | TED – Tenders Electronic Daily | https://api.ted.europa.eu/ | CC-BY-4.0 |
 | GeoNames Postal Codes | https://download.geonames.org/export/zip/ | CC-BY-4.0 |
 
-**Copyleft-Hinweis:** Keine Bibliothek verlangt GPL/AGPL. `tld` ist mehrfach lizenziert (MPL-1.1 ODER GPL-2.0 ODER LGPL-2.1+) – SignalDesk nutzt es unter MPL-1.1, und nur in der Variante „voll“. MPL-2.0 (certifi, orjson) betrifft nur Änderungen an diesen Dateien selbst. ODbL (OpenStreetMap) gilt für die abgefragten **Daten** (Namensnennung „© OpenStreetMap-Mitwirkende“, Share-Alike bei Weitergabe einer Datenbank), nicht für den Programmcode.
+**Copyleft-Hinweis:** Keine Bibliothek verlangt GPL/AGPL. `tld` ist mehrfach lizenziert (MPL-1.1 ODER GPL-2.0 ODER LGPL-2.1+) – SignalDesk nutzt es unter MPL-1.1, und nur in der Variante „voll“. MPL-2.0 (certifi) betrifft nur Änderungen an diesen Dateien selbst. ODbL (OpenStreetMap) gilt für die abgefragten **Daten** (Namensnennung „© OpenStreetMap-Mitwirkende“, Share-Alike bei Weitergabe einer Datenbank), nicht für den Programmcode.

@@ -145,8 +145,8 @@
     const [rows, fc] = await Promise.all([api('/privacy'), api('/datenschutz/erstkontakte').catch(() => null)]);
     // AP10 (2.0.0-dev79): Anteil Erstkontakte mit vollständigem Art.-14-Hinweis (Zähler und Nenner sichtbar)
     if (fc && $('#dcFirstContacts')) $('#dcFirstContacts').innerHTML = fc.first_contacts
-      ? `<b>Erstkontakte mit Art.-14-Hinweis: ${fc.with_hint} von ${fc.first_contacts} (${fc.pct} %)</b> · Hinweis unvollständig: ${fc.hint_incomplete} · ohne Hinweis: ${fc.without_hint}<small>${esc(fc.notice)}</small>`
-      : `<b>Erstkontakte mit Art.-14-Hinweis: noch keine Entwürfe</b><small>${esc(fc.notice)}</small>`;
+      ? `<b>Erste Postaufgaben mit Art.-14-Hinweis: ${fc.with_hint} von ${fc.first_contacts} (${fc.pct} %)</b> · Hinweis unvollständig: ${fc.hint_incomplete} · ohne Hinweis: ${fc.without_hint}<small>${esc(fc.notice)}</small>`
+      : `<b>Erste Postaufgaben mit Art.-14-Hinweis: noch keine bestätigte Postaufgabe</b><small>${esc(fc.notice)}</small>`;
     $('#dcPrivacy').innerHTML = rows.length ? rows.slice(0, 50).map(r => `<div class="sales-item"><div><strong>${r.kind === 'einzelunternehmen' ? '<span class="sw-web wait">ohne Rechtsform</span> ' : ''}${esc(r.subject)}${r.kind === 'einzelunternehmen' ? '' : ' · ' + esc(r.company || 'Firma gelöscht')}</strong><small>${esc(r.data_categories)} · Löschfrist ${esc(fmtDate(r.retention_until))} · ${r.art14_informed_at ? 'informiert am ' + esc(fmtDate(r.art14_informed_at)) : (r.overdue_art14 ? '<b class="late">Art.-14-Information überfällig</b>' : 'noch nicht informiert')}</small></div><div class="acc-btn-group"><button type="button" class="btn btn-ghost" data-dc-art14="${r.id}">Hinweistext</button>${r.art14_informed_at ? '' : `<button type="button" class="btn btn-ghost" data-dc-informed="${r.id}">Informiert</button>`}<button type="button" class="btn btn-ghost" data-dc-extend="${r.id}">Frist verlängern</button></div></div>`).join('') : '<div class="empty">Noch keine Personen oder Betriebe ohne Rechtsform übernommen.</div>';
   }
 

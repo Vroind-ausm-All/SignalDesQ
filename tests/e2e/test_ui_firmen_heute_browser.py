@@ -1,7 +1,7 @@
 """Browserprüfung 2.0.0-dev50 (visuelle Konsolidierung, Schritt 2): Rahmen, Firmenliste und Heute aus dem UI-Baukasten.
 
 Abnahme (1280 × 720, 9 fiktive Firmen):
-- Firmen: erste Firmenzeile beginnt bei höchstens 280 px, mindestens 7 Zeilen ganz sichtbar, Zeilen 56 px, Inhaltsschrift
+- Firmen: erste Firmenzeile beginnt bei höchstens 280 px, mindestens 7 Zeilen ganz sichtbar, Zeilen 40 px, Inhaltsschrift
   nicht kleiner als vorher (12 px).
 - Heute: die Liste „Als Nächstes“ beginnt bei höchstens 200 px.
 - Kopfzeile ohne Hauptaktion, ohne Datum und ohne Hell/Dunkel; im Seitenkopf von Firmen und Heute genau eine sichtbare Hauptaktion.
@@ -101,10 +101,10 @@ class UiFirmenHeuteBrowserTests(unittest.TestCase):
                                     h: r[0].getBoundingClientRect().height, font: parseFloat(getComputedStyle(r[0].querySelector("td b")).fontSize)}; }''')
                         self.assertLessEqual(m['top'], 280, m)
                         self.assertGreaterEqual(m['full'], 7, m)
-                        self.assertEqual(round(m['h']), 56, m)
+                        self.assertEqual(round(m['h']), 40, m)
                         self.assertGreaterEqual(m['font'], 12, m)
                         heads = page.evaluate('() => [...document.querySelectorAll("#leadHead th")].map(t => t.textContent.trim())')
-                        self.assertEqual(heads[:5], ['FIRMA', 'NÄCHSTER SCHRITT', 'FÄLLIG', 'PHASE', 'PASSUNG'])
+                        self.assertEqual(heads[:6], ['FIRMA', 'NÄCHSTER SCHRITT', 'FÄLLIG', 'PHASE', 'PASSUNG', 'QUELLE'])
                         overdue = page.locator('#leadRows tr', has_text='Demo Garten GmbH').locator('.ui-pill.is-overdue')
                         self.assertEqual(overdue.inner_text(), 'überfällig')  # Fälligkeit als Status-Pille
                         self.assertEqual(page.locator('#leadRows tr', has_text='Beispiel Metall GmbH').locator('.ui-pill.is-attention').inner_text(), 'heute')
@@ -153,7 +153,7 @@ class UiFirmenHeuteBrowserTests(unittest.TestCase):
                         self.assertTrue(page.locator('#leadFilterMenu').evaluate('d => !d.open'), 'nur ein Menü offen')
                         page.check('[data-ll-col="last"]')
                         self.assertIn('LETZTER KONTAKT', page.text_content('#leadHead'))
-                        self.assertEqual(page.locator('#leadRows tr.ui-row').first.locator('td').count(), 7)
+                        self.assertEqual(page.locator('#leadRows tr.ui-row').first.locator('td').count(), 8)
                         page.uncheck('[data-ll-col="last"]')
                         self.assertNotIn('LETZTER KONTAKT', page.text_content('#leadHead'))
                         page.keyboard.press('Escape')

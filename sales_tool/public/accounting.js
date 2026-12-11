@@ -197,7 +197,7 @@
     $('#accLeadSelect').innerHTML = leadOptions(inv?.lead_id);
     const defaults = {buyer_country: 'DE', payment_days: settings?.payment_days ?? 14, tax_mode: settings?.small_business ? 'kleinunternehmer' : 'regel', kind: 'rechnung'};
     const data = {...defaults, ...(inv || {})};
-    for (const key of ['kind', 'buyer_name', 'buyer_contact', 'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'buyer_email', 'issue_date', 'service_from', 'service_to', 'tax_mode', 'payment_days', 'intro_text', 'closing_text']) {
+    for (const key of ['kind', 'buyer_name', 'buyer_contact', 'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'supplier_number', 'buyer_email', 'issue_date', 'service_from', 'service_to', 'tax_mode', 'payment_days', 'intro_text', 'closing_text']) {
       if (f.elements[key] && data[key] !== undefined && data[key] !== null) f.elements[key].value = data[key];
     }
     $('#accLines').innerHTML = (inv?.lines?.length ? inv.lines : [{}]).map(lineRow).join('');
@@ -205,6 +205,7 @@
     $('#accEditorKicker').textContent = inv?.kind ? `${kindNames[inv.kind] || 'Rechnung'} · Entwurf` : 'Entwurf – noch nicht gespeichert';
     ['#accDeleteDraft', '#accPreview', '#accFinalize'].forEach(s => $(s).classList.toggle('hidden', !editingId));
     $('#accChecks').innerHTML = inv?.checks?.length ? `<div class="sales-banner sales-warning"><b>Vor der Festschreibung fehlt:</b><ul>${inv.checks.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : (editingId ? '<div class="sales-banner">Pflichtangaben vollständig. Nach der Festschreibung ist die Rechnung unveränderbar.</div>' : '');
+    if (inv?.xrechnung_missing?.length) $('#accChecks').insertAdjacentHTML('beforeend', xrechnungMissing(inv));
     updateTotals();
     editorBase = editorSnap();
   }
@@ -260,7 +261,8 @@
     const inv = await saveDraft();
     if (!inv) return;
     if (inv.checks.length) { toast('Pflichtangaben fehlen – siehe Hinweis', true); return; }
-    if (!confirm('Rechnung festschreiben? Danach erhält sie eine fortlaufende Nummer und ist unveränderbar. Korrekturen nur per Storno.')) return;
+    const xmlNotice = inv.xrechnung_missing.length ? '\n\nXRechnung-Export gesperrt. ' + inv.xrechnung_missing.join(' ') + '\nTrotzdem als Druckrechnung festschreiben?' : '';
+    if (!confirm('Rechnung festschreiben? Danach erhält sie eine fortlaufende Nummer und ist unveränderbar. Korrekturen nur per Storno.' + xmlNotice)) return;
     try {
       const final = await api(`/accounting/invoices/${inv.id}/finalize`, 'POST', {confirm: true});
       toast(`Rechnung ${final.number} festgeschrieben – nichts wurde versendet`);
@@ -285,6 +287,10 @@
     return `<div class="sales-banner ${c.valid === false ? 'sales-warning' : ''}" data-acc-check-state="${c.valid === null ? 'offen' : c.valid ? 'ok' : 'fehler'}"><b>${esc(head)}</b>${c.profile ? ' · ' + esc(c.profile) : ''}${c.errors.length ? `<ul>${items(c.errors)}</ul>` : ''}${c.warnings.length ? `<ul class="muted">${items(c.warnings)}</ul>` : ''}<small class="muted">${esc(c.notice)}</small></div>`;
   }
 
+  function xrechnungMissing(inv) {
+    return `<div class="sales-banner sales-warning"><b>Für den XRechnung-Export fehlt</b><ul>${inv.xrechnung_missing.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`;
+  }
+
   function showDetail(inv) {
     setMode('detail');
     const el = $('#accDetail');
@@ -295,7 +301,7 @@
     el.innerHTML = `<div class="ui-head"><button type="button" class="ui-back" data-acc-close-detail>← Rechnungen</button><h1>${esc(inv.number)}</h1>${statusPill(inv)}<span class="ui-meta">${esc(inv.buyer_name)} · ${esc(kindNames[inv.kind] || '')}</span><span class="ui-sp"></span><a class="btn btn-primary" href="/rechnung/${inv.id}" target="_blank" rel="noopener">Drucken / PDF ↗</a></div>
       <div class="ui-card acc-detail"><div class="acc-detail-grid"><div><small>Rechnungsdatum</small><b>${deDate(inv.issue_date)}</b></div><div><small>Fällig</small><b>${deDate(inv.due_date)}</b></div><div><small>Brutto</small><b>${money(inv.gross_cents)}</b></div><div><small>Offen</small><b>${money(inv.outstanding_cents)}</b>${inv.overdue_days ? `<small class="late">${inv.overdue_days} Tage überfällig</small>` : ''}</div></div>
       ${inv.corrects ? `<p class="muted">Storniert Rechnung ${esc(inv.corrects.number)} vom ${deDate(inv.corrects.issue_date)}.</p>` : ''}${inv.corrected_by.length ? `<p class="muted">Storniert durch ${inv.corrected_by.map(c => `<button type="button" class="text-button" data-acc-open="${c.id}">${esc(c.number)}</button>`).join(', ')}.</p>` : ''}
-      <div class="acc-btn-group"><a class="btn btn-ghost" href="/api/accounting/invoices/${inv.id}/xrechnung" download>E-Rechnung (XRechnung XML) ↓</a><button type="button" class="btn btn-ghost" data-acc-check="${inv.id}">E-Rechnung prüfen</button>${inv.kind !== 'storno' ? `<button type="button" class="btn btn-ghost" data-acc-duplicate="${inv.id}">Als neuen Entwurf kopieren</button>` : ''}${inv.status === 'offen' && inv.kind !== 'storno' ? `<button type="button" class="btn btn-danger" data-acc-cancel="${inv.id}">Stornieren</button>` : ''}</div>
+      <div class="acc-btn-group">${inv.xrechnung_missing.length ? xrechnungMissing(inv) : `<a class="btn btn-ghost" href="/api/accounting/invoices/${inv.id}/xrechnung" download>E-Rechnung (XRechnung XML) ↓</a>`}<button type="button" class="btn btn-ghost" data-acc-check="${inv.id}">E-Rechnung prüfen</button>${inv.kind !== 'storno' ? `<button type="button" class="btn btn-ghost" data-acc-duplicate="${inv.id}">Als neuen Entwurf kopieren</button>` : ''}${inv.status === 'offen' && inv.kind !== 'storno' ? `<button type="button" class="btn btn-danger" data-acc-cancel="${inv.id}">Stornieren</button>` : ''}</div>
       <p class="muted">Die XRechnung ist die rechtlich maßgebliche E-Rechnung für Geschäftskunden; das PDF ist eine Ansichtskopie. Nichts wird automatisch versendet.</p><div id="accCheckResult" aria-live="polite"></div>
       <div class="sales-cols acc-detail-cols">
         <div><div class="sales-subhead">Zahlungseingänge</div><div class="sales-list">${payments}</div>

@@ -159,7 +159,7 @@ def markdown(bom):
     for s in bom['services']:
         rows.append(f"| {s['name']} | {s['endpoints'][0]} | {s['licenses'][0]['expression']} |")
     rows += ['', '**Copyleft-Hinweis:** Keine Bibliothek verlangt GPL/AGPL. `tld` ist mehrfach lizenziert (MPL-1.1 ODER GPL-2.0 ODER '
-             'LGPL-2.1+) – SignalDesk nutzt es unter MPL-1.1, und nur in der Variante „voll“. MPL-2.0 (certifi, orjson) betrifft nur '
+             'LGPL-2.1+) – SignalDesk nutzt es unter MPL-1.1, und nur in der Variante „voll“. MPL-2.0 (certifi) betrifft nur '
              'Änderungen an diesen Dateien selbst. ODbL (OpenStreetMap) gilt für die abgefragten **Daten** (Namensnennung '
              '„© OpenStreetMap-Mitwirkende“, Share-Alike bei Weitergabe einer Datenbank), nicht für den Programmcode.', '']
     return '\n'.join(rows)

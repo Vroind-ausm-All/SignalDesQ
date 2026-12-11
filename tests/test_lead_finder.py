@@ -183,6 +183,12 @@ class LeadFinderTests(unittest.TestCase):
         self.assertEqual(lead['permission'], 'unbekannt')
         self.assertEqual(lead['stage'], 'recherche')
         self.assertEqual(lead['industry'], 'B2B-SaaS')
+        origin = lf.lead_origins(self.conn)[lead['id']]
+        self.assertEqual((origin['source'], origin['license'], origin['retrieved_at']), ('wikidata', new['license'], new['retrieved_at']))
+        self.assertTrue(origin['retrieved_at'])
+        cached = lf.run_search(self.conn, {'source': 'wikidata', 'place': 'Stuttgart'})
+        self.assertTrue(cached['cached'])
+        self.assertEqual(next(c for c in cached['candidates'] if c['id'] == new['id'])['retrieved_at'], origin['retrieved_at'])
         self.assertIn('CC0', lead['note'])
         self.assertIn('keine Einwilligung', lead['note'])
         with self.assertRaises(ValueError):

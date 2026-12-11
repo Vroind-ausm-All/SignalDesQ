@@ -154,6 +154,11 @@ def _email(r, rule, value, label):
 
 
 def _parties(r, seller, buyer, xr):
+    identifiers = [_kid(party_id, 'ID') for party_id in _kids(seller, 'PartyIdentification')]
+    seller_id = any(node is not None and (node.text or '').strip() and node.get('schemeID') != 'SEPA' for node in identifiers)
+    register = any(_txt(entity, 'CompanyID') for entity in _kids(seller, 'PartyLegalEntity'))
+    vat = any(_txt(tax, 'TaxScheme', 'ID').upper() == 'VAT' and _txt(tax, 'CompanyID') for tax in _kids(seller, 'PartyTaxScheme'))
+    r.rule('BR-CO-26', seller_id or register or vat, 'Verkäuferkennung fehlt (Lieferantennummer, Registernummer oder USt-IdNr.).')
     r.rule('BR-06', bool(_txt(seller, 'PartyLegalEntity', 'RegistrationName')), 'Name des Verkäufers (BT-27) fehlt.')
     r.rule('BR-07', bool(_txt(buyer, 'PartyLegalEntity', 'RegistrationName')), 'Name des Käufers (BT-44) fehlt.')
     for who, party, rule_addr, rule_country, rule_city, rule_zip in (

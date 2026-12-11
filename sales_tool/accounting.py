@@ -47,7 +47,7 @@ REVENUE_ACCOUNTS = {'regel_19': '8400', 'regel_7': '8300', 'regel_0': '8200',
                     'kleinunternehmer': '8195', 'reverse_charge': '8338'}
 SETTINGS_FIELDS = {
     'company_name': 200, 'owner_name': 160, 'street': 200, 'zip': 10, 'city': 120, 'country': 2,
-    'tax_number': 40, 'vat_id': 20, 'email': 200, 'phone': 60, 'website': 200,
+    'tax_number': 40, 'vat_id': 20, 'seller_registration_id': 100, 'email': 200, 'phone': 60, 'website': 200,
     'iban': 34, 'bic': 11, 'bank_name': 120, 'invoice_prefix': 8, 'footer_note': 500,
 }
 SETTINGS_DEFAULTS = {'country': 'DE', 'invoice_prefix': 'RE', 'payment_days': 14, 'small_business': 0,
@@ -167,6 +167,13 @@ def init_accounting(conn):
       CREATE TRIGGER IF NOT EXISTS trg_audit_no_delete
       BEFORE DELETE ON audit_log BEGIN SELECT RAISE(ABORT, 'Protokoll ist unveränderbar.'); END;
     ''')
+
+    for table, field in (('company_settings', 'seller_registration_id'), ('invoices', 'supplier_number')):
+        if field not in {row[1] for row in conn.execute(f'PRAGMA table_info({table})')}:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {field} TEXT NOT NULL DEFAULT ''")
+    conn.execute("""CREATE TRIGGER IF NOT EXISTS trg_invoice_supplier_number_locked
+        BEFORE UPDATE OF supplier_number ON invoices WHEN OLD.status <> 'entwurf'
+        BEGIN SELECT RAISE(ABORT, 'Lieferantennummer einer festgeschriebenen Rechnung ist gesperrt.'); END""")
 
 
 def audit(conn, entity, entity_id, action, detail=''):
@@ -402,7 +409,7 @@ def _validate_lines(raw_lines, tax_mode, allow_negative_total=False):
 def _validate_invoice(conn, data, settings):
     allowed = {'lead_id', 'kind', 'tax_mode', 'issue_date', 'service_from', 'service_to', 'payment_days',
                'buyer_name', 'buyer_contact', 'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country',
-               'buyer_vat_id', 'buyer_reference', 'buyer_email', 'intro_text', 'closing_text', 'lines'}
+               'buyer_vat_id', 'buyer_reference', 'buyer_email', 'supplier_number', 'intro_text', 'closing_text', 'lines'}
     if not isinstance(data, dict) or set(data) - allowed:
         raise ValueError('Ungültige Rechnungsfelder: ' + ', '.join(sorted(set(data) - allowed)) if isinstance(data, dict) else 'JSON-Objekt erwartet.')
     lead_id = data.get('lead_id')
@@ -434,6 +441,7 @@ def _validate_invoice(conn, data, settings):
         'buyer_street': _text(data, 'buyer_street', 200), 'buyer_zip': _text(data, 'buyer_zip', 10),
         'buyer_city': _text(data, 'buyer_city', 120),
         'buyer_country': (_text(data, 'buyer_country', 2) or 'DE').upper(),
+        'supplier_number': _text(data, 'supplier_number', 100),
         'buyer_vat_id': _text(data, 'buyer_vat_id', 20).replace(' ', '').upper(),
         'buyer_reference': _text(data, 'buyer_reference', 100), 'buyer_email': _text(data, 'buyer_email', 200),
         'intro_text': _text(data, 'intro_text', 1000), 'closing_text': _text(data, 'closing_text', 1000),
@@ -473,6 +481,10 @@ def update_invoice(conn, invoice_id, data):
         raise ValueError('Nur Entwürfe können bearbeitet werden. Festgeschriebene Rechnungen per Storno korrigieren.')
     settings = get_settings(conn)
     header, lines, totals = _validate_invoice(conn, data, settings)
+    if 'lead_id' not in data:
+        header['lead_id'] = row['lead_id']
+    if 'supplier_number' not in data:
+        header['supplier_number'] = row['supplier_number']
     if 'kind' not in data:
         header['kind'] = row['kind']
     cols = {**header, 'net_cents': totals['net_cents'], 'vat_cents': totals['vat_cents'], 'gross_cents': totals['gross_cents']}
@@ -517,7 +529,10 @@ def invoice_detail(conn, invoice_id):
     if row['corrects_invoice_id']:
         ref = conn.execute('SELECT number, issue_date FROM invoices WHERE id=?', (row['corrects_invoice_id'],)).fetchone()
         row['corrects'] = dict(ref) if ref else None
-    row['checks'] = finalize_checks(row, get_settings(conn)) if row['status'] == 'entwurf' else []
+    from .einvoice import xrechnung_warnings
+    seller = get_settings(conn) if row['status'] == 'entwurf' else row['seller']
+    row['checks'] = finalize_checks(row, seller) if row['status'] == 'entwurf' else []
+    row['xrechnung_missing'] = xrechnung_warnings(row, seller)
     row['notes'] = invoice_tax_notes(row)
     return row
 
@@ -644,7 +659,7 @@ def cancel_invoice(conn, invoice_id, reason=''):
     totals = compute_totals(storno_lines, row['tax_mode'])
     issue = max(today().isoformat(), row['issue_date'])
     cols = {k: row[k] for k in ('lead_id', 'proposal_id', 'tax_mode', 'service_from', 'service_to', 'buyer_name', 'buyer_contact',
-                                'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'buyer_email')}
+                                'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'buyer_email', 'supplier_number')}
     cols.update({'kind': 'storno', 'corrects_invoice_id': invoice_id, 'issue_date': issue, 'payment_days': 0,
                  'intro_text': f"Stornorechnung zu Rechnung {row['number']} vom {row['issue_date']}." + (f' Grund: {reason}' if reason else ''),
                  'closing_text': '', 'net_cents': totals['net_cents'], 'vat_cents': totals['vat_cents'], 'gross_cents': totals['gross_cents']})
@@ -672,7 +687,7 @@ def duplicate_invoice(conn, invoice_id):
               'unit_price_cents': l['unit_price_cents'], 'vat_rate': l['vat_rate']}
              for l in conn.execute('SELECT * FROM invoice_lines WHERE invoice_id=? ORDER BY position', (invoice_id,))]
     data = {k: row[k] for k in ('lead_id', 'tax_mode', 'payment_days', 'buyer_name', 'buyer_contact', 'buyer_street', 'buyer_zip',
-                                'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'buyer_email', 'intro_text', 'closing_text')}
+                                'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'buyer_email', 'supplier_number', 'intro_text', 'closing_text')}
     data.update({'kind': 'rechnung', 'issue_date': '', 'service_from': '', 'service_to': '', 'lines': lines})
     settings = get_settings(conn)
     data['tax_mode'] = 'kleinunternehmer' if settings['small_business'] else (row['tax_mode'] if row['tax_mode'] != 'kleinunternehmer' else 'regel')

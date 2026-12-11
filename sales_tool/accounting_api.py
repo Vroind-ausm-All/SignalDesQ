@@ -96,6 +96,10 @@ def route_accounting(h, conn, method, route, query, db_path):
             return True
         if action == '/xrechnung' and method == 'GET':
             data, warnings = xrechnung_xml(conn, ident)
+            result = check_einvoice(data)
+            if warnings or result['errors']:
+                reasons = list(dict.fromkeys(warnings + [f"{e['rule']}: {e['text']}" for e in result['errors']]))
+                raise ValueError('XRechnung kann nicht exportiert werden. ' + ' '.join(reasons))
             number = conn.execute('SELECT number FROM invoices WHERE id=?', (ident,)).fetchone()['number']
             h._send_raw(200, data, 'application/xml', f'xrechnung-{number}.xml',
                         extra_headers={'X-SignalDesk-Warnings': str(len(warnings))})

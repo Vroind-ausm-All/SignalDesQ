@@ -1,5 +1,5 @@
 {
- "cutoff": "2026-11-12T00:00:00",
+ "cutoff": "2026-11-27T00:00:00",
  "pythons": [
   "3.11",
   "3.12",
@@ -70,23 +70,11 @@
     "targets": 8,
     "license": "Apache-2.0"
    },
-   "cssselect": {
-    "version": "1.6.0",
-    "uploaded": "2026-10-09",
-    "targets": 8,
-    "license": "BSD-3-Clause"
-   },
    "dateparser": {
     "version": "1.5.0",
     "uploaded": "2026-11-04",
     "targets": 8,
     "license": "BSD-3-Clause"
-   },
-   "frostwork": {
-    "version": "0.2.2",
-    "uploaded": "2026-11-05",
-    "targets": 8,
-    "license": "Apache-2.0"
    },
    "htmldate": {
     "version": "1.11.0",
@@ -109,15 +97,8 @@
    "lxml-html-clean": {
     "version": "0.4.7",
     "uploaded": "2026-11-26",
-    "note": "von Hand vor Ablauf der Wartezeit angehoben: CVE-2026-141555 in 0.4.6 (pip-audit, 04.12.2026)",
     "targets": 8,
     "license": "BSD-3-Clause"
-   },
-   "orjson": {
-    "version": "3.13.0",
-    "uploaded": "2026-10-07",
-    "targets": 8,
-    "license": "MPL-2.0 AND (Apache-2.0 OR MIT)"
    },
    "python-dateutil": {
     "version": "4.0.0",
@@ -143,12 +124,6 @@
     "targets": 8,
     "license": "Apache-2.0 AND CNRI-Python"
    },
-   "scrapling": {
-    "version": "0.5.1",
-    "uploaded": "2026-11-04",
-    "targets": 8,
-    "license": "BSD-3-Clause"
-   },
    "tld": {
     "version": "0.13.2",
     "uploaded": "2026-03-06",
@@ -160,12 +135,6 @@
     "uploaded": "2026-10-06",
     "targets": 8,
     "license": "Apache-2.0"
-   },
-   "typing-extensions": {
-    "version": "4.16.0",
-    "uploaded": "2026-07-02",
-    "targets": 8,
-    "license": "PSF-2.0"
    },
    "tzdata": {
     "version": "2026.6",
@@ -184,12 +153,6 @@
     "uploaded": "2026-09-15",
     "targets": 8,
     "license": "MIT"
-   },
-   "w3lib": {
-    "version": "2.6.0",
-    "uploaded": "2026-11-05",
-    "targets": 8,
-    "license": "BSD-3-Clause"
    }
   },
   "nlp": {
@@ -469,121 +432,7 @@
   {
    "variant": "research",
    "round": 1,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.1",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.30"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 2,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.25",
-    "babel": "<2.19.0"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 3,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.24",
-    "babel": "<2.19.0"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 4,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.23",
-    "babel": "<2.19.0"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 5,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.19",
-    "babel": "<2.19.0"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 6,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.18",
-    "babel": "<2.19.0"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 7,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.15",
-    "babel": "<2.19.0"
-   }
-  },
-  {
-   "variant": "research",
-   "round": 8,
-   "constraints": {
-    "certifi": "<2026.11.20",
-    "charset-normalizer": "<3.5.3",
-    "courlan": "<1.5.0",
-    "dateparser": "<1.5.1",
-    "justext": "<4.0.0",
-    "lxml": "<6.2.0",
-    "lxml-html-clean": "<0.4.7",
-    "regex": "<2026.11.15",
-    "babel": "<2.19.0"
-   }
+   "constraints": {}
   }
  ]
 }

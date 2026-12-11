@@ -95,6 +95,10 @@ class KanalAmpelBrowserTests(unittest.TestCase):
                                 if os.environ.get('AP10_SCREENSHOT_HINWEIS'):
                                     page.locator('#lfLetter').scroll_into_view_if_needed()
                                     page.screenshot(path=os.environ['AP10_SCREENSHOT_HINWEIS'], full_page=False)
+                                page.locator('#lfLetter [data-lf-included]').check()
+                                page.once('dialog', lambda d: d.accept())
+                                page.locator('#lfLetter [data-lf-letter-post]').click()
+                                page.get_by_text('Postaufgabe manuell bestätigt.', exact=True).wait_for()
                             else:  # Folgebrief an die Firma: ohne erneuten Hinweis
                                 self.assertNotIn('erster Brief', form.locator('select[name=contact_id] option[value=""]').inner_text())
                                 form.locator('button[type=submit]').click()
@@ -115,7 +119,7 @@ class KanalAmpelBrowserTests(unittest.TestCase):
                             page.goto(base + '/#/finden/import')
                             fc = page.locator('#dcFirstContacts')
                             fc.wait_for(state='visible')
-                            self.assertIn('Erstkontakte mit Art.-14-Hinweis: 1 von 1 (100 %)', fc.inner_text())
+                            self.assertIn('Erste Postaufgaben mit Art.-14-Hinweis: 1 von 1 (100 %)', fc.inner_text())
                             over = page.evaluate('() => document.documentElement.scrollWidth - document.documentElement.clientWidth')
                             self.assertLessEqual(over, 0, f'kein waagerechtes Scrollen bei {width} px (Import & Prüfung)')
                             self.assertEqual(errors, [])

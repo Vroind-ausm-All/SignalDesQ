@@ -135,17 +135,18 @@
 
   // ---- switchView erweitern: Bereich markieren, Adresse schreiben, Scrollstand merken
   const plainSwitch = window.switchView;
-  window.switchView = function (view) {
+  window.switchView = function (view, {userInitiated = false} = {}) {
+    const applyingAddress = fromHistory && !userInitiated;
     if (typeof currentView !== 'undefined' && currentView) scrollOf[currentView] = window.scrollY;
     // SDQ-002 (Audit B1): Wer eine Ansicht wechselt, verlässt die Firmenakte. Vorher blieb die Akte sichtbar, während Adresse,
     // Seitenleiste und Reiter schon den neuen Bereich zeigten. Ungespeicherte Eingaben bleiben wie bei jedem Sprung im
     // Arbeitsspeicher (formguard.js); Klicks auf die Navigation fragen vorher nach (siehe „Navigation aus der Akte“ unten).
     // Beim Anwenden einer Adresse (Zurück/Vor, Neuladen) entscheidet apply() selbst über die Akte.
-    if (!fromHistory && modalOpen()) closeModal();
+    if (!applyingAddress && modalOpen()) closeModal();
     plainSwitch(view);
     markArea(view);
     document.dispatchEvent(new CustomEvent('signaldesk:view', {detail: {view}}));
-    if (fromHistory) {
+    if (applyingAddress) {
       const y = scrollOf[view] || 0;
       setTimeout(() => window.scrollTo({top: y, behavior: 'instant'}), 0);
       return;
@@ -296,8 +297,11 @@
     const plainOpen = window.wsOpenProposal;
     if (typeof plainOpen !== 'function' || plainOpen.__nav) return;
     const wrapped = async function (id) {
+      const restored = Number(id) === restoringOffer;
+      const startAddress = location.hash;
       const r = await plainOpen(id);
-      if (id && id !== restoringOffer && currentView === 'quotes') {
+      if (id && !restored && location.hash === startAddress && currentView === 'quotes'
+          && document.getElementById('viewQuotes').dataset.qtMode === 'offer') {
         const {params} = parse(location.hash);
         if (params.get('angebot') !== String(id)) {
           params.delete('neu');  // 2.0.0-dev52: aus dem Editor gespeichert → Adresse des Angebots

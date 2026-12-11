@@ -96,7 +96,7 @@
       <section class="panel research-report" id="researchReport" aria-live="polite"><div class="research-welcome"><div class="research-welcome-icon">◎</div><h2>Dein Recherchebericht erscheint hier</h2><p>Die Ergebnisse zeigen nur öffentlich belegte Daten. Aussagen über Kaufinteresse, Budget oder unbeobachtete Schwachstellen werden nicht erfunden.</p></div></section>
       <section class="panel research-history"><div class="studio-section-head"><div><span class="eyebrow">VERLAUF</span><h2>Gespeicherte Recherchen</h2></div><button type="button" class="text-button" id="researchRefresh">Aktualisieren ↻</button></div><div id="researchHistory" class="research-history-list"><span class="muted">Noch keine Recherchen.</span></div></section>
     </div>
-    <!-- 2.0.0-dev50: Firmenliste aus dem UI-Baukasten – Seitenkopf mit einer Hauptaktion, Werkzeugzeile (Suche · Ansichten · Filter · Spalten), Liste mit 56-px-Zeilen -->
+    <!-- 2.0.0-dev50: Firmenliste aus dem UI-Baukasten – Seitenkopf mit einer Hauptaktion, Werkzeugzeile (Suche · Ansichten · Filter · Spalten), Liste mit einstellbarer Zeilendichte -->
     <div class="content ui-page hidden" id="viewLeads">
       <div class="ui-head"><h1 title="Deine Arbeitsmenge: nächster Schritt, Fälligkeit, Phase und Passung auf einen Blick">Firmen</h1><span class="ui-meta ll-info" id="leadFilterInfo" role="status" aria-live="polite"></span><span class="ui-sp"></span><button type="button" class="btn btn-primary" id="newLeadBtn">＋ Neue Firma</button></div>
       <div class="ui-tool">
@@ -114,7 +114,7 @@
           <label class="ui-menu-item"><input type="checkbox" data-ll-col="offer"> Leistung</label></div></details>
       </div>
       <div class="ll-body"><aside class="ll-facets hidden" id="leadFacets" aria-label="Filterleiste"></aside>
-      <div class="ll-main"><div class="ui-list"><table class="ui-table" id="leadTable"><thead id="leadHead"><tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th><th><span class="ui-sr">Schnellansicht</span></th></tr></thead><tbody id="leadRows"></tbody></table></div>
+      <div class="ll-main"><div class="ui-list"><table class="ui-table" id="leadTable"><thead id="leadHead"><tr class="ui-row-head"><th>FIRMA</th><th>NÄCHSTER SCHRITT</th><th>FÄLLIG</th><th>PHASE</th><th>PASSUNG</th><th>QUELLE</th><th><span class="ui-sr">Schnellansicht</span></th></tr></thead><tbody id="leadRows"></tbody></table></div>
       <nav class="ll-pager hidden" id="leadPager" aria-label="Seiten der Firmenliste"></nav></div></div>
       <p class="ui-small">Deine Arbeitsmenge: nächster Schritt, Fälligkeit, Phase und Passung auf einen Blick. Häufige Arbeitsansichten stehen als Reiter oben, weitere und eigene Ansichten unter „Weitere“; Phase, Zurücksetzen und CSV-Import unter „Filter“, zusätzliche Spalten unter „Spalten“. Reihenfolge nach Passung zum Zielkundenprofil (A vor B, Unbekanntes vor „passt kaum“). Unbekannte Angaben zählen nicht als schlecht. Die Passung ist keine Kaufwahrscheinlichkeit.</p>
     </div>
@@ -588,6 +588,7 @@
     <div class="sales-row"><label>Firma / Name *<input name="buyer_name" maxlength="200" required></label><label>Ansprechperson<input name="buyer_contact" maxlength="160"></label></div>
     <div class="sales-row"><label>Straße & Hausnummer *<input name="buyer_street" maxlength="200"></label><label>E-Mail (Rechnungsempfang)<input name="buyer_email" type="email" maxlength="200"></label></div>
     <div class="acc-row3"><label>PLZ *<input name="buyer_zip" maxlength="10"></label><label>Ort *<input name="buyer_city" maxlength="120"></label><label>Land (ISO)<input name="buyer_country" maxlength="2" value="DE"></label></div>
+    <label>Eigene Lieferantennummer bei diesem Kunden (BT-29)<input name="supplier_number" maxlength="100" placeholder="Falls vom Rechnungsempfänger vergeben"></label>
     <div class="sales-row"><label>USt-IdNr. Kunde<input name="buyer_vat_id" maxlength="20" placeholder="Pflicht bei Reverse Charge"></label><label>Käuferreferenz / Leitweg-ID / Bestellnr.<input name="buyer_reference" maxlength="100" placeholder="Für XRechnung (BT-10)"></label></div>
     <div class="sales-subhead">Daten & Steuer</div>
     <div class="acc-row3"><label>Rechnungsdatum<input name="issue_date" type="date"><small>leer = Tag der Festschreibung</small></label><label>Leistungsdatum / von *<input name="service_from" type="date"></label><label>Leistungszeitraum bis<input name="service_to" type="date"></label></div>
@@ -755,6 +756,7 @@
      <div class="sales-row"><label>Firmenname *<input name="company_name" maxlength="200"></label><label>Inhaber:in / Ansprechperson<input name="owner_name" maxlength="160"></label></div>
      <label>Straße & Hausnummer *<input name="street" maxlength="200"></label>
      <div class="acc-row3"><label>PLZ *<input name="zip" maxlength="10"></label><label>Ort *<input name="city" maxlength="120"></label><label>Land<input name="country" maxlength="2"></label></div>
+     <label>Eigene Registernummer (BT-30)<input name="seller_registration_id" maxlength="100" placeholder="Falls im Unternehmensregister eingetragen"></label>
      <div class="sales-row"><label>Steuernummer<input name="tax_number" maxlength="40"></label><label>USt-IdNr.<input name="vat_id" maxlength="20"></label></div>
      <div class="sales-row"><label>E-Mail *<input name="email" type="email" maxlength="200"></label><label>Telefon (für XRechnung)<input name="phone" maxlength="60"></label></div>
      <label>Website<input name="website" maxlength="200"></label>
@@ -842,7 +844,7 @@
    <div id="avTemplates"></div>
   </section>
    </section>
-   <section class="es-sec hidden" data-es="datenquellen" aria-label="Datenquellen" data-es-words="OpenStreetMap OSM Overpass GLEIF Katalog LEI Abdeckung Abgleich Statistik Konflikte Quellen prüfen Freigabe Source Registry Wikidata TED Website-Abruf Scrapling Trafilatura Browser Recherche-Technik">
+   <section class="es-sec hidden" data-es="datenquellen" aria-label="Datenquellen" data-es-words="OpenStreetMap OSM Overpass GLEIF Katalog LEI Abdeckung Abgleich Statistik Konflikte Quellen prüfen Freigabe Source Registry Wikidata TED Website-Abruf lxml Trafilatura Browser Recherche-Technik">
     <section class="panel sales-section fd-sources" id="datenquellen" aria-labelledby="fdSrcTitle"><span class="eyebrow">DATENQUELLEN · FÜR DIE FIRMENSUCHE</span><h2 id="fdSrcTitle">OpenStreetMap-Auszug, GLEIF-Katalog, Erreichbarkeit</h2>
   <p class="muted">Läuft manuell: einmal eine Datei einlesen, danach sucht „Finden → Neue Suche“ offline darin. Die öffentlichen Server sind meist überlastet.</p>
   <div class="ui-list">
@@ -890,7 +892,7 @@
    <p class="muted" id="rtNotice"></p>
    <form id="rtForm" class="sales-form"><div class="rt-row">
     <label>Abruf<select name="fetcher"><option value="http">Sicher mit IP-Pinning (empfohlen)</option><option value="legacy">Bisheriger Abruf (nur Vergleich)</option></select></label>
-    <label>HTML-Auswertung<select name="parser"><option value="stdlib">Eingebaut (empfohlen)</option><option value="auto">Scrapling, wenn installiert</option><option value="scrapling">Scrapling</option></select></label>
+    <label>HTML-Auswertung<select name="parser"><option value="stdlib">Eingebaut (empfohlen)</option><option value="auto">lxml, wenn installiert</option><option value="lxml">lxml</option></select></label>
     <label>Haupttext<select name="content"><option value="stdlib">Eingebaut (empfohlen)</option><option value="trafilatura">Trafilatura, wenn installiert</option></select></label>
     <label>Recherchemodus (je Firma)<select name="mode"><option value="quick">Quick – bis 10 Seiten</option><option value="deep">Deep – bis 30 Seiten (empfohlen)</option><option value="org">Org – bis 50 Seiten</option></select></label>
     <label>Tagesbudget der Organisation<select name="daily_pages"><option value="0">Keine Grenze (nur Einzelplatz)</option><option value="200">200 Seiten je Tag</option><option value="1000">1000 Seiten je Tag</option><option value="5000">5000 Seiten je Tag</option></select><small class="muted" id="rtDaily"></small></label>

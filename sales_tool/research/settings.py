@@ -1,7 +1,7 @@
 """Schalter für die Recherche-Technik (Feature-Flags, in app_settings gespeichert).
 
 - fetcher: 'http' (neu, IP-Pinning, Standard) oder 'legacy' (Abruf bis v1.14 – nur für Vergleich/Rückfall)
-- parser: 'stdlib' (Standard – im Sprint-1-Benchmark gleiche Ergebnisse, 2,4× schneller), 'auto' (Scrapling, falls installiert) oder 'scrapling'
+- parser: 'stdlib' (Standard), 'auto' (lxml, falls installiert) oder 'lxml'
 - browser_fallback: Seiten ohne statischen Text zusätzlich mit dem Browser (Playwright, JavaScript aus) lesen – nur wenn installiert
 - content: Haupttext-Leser 'stdlib' (Standard) oder 'trafilatura' (optional, requirements-research.txt)
 - mode: Recherchemodus der Organisation (R1.4): 'quick', 'deep' (Standard) oder 'org' – Budget je Auftragsschritt
@@ -14,7 +14,7 @@ import threading
 
 DEFAULTS = {'fetcher': 'http', 'parser': 'stdlib', 'browser_fallback': True, 'content': 'stdlib', 'mode': 'deep', 'nlp': False,
             'daily_pages': 0}  # Messung S1: Scrapling ohne Vorteil, 2,4× langsamer
-CHOICES = {'fetcher': ('http', 'legacy'), 'parser': ('auto', 'scrapling', 'stdlib'), 'browser_fallback': (True, False),
+CHOICES = {'fetcher': ('http', 'legacy'), 'parser': ('auto', 'lxml', 'stdlib'), 'browser_fallback': (True, False),
            'content': ('stdlib', 'trafilatura'), 'mode': ('quick', 'deep', 'org'),  # mode: R1.4, Budget je Auftragsschritt
            'nlp': (False, True),  # R2.5: optionales Profil „nlp“ (spaCy), Standard aus
            'daily_pages': (0, 200, 1000, 5000)}  # R1.4: Tagesbudget (Seiten je Tag und Organisation), 0 = keine Grenze
@@ -47,6 +47,7 @@ def get(key=None):
 
 
 def set_runtime(values, key=None):
+    values = _parser_compat(values)
     with _LOCK:
         if key:
             _BY_DB.setdefault(key, dict(DEFAULTS)).update(values)
@@ -60,10 +61,15 @@ def reset():
         _BY_DB.clear()
 
 
+def _parser_compat(data):
+    return {**data, 'parser': 'lxml'} if isinstance(data, dict) and data.get('parser') == 'scrapling' else data
+
+
 def validate(data, key=None):
     if not isinstance(data, dict) or set(data) - set(DEFAULTS):
         raise ValueError('Erlaubt: ' + ', '.join(DEFAULTS) + '.')
     lim = _limits(key)
+    data = _parser_compat(data)
     for k, v in data.items():
         if v not in CHOICES[k]:
             raise ValueError(f'{k}: ' + ', '.join(map(str, CHOICES[k])) + '.')
@@ -74,10 +80,8 @@ def validate(data, key=None):
 
 def load(conn):
     from .. import tenancy
-    from ..quality import get_setting
     key = tenancy.conn_key(conn)
-    values = get_setting(conn, KEY, dict(DEFAULTS))
-    clean = {k: values[k] for k in DEFAULTS if k in values and values[k] in CHOICES[k]}
+    clean = get_setting_safe(conn)
     with _LOCK:
         _BY_DB[key] = {**DEFAULTS, **clean}
         _CURRENT.clear()
@@ -89,7 +93,7 @@ def save(conn, data):
     from .. import tenancy
     from ..quality import put_setting
     key = tenancy.conn_key(conn)
-    validate(data, key)
+    data = validate(data, key)
     merged = {**DEFAULTS, **get_setting_safe(conn), **data}  # Ausgangspunkt ist der Eintrag dieser Datenbank, nie ein fremder
     put_setting(conn, KEY, merged)
     from .budget import save_usage
@@ -104,7 +108,7 @@ def save(conn, data):
 
 def get_setting_safe(conn):
     from ..quality import get_setting
-    values = get_setting(conn, KEY, {})
+    values = _parser_compat(get_setting(conn, KEY, {}))
     return {k: values[k] for k in DEFAULTS if isinstance(values, dict) and k in values and values[k] in CHOICES[k]}
 
 
@@ -112,23 +116,20 @@ def status():
     """Selbstauskunft für die Oberfläche: Schalter + installierte Zusätze."""
     from .extractors.content import trafilatura_available
     from .fetchers import browser
-    from .parse import engine, scrapling_available
+    from .parse import engine, lxml_available
     version = ''
-    if scrapling_available():
-        try:
-            import scrapling
-            version = scrapling.__version__
-        except Exception:  # noqa: BLE001
-            version = '?'
+    if lxml_available():
+        import lxml
+        version = lxml.__version__
     from .budget import daily_usage, modes
     from .extractors import nlp
     from .pagecache import stats as cache_stats
     return {'settings': get(), 'modes': modes(), 'daily': daily_usage(), 'daily_choices': list(CHOICES['daily_pages']),
-            'page_cache': cache_stats(), 'parser_in_use': engine(), 'scrapling': {'installed': bool(version), 'version': version},
+            'page_cache': cache_stats(), 'parser_in_use': engine(), 'lxml': {'installed': bool(version), 'version': version},
             'browser': {'installed': browser.available()}, 'trafilatura': {'installed': trafilatura_available()},
             'nlp': {'installed': nlp.available(), 'model': nlp.MODEL},
-            'notice': 'Abruf immer mit IP-Pinning, robots.txt (RFC 9309) und Größenbremsen. Scrapling dient nur der HTML-Auswertung; '
-                      'sein eigener Abruf ist nicht eingebaut (Tarnung als Chrome und Google-Referer als Voreinstellung, kein IP-Pinning).'}
+            'notice': 'Der Website-Abruf beachtet robots.txt und begrenzt Seitengröße und Zieladressen. '
+                      'Der HTML-Parser wertet die bereits abgerufene Seite lokal aus.'}
 
 
 def route_research(h, conn, method, route, query):

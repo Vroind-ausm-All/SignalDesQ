@@ -51,6 +51,9 @@ class Base(unittest.TestCase):
         self.conn.commit()
         return lid
 
+    def post(self, lid, letter, hint=True):
+        return ka.posted_letter(self.conn, lid, letter['id'], {'confirmed': True, 'included_hint': hint})
+
     def row(self, lid):
         return self.conn.execute('SELECT * FROM leads WHERE id=?', (lid,)).fetchone()
 
@@ -185,10 +188,15 @@ class LetterTests(Base):
             self.assertIn(part, body)
         self.assertNotIn('[FEHLT', body)
         self.assertIn('E8', r['provisional'])
+        unsent = ka.create_letter(self.conn, lid, {})
+        self.assertTrue(unsent['art14'])
+        self.assertIsNone(ka.first_contact_rate(self.conn)['pct'])
+        posted = self.post(lid, r)
+        self.assertEqual(self.post(lid, r, False)['post_recorded_at'], posted['post_recorded_at'])
         again = ka.create_letter(self.conn, lid, {})
         self.assertFalse(again['art14'])
         self.assertNotIn(ka.ART14_MARKER, again['body'], 'kein doppelter Hinweis im Folgebrief')
-        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM mail_drafts WHERE draft_type='brief'").fetchone()[0], 2)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM mail_drafts WHERE draft_type='brief'").fetchone()[0], 3)
         tl = lead_file(self.conn, lid)['timeline']
         self.assertTrue(any(e['title'].startswith('Briefentwurf:') for e in tl))
 
@@ -205,7 +213,9 @@ class LetterTests(Base):
         self.assertIn('Ihren Namen und Ihre berufliche Funktion', r['body'])
         self.assertIn('beispiel-metall.example/team, abgerufen am 05.11.2026', r['body'])
         self.assertIn('z. Hd. Erika Beispiel', r['body'])
+        self.post(lid, r)
         self.assertFalse(ka.create_letter(self.conn, lid, {'contact_id': cid})['art14'])
+        self.assertTrue(ka.create_letter(self.conn, lid, {})['art14'])
 
     def test_missing_source_or_controller_is_marked_and_hint_repeats(self):
         lid = self.lead()
@@ -226,6 +236,17 @@ class LetterTests(Base):
             with self.assertRaises(ValueError):
                 imap_drafts.put_draft(self.conn, self.db, did)
 
+    def test_confirmation_observes_recipient_and_current_lock(self):
+        lid, other = self.lead(), self.lead('Andere Firma')
+        cid = self.person(lid)
+        r = ka.create_letter(self.conn, lid, {'contact_id': cid})
+        with self.assertRaises(ValueError):
+            self.post(other, r)
+        self.conn.execute("UPDATE decision_contacts SET contact_restrictions=? WHERE id=?", ('["widerspruch"]', cid))
+        with self.assertRaises(ValueError):
+            self.post(lid, r)
+        self.assertEqual(ka.first_contact_rate(self.conn)['first_contacts'], 0)
+
     def test_foreign_person_rejected(self):
         lid, other = self.lead(), self.lead('Andere Firma GmbH')
         with self.assertRaises(ValueError):
@@ -238,12 +259,14 @@ class MetricTests(Base):
         self.settings()
         a = self.lead()
         self.evidence(a)
-        ka.create_letter(self.conn, a, {})
-        ka.create_letter(self.conn, a, {})  # Folgebrief zählt nicht als Erstkontakt
+        self.post(a, ka.create_letter(self.conn, a, {}))
+        self.post(a, ka.create_letter(self.conn, a, {}), False)
         b = self.lead('Zweite Firma GmbH')
         self.conn.execute("INSERT INTO mail_drafts(lead_id, draft_type, subject, body) VALUES (?, 'rueckfrage', 'Rückfrage', 'Guten Tag')", (b,))
+        self.assertEqual(ka.first_contact_rate(self.conn)['first_contacts'], 1)
+        self.post(b, ka.create_letter(self.conn, b, {}), False)
         c = self.lead('Dritte Firma GmbH', website='', business_email='')
-        ka.create_letter(self.conn, c, {})  # ohne Quelle: Hinweis unvollständig
+        self.post(c, ka.create_letter(self.conn, c, {}))  # ohne Quelle: Hinweis unvollständig
         self.conn.commit()
         m = ka.first_contact_rate(self.conn)
         self.assertEqual((m['first_contacts'], m['with_hint'], m['hint_incomplete'], m['without_hint'], m['pct']), (3, 1, 1, 1, 33))
@@ -265,6 +288,11 @@ class MetricTests(Base):
             st, r = call('POST', f'/api/leads/{lid}/briefentwurf', {'subject': 'Erstkontakt'})
             self.assertEqual(st, 201, r)
             self.assertTrue(r['art14'])
+            self.assertEqual(call('GET', '/api/datenschutz/erstkontakte')[1]['first_contacts'], 0)
+            path = f"/api/leads/{lid}/briefentwurf/{r['id']}"
+            self.assertEqual(call('GET', path)[1]['subject'], 'Erstkontakt')
+            self.assertEqual(call('POST', path + '/postaufgabe', {'confirmed': False, 'included_hint': True})[0], 400)
+            self.assertEqual(call('POST', path + '/postaufgabe', {'confirmed': True, 'included_hint': True})[0], 200)
             st, m = call('GET', '/api/datenschutz/erstkontakte')
             self.assertEqual((st, m['first_contacts']), (200, 1))
             st, f = call('GET', f'/api/leads/{lid}/file')

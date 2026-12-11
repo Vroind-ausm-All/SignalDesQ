@@ -86,7 +86,7 @@
       <td><b>${esc(c.name)}</b>${c.website ? `<small><a href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">${esc(c.website.replace(/^https?:\/\//, ''))}</a></small>` : '<small>keine Website in der Quelle</small>'}${c.register_id ? `<small>${esc(c.register_id)}</small>` : ''}</td>
       <td>${esc([c.zip, c.city].filter(Boolean).join(' '))}${c.street ? `<small>${esc(c.street)}</small>` : ''}</td>
       <td>${esc(c.industry || '–')}${c.employees ? `<small>${c.employees} Mitarbeitende</small>` : ''}${c.signal_note ? `<small>${esc(c.signal_note)}</small>` : ''}</td>
-      <td>${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">Beleg ↗</a>` : ''}<small>${esc(c.license)}</small></td>
+      <td>${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">Beleg ↗</a>` : ''}<small>${esc(c.license || 'Lizenz offen')}</small><small>${esc(sourceDate(c))}</small></td>
       <td>${actions(c)}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">Keine Treffer. Ort anders schreiben (z. B. „München“ statt „Muenchen“) oder Filter lockern.</td></tr>';
     $('#lfSelectAll').checked = false;
     updateSelected();

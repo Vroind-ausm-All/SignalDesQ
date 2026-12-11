@@ -1490,3 +1490,22 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
 :root[data-theme="professionell"] td{height:var(--table-row);padding-top:6px;padding-bottom:6px;line-height:16px;vertical-align:middle}
 :root[data-theme="professionell"][data-density="kompakt"] td{padding-top:4px;padding-bottom:4px}
 :root[data-theme="professionell"][data-density="komfort"] td{padding-top:12px;padding-bottom:12px}
+
+/* Quellen, kompakte Arbeitslisten und fixierte Tabellenüberschrift auf großen Bildschirmen. */
+.ll-source-mobile{display:none}
+@media(min-width:901px){
+  #viewLeads{padding-top:12px;gap:8px}
+  #viewLeads,#swReview{--research-row:40px}
+  :root[data-density="kompakt"] :is(#viewLeads,#swReview){--research-row:36px}
+  :root[data-density="komfort"] :is(#viewLeads,#swReview){--research-row:56px}
+  #leadTable .ui-row,#swReview .fd-row{min-height:var(--research-row);font-size:13px;line-height:16px}
+  #leadTable .ui-row td{height:auto;padding:0;line-height:16px}
+  #leadTable .ui-row small,#swReview .fd-row small{margin-top:0;line-height:15px}
+  #leadTable .ll-source b,#swReview .fd-origin b{font-size:12px;font-weight:500}
+  #viewLeads .ll-main>.ui-list{overflow:auto;max-height:calc(100dvh - 8rem)}
+  #leadHead{position:sticky;top:0;z-index:2;background:var(--surface-2)}
+  #leadTable :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+  #leadHead th:first-child{background:var(--surface-2)}
+  #leadRows tr:hover td:first-child{background:var(--surface-2)}
+}
+@media(max-width:900px){#leadTable .ll-source-mobile{display:block;color:var(--muted);font-size:11px}}

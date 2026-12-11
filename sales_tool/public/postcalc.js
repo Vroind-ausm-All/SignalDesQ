@@ -37,19 +37,23 @@
     </article>`;
   }
 
+  let lastCards = null, refreshSequence = 0;
   async function refresh() {
+    const current = ++refreshSequence;
     const box = $('#pkList');
     if (!box) return;
     try {
       const r = await api('/postcalc');
+      if (current !== refreshSequence) return;
       $('#pkCount').textContent = r.projects.length ? `${r.open} laufend · ${r.projects.length - r.open} abgeschlossen` : '';
       $('#pkLesson').textContent = r.lesson ? r.lesson.text : '';
       const sl = $('#pkServiceLessons');
       if (sl) sl.innerHTML = r.service_lessons?.length ? `<div class="sales-subhead">Je Leistung (aus abgeschlossenen Aufträgen)</div><ul>${r.service_lessons.map(x => `<li>${esc(x.text)}${x.suggestion ? `<small>${esc(x.suggestion)}</small>` : ''}</li>`).join('')}</ul>` : '';
-      box.innerHTML = r.projects.length ? r.projects.map(card).join('') : '<div class="empty">Noch kein angenommenes Angebot. Sobald ein Angebot angenommen ist, erfasst du hier deine Zeiten.</div>';
+      const cards = r.projects.length ? r.projects.map(card).join('') : '<div class="empty">Noch kein angenommenes Angebot. Sobald ein Angebot angenommen ist, erfasst du hier deine Zeiten.</div>';
+      if (cards !== lastCards) { box.innerHTML = cards; lastCards = cards; }
       $('#pkNotice').textContent = r.notice;
       if (typeof applyDataWidths === 'function') applyDataWidths(box);
-    } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    } catch (e) { if (current === refreshSequence && lastCards === null) box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   }
   window.refreshPostcalc = refresh;
 

@@ -59,11 +59,17 @@
       if (target) setTimeout(() => target.scrollIntoView({behavior: 'smooth', block: 'start'}), 150);
       return;
     }
+    if (a.view === 'accounting' && a.ref) {
+      switchView('accounting');
+      await window.refreshAccounting();
+      return window.accOpenInvoice(a.ref);
+    }
     if (a.view === 'quotes') {
       switchView('quotes');
       if (window.refreshSalesQuotes) await window.refreshSalesQuotes();
       let pid = a.ref;
       if (!pid && lead && a.open_latest) pid = (await latestProposal(lead))?.id;
+      if (pid && window.wsOpenProposal) { await window.wsOpenProposal(pid); $('#quoteSaved')?.scrollIntoView({block: 'start'}); return; }
       if (pid) { const b = $(`[data-quote-open="${pid}"]`); if (b) { b.click(); setTimeout(() => $('#quoteSaved')?.scrollIntoView({behavior: 'smooth'}), 300); } return; }
       if (lead) { selectLead('#quoteForm [name=lead_id]', lead); toast('Firma vorausgewählt – Paket wählen und Festpreis berechnen'); }
       return;

@@ -674,7 +674,9 @@ def make_handler(db_path, allowed_hosts=None):
                     return self._send(200, stats(conn))
                 if route == "/api/leads":
                     if method == "GET":
-                        all_leads = [as_lead(x) for x in conn.execute("SELECT * FROM leads ORDER BY updated_at DESC, id DESC").fetchall()]
+                        from .lead_finder import lead_origins
+                        origins = lead_origins(conn)
+                        all_leads = [{**as_lead(x), 'origin': origins.get(x['id'])} for x in conn.execute("SELECT * FROM leads ORDER BY updated_at DESC, id DESC").fetchall()]
                         q = query.get("q", [""])[0].lower()[:120]
                         stage = query.get("stage", [""])[0]
                         if q:
@@ -1028,7 +1030,7 @@ def make_handler(db_path, allowed_hosts=None):
     return Handler
 
 
-SCHEMA_VERSION = 56  # 2.0.0-dev93 – bei Schemaänderungen erhöhen (AP08: Aufwand je Eintrag, Stichprobe der Impressum-Funde)
+SCHEMA_VERSION = 57  # Verkäuferkennungen, manuelle Postaufgaben und Abrufzeit der Übernahmequelle
 
 
 def backup_before_migration(db):

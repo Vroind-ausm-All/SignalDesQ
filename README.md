@@ -1,10 +1,12 @@
 # SignalDesk – Kunden finden, bewerten, erreichen, abrechnen (lokal)
 
-> **Stand 2.0.0-dev93: Entwicklungsstand, kein fertiges Release.** Geprüft mit automatischen Tests unter Linux und Windows (Python 3.11, 3.13, 3.14) und im Browser. Weiterentwicklung nach Phasen R0–R7: [`docs/MASTERPLAN_OPEN_INTELLIGENCE.md`](docs/MASTERPLAN_OPEN_INTELLIGENCE.md); Oberfläche nach dem UX-Programm U1–U10 ([`docs/UX_BESTANDSAUFNAHME.md`](docs/UX_BESTANDSAUFNAHME.md)). Erste Messung an echten Quellen: [`docs/PRAXISTEST_70191.md`](docs/PRAXISTEST_70191.md); Website-Zuordnung noch ungemessen. Vor der Nutzung vorhandener Daten eine Sicherung erstellen.
+> **Stand 2.0.0-dev94: Entwicklungsstand, kein fertiges Release.** Geprüft mit automatischen Tests unter Linux und Windows (Python 3.11, 3.13, 3.14) und im Browser. Weiterentwicklung nach Phasen R0–R7: [`docs/MASTERPLAN_OPEN_INTELLIGENCE.md`](docs/MASTERPLAN_OPEN_INTELLIGENCE.md); Oberfläche nach dem UX-Programm U1–U10 ([`docs/UX_BESTANDSAUFNAHME.md`](docs/UX_BESTANDSAUFNAHME.md)). Erste Messung an echten Quellen: [`docs/PRAXISTEST_70191.md`](docs/PRAXISTEST_70191.md); Website-Zuordnung noch ungemessen. Vor der Nutzung vorhandener Daten eine Sicherung erstellen.
 
 SignalDesk ist ein Vertriebsarbeitsplatz für Soloselbstständige und kleine Dienstleister. Es läuft auf deinem Rechner, speichert alles in einer lokalen Datei und versendet nichts.
 
-**Der Ablauf:** Firmen finden → Website und Impressum mit Beleg prüfen → Firma bewerten → erlaubten Kontaktweg klären → Gespräch und Bedarf festhalten → Festpreisangebot → Rechnung.
+**Der Ablauf:** Firmen finden → Website und Impressum mit Beleg prüfen → Firma bewerten → erlaubten Kontaktweg klären → Gespräch und Bedarf festhalten → Festpreisangebot → Rechnung → Zahlungseingang verbuchen.
+
+In der Firmenliste stehen Übernahmequelle, Lizenz und Abrufdatum. Die Firmenakte führt bei angenommenen Angeboten zum nächsten Beleg und zeigt nach der letzten Zahlung den Abschluss. Für XRechnungen prüfst du die Verkäuferkennung bereits im Entwurf.
 
 ## Starten in zwei Schritten
 

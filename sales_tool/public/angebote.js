@@ -396,7 +396,7 @@
       if (e.target.closest('#viewOrders [data-quote-open]')) ensureView();  // vor dem Öffnen (workspace.js) in „Angebote“ wechseln
     }, true);
     document.addEventListener('click', e => {
-      if (e.target.closest('[data-qt-back]')) return window.switchView('quotes');  // Adresse #/angebote, die Liste zeigt sich über signaldesk:view
+      if (e.target.closest('[data-qt-back]')) return window.switchView('quotes', {userInitiated: true});  // Adresse #/angebote, die Liste zeigt sich über signaldesk:view
       const v = e.target.closest('[data-qt-view]');
       if (v) { preset = v.dataset.qtView; return renderList(); }
       const t = e.target.closest('[data-qt-tab]');
