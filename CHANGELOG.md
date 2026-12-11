@@ -16,6 +16,7 @@
 - Beim Zurückgehen aus einem Angebot bleibt die Liste geöffnet. Wiederholte Ladeanfragen mit identischen Projektdaten
   erhalten Eingaben zur Zeiterfassung. Die Installationsprüfung lässt bestehende Desktop-Verknüpfungen unberührt.
 - Versanddatum, Nachfassfristen, Tagesaufgaben und Zeiterfassung verwenden den lokalen Kalendertag auch kurz nach Mitternacht.
+  Firmenakte und Datenpflege zeigen das Alter einer Quellenprüfung in lokalen Kalendertagen. Tagesplan und Tagesabschluss zählen neue Suchen, Angebote und erledigte Arbeit zum selben Geschäftstag.
 - Referenzberichte verwenden die gespeicherten Recherchekennzahlen. Der Arbeitsspeicher wird bei der laufenden Messung
   ausgewiesen und bleibt bei der nachträglichen Auswertung einer Datenbank unbekannt.
 - Der optionale HTML-Parser nutzt lxml direkt. Installationen mit der früheren Parserwahl verwenden nach dem Update lxml.

@@ -222,6 +222,15 @@ class FreshBase(Base):
 
 
 class FreshnessTests(FreshBase):
+    def test_check_dates_follow_the_local_calendar(self):
+        from sales_tool.quality import local_check_time
+        zone = dt.timezone(dt.timedelta(hours=1))
+        target = dt.date(2026, 12, 12)
+        for value in ('2026-12-11 23:30:00', '2026-12-11T23:30:00Z', '2026-12-12T00:30:00+01:00', '2026-12-12'):
+            with self.subTest(value=value):
+                self.assertEqual(local_check_time(value, zone).date(), target)
+        self.assertIsNone(local_check_time('unbekannt', zone))
+
     def test_only_stale_data_is_queued_once_and_never_when_disabled(self):
         fresh = self.lead(imprint_checked_at=dt.date.today().isoformat() + ' 08:00:00')
         r = self.open_akte(fresh)

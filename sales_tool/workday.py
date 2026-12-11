@@ -556,14 +556,14 @@ def day_summary(conn, day=None, db_path=None):
     day = day or _today().isoformat()
     one = lambda sql, *a: conn.execute(sql, (day, *a)).fetchone()[0]
     done = {
-        'neue_leads': one("SELECT COUNT(*) FROM leads WHERE date(created_at)=?"),
-        'gesichtet': one("SELECT COUNT(*) FROM discovery_candidates WHERE date(updated_at)=? AND status IN ('uebernommen','verworfen','zusammengefuehrt','dublette')"),
-        'berichte': one("SELECT COUNT(*) FROM company_reports WHERE date(finished_at)=? AND status='done'"),
-        'telefonate': one("SELECT COUNT(*) FROM calls WHERE date(created_at)=?"),
-        'termine_eingetragen': one("SELECT COUNT(*) FROM meetings WHERE date(created_at)=?"),
+        'neue_leads': one("SELECT COUNT(*) FROM leads WHERE date(created_at,'localtime')=?"),
+        'gesichtet': one("SELECT COUNT(*) FROM discovery_candidates WHERE date(updated_at,'localtime')=? AND status IN ('uebernommen','verworfen','zusammengefuehrt','dublette')"),
+        'berichte': one("SELECT COUNT(*) FROM company_reports WHERE date(finished_at,'localtime')=? AND status='done'"),
+        'telefonate': one("SELECT COUNT(*) FROM calls WHERE date(created_at,'localtime')=?"),
+        'termine_eingetragen': one("SELECT COUNT(*) FROM meetings WHERE date(created_at,'localtime')=?"),
         'bedarf_bestaetigt': one("SELECT COUNT(*) FROM discovery WHERE date(confirmed_at)=?"),
-        'angebote': one("SELECT COUNT(*) FROM proposals WHERE date(created_at)=?"),
-        'aufgaben_erledigt': one("SELECT COUNT(*) FROM tasks WHERE date(done_at)=?"),
+        'angebote': one("SELECT COUNT(*) FROM proposals WHERE date(created_at,'localtime')=?"),
+        'aufgaben_erledigt': one("SELECT COUNT(*) FROM tasks WHERE date(done_at,'localtime')=?"),
     }
     tomorrow = (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()
     overdue = conn.execute("""SELECT COUNT(*) FROM tasks t LEFT JOIN leads l ON l.id=t.lead_id WHERE t.done=0 AND t.due_date<>'' AND t.due_date<=?

@@ -22,6 +22,7 @@ import json
 import re
 
 from .company_data import check_suppressed, normalize_domain
+from .quality import local_check_time
 from .research import jobs
 
 ENABLED = False  # schaltet server.main() bzw. multi_server.main() ein; in Tests aus, damit nichts ungewollt abgerufen wird
@@ -39,13 +40,6 @@ CONTACT_STATES_OK = ('ungeprueft', 'quelle_geprueft', 'rolle_bestaetigt')  # „
 def _norm(field, value):
     from .quality import _norm as qnorm
     return qnorm(field, value)
-
-
-def _day(ts):
-    try:
-        return dt.date.fromisoformat(str(ts or '')[:10])
-    except ValueError:
-        return None
 
 
 # ---------------------------------------------------------------- Quelle je Feld
@@ -258,8 +252,10 @@ def freshness(conn, lead, today=None):
     audit = conn.execute("SELECT finished_at FROM website_audits WHERE lead_id=? AND status='done' ORDER BY id DESC LIMIT 1", (lid,)).fetchone()
     stamps = {'imprint': lead['imprint_checked_at'] or '', 'recheck': done['finished_at'] if done else '',
               'website_audit': audit['finished_at'] if audit else ''}
-    checked = max((s for s in (stamps['imprint'], stamps['recheck']) if _day(s)), default='', key=lambda s: str(s)[:19])
-    age = (today - _day(checked)).days if checked else None
+    checks = [(local_check_time(value), value) for value in (stamps['imprint'], stamps['recheck'])]
+    checked_time, checked = max((item for item in checks if item[0] is not None), default=(None, ''))
+    checked_on = checked_time.date() if checked_time else None
+    age = (today - checked_on).days if checked_on else None
     summary = {}
     if done:
         try:
@@ -288,7 +284,7 @@ def freshness(conn, lead, today=None):
         state, detail = 'fehler', f"Letzte Neuprüfung nicht abgeschlossen: {task['last_error'] or task['status']} – kein Befund."
     else:
         state, detail = 'faellig', 'Neuprüfung fällig.' if checked else 'Impressum noch nie geprüft.'
-    return {'state': state, 'detail': detail, 'checked_at': checked, 'age_days': age, 'threshold_days': FRESH_DAYS,
+    return {'state': state, 'detail': detail, 'checked_at': checked, 'checked_on': checked_on.isoformat() if checked_on else '', 'age_days': age, 'threshold_days': FRESH_DAYS,
             'stamps': stamps, 'last': {k: summary.get(k) for k in ('website', 'imprint', 'imprint_url', 'unchanged', 'hints', 'sha256')} if summary else None,
             'hints': hints, 'enabled': ENABLED}
 
@@ -302,8 +298,8 @@ def check_on_open(conn, db_path, lead_id, start=True, today=None):
         return {**fresh, 'queued': False}
     task = _last_task(conn, lead_id)
     if task and fresh['state'] == 'fehler':
-        last = _day(task['finished_at'] or task['queued_at'])
-        if last and ((today or dt.date.today()) - last).days < RETRY_DAYS:
+        last = local_check_time(task['finished_at'] or task['queued_at'])
+        if last and ((today or dt.date.today()) - last.date()).days < RETRY_DAYS:
             return {**fresh, 'queued': False}
     if check_suppressed(conn, website=lead['website'], name=lead['company']):
         return {**fresh, 'state': 'gesperrt', 'queued': False}

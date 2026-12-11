@@ -308,7 +308,7 @@
     return `<section class="ui-card lf-proof-card" id="lfSeal" aria-labelledby="lfSealTitle"><h2 class="ui-section" id="lfSealTitle">Prüfsiegel</h2>
         <ul class="lf-seals">${seal(seals.identity, 'identity')}${seal(seals.contacts, 'contacts')}</ul>
         <small class="muted">${esc(seals.notice)}</small>
-        <div class="lf-fresh" id="lfFresh"><span>Datenalter: <b>${esc(age)}</b>${f.checked_at ? ' (' + day(f.checked_at) + ')' : ''}</span>
+        <div class="lf-fresh" id="lfFresh"><span>Datenalter: <b>${esc(age)}</b>${f.checked_at ? ' (' + day(f.checked_on || f.checked_at) + ')' : ''}</span>
           <span class="ui-pill ${FRESH_TONE[f.state] || ''}">${esc({aktuell: 'aktuell', laeuft: 'wird neu geprüft', faellig: 'Neuprüfung fällig', fehler: 'nicht geprüft', budget: 'Budget erreicht', offline: 'offline', gesperrt: 'gesperrt', ohne_website: 'ohne Website'}[f.state] || f.state)}</span>
           <small class="muted">${esc(f.detail)} Schwelle: ${f.threshold_days} Tage.</small></div>
         ${hints ? `<div class="lf-hints" role="status"><span class="ui-small">Hinweise – nichts wurde automatisch geändert</span><ul>${hints}</ul>
