@@ -105,6 +105,8 @@ batch_runs            | organisation | Firmenfindung          | nein | kurz
 batch_items           | organisation | Firmenfindung          | nein | kurz
 pilot_samples         | organisation | Firmenfindung          | nein | fachlich
 pilot_items           | organisation | Firmenfindung          | nein | fachlich
+impressum_stichproben | organisation | Firmenfindung          | nein | fachlich
+impressum_stichprobe_items | organisation | Firmenfindung     | nein | fachlich
 osm_places            | installation | Firmenfindung          | nein | kurz
 osm_imports           | installation | Firmenfindung          | nein | kurz
 bestand_links         | organisation | Firmenfindung          | nein | kurz

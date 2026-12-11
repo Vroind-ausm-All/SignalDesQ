@@ -12,6 +12,7 @@ ungeprüfte Feldbelege abgelegt, Personen nur als Kandidaten mit Löschfrist; ni
 """
 from __future__ import annotations
 
+import contextlib
 import csv
 import datetime as dt
 import io
@@ -64,6 +65,12 @@ def init_imprint_batch(conn):
     # 2.0.0-dev92 (AP07): Löschfrist für Personen im Ergebnis eines Breitenlaufs (Domains ohne CRM-Firma)
     if 'persons_until' not in {r[1] for r in conn.execute('PRAGMA table_info(batch_items)')}:
         conn.execute("ALTER TABLE batch_items ADD COLUMN persons_until TEXT NOT NULL DEFAULT ''")
+    # 2.0.0-dev93 (AP08): Aufwand je Eintrag (Seiten, Bytes, Laufzeit, CPU) und Bezug zu Kandidaten für „Kosten je geprüftem Kontakt“
+    have = {r[1] for r in conn.execute('PRAGMA table_info(batch_items)')}
+    for col in ('pages', 'bytes', 'wall_ms', 'cpu_ms', 'candidate_run_id', 'contacts_confirmed'):
+        if col not in have:
+            conn.execute(f'ALTER TABLE batch_items ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0')
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_batch_items_candrun ON batch_items(candidate_run_id) WHERE candidate_run_id>0')
     conn.execute("CREATE INDEX IF NOT EXISTS idx_batch_items_persons ON batch_items(persons_until) WHERE persons_until<>''")
     conn.execute('CREATE INDEX IF NOT EXISTS idx_batch_items_domain ON batch_items(domain, status)')
     conn.execute('CREATE INDEX IF NOT EXISTS idx_batch_items_queue ON batch_items(run_id, status, position)')  # nächster Eintrag ohne Sortieren
@@ -363,7 +370,7 @@ def _strip_persons(conn, item_id, note='Personen gelöscht (Frist oder Sperre).'
                  (json.dumps(result, ensure_ascii=False) if result is not None else '', item_id))
 
 
-def _as_candidates(conn, lead_id, result):
+def _as_candidates(conn, lead_id, result, item_id=None):
     """Vertretungsberechtigte aus dem Impressum als Kandidaten mit Beleg v2 und Frist – nie direkt als CRM-Kontakt."""
     from .candidates import store_all
     people = [{'full_name': rep['name'], 'job_title': rep['evidence_refs']['job_title']['value'], 'role_hint': rep.get('role', ''),
@@ -375,7 +382,14 @@ def _as_candidates(conn, lead_id, result):
     run = conn.execute("""INSERT INTO contact_research_runs(lead_id, status, pages_json, warnings_json, finished_at)
                           VALUES (?, 'done', ?, '[]', datetime('now'))""",
                        (lead_id, json.dumps([result.get('imprint_url') or ''], ensure_ascii=False))).lastrowid
+    if item_id:  # AP08: übernommene Kandidaten zählen als geprüfte Kontakte dieses Eintrags
+        conn.execute('UPDATE batch_items SET candidate_run_id=? WHERE id=?', (run, item_id))
     return store_all(conn, run, lead_id, people)
+
+
+def count_confirmed(conn, candidate_run_id):
+    """AP08: Ein Mensch hat einen Kandidaten dieses Eintrags übernommen – nur der Zähler, keine Personendaten."""
+    conn.execute('UPDATE batch_items SET contacts_confirmed=contacts_confirmed+1 WHERE candidate_run_id=?', (candidate_run_id,))
 
 
 # ---------------------------------------------------------------- Ausführung
@@ -401,8 +415,23 @@ def wait_for(run_id, timeout=30, db_path=None):
             t.join(timeout)
 
 
-def _next_item(db_path, run_id):
-    with connect(db_path) as conn:
+@contextlib.contextmanager
+def _db(db_path, shared=None):
+    """2.0.0-dev93 (AP08, R5.5): Ein Arbeiter des Breitenlaufs nutzt eine Verbindung für alle Einträge, statt je Eintrag drei
+    neue zu öffnen. Jeder Block endet mit commit; bei einem Fehler wird zurückgerollt, die Verbindung bleibt nutzbar."""
+    if shared is None:
+        with connect(db_path) as conn:
+            yield conn
+        return
+    try:
+        yield shared
+    except BaseException:
+        shared.rollback()
+        raise
+
+
+def _next_item(db_path, run_id, shared=None):
+    with _db(db_path, shared) as conn:
         run = conn.execute('SELECT status FROM batch_runs WHERE id=?', (run_id,)).fetchone()
         if not run or run['status'] != 'running':
             return None
@@ -476,10 +505,10 @@ def _pause_daily(conn, run_id, item_id=None):
     conn.commit()
 
 
-def _process_wide(db_path, run_id, item_id, include_persons):
+def _process_wide(db_path, run_id, item_id, include_persons, shared=None):
     """AP07: ein Eintrag des Breitenlaufs. Gibt 'tagesbudget' zurück, wenn das Tagesbudget den Abruf verhindert hat."""
     from .research import budget
-    with connect(db_path) as conn:
+    with _db(db_path, shared) as conn:
         item = conn.execute('SELECT * FROM batch_items WHERE id=?', (item_id,)).fetchone()
         if _blocked(conn, item):  # Sperre vor dem Abruf (kann entstanden sein, während der Eintrag wartete)
             conn.execute("""UPDATE batch_items SET status='gesperrt', error='Gesperrt – nicht abgerufen.', finished_at=datetime('now')
@@ -492,6 +521,7 @@ def _process_wide(db_path, run_id, item_id, include_persons):
     GATE.wait(item['domain'])
     spent = budget.Budget(mode='quick', max_pages=WIDE_PAGES, max_hosts=2, max_seconds=120, max_bytes=10_000_000)
     status, error, result, log = 'done', '', None, []
+    t0, c0 = time.perf_counter(), time.thread_time()  # AP08: Aufwand ohne die Drosselpause
     try:
         with budget.use(spent):
             result = imprint.research_domain(item['domain'], include_persons=include_persons)
@@ -502,7 +532,8 @@ def _process_wide(db_path, run_id, item_id, include_persons):
         status, error = 'failed', str(exc)
     except Exception as exc:  # unerwartete Fehler: protokollieren, Lauf fortsetzen
         status, error = 'failed', f'Unerwarteter Fehler: {exc.__class__.__name__}'
-    with connect(db_path) as conn:
+    cost = (spent.pages, spent.bytes, round((time.perf_counter() - t0) * 1000, 2), round((time.thread_time() - c0) * 1000, 2))
+    with _db(db_path, shared) as conn:
         if spent.daily_refused and status != 'done':
             _pause_daily(conn, run_id, item_id)  # nicht gescheitert: läuft weiter, sobald wieder Tagesbudget da ist
             return 'tagesbudget'
@@ -525,7 +556,7 @@ def _process_wide(db_path, run_id, item_id, include_persons):
                                  result.get('imprint_url') or '', v.get('excerpt', ''), v.get('method', imprint.METHOD),
                                  v.get('quality', 'mittel'), 'ungeprueft', item_id)
                 if include_persons:
-                    stored = _as_candidates(conn, item['lead_id'], result)['stored']
+                    stored = _as_candidates(conn, item['lead_id'], result, item_id)['stored']
                 result['representatives_as_candidates'] = stored
                 result['representatives'] = []  # Personen stehen jetzt nur als Kandidaten (mit Frist) bei der Firma
             elif result.get('representatives'):
@@ -533,9 +564,10 @@ def _process_wide(db_path, run_id, item_id, include_persons):
                 persons_until = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=ttl_days(conn))).strftime('%Y-%m-%d %H:%M:%S')
         if result is not None:
             result['budget'] = spent.summary()
-        conn.execute('''UPDATE batch_items SET status=?, error=?, result_json=?, log_json=?, persons_until=?, finished_at=datetime('now')
-                        WHERE id=?''', (status, error[:500], json.dumps(result, ensure_ascii=False) if result else '',
-                                        json.dumps(log, ensure_ascii=False), persons_until, item_id))
+        conn.execute('''UPDATE batch_items SET status=?, error=?, result_json=?, log_json=?, persons_until=?, pages=?, bytes=?, wall_ms=?,
+                        cpu_ms=?, finished_at=datetime('now') WHERE id=?''',
+                     (status, error[:500], json.dumps(result, ensure_ascii=False) if result else '', json.dumps(log, ensure_ascii=False),
+                      persons_until, *cost, item_id))
         budget.save_usage(conn)
         conn.commit()
     return None
@@ -549,17 +581,22 @@ def _run(db_path, run_id):
     wide = bool(run) and run['kind'] == 'breite'
 
     def worker():
-        while True:
-            item_id = _next_item(db_path, run_id)
-            if item_id is None:
-                return
-            if item_id == 'retry':
-                continue
-            if wide:
-                if _process_wide(db_path, run_id, item_id, include_persons) == 'tagesbudget':
+        if not wide:
+            while True:
+                item_id = _next_item(db_path, run_id)
+                if item_id is None:
                     return
-            else:
-                _process(db_path, item_id, include_persons)
+                if item_id != 'retry':
+                    _process(db_path, item_id, include_persons)
+        with connect(db_path) as shared:  # AP08: eine Verbindung je Arbeiter
+            while True:
+                item_id = _next_item(db_path, run_id, shared)
+                if item_id is None:
+                    return
+                if item_id == 'retry':
+                    continue
+                if _process_wide(db_path, run_id, item_id, include_persons, shared) == 'tagesbudget':
+                    return
 
     from . import tenancy
 
@@ -773,7 +810,7 @@ def review_item(conn, item_id, data):
     wide = conn.execute('SELECT kind FROM batch_runs WHERE id=?', (item['run_id'],)).fetchone()['kind'] == 'breite'
     if wide:  # AP07: Breitenlauf – Personen nur als Kandidaten mit Beleg und Frist; die Prüfung dort entscheidet über das CRM
         if include_reps:
-            candidates_stored = _as_candidates(conn, lead_id, result)['stored']
+            candidates_stored = _as_candidates(conn, lead_id, result, item_id)['stored']
         _strip_persons(conn, item_id, 'Personen als Kandidaten bei der Firma abgelegt.' if candidates_stored else 'Personen nicht übernommen.')
     elif include_reps:
         for rep in result.get('representatives') or []:

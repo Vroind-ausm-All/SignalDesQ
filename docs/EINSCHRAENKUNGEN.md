@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev92)
+# Bekannte Einschränkungen (Stand 2.0.0-dev93)
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -697,6 +697,22 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
 - **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+
+## Stichprobe und Kosten je geprüftem Kontakt (2.0.0-dev93, AP08)
+
+- **Keine echte Messung.** Kennzahl, Hochrechnung und die Verbesserung sind an erfundenen Domains ohne Netz gemessen. Übertragbar
+  sind Abrufe je Domain und CPU je Domain als Untergrenze. Laufzeit im echten Netz, Fundquote und Prüferzeit sind es nicht.
+- **Recall nicht messbar.** Die Stichprobe kommt aus den Funden; was fehlt, zeigt sie nicht. Dafür braucht es die Referenzliste
+  (E3).
+- **Prüferzeit ist eine Schätzung.** Gemessen wird die Zeit zwischen zwei Urteilen in der Stichprobe, nicht die Zeit beim
+  Übernehmen eines Kandidaten. Wer zwischendurch etwas anderes tut, verfälscht sie; mehr als eine Stunde je Fund wird gekappt.
+- **Nenner eng gefasst.** Als geprüft zählt ein Kontakt, wenn ein Kandidat aus dem Breitenlauf übernommen oder eine Person ohne
+  CRM-Firma in der Stichprobe bestätigt wurde. Ein in der Stichprobe bestätigter Kandidat zählt erst mit der Übernahme. Läufe vor
+  2.0.0-dev93 haben keinen erfassten Aufwand und zählen nicht mit.
+- **Abrufe ohne robots.txt.** Gezählt werden die Seiten im Budget. Die robots.txt je Host kommt dazu und ist zwischengespeichert.
+- **Arbeitsspeicher nur als Spitze des Programms.** Je Domain lässt er sich nicht trennen; unter Windows ist er nicht messbar.
+- **Annahmen des Strategiepapiers nur aus dem Plan.** Das Papier liegt nicht im Repository. Verglichen wird mit dem, was der
+  Arbeitsplan übernommen hat: D2 in vier Wochen (W4–7) und 0 € laufende Datenkosten.
 
 ## Impressum in der Breite (2.0.0-dev92, AP07)
 

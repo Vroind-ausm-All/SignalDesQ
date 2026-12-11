@@ -1,0 +1,147 @@
+{
+ "version": "2.0.0-dev93",
+ "python": "3.13.18",
+ "system": "Linux x86_64",
+ "cpu": "x86_64",
+ "messung": {
+  "label": "2.0.0-dev93 (AP08), 2 parallel",
+  "domains": 1000,
+  "parallel": 2,
+  "wiederholungen": 3,
+  "gesamt_s_median": 2.076,
+  "prozess_cpu_s_median": 1.815,
+  "eintrag_cpu_s_median": 0.84,
+  "netzabrufe": 2000,
+  "status": {
+   "done": 980,
+   "kein_impressum": 20
+  },
+  "gepruefte_kontakte": 250,
+  "kennzahl": {
+   "zaehler": {
+    "domains": 1000,
+    "abrufe": 2000,
+    "bytes": 330371,
+    "laufzeit_s": 0.84,
+    "cpu_s": 0.84
+   },
+   "nenner": {
+    "gepruefte_kontakte": 250,
+    "uebernommene_kandidaten": 250,
+    "in_stichprobe_bestaetigt": 0
+   },
+   "je_kontakt": {
+    "laufzeit_s": 0.003,
+    "cpu_s": 0.003,
+    "abrufe": 8.0,
+    "bytes": 1321,
+    "pruefzeit_s": null,
+    "domains": 4.0
+   },
+   "je_domain": {
+    "laufzeit_ms": {
+     "p50": 0.82,
+     "p95": 1.06
+    },
+    "abrufe": {
+     "p50": 2,
+     "p95": 2
+    },
+    "bytes": {
+     "p50": 336,
+     "p95": 338
+    },
+    "cpu_ms": {
+     "p50": 0.83,
+     "p95": 1.01
+    }
+   },
+   "spitzen_ram_mb": 48.1,
+   "hinweis": "Abrufe = Seiten im Budget (ohne robots.txt). Prüferzeit = Median der Stichprobe je Person, nicht der Übernahme."
+  },
+  "je_domain": {
+   "netzabrufe": 2.0,
+   "bytes": 330,
+   "prozess_cpu_ms": 1.81,
+   "eintrag_cpu_ms": 0.84
+  },
+  "je_kontakt": {
+   "prozess_cpu_ms": 7.26,
+   "netzabrufe": 8.0,
+   "bytes": 1321
+  },
+  "spitzen_ram_mb": 48.1
+ },
+ "hochrechnung": {
+  "domains": 300000,
+  "seiten_je_domain": 2.0,
+  "seiten_gesamt": 600000,
+  "robots_txt": "zusätzlich robots.txt je Host (zwischengespeichert), in der Attrappe nicht enthalten",
+  "kalendertage_je_tagesbudget": {
+   "200": 3000,
+   "1000": 600,
+   "5000": 120
+  },
+  "annahme_d2": {
+   "wochen": 4,
+   "fenster": "W4–7",
+   "noetiges_tagesbudget_seiten": 21429,
+   "erreichbar_mit_einstellung": false,
+   "urteil": "Mit dem höchsten Tagesbudget (5000 Seiten) dauern 300.000 Domains 120 Tage – die Annahme von 4 Wochen braucht etwa 21.429 Seiten am Tag."
+  },
+  "rechenzeit_h": 0.15,
+  "datenkosten_eur": 0,
+  "kontakte": "nicht hochrechenbar: die Fundquote der Attrappe ist erfunden; echte Quote erst aus Stichprobe und Referenzliste (E3)",
+  "quelle_annahmen": "docs/plan/open_intelligence.json – datenbasis.phasen D2 „Impressum in der Breite“ (W4–7) und kernaussage (Datenkosten 0 €)"
+ },
+ "baseline": {
+  "label": "Baseline 2.0.0-dev92 (AP07), 2 parallel",
+  "domains": 1000,
+  "parallel": 2,
+  "wiederholungen": 3,
+  "gesamt_s_median": 10.386,
+  "prozess_cpu_s_median": 13.936,
+  "eintrag_cpu_s_median": null,
+  "netzabrufe": 2000,
+  "status": {
+   "done": 980,
+   "kein_impressum": 20
+  },
+  "gepruefte_kontakte": 250,
+  "kennzahl": null,
+  "je_domain": {
+   "netzabrufe": 2.0,
+   "bytes": null,
+   "prozess_cpu_ms": 13.94,
+   "eintrag_cpu_ms": null
+  },
+  "je_kontakt": {
+   "prozess_cpu_ms": 55.74,
+   "netzabrufe": 8.0,
+   "bytes": null
+  },
+  "spitzen_ram_mb": 47.8
+ },
+ "vergleich": {
+  "Gesamtlaufzeit": {
+   "vorher": 10.386,
+   "nachher": 2.076,
+   "faktor": 0.2
+  },
+  "Prozess-CPU": {
+   "vorher": 13.936,
+   "nachher": 1.815,
+   "faktor": 0.13
+  },
+  "Netzabrufe": {
+   "vorher": 2000,
+   "nachher": 2000,
+   "faktor": 1.0
+  },
+  "Geprüfte Kontakte": {
+   "vorher": 250,
+   "nachher": 250,
+   "faktor": 1.0
+  }
+ }
+}

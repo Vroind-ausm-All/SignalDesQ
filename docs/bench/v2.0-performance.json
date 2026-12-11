@@ -1,0 +1,177 @@
+{
+ "version": "2.0.0-dev93",
+ "python": "3.13.18",
+ "system": "Linux x86_64",
+ "fetch": {
+  "v1.14": {
+   "expected_behaviour": 25,
+   "field_accuracy": 79.6,
+   "p50_ms": 36.8,
+   "p95_ms": 102.7,
+   "requests": 123,
+   "robots_requests": 62,
+   "unvalidated_connects": 1,
+   "evidence_total": null,
+   "evidence_missing": null
+  },
+  "v1.16": {
+   "expected_behaviour": 33,
+   "field_accuracy": 100.0,
+   "p50_ms": 13.8,
+   "p95_ms": 24.1,
+   "requests": 91,
+   "robots_requests": 35,
+   "unvalidated_connects": 0,
+   "evidence_total": 187,
+   "evidence_missing": 0
+  },
+  "v2.0.0-dev93": {
+   "expected_behaviour": 33,
+   "field_accuracy": 100.0,
+   "p50_ms": 13.0,
+   "p95_ms": 41.1,
+   "requests": 91,
+   "robots_requests": 35,
+   "unvalidated_connects": 0,
+   "evidence_total": 187,
+   "evidence_missing": 0
+  }
+ },
+ "app": {
+  "start_fresh_db_ms": 182.9,
+  "dedupe_ms_per_candidate": 1.14,
+  "dedupe_result": {
+   "new": 1999,
+   "merged": 1,
+   "possible": 1127
+  },
+  "migrate_5000_leads_ms": 826.4,
+  "db_mb": 3.3,
+  "latency": {
+   "Leads (5.000)": {
+    "p50_ms": 126.0,
+    "p95_ms": 137.6
+   },
+   "Heute": {
+    "p50_ms": 37.8,
+    "p95_ms": 42.8
+   },
+   "Sichtung (50 je Seite)": {
+    "p50_ms": 8.2,
+    "p95_ms": 8.8
+   },
+   "Firmenakte": {
+    "p50_ms": 8.1,
+    "p95_ms": 8.7
+   },
+   "Tagesabschluss": {
+    "p50_ms": 10.6,
+    "p95_ms": 11.7
+   },
+   "Pipeline-Statistik": {
+    "p50_ms": 98.8,
+    "p95_ms": 106.9
+   }
+  },
+  "backup_ms": 11.0,
+  "restore_ms": 100.5,
+  "restore_leads": 5000,
+  "peak_rss_mb": 91.2
+ },
+ "kontaktkosten": {
+  "zaehler": {
+   "domains": 300,
+   "abrufe": 600,
+   "bytes": 99035,
+   "laufzeit_s": 0.25,
+   "cpu_s": 0.25
+  },
+  "nenner": {
+   "gepruefte_kontakte": 75,
+   "uebernommene_kandidaten": 75,
+   "in_stichprobe_bestaetigt": 0
+  },
+  "je_kontakt": {
+   "laufzeit_s": 0.003,
+   "cpu_s": 0.003,
+   "abrufe": 8.0,
+   "bytes": 1320,
+   "pruefzeit_s": null,
+   "domains": 4.0
+  },
+  "je_domain": {
+   "laufzeit_ms": {
+    "p50": 0.81,
+    "p95": 0.9
+   },
+   "abrufe": {
+    "p50": 2,
+    "p95": 2
+   },
+   "bytes": {
+    "p50": 335,
+    "p95": 338
+   },
+   "cpu_ms": {
+    "p50": 0.81,
+    "p95": 0.89
+   }
+  },
+  "prozess_cpu_ms_je_domain": 1.63,
+  "hinweis": "Attrappe ohne Netz; Prüfer simuliert (übernimmt jeden Kandidaten).",
+  "hochrechnung": {
+   "domains": 300000,
+   "seiten_je_domain": 2.0,
+   "seiten_gesamt": 600000,
+   "robots_txt": "zusätzlich robots.txt je Host (zwischengespeichert), in der Attrappe nicht enthalten",
+   "kalendertage_je_tagesbudget": {
+    "200": 3000,
+    "1000": 600,
+    "5000": 120
+   },
+   "annahme_d2": {
+    "wochen": 4,
+    "fenster": "W4–7",
+    "noetiges_tagesbudget_seiten": 21429,
+    "erreichbar_mit_einstellung": false,
+    "urteil": "Mit dem höchsten Tagesbudget (5000 Seiten) dauern 300.000 Domains 120 Tage – die Annahme von 4 Wochen braucht etwa 21.429 Seiten am Tag."
+   },
+   "rechenzeit_h": 0.14,
+   "datenkosten_eur": 0,
+   "kontakte": "nicht hochrechenbar: die Fundquote der Attrappe ist erfunden; echte Quote erst aus Stichprobe und Referenzliste (E3)",
+   "quelle_annahmen": "docs/plan/open_intelligence.json – datenbasis.phasen D2 „Impressum in der Breite“ (W4–7) und kernaussage (Datenkosten 0 €)"
+  },
+  "baseline_verbesserung": {
+   "Gesamtlaufzeit": {
+    "vorher": 10.21,
+    "nachher": 1.903,
+    "faktor": 0.186
+   },
+   "Prozess-CPU": {
+    "vorher": 7.894,
+    "nachher": 1.562,
+    "faktor": 0.198
+   },
+   "Netzabrufe": {
+    "vorher": 2000,
+    "nachher": 2000,
+    "faktor": 1.0
+   },
+   "Geprüfte Kontakte": {
+    "vorher": 250,
+    "nachher": 250,
+    "faktor": 1.0
+   }
+  }
+ },
+ "catalog_v1.17": {
+  "sqlite": {
+   "import_s": 15.34,
+   "peak_rss_mb": 31.4
+  },
+  "duckdb 1.5.6": {
+   "import_s": 1.07,
+   "peak_rss_mb": 343.3
+  }
+ }
+}

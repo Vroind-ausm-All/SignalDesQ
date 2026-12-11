@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev92**, Schema **55** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
+Code-Stand: **2.0.0-dev93**, Schema **56** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP08 D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt; AP18 D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl.
+**Jetzt startbereit:** AP05 D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen; AP18 D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl.
 
 ## Status quo
 
@@ -36,6 +36,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev90 (AP11) prüft SignalDesk lokale Daten auf Bedarfssignale – Website-Mängel, Ausschreibungen (TED), Neugründung/neue LEI und Konzernwechsel (GLEIF) – jeweils mit Beleg, Datum und Bezug zum Angebot; Relevanz und Belegqualität sind getrennt, die Stärke folgt dem schwächeren Wert. Ein Signal setzt nie die Kontakterlaubnis.
 - Seit 2.0.0-dev91 (AP06) gleicht SignalDesk CRM, OpenStreetMap-Bestand und GLEIF-Katalog nach LEI, Registergericht + Nummer und Domain + Adresse ab, ohne etwas zusammenzuführen; Konflikte bleiben getrennt. Je Bundesland stehen bekannte Betriebe je Quelle; „bekannt x von etwa y“ erscheint nur mit einer geladenen Statistik mit Quelle, Lizenz und Stand. Echte Statistik und echter Deutschland-Bestand fehlen noch (E2, AP05).
 - Seit 2.0.0-dev92 (AP07) prüft SignalDesk Impressen in der Breite: Warteschlange in der Datenbank für bis zu 500.000 Domains aus CRM, OSM-Bestand oder CSV, höchstens 2 Seiten je Domain, 10 s Abstand je Host, Tagesbudget je Organisation mit Fortsetzen am nächsten Tag und nach Neustart; Sperre vor und nach jedem Abruf; Personen nur als Kandidaten mit Löschfrist. Gemessen nur mit Attrappen (1.000 Domains); echte Leistung und Rollenpräzision misst AP08.
+- Seit 2.0.0-dev93 (AP08) ist der Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ messbar: Stichprobe der Impressum-Funde mit Präzision, Kennzahl mit Zähler und Nenner in der Oberfläche und im Leistungsbericht, Hochrechnung für 300.000 Domains (mit 5.000 Seiten am Tag 120 Tage statt der geplanten 4 Wochen). Der Breitenlauf braucht bei gleichem Ergebnis etwa ein Fünftel der CPU (R5.5). Gemessen nur an erfundenen Domains; echte Werte brauchen die Referenzliste (E3).
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Seit 2.0.0-dev83 (AP14) signiert die CI das Release-ZIP (Ed25519) und die Installationsprüfung prüft Signatur und Prüfsumme vor dem Entpacken; bis der Eigentümer den Release-Schlüssel einrichtet, nur als Probesignatur.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
@@ -49,11 +50,11 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R2** | Extraktion & Kandidaten-Sichtung | 3 teilweise · 3 erledigt | Präzision und Recall der Rollen auf der Referenzliste gemessen |
 | **R3** | Dokumente & Konzernbeziehungen | 5 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 6 erledigt · 1 blockiert | Null unbelegte bestätigte Kanten |
-| **R5** | Lokaler Pilot (M21) | 1 offen · 1 teilweise · 1 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
+| **R5** | Lokaler Pilot (M21) | 1 offen · 2 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
 | **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 11 teilweise · 34 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 3 offen · 1 teilweise · 17 erledigt.
+Alle 56 R-Pakete: 1 offen · 10 teilweise · 35 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 2 offen · 1 teilweise · 18 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -87,7 +88,6 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R5.1** | Referenzmessung an 100 Firmen | blockiert | Eigentümer | Alle Kennzahlen mit Zähler/Nenner | AP04, AP19 |
 | **R5.2** | Pilot mit echten Aufgaben | blockiert | Eigentümer | ≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste | AP19 |
 | **R5.3** | Fehlerbehebung aus Messung und Pilot | offen | Engineering | Jede Korrektur mit Test, der vorher rot war | AP19 |
-| **R5.5** | Effizienz und Kosten je geprüftem Kontakt | teilweise | Engineering | Baseline → Verbesserung dokumentiert | AP08 |
 | **R5.6** | Fachprüfung Abrechnung | blockiert | Steuerberatung | Validator- und Importprotokoll abgelegt | – |
 | **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt | AP14 |
 | **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | Release-Schlüssel durch den Eigentümer (deploy/release-signatur.pub einchecken, Secret setzen) – bis dahin nur Probesignatur; Nachweis im CI-Lauf nach dem Push | AP02, AP14 |
@@ -113,7 +113,7 @@ Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öf
 | **R1** | Quellen, Discovery & Identität | R1.5, R1.6 | R1.5 |
 | **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R4.3 | – |
-| **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.5, R5.6 | – |
+| **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.6 | – |
 | **R6** | Staging & Sicherheit | R6.1, R6.3, R6.4, R6.9, R6.10, R6.12 | R6.1, R6.4, R6.9 |
 | **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | R7.1 |
 
@@ -140,7 +140,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP05** | D0/D1 OpenStreetMap-Bestand Deutschland zählen und lokal einlesen | teilweise | 1 | D0, D1 | – | ja |
 | **AP06** | D1 Abgleich der Quellen und ehrliche Abdeckungsanzeige | erledigt | 1 | D1, D3, R1.5, U8 | AP05 | – |
 | **AP07** | D2 Impressum in der Breite: Warteschlange mit Drosselung | erledigt | 2 | D2, R1.4, R6.6 | AP06 | – |
-| **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | offen | 1 | D2, R5.5, R2.2 | AP07, AP04 | ja |
+| **AP08** | D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt | erledigt | 1 | D2, R5.5, R2.2 | AP07, AP04 | – |
 | **AP09** | D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen | erledigt | 1 | D3, U7, R4.5 | AP01 | – |
 | **AP10** | D3 Kanal-Ampel und Datenschutzhinweis nach Art. 14 | erledigt | 1 | D3, U6, R4.4 | AP01 | – |
 | **AP11** | D3 Bedarfssignale aus eigener Prüfung | erledigt | 1 | D3, U6, R4.4 | AP03 | – |
@@ -307,7 +307,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP08 – D2 Stichprobe, Leistung und Kosten je geprüftem Kontakt
 
-**Status:** offen · **Fenster:** 1 · **Bezug:** D2, R5.5, R2.2 · **Hängt ab von:** AP07, AP04 · **Skills:** research-benchmark
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** D2, R5.5, R2.2 · **Hängt ab von:** AP07, AP04 · **Skills:** research-benchmark
 
 **Ziel.** Der Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ ist messbar und im Leistungsbericht sichtbar.
 
@@ -321,6 +321,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 - Kennzahl im Leistungsbericht mit Zähler und Nenner
 - R5.5 mit Nachweis „Baseline → Verbesserung“
+
+**Stand:** 2.0.0-dev93: sales_tool/impressum_stichprobe.py – Stichprobe (20/50/100) aus den Funden des Breitenlaufs, Personen mit Funktion oder Firmenwerte, Urteil richtig/falsch/unklar mit Prüfzeit, Präzision mit Wilson-Bereich; gesperrte Firmen nie gezogen, nur Verweise und Urteile gespeichert (Frist und Sperre erreichen die Stichprobe); fließt in tools/research_benchmark.py (stichprobe, measure). Kennzahl „Kosten je geprüftem Kontakt“ (kennzahl) mit Zähler (Domains, Abrufe, Bytes, Laufzeit, CPU aus batch_items) und Nenner (übernommene Kandidaten über candidate_run_id/contacts_confirmed, in der Stichprobe bestätigte Personen), p50/p95 je Domain, Spitzen-RAM; in Finden → Import und im Leistungsbericht (tools/perf_report.py, Abschnitt kontaktkosten). Hochrechnung 300.000 Domains gegen die Planannahme D2 (4 Wochen): 120 Tage mit 5.000 Seiten/Tag, nötig wären etwa 21.400 (tools/bench_kontaktkosten.py). Schema 55 → 56. Tests: tests/test_ap08_stichprobe_kosten.py::KennzahlTests::test_cost_per_checked_contact_has_numerator_and_denominator, tests/test_ap08_stichprobe_kosten.py::SampleTests::test_sample_draws_findings_but_never_locked_firms_and_stores_no_names, tests/test_ap08_stichprobe_kosten.py::ImprovementTests::test_baseline_and_improvement_documented, tests/e2e/test_ap08_stichprobe_browser.py (1280/390 px). Offen: Messung an echten Domains mit echter Prüferzeit und Recall gegen die Referenzliste (E3)
 
 ### AP09 – D3 Belegte Firmenakte: Prüfsiegel, Quelle je Feld, Frische beim Öffnen
 

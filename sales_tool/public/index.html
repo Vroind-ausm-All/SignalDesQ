@@ -467,6 +467,13 @@
  </div>
  <section class="panel sales-section" id="dcRunPanel"><div class="studio-section-head"><div><span class="eyebrow">03 / PRÜFWARTESCHLANGE</span><h2 id="dcRunTitle">Kein Auftrag ausgewählt</h2></div><div class="acc-btn-group" id="dcRunActions"></div></div>
   <div id="dcProgress"></div><div id="dcItems" class="dc-items"><div class="empty">Starte eine Prüfung oder öffne einen Auftrag.</div></div><div id="dcPager" class="acc-btn-group"></div></section>
+ <section class="panel sales-section" id="spBox" aria-labelledby="spTitle"><div class="studio-section-head"><div><span class="eyebrow">04 / MESSUNG</span><h2 id="spTitle">Stichprobe und Kosten je geprüftem Kontakt</h2></div><button type="button" class="text-button" id="spRefresh">Aktualisieren ↻</button></div>
+  <p class="muted">Zufällige Funde aus dem Breitenlauf an der Quelle prüfen: SignalDesk rechnet daraus die Präzision und – mit dem Aufwand des Laufs – die Kosten je geprüftem Kontakt. Nichts wird abgerufen, gesperrte Firmen werden nicht gezogen. Die Stichprobe speichert nur dein Urteil, keine Namen.</p>
+  <div id="spKennzahl" class="sp-kennzahl" role="status"></div>
+  <form id="spForm" class="sales-row sp-form"><label>Art<select name="art"><option value="personen">Personen mit Funktion</option><option value="werte">Firmenwerte (Name, Rechtsform, Register)</option></select></label>
+   <label>Größe<select name="groesse"><option value="20">20 Funde</option><option value="50">50 Funde</option><option value="100">100 Funde</option></select></label>
+   <button type="submit" class="btn btn-ghost" id="spDraw">Stichprobe ziehen</button></form>
+  <div id="spList" class="sales-list"></div><div id="spSample"></div></section>
  <div class="sales-cols">
   <section class="panel sales-section"><span class="eyebrow">SPERRLISTE</span><h2>Widersprüche & Sperren</h2><p class="muted">Gilt für alle Importwege (CSV, Firmensuche, URL-Recherche, Impressumsprüfung) und bleibt bestehen, auch wenn eine Firma gelöscht wird. Gesperrte Firmen werden automatisch eingetragen.</p>
    <form id="dcSupForm" class="sales-form"><div class="acc-row3"><label>Art<select name="kind"><option value="domain">Domain</option><option value="name">Firmenname</option><option value="email">E-Mail</option></select></label><label>Wert<input name="value" maxlength="200" required placeholder="firma.de"></label><label>Grund<input name="reason" maxlength="300" placeholder="Widerspruch per Brief vom …"></label></div><button type="submit" class="btn btn-ghost">Sperre hinzufügen</button></form>
@@ -1111,6 +1118,7 @@
 <script src="/aktepage.js" defer></script>
 <script src="/calendar.js" defer></script>
 <script src="/pilot.js" defer></script>
+<script src="/stichprobe.js" defer></script>
 <script src="/fachreview.js" defer></script>
 <script src="/studies.js" defer></script>
 <script src="/sources.js" defer></script>

@@ -1,5 +1,38 @@
 # Changelog
 
+## 2.0.0-dev93 – AP08 Stichprobe, Leistung und Kosten je geprüftem Kontakt
+
+- **Stichprobe der Impressum-Funde (D2):** Unter Finden → Import → „04 / Messung“ ziehst du 20, 50 oder 100 zufällige Funde
+  aus dem Breitenlauf. Zur Wahl stehen „Personen mit Funktion“ oder „Firmenwerte“ (Name, Rechtsform, Register).
+  - Jeder Fund steht mit Quelle und wörtlicher Fundstelle da; du beurteilst ihn als richtig, falsch oder unklar.
+  - SignalDesk rechnet die Präzision mit 95-%-Bereich und misst die Prüfzeit je Fund.
+  - Gesperrte Firmen werden nicht gezogen.
+  - Die Stichprobe speichert nur Verweis und Urteil, keine Namen. Läuft die Löschfrist ab oder kommt eine Sperre hinzu, ist der
+    Fund auch dort nicht mehr sichtbar.
+- **Ergebnis im Benchmark:** `python tools/research_benchmark.py stichprobe --db …` gibt Präzision und Kennzahl aus (nur
+  Zahlen). `measure` nimmt beides in den Bericht auf.
+- **Kosten je geprüftem Kontakt:** Der Breitenlauf erfasst je Domain Seiten, Bytes, Laufzeit und CPU. Die Kennzahl zeigt Zähler
+  und Nenner getrennt:
+  - Zähler: Aufwand aller Domains;
+  - Nenner: übernommene Kandidaten und in der Stichprobe bestätigte Personen;
+  - dazu p50/p95 je Domain und den Spitzen-RAM.
+
+  Ohne geprüften Kontakt steht dort „noch nicht berechenbar“. Die Kennzahl steht in der Oberfläche und im Leistungsbericht
+  (`tools/perf_report.py`, Abschnitt `kontaktkosten`).
+- **Hochrechnung für 300.000 Domains** (`tools/bench_kontaktkosten.py`): Mit 2 Seiten je Domain braucht der Lauf 600.000 Seiten.
+  Mit dem höchsten Tagesbudget (5.000 Seiten) sind das 120 Tage. Die im Plan festgehaltene Annahme von 4 Wochen (D2, W4–7)
+  bräuchte etwa 21.400 Seiten am Tag. Die Zahl der Kontakte ist ohne echte Fundquote nicht hochrechenbar.
+- **Schneller bei gleichem Ergebnis (R5.5, Baseline → Verbesserung):** Gemessen an 1.000 erfundenen Domains ohne Netz, vorher am
+  Stand 2.0.0-dev92, nachher an 2.0.0-dev93 (`docs/bench/ap08-kontaktkosten.json`):
+  - Prozess-CPU sinkt von 7,9 s auf 1,5 s, mit 2 parallelen Abrufen von 13,9 s auf 1,8 s.
+  - Abrufe (2.000) und geprüfte Kontakte (250) bleiben gleich.
+  - Ursachen:
+    - Die Belegprüfung normalisierte den ganzen Seitentext für jedes Feld neu; jetzt einmal je Text.
+    - Jeder Arbeiter öffnete je Domain drei Datenbankverbindungen; jetzt eine für den ganzen Lauf.
+- **Schema 55 → 56** (Aufwand je Eintrag in `batch_items`, Tabellen `impressum_stichproben` und `impressum_stichprobe_items`)
+  mit Migrationstest. Neue Tests: `tests/test_ap08_stichprobe_kosten.py` (11) und `tests/e2e/test_ap08_stichprobe_browser.py`
+  (1280/390 px).
+
 ## 2.0.0-dev92 – AP07 Impressum in der Breite: Warteschlange mit Drosselung
 
 - **Breitenlauf für große Bestände (D2):** Unter Finden → Import startet „Impressum in der Breite“ eine Prüfung für bis zu

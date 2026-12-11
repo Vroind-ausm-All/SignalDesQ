@@ -6,6 +6,8 @@ python tools/research_benchmark.py export-run --db signaldesk.sqlite3 --query q1
 python tools/research_benchmark.py evaluate REFERENZ.json LAUF.json [--out ergebnis.json] [--md ergebnis.md]
 python tools/research_benchmark.py measure ~/referenz/liste.xlsx --db signaldesk.sqlite3 [--menge abstimmung|test|alle]
     [--seed 2026] [--lokal ~/referenz/messung] [--out bericht.json] [--md bericht.md]
+python tools/research_benchmark.py stichprobe --db signaldesk.sqlite3 [--out stichprobe.json] [--md stichprobe.md]
+    (AP08: Präzision aus den von Hand geprüften Stichproben der Impressum-Funde und Kosten je geprüftem Kontakt – nur Zahlen)
 
 Format und Messgrößen: docs/RECHERCHE_BENCHMARK.md, Anleitung zum Füllen der Liste: docs/REFERENZLISTE_ANLEITUNG.md. Vorlage für eine Referenzliste: docs/bench/research/vorlage-referenz.json.
 Das Werkzeug ruft nichts im Netz ab und erzeugt keine Referenzdaten – die Referenzliste prüfen Menschen.
@@ -207,6 +209,7 @@ def measure(args):
     sub_ref, sub_run = bm.select_split(pooled, run, keys)
     res = bm.evaluate(sub_ref, sub_run)
     pub = bm.public_summary(res, args.menge, args.seed, strata)
+    pub['stichprobe'] = sample_report(args.db)  # AP08: Präzision aus der Stichprobe der Impressum-Funde fließt mit ein
     local.mkdir(parents=True, exist_ok=True)
     from sales_tool.exports import csv_text as _csv  # Schutz vor Formel-Injection beim Öffnen (AP12, F11)
     rows = [[args.menge] + r for r in bm.misclassifications(res, sub_ref, sub_run)]
@@ -221,6 +224,33 @@ def measure(args):
     if not args.out and not args.md:
         print(bm.summary_markdown(pub))
     return 0
+
+
+def sample_report(db):
+    """AP08: Stichproben und Kennzahl aus einer SignalDesk-Datenbank – nur Zahlen, keine Namen."""
+    import contextlib
+    from sales_tool import impressum_stichprobe as st
+    from sales_tool.model import connect
+    with contextlib.closing(connect(db)) as conn:
+        try:
+            return {'praezision': st.summary(conn), 'kennzahl': st.kennzahl(conn)}
+        except Exception as exc:  # noqa: BLE001 – ältere Datenbank ohne Stichprobentabellen
+            return {'fehler': f'nicht auswertbar ({exc.__class__.__name__}) – Datenbank mit SignalDesk ab 2.0.0-dev93 öffnen'}
+
+
+def sample_markdown(rep):
+    if 'fehler' in rep:
+        return f'Stichprobe: {rep["fehler"]}\n'
+    lines = ['# Stichprobe der Impressum-Funde und Kosten je geprüftem Kontakt', '', '| Art | richtig | beurteilt | Präzision | 95-%-Bereich |',
+             '|---|---|---|---|---|']
+    for art, m in rep['praezision'].items():
+        p = m['praezision']
+        value = '–' if p['value'] is None else f"{p['value']:.1%}"
+        band = '–' if not p['ci95'] else f"{p['ci95'][0]:.0%}–{p['ci95'][1]:.0%}"
+        lines.append(f"| {art} | {p['k']} | {p['n']} | {value} | {band} |")
+    k = rep['kennzahl']
+    lines += ['', f"Zähler: {k['zaehler']}", f"Nenner: {k['nenner']}", f"Je geprüftem Kontakt: {k['je_kontakt'] or 'noch nicht berechenbar'}", '']
+    return '\n'.join(lines)
 
 
 def main(argv=None) -> int:
@@ -253,7 +283,21 @@ def main(argv=None) -> int:
     m.add_argument('--out', help='Bericht (nur Zahlen) als JSON')
     m.add_argument('--md', help='Bericht (nur Zahlen) als Markdown')
     _table_options(m)
+    s = sub.add_parser('stichprobe', help='AP08: Präzision aus Stichproben und Kosten je geprüftem Kontakt aus einer SignalDesk-Datenbank')
+    s.add_argument('--db', required=True)
+    s.add_argument('--out', help='als JSON')
+    s.add_argument('--md', help='als Markdown')
     args = ap.parse_args(argv)
+
+    if args.cmd == 'stichprobe':
+        rep = sample_report(args.db)
+        if args.out:
+            _write(args.out, json.dumps(rep, ensure_ascii=False, indent=1))
+        if args.md:
+            _write(args.md, sample_markdown(rep))
+        if not args.out and not args.md:
+            print(sample_markdown(rep))
+        return 1 if 'fehler' in rep else 0
 
     if args.cmd == 'measure':
         try:
