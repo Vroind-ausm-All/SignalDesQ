@@ -1,10 +1,132 @@
 {
  "titel": "D0/D1 (AP05): OpenStreetMap-Bestand Deutschland – Zählung und Leistungsprofil",
  "deutschland": {
-  "status": "nicht gemessen",
-  "je_bundesland": null,
-  "grund": "Der Auszug von download.geofabrik.de liegt vor. Für Zählung und vollständigen Import enthält dieser Stand noch kein abgeschlossenes Leistungsprofil.",
-  "anleitung": "python tools/osm_d0.py deutschland germany-latest.osm.pbf --db <signaldesk.sqlite3> --max-mb 2000 (Schritte: docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“)",
+  "version": "2.0.0-dev96",
+  "datum": "2026-12-12",
+  "python": "3.13.15",
+  "system": "Windows AMD64",
+  "status": "gemessen",
+  "datei": "germany-latest.osm.pbf",
+  "datei_mb": 4901.0,
+  "zaehlung": {
+   "gesamt": {
+    "betriebe": 1174905,
+    "mit_website": 519743,
+    "mit_rechtsform": 56034
+   },
+   "je_bundesland": {
+    "Schleswig-Holstein": {
+     "betriebe": 38787,
+     "mit_website": 16869,
+     "mit_rechtsform": 1411
+    },
+    "Hamburg": {
+     "betriebe": 22781,
+     "mit_website": 10916,
+     "mit_rechtsform": 840
+    },
+    "Niedersachsen": {
+     "betriebe": 107521,
+     "mit_website": 47347,
+     "mit_rechtsform": 5328
+    },
+    "Bremen": {
+     "betriebe": 8307,
+     "mit_website": 3984,
+     "mit_rechtsform": 310
+    },
+    "Nordrhein-Westfalen": {
+     "betriebe": 199241,
+     "mit_website": 90289,
+     "mit_rechtsform": 9356
+    },
+    "Hessen": {
+     "betriebe": 81140,
+     "mit_website": 34470,
+     "mit_rechtsform": 3832
+    },
+    "Rheinland-Pfalz": {
+     "betriebe": 54746,
+     "mit_website": 23632,
+     "mit_rechtsform": 2680
+    },
+    "Baden-Württemberg": {
+     "betriebe": 153343,
+     "mit_website": 74136,
+     "mit_rechtsform": 8128
+    },
+    "Bayern": {
+     "betriebe": 186435,
+     "mit_website": 87801,
+     "mit_rechtsform": 9513
+    },
+    "Saarland": {
+     "betriebe": 13780,
+     "mit_website": 4115,
+     "mit_rechtsform": 383
+    },
+    "Berlin": {
+     "betriebe": 44655,
+     "mit_website": 21354,
+     "mit_rechtsform": 1305
+    },
+    "Brandenburg": {
+     "betriebe": 34012,
+     "mit_website": 14977,
+     "mit_rechtsform": 1444
+    },
+    "Mecklenburg-Vorpommern": {
+     "betriebe": 25845,
+     "mit_website": 11716,
+     "mit_rechtsform": 834
+    },
+    "Sachsen": {
+     "betriebe": 61377,
+     "mit_website": 29190,
+     "mit_rechtsform": 2815
+    },
+    "Sachsen-Anhalt": {
+     "betriebe": 28692,
+     "mit_website": 13290,
+     "mit_rechtsform": 1264
+    },
+    "Thüringen": {
+     "betriebe": 33184,
+     "mit_website": 14519,
+     "mit_rechtsform": 1928
+    },
+    "Ausland": {
+     "betriebe": 566,
+     "mit_website": 322,
+     "mit_rechtsform": 13
+    },
+    "unbekannt": {
+     "betriebe": 80493,
+     "mit_website": 20816,
+     "mit_rechtsform": 4650
+    }
+   },
+   "zuordnung": {
+    "plz": 673098,
+    "koordinate": 420748,
+    "ausland": 566,
+    "unbekannt": 80493
+   },
+   "elemente_benannt": 8580776,
+   "sekunden": 1338.57,
+   "spitzen_ram_mb": 63.0
+  },
+  "einlesen": {
+   "status": "fertig",
+   "betriebe": 1174905,
+   "sekunden_gesamt": 2163.3,
+   "sekunden_dieser_lauf": 2163.16,
+   "spitzen_ram_mb": 140.5,
+   "grenze_mb": 2000,
+   "fortgesetzt_ab_byte": 0,
+   "db_mb": 309.1,
+   "meldung": ""
+  },
   "quelle": {
    "anbieter": "Geofabrik",
    "url": "https://download.geofabrik.de/europe/germany.html",
@@ -22,6 +144,28 @@
    "fortgesetzt_ab_byte": 192,
    "zweiter_stopp_byte": 82022,
    "gleiche_importkennung": true
+  },
+  "kontrolle": {
+   "db_integritaet": "ok",
+   "zeilen_lokaler_bestand": 1174905,
+   "zeilen_mit_website": 519743,
+   "offline_plz_suche": {
+    "70191": {
+     "ort": "Stuttgart",
+     "treffer": 157,
+     "davon_plz_geschaetzt": 63
+    },
+    "10115": {
+     "ort": "Berlin",
+     "treffer": 690,
+     "davon_plz_geschaetzt": 256
+    },
+    "04109": {
+     "ort": "Leipzig",
+     "treffer": 1301,
+     "davon_plz_geschaetzt": 630
+    }
+   }
   }
  },
  "synthetisch": {
