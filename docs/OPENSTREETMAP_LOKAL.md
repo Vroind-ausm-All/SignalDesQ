@@ -51,10 +51,14 @@ Datei dort fort (gleicher Dateiname und gleiche Größe); `--neu` beginnt von vo
 **Bundesland:** über die PLZ des Eintrags (Ortsverzeichnis, Kreisschlüssel); ohne PLZ über die nächste Ortsmitte in höchstens
 10 km (Näherung, als „koordinate“ ausgewiesen); sonst „unbekannt“. Einträge mit `addr:country` ungleich DE zählen als „Ausland“.
 
-### Messung für den Plan (Eigentümer)
+### Deutschland-Messung wiederholen
 
-Die Zahl für Deutschland ist noch nicht gemessen: Der Auszug ließ sich in der Entwicklungsumgebung nicht laden.
-So kommt sie in den Plan:
+Der geprüfte Auszug umfasst 4.900.989.900 Byte und enthält den Datenstand vom 11. Dezember 2026 um 21:21 UTC.
+In einer separaten Windows-Probe mit absichtlich auf 1 MB gesetzter Grenze stoppte der Import nach Byte 192.
+Beim zweiten Aufruf setzte er an derselben Stelle fort und erreichte Byte 82.022. Beide Läufe verwendeten dieselbe
+Importkennung. Der Vergleich mit der vom Anbieter veröffentlichten MD5-Prüfsumme steht im [Messprotokoll](bench/d0-osm.json).
+Der Auszug stammt von [Geofabrik](https://download.geofabrik.de/europe/germany.html). Kartenmaterial
+© [OpenStreetMap-Mitwirkende, ODbL 1.0](https://www.openstreetmap.org/copyright).
 
 1. SignalDesk beenden und eine Sicherung erstellen. Mindestens 15 GB freien Platz einplanen (Auszug, Datenbank, Sicherung).
 2. `germany-latest.osm.pbf` von `download.geofabrik.de` (Europe → Germany) laden.
@@ -98,4 +102,4 @@ Daten: © OpenStreetMap-Mitwirkende, ODbL 1.0. Die Quelle wird bei jeder überno
 - **Lage der Gebäudeumrisse** ist der erste Eckpunkt des Umrisses, nicht die Gebäudemitte – auf Gebäudegröße genau.
 - **Betriebe ohne Rechtsform im Namen** sind seit 2.0.0-dev9 standardmäßig dabei und als „ohne Rechtsform“ gekennzeichnet. Dahinter kann ein Einzelunternehmen stehen, der Firmenname kann ein Personenname sein – solche Daten haben Personenbezug. Im Suchformular abschaltbar.
 - **Telefon und Öffnungszeiten** stammen ungeprüft aus OpenStreetMap und sind so gekennzeichnet. Feiertage, Zeiten über Mitternacht und Sonderformen („nach Vereinbarung“) werden nicht ausgewertet; dann steht „nicht sicher lesbar“.
-- **Geprüft** wurde der Leser gegen Dateien, die das offizielle Werkzeug `osmium` erzeugt hat. Ein echter Geofabrik-Auszug ließ sich in der Testumgebung nicht laden; die Einlesezeit für einen ganzen Regierungsbezirk ist deshalb eine Schätzung (gemessen an einer erzeugten Datei mit 3 Millionen Punkten: 5 Sekunden, 41 MB Arbeitsspeicher).
+- Die Zeitangabe für einen Regierungsbezirk ist eine Schätzung. Der Leser wurde zusätzlich mit Dateien aus `osmium` geprüft. Die Messungen am Deutschland-Auszug und an erzeugten Daten stehen im [Messprotokoll](bench/d0-osm.json).

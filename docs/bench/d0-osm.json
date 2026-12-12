@@ -3,8 +3,26 @@
  "deutschland": {
   "status": "nicht gemessen",
   "je_bundesland": null,
-  "grund": "Der Auszug von download.geofabrik.de (rund 4,6 GB) war aus der Entwicklungsumgebung nicht erreichbar.",
-  "anleitung": "python tools/osm_d0.py deutschland germany-latest.osm.pbf --db <signaldesk.sqlite3> --max-mb 2000 (Schritte: docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“)"
+  "grund": "Der Auszug von download.geofabrik.de liegt vor. Für Zählung und vollständigen Import enthält dieser Stand noch kein abgeschlossenes Leistungsprofil.",
+  "anleitung": "python tools/osm_d0.py deutschland germany-latest.osm.pbf --db <signaldesk.sqlite3> --max-mb 2000 (Schritte: docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“)",
+  "quelle": {
+   "anbieter": "Geofabrik",
+   "url": "https://download.geofabrik.de/europe/germany.html",
+   "datei": "germany-latest.osm.pbf",
+   "stand_osm_utc": "2026-12-11T21:21:20+00:00",
+   "datei_bytes": 4900989900,
+   "md5_abgeglichen": "89f1eaefd2e3252bce9ea37f53b79783",
+   "urheber": "OpenStreetMap-Mitwirkende",
+   "lizenz": "ODbL 1.0",
+   "lizenz_url": "https://www.openstreetmap.org/copyright"
+  },
+  "fortsetzprobe_windows": {
+   "grenze_mb": 1,
+   "erster_stopp_byte": 192,
+   "fortgesetzt_ab_byte": 192,
+   "zweiter_stopp_byte": 82022,
+   "gleiche_importkennung": true
+  }
  },
  "synthetisch": {
   "version": "2.0.0-dev81",

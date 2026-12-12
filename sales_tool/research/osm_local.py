@@ -434,9 +434,34 @@ class MemoryLimitReached(Exception):
     """Der Prozess braucht mehr Arbeitsspeicher als erlaubt (AP05). Der Fortschritt ist gespeichert."""
 
 
+if os.name == 'nt':
+    import ctypes
+    from ctypes import wintypes
+
+    class _ProcessMemoryCounters(ctypes.Structure):
+        _fields_ = [('cb', wintypes.DWORD), ('PageFaultCount', wintypes.DWORD)] + [
+            (name, ctypes.c_size_t) for name in ('PeakWorkingSetSize', 'WorkingSetSize',
+            'QuotaPeakPagedPoolUsage', 'QuotaPagedPoolUsage', 'QuotaPeakNonPagedPoolUsage',
+            'QuotaNonPagedPoolUsage', 'PagefileUsage', 'PeakPagefileUsage')]
+
+    _kernel = ctypes.WinDLL('kernel32')
+    _kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    _kernel.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(_ProcessMemoryCounters), wintypes.DWORD]
+    _kernel.K32GetProcessMemoryInfo.restype = wintypes.BOOL
+
+
+def _windows_rss_mb(peak=False):
+    counters = _ProcessMemoryCounters()
+    counters.cb = ctypes.sizeof(counters)
+    if _kernel.K32GetProcessMemoryInfo(_kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+        return (counters.PeakWorkingSetSize if peak else counters.WorkingSetSize) / 2 ** 20
+    return None
+
+
 def rss_mb():
-    """Arbeitsspeicher des Prozesses in MB: unter Linux der aktuelle Wert (/proc), sonst der bisherige Spitzenwert (resource).
-    None, wenn das System keinen Wert liefert (Windows ohne Zusatzpaket) – dann lässt sich keine Speichergrenze prüfen."""
+    """Arbeitsspeicher in MiB: Windows-Arbeitssatz, Linux-/proc, sonst Spitzenwert laut resource."""
+    if os.name == 'nt':
+        return _windows_rss_mb()
     try:
         with open('/proc/self/statm', encoding='ascii') as f:
             return int(f.read().split()[1]) * os.sysconf('SC_PAGE_SIZE') / 2 ** 20

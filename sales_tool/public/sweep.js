@@ -20,7 +20,7 @@ function soleHint(p) {
   // Empfehlung A (v1.15): nur „belegt“, „laut Quelle“ oder von dir bestätigt gilt als Website der Firma – alles andere ist ein Vorschlag
   const WEB = {quelle: ['laut Quelle', 'ok'], belegt: ['belegt: Register und Gericht', 'ok'], bestaetigt: ['von dir bestätigt', 'ok'],
     wahrscheinlich: ['Vorschlag – bitte prüfen', 'mid'], nicht_bestaetigt: ['Vorschlag – nicht eindeutig', 'mid'], abgelehnt: ['Vorschlag abgelehnt', 'off'],
-    wartet: ['Suche wartet …', 'wait'], laeuft: ['wird gesucht …', 'wait'], nicht_gefunden: ['nicht gefunden', 'off'], pruefung_fehlgeschlagen: ['Prüfung fehlgeschlagen – erneut versuchen', 'off']};
+    wartet: ['Suche wartet …', 'wait'], laeuft: ['wird gesucht …', 'wait'], nicht_gefunden: ['nicht gefunden', 'off'], pruefung_fehlgeschlagen: ['Prüfung unvollständig', 'off']};
   // Kurzform für die Spalte „Website“: belegt (grün) · Vorschlag prüfen (gelb) · Suche läuft (blau) · keine
   const PILL = {ok: ['belegt', ' is-done'], mid: ['Vorschlag prüfen', ' is-attention'], wait: ['Suche läuft', ' is-underway']};
   const SUGGESTION = ['wahrscheinlich', 'nicht_bestaetigt'];

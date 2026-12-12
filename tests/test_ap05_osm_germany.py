@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).parent))
@@ -66,6 +67,12 @@ class Base(unittest.TestCase):
 
 
 class CountTests(Base):
+    def test_measurement_preserves_state_names_with_a_different_console_encoding(self):
+        pbf = osm_d0.write_pbf(self.dir / 'hand.osm.pbf', NODES, WAYS)
+        with patch.dict('os.environ', PYTHONIOENCODING='ascii'):
+            counted = osm_d0._run('count', pbf)
+        self.assertEqual(counted['je_bundesland']['Baden-Württemberg']['betriebe'], 1)
+
     def test_counts_per_state_from_synthetic_extract(self):
         pbf = osm_d0.write_pbf(self.dir / 'hand.osm.pbf', NODES, WAYS)
         res = ol.count_pbf(pbf)
@@ -176,8 +183,10 @@ class ResumeTests(Base):
 
     def test_memory_is_measurable(self):
         used = ol.rss_mb()
-        if sys.platform.startswith('linux'):
+        if sys.platform.startswith('linux') or sys.platform == 'win32':
             self.assertGreater(used, 5)
+        if sys.platform == 'win32':
+            self.assertGreaterEqual(ol._windows_rss_mb(peak=True), used)
         r = ol.import_file(self.db(), self.synth(500), 's.osm.pbf', max_mb=100000)
         self.assertEqual(r['status'], 'fertig')
         if used is not None:

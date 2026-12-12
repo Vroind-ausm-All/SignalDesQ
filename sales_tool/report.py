@@ -218,6 +218,7 @@ def _step_webfinden(conn, db_path, lead):
     if not targets:
         return 'hinweis', 'Aus dem Firmennamen lässt sich keine Domain ableiten – Website bitte selbst eintragen.', {}
     r = homepage.search(cand, targets, hints)
+    refs = {'website_diagnostics': homepage.diagnostics(r)}
     if r['status']:
         web = clean_website(r['res'].get('home_url') or r['domain'])
         if check_suppressed(conn, website=web):
@@ -227,16 +228,18 @@ def _step_webfinden(conn, db_path, lead):
                 conn.execute('INSERT INTO activities(lead_id, activity_type, detail) VALUES (?,?,?)',
                              (lead['id'], 'notiz', f"Website gefunden und belegt: {web} ({r['why'][:200]})"))
             conn.commit()
-            return 'fertig', f"{normalize_domain(web)} belegt: {r['why']}", {}
-        return 'hinweis', f"Vorschlag {normalize_domain(web)}: {r['why']} – bitte bestätigen", {
-            'website_suggestion': {'url': web, 'evidence': r['why'][:300], 'imprint_url': r['res'].get('imprint_url') or ''}}
+            return 'fertig', f"{normalize_domain(web)} belegt: {r['why']}", refs
+        refs['website_suggestion'] = {'url': web, 'evidence': r['why'][:300], 'imprint_url': r['res'].get('imprint_url') or ''}
+        return 'hinweis', f"Vorschlag {normalize_domain(web)}: {r['why']} – bitte bestätigen", refs
+    note = homepage.diagnostic_text(r)
     if r['errors']:
-        why = ('Namensauflösung (DNS) nicht verfügbar' if r['dns_down'] else f"{r['errors']} Abruf(e) fehlgeschlagen")
-        return 'fehler', f"Website-Suche unvollständig: {why} – später erneut versuchen.", {}
-    detail = f"Keine passende Website: {r['inspected']} vorhandene geprüft, {len(r['missing'])} geratene Domain(s) gibt es nicht"
+        return 'fehler', f'Website-Suche unvollständig: {note}.', refs
+    detail = f"Keine Website bestätigt: {r['inspected']} geprüft, {len(r['missing'])} Domain(s) ohne DNS-Eintrag"
+    if note:
+        detail += ' · ' + note
     if r['against']:
         detail += ' · Gegenbeleg: ' + '; '.join(r['against'][:2])
-    return 'hinweis', detail, {}
+    return 'hinweis', detail, refs
 
 
 def decide_suggestion(conn, lead_id, data):

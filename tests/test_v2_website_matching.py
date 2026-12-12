@@ -143,6 +143,45 @@ class AssessTests(unittest.TestCase):
 
 
 class FinderTests(tb.SweepBase):
+    def test_suchdiagnose_unterscheidet_abrufursachen(self):
+        from sales_tool.research.fetchers.base import FetchError
+        for kind, code in [('robots', None), ('tls', None), ('redirect', None), ('network', None), ('http', 401), ('http', 403)]:
+            with self.subTest(kind=kind, code=code):
+                fetch = mock.Mock(side_effect=FetchError('interner Testtext', kind, status=code))
+                r = hp.search({'name': 'Test GmbH'}, [('testfirma.example', '')], research=fetch)
+                self.assertEqual(hp.diagnostics(r)['errors'], {kind if code is None else f'http_{code}': 1})
+                self.assertFalse(r['status'])
+
+    def test_mehrdeutige_namensvariante_bestaetigt_keine_tote_quellwebsite(self):
+        c = self.add('Fiktive Beispieltechnik GmbH', website='https://alt.example')
+        outcomes = [DomainMissing('kein Eintrag'), {'status': 'ok', 'fields': {}, 'needs_entity_choice': True}]
+        with mock.patch.object(hp, 'candidate_domains', return_value=[('neu.example', 'aus dem Namen')]), mock.patch.object(imprint, 'research_domain', side_effect=outcomes):
+            result = sw.find_website(self.conn, c['id'])
+        self.assertEqual(result['status'], 'nicht_bestaetigt')
+        row = self.conn.execute('SELECT website, website_evidence FROM discovery_candidates WHERE id=?', (c['id'],)).fetchone()
+        self.assertFalse(row['website'])
+        self.assertIn('Rechtsträger', row['website_evidence'])
+
+    def test_offline_beendet_die_suche_nach_dem_ersten_versuch(self):
+        from sales_tool.research.fetchers.base import FetchError
+        fetch = mock.Mock(side_effect=FetchError('Offline-Modus', 'offline'))
+        r = hp.search({'name': 'Test GmbH'}, [('eins.example', ''), ('zwei.example', '')], research=fetch)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(r['error_counts'], {'offline': 1})
+        self.assertFalse(r['missing'])
+
+    def test_sichtung_speichert_abrufgrund_ohne_rohe_fehlermeldung(self):
+        from sales_tool.research.fetchers.base import FetchError
+        c = self.add('Fiktive Beispieltechnik GmbH', website='https://beispiel.example')
+        with mock.patch.object(imprint, 'research_domain', side_effect=FetchError('interner Testtext', 'robots')):
+            result = sw.find_website(self.conn, c['id'])
+        row = self.conn.execute('SELECT website, website_evidence FROM discovery_candidates WHERE id=?', (c['id'],)).fetchone()
+        self.assertEqual(result['status'], 'pruefung_fehlgeschlagen')
+        self.assertIn('robots.txt', row['website_evidence'])
+        self.assertNotIn('interner Testtext', row['website_evidence'])
+        self.assertNotIn('erneut versuchen', row['website_evidence'])
+        self.assertTrue(row['website'])
+
     def add(self, name, **item):
         sid = self.conn.execute("INSERT INTO sweeps(label, params_json, status) VALUES ('t', '{}', 'fertig')").lastrowid
         run = sw._run_record(self.conn, 'osm', sid, {})

@@ -118,6 +118,23 @@ class LightCrawlTests(ReportBase):
 
 
 class ReportTests(ReportBase):
+    def test_websuche_zeigt_getrennte_ursachen_und_unklare_rechtstraeger(self):
+        from sales_tool.research import homepage
+        from sales_tool.research.fetchers.base import FetchError
+        lid = self.lead(website='')
+        lead = self.conn.execute('SELECT * FROM leads WHERE id=?', (lid,)).fetchone()
+        outcomes = [FetchError('intern', 'tls'), FetchError('intern', 'http', status=429),
+                    {'status': 'ok', 'fields': {}, 'needs_entity_choice': True}]
+        targets = [(f'firma-{i}.example', 'aus dem Namen') for i in range(len(outcomes))]
+        with mock.patch.object(homepage, 'candidate_domains', return_value=targets), mock.patch.object(imprint, 'research_domain', side_effect=outcomes):
+            status, note, refs = rp._step_webfinden(self.conn, self.db, lead)
+        self.assertEqual(status, 'fehler')
+        for reason in ('TLS', 'HTTP 429', 'Rechtsträger'):
+            self.assertIn(reason, note)
+        self.assertEqual(refs['website_diagnostics']['errors'], {'tls': 1, 'http_429': 1})
+        self.assertNotIn('intern', note)
+        self.assertFalse(self.conn.execute('SELECT website FROM leads WHERE id=?', (lid,)).fetchone()[0])
+
     def run_all(self):
         rp._worker(self.db)
 

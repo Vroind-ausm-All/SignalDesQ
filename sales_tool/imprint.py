@@ -520,6 +520,9 @@ def research_domain(domain_or_url, include_persons=True, expected_company=''):
     site_domain = site_domain[4:] if site_domain.startswith('www.') else site_domain
     text, links, mailtos, source_type = _decode(home_url, ctype, data)
     candidates = find_imprint_links(origin, links)
+    linked_candidates = set(candidates)
+    first_failure = None
+    budget_reached = False
     if not candidates:
         root = f'{urlsplit(origin).scheme}://{urlsplit(origin).netloc}'
         candidates = [root + p for p in FALLBACK_PATHS]
@@ -533,12 +536,21 @@ def research_domain(domain_or_url, include_persons=True, expected_company=''):
             final, ctype2, data2 = FETCH(cand, origin)
         except CrawlError as exc:
             log.append(f'{cand}: {exc}')
+            if getattr(exc, 'kind', '') == 'budget':
+                budget_reached = True
+                break
+            # 404/410 an bloß vermuteten Pfaden sind erwartbar. Ein gescheiterter
+            # verlinkter Abruf oder eine Zugangsregel lässt das Ergebnis dagegen offen.
+            if first_failure is None and getattr(exc, 'kind', None) and (
+                    cand in linked_candidates or getattr(exc, 'status', None) not in (404, 410)):
+                first_failure = exc
             continue
         t2, links2, mailtos2, stype2 = _decode(final, ctype2, data2)
         if stype2 == 'impressum_html' and not re.search(r'impressum|imprint|legal notice|anbieterkennzeichnung|§ ?5 (tmg|ddg)|angaben gem', t2, re.I):
             # Seite ohne Impressumsmerkmale; evtl. verlinkt sie auf ein PDF-Impressum
             pdfs = [l for l in find_imprint_links(final, links2) if l.lower().endswith('.pdf')]
             if pdfs:
+                linked_candidates.update(pdfs)
                 candidates.extend(p for p in pdfs if p not in candidates)
             log.append(f'{final}: keine Impressumsmerkmale.')
             continue
@@ -556,9 +568,15 @@ def research_domain(domain_or_url, include_persons=True, expected_company=''):
             best = (home_url, source_type, extract(text, mailtos, site_domain, include_persons, expected_company))
             log.append('Impressumsangaben auf der Startseite gefunden.')
     if not best:
+        if first_failure is not None:
+            reason, warning = first_failure.kind, 'Impressumsprüfung wegen eines Abruffehlers unvollständig.'
+        elif budget_reached:
+            reason, warning = 'budget', 'Impressumsprüfung wegen des Abrufbudgets unvollständig.'
+        else:
+            reason, warning = '', 'Kein auswertbares Impressum auf den geprüften Seiten gefunden.'
         return {'status': 'kein_impressum', 'home_url': home_url, 'imprint_url': None, 'source_type': None,
                 'checked_at': _now(), 'log': log, 'entities': [], 'fields': {}, 'representatives': [],
-                'warnings': ['Kein Impressum gefunden – Pflichtangabe fehlt oder ist nur per JavaScript/Grafik sichtbar.'],
+                'warnings': [warning], 'incomplete_reason': reason, 'incomplete_http_status': getattr(first_failure, 'status', None),
                 'completeness': {'found': 0, 'total': 10}, 'site_domain': site_domain}
     final, stype, result = best
     result.update({'status': 'ok', 'home_url': home_url, 'imprint_url': final, 'source_type': stype,

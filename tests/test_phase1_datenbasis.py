@@ -197,6 +197,33 @@ class ResearchDomainTests(unittest.TestCase):
         self.assertEqual(r['source_type'], 'impressum_pdf')
         self.assertEqual(r['fields']['register_number']['value'], 'HRA 4567')
 
+    def test_gesperrter_impressumslink_bleibt_abrufproblem(self):
+        from sales_tool.research.fetchers.base import FetchError
+        def blocked_page(url, origin=None):
+            if origin:
+                raise FetchError('Zugangsregel der Testseite', 'robots')
+            return url, 'text/html', b'<a href="/impressum">Impressum</a>'
+        imprint.FETCH = blocked_page
+        result = imprint.research_domain('firmenprobe.example')
+        self.assertEqual(result['incomplete_reason'], 'robots')
+        self.assertEqual(result['fields'], {})
+
+    def test_vermutete_fehlende_pfade_und_spaeterer_erfolg(self):
+        from sales_tool.research.fetchers.base import FetchError
+        home = b'<p>Willkommen</p>'
+        def pages(url, origin=None):
+            if not origin:
+                return url, 'text/html', home
+            if url.endswith('/anbieter'):
+                return url, 'text/html', b'<h1>Impressum</h1><p>Beispiel GmbH</p>'
+            if url.endswith('/gesperrt'):
+                raise FetchError('Gesperrt', 'robots')
+            raise FetchError('Seite fehlt', 'http', status=404)
+        imprint.FETCH = pages
+        self.assertEqual(imprint.research_domain('firmenprobe.example')['status'], 'kein_impressum')
+        home = b'<a href="/gesperrt">Impressum</a><a href="/anbieter">Impressum</a>'
+        self.assertEqual(imprint.research_domain('firmenprobe.example')['status'], 'ok')
+
     def test_missing_and_unreachable(self):
         r = imprint.research_domain('leer-beispiel.de')
         self.assertEqual(r['status'], 'kein_impressum')

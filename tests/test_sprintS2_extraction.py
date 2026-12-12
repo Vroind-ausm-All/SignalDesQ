@@ -139,6 +139,8 @@ class FixtureExtractionTests(unittest.TestCase):
         self.assertEqual(pdf['fields']['zip']['value'], '70180', 'PLZ im PDF-Fließtext')
         fremd = imprint.research_domain('http://fremd-weiterleitung.example/', include_persons=False)
         self.assertEqual(fremd['status'], 'kein_impressum', 'Wort „Impressum“ im Fuß ist kein One-Pager')
+        self.assertEqual(fremd['incomplete_reason'], 'redirect')
+        self.assertFalse(fremd['fields'])
         one = imprint.research_domain('http://onepager.example/', include_persons=False)
         self.assertEqual(one['fields']['register_number']['value'], 'HRB 700017', 'echter One-Pager weiterhin erkannt')
 

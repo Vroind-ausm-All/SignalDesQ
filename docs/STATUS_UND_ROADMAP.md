@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev95**, Schema **57** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
+Code-Stand: **2.0.0-dev96**, Schema **57** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 10.12.2026.
 
 ## Inhalt
 
@@ -541,6 +541,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - R5.3: jede Korrektur mit vorher rotem Test
 - R1.5, R2.1, R2.2 mit Messwert im Nachweis
 
+**Stand:** Dev96: Zwei verschieden sortierte Arbeitslisten für die unabhängige Prüfung derselben 100 öffentlich ausgewählten Firmen wurden lokal bereitgestellt. Sieben vorher für die Entwicklung betrachtete Fälle sind für die spätere Testmengenauswahl gekennzeichnet. Die unabhängigen Gegenzeichnungen, der Schichtenabgleich und die Endmessung stehen aus. Für fünf Pilotnutzer liegen fünf Aufgaben und ein leerer Beobachtungsbogen vor. Der Pilottest ist ausstehend.
+
 ### AP20 – UX III: Application Shell und Zustände vervollständigen
 
 **Status:** erledigt · **Fenster:** 2 · **Bezug:** U3, U9 · **Hängt ab von:** AP16 · **Skills:** qa-release-gate
@@ -583,11 +585,11 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ## Was nur der Eigentümer liefern kann
 
-- E3: Referenzliste mit ≥ 100 Firmen füllen (Vorlage freigaben/referenzliste-vorlage.xlsx in den Projektdateien, nicht ins Repository) und fünf Pilotnutzer benennen. Blockiert AP19 und alle Zielwert-Messungen.
+- E3: Zwei unabhängig Prüfende für die vorbereiteten Firmenlisten und fünf Pilotnutzer benennen. Endmenge nach belegter Größenklasse festlegen. Danach AP19 und Zielwertmessungen durchführen.
 - E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.
 - E2 erweitern: Statistik-Regionalzahlen (Unternehmensregister) und optionale Lizenzanbieter als Quellen freigeben, bevor AP06 bzw. AP18 sie nutzen.
 - D0/D1 (AP05): Deutschland-Auszug germany-latest.osm.pbf von download.geofabrik.de laden und python tools/osm_d0.py deutschland <datei> --db <signaldesk.sqlite3> --max-mb 2000 ausführen (Anleitung docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“); Ergebnis docs/bench/d0-osm.json einchecken. Danach AP05 abschließen.
 - D0–D4 als verbindliche Pakete in die Planquelle übernehmen (dann als eigene Phase oder als Pakete in R1/R2/R4) – bis dahin führt nur dieser Arbeitsplan sie.
-- E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport und XRechnung-Validator.
+- E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport mit der Steuerberatung.
 
 Offene Entscheidungen: E1 Zielgruppen, Tarif und Zahlungsweg (Eigentümer); E3 Referenz- und Pilotliste (≥ 100 Firmen, ≥ 5 Pilotnutzer) (Eigentümer); E4 Nutzen-Gates: Zielwerte der Kennzahlen bestätigen (Eigentümer); E7 Unabhängige Security-Nachprüfung F01–F12 je Artefaktdigest (Extern); E8 Datenschutz und Wettbewerbsrecht (Art. 14/21 DSGVO, § 7 UWG, AVV, Quellen-/Exportrechte) – dazu Rechte an den Trainingsdaten des NLP-Modells de_core_news_sm (TIGER, WikiNER) vor gewerblichem Einsatz (R2.5) (Recht); E9 DATEV-Probeimport, offizieller XRechnung-Validator (Steuerberatung).
