@@ -53,7 +53,7 @@ Datei dort fort (gleicher Dateiname und gleiche Größe); `--neu` beginnt von vo
 
 ### Ergebnis des Deutschland-Laufs
 
-1.174.905 benannte OSM-Betriebseinträge, davon 519.743 mit Website und 56.034 mit erkannter Rechtsform im Namen. Zählung 1.339 Sekunden bei 63 MiB Spitzen-RAM. Import 2.163 Sekunden bei 140 MiB, Datenbank 309,1 MB.
+1.174.905 benannte OSM-Betriebseinträge, davon 519.743 mit Website und 56.034 mit erkannter Rechtsform im Namen. Zählung 1.339 Sekunden bei 63 MiB Spitzen-RAM. Import 2.163 Sekunden bei 140,5 MiB, Datenbank 309,1 MB.
 
 Die SQLite-Datenbank enthält dieselbe Zahl an Betriebseinträgen und Websites wie die Zählung. Ein Kartenobjekt kann einen Standort derselben Firma bezeichnen. Die Zahl der Rechtsträger und die Abdeckung gegenüber einem Firmenregister erfordern einen gesonderten Abgleich.
 

@@ -24,6 +24,7 @@ import csv
 import io
 import json
 import re
+import sqlite3
 import time
 from collections import Counter, defaultdict
 
@@ -214,6 +215,8 @@ def run(conn, db_path, progress=None, cancelled=None):
     links = []
     per_land = defaultdict(Counter)
     industries = defaultdict(Counter)
+    if cancelled and cancelled():
+        return _finish(conn, run_id, t0, links, per_land, industries, 'abgebrochen')
 
     def link(a, b, res):
         verdict, stufe, reason = res
@@ -225,6 +228,8 @@ def run(conn, db_path, progress=None, cancelled=None):
         per_land[it['land']]['crm'] += 1
     crm_index = _Index(crm)
     for i, a in enumerate(crm):  # CRM untereinander: Konflikte und Dubletten sichtbar machen
+        if cancelled and i % 1000 == 0 and cancelled():
+            return _finish(conn, run_id, t0, links, per_land, industries, 'abgebrochen')
         for b in crm_index.candidates(a):
             if int(b['id']) > int(a['id']):
                 res = compare(a, b)
@@ -244,7 +249,7 @@ def run(conn, db_path, progress=None, cancelled=None):
         gleif_index.add(g)
         if progress and n_gleif % 50000 == 0:
             progress(f'GLEIF: {n_gleif:,} Firmen abgeglichen'.replace(',', '.'))
-        if cancelled and n_gleif % 50000 == 0 and cancelled():
+        if cancelled and n_gleif % 1000 == 0 and cancelled():
             return _finish(conn, run_id, t0, links, per_land, industries, 'abgebrochen')
     n_osm = 0
     for o in osm_rows(conn):
@@ -261,9 +266,9 @@ def run(conn, db_path, progress=None, cancelled=None):
                 link(o, g, res)
         if progress and n_osm % 100000 == 0:
             progress(f'OpenStreetMap: {n_osm:,} Betriebe abgeglichen'.replace(',', '.'))
-        if cancelled and n_osm % 100000 == 0 and cancelled():
+        if cancelled and n_osm % 1000 == 0 and cancelled():
             return _finish(conn, run_id, t0, links, per_land, industries, 'abgebrochen')
-    return _finish(conn, run_id, t0, links, per_land, industries, 'fertig')
+    return _finish(conn, run_id, t0, links, per_land, industries, 'abgebrochen' if cancelled and cancelled() else 'fertig')
 
 
 def _unique(links, per_land):
@@ -287,17 +292,23 @@ def _unique(links, per_land):
 
 
 def _finish(conn, run_id, t0, links, per_land, industries, status):
-    conn.execute('DELETE FROM bestand_links')
-    conn.executemany('INSERT OR IGNORE INTO bestand_links(run_id, a_source, a_id, a_name, b_source, b_id, b_name, verdict, stufe, reason, '
-                     'evidence_json, land) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', links)
     unique = _unique(links, per_land)
     verdicts = Counter(r[7] for r in links)
     counts = {'laender': {land: {**{s: c[s] for s in SOURCES}, 'eindeutig': unique.get(land, 0)} for land, c in per_land.items()},
               'branchen': {land: dict(c) for land, c in industries.items()}, 'verknuepfungen': dict(verdicts)}
     secs = round(time.monotonic() - t0, 2)
-    conn.execute("UPDATE bestand_runs SET status=?, counts_json=?, finished_at=datetime('now'), seconds=? WHERE id=?",
-                 (status, json.dumps(counts, ensure_ascii=False), secs, run_id))
-    conn.commit()
+    try:
+        # Der Schreibzugriff serialisiert die Veröffentlichung auch bei überlappenden Läufen.
+        conn.execute("UPDATE bestand_runs SET status=?, counts_json=?, finished_at=datetime('now'), seconds=? WHERE id=?",
+                     (status, json.dumps(counts, ensure_ascii=False), secs, run_id))
+        if status == 'fertig' and not conn.execute("SELECT 1 FROM bestand_runs WHERE id>? AND status='fertig' LIMIT 1", (run_id,)).fetchone():
+            conn.execute('DELETE FROM bestand_links')
+            conn.executemany('INSERT OR IGNORE INTO bestand_links(run_id, a_source, a_id, a_name, b_source, b_id, b_name, verdict, stufe, reason, '
+                             'evidence_json, land) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', links)
+        conn.commit()
+    except sqlite3.Error:
+        conn.rollback()
+        raise
     return {'run_id': run_id, 'status': status, 'seconds': secs, 'verknuepfungen': dict(verdicts),
             'datensaetze': {s: sum(c[s] for c in per_land.values()) for s in SOURCES}}
 
@@ -351,14 +362,18 @@ def _missing_industries(counts):
 
 
 def coverage(conn):
-    last = conn.execute("SELECT * FROM bestand_runs WHERE status<>'laeuft' ORDER BY id DESC LIMIT 1").fetchone()
+    last = conn.execute("SELECT * FROM bestand_runs WHERE status='fertig' ORDER BY id DESC LIMIT 1").fetchone()
+    attempt = conn.execute("SELECT id, status, finished_at FROM bestand_runs WHERE status<>'laeuft' ORDER BY id DESC LIMIT 1").fetchone()
     stat = {r['land']: dict(r) for r in conn.execute('SELECT * FROM bestand_statistik')}
     meta = next(iter(stat.values()), None)
     counts = json.loads(last['counts_json']) if last else {'laender': {}, 'branchen': {}, 'verknuepfungen': {}}
+    # Ältere Versionen konnten die veröffentlichten Verknüpfungen bei einem Abbruch überschreiben.
+    if last and counts.get('verknuepfungen') and not conn.execute('SELECT 1 FROM bestand_links WHERE run_id=? LIMIT 1', (last['id'],)).fetchone():
+        last, counts = None, {'laender': {}, 'branchen': {}, 'verknuepfungen': {}}
     rows = []
     for key in list(LAENDER) + [UNKNOWN]:
         c = counts['laender'].get(key)
-        if not c and key not in stat:
+        if not last or (not c and key not in stat):
             continue
         c = c or {s: 0 for s in SOURCES} | {'eindeutig': 0}
         st = stat.get(key)
@@ -376,7 +391,8 @@ def coverage(conn):
                      'statistik': st['betriebe'] if st else None, 'anteil': share, 'text': text,
                      'fehlende_branchen': _missing_industries(counts['branchen'].get(key, {})) if osm_n and key != UNKNOWN else []})
     not_countable = sorted(v['label'] for v in ind.INDUSTRIES.values() if not v['osm'])
-    return {'lauf': dict(last) if last else None, 'laender': rows, 'verknuepfungen': counts.get('verknuepfungen', {}),
+    return {'lauf': dict(last) if last else None, 'letzter_versuch': dict(attempt) if attempt else None,
+            'laender': rows, 'verknuepfungen': counts.get('verknuepfungen', {}),
             'statistik': {'quelle': meta['quelle'], 'lizenz': meta['lizenz'], 'stand': meta['stand'], 'dateiname': meta['dateiname'],
                           'geladen_am': meta['geladen_am']} if meta else None,
             'nicht_zaehlbar': not_countable,
@@ -387,7 +403,8 @@ def coverage(conn):
 def links(conn, verdict='', limit=200):
     if verdict and verdict not in VERDICTS:
         raise ValueError('Art: gleich, pruefen oder konflikt.')
-    sql = 'SELECT * FROM bestand_links' + (' WHERE verdict=?' if verdict else '') + ' ORDER BY verdict, id LIMIT ?'
+    sql = "SELECT * FROM bestand_links WHERE run_id=(SELECT MAX(id) FROM bestand_runs WHERE status='fertig')"
+    sql += (' AND verdict=?' if verdict else '') + ' ORDER BY verdict, id LIMIT ?'
     out = []
     for r in conn.execute(sql, ((verdict,) if verdict else ()) + (min(int(limit), 1000),)):
         d = dict(r)

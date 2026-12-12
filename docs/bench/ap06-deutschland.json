@@ -1,0 +1,139 @@
+{
+  "paket": "AP06",
+  "datum": "2026-12-12",
+  "system": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.15",
+  "quellen": {
+    "osm": {
+      "datenstand_utc": "2026-12-11T21:21:20Z",
+      "protokoll": "d0-osm.json"
+    },
+    "gleif": {
+      "herausgeber": "Global Legal Entity Identifier Foundation",
+      "lizenz": "CC0 1.0",
+      "datenstand_utc": "2026-12-09T00:00:00Z",
+      "url": "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/20261209-0000.csv",
+      "sha256": "b5ddc968d0587c2af197362ad328e56f4b9fbca82ab69b57195da7a017e7f75b",
+      "datei_bytes": 514393028
+    },
+    "crm": "leerer Testbestand"
+  },
+  "gleif_import": {
+    "rows": 3521685,
+    "inserted": 261791,
+    "seconds": 199.28
+  },
+  "abgleich": {
+    "status": "fertig",
+    "datensaetze": {
+      "crm": 0,
+      "osm": 1174905,
+      "gleif": 244705
+    },
+    "verknuepfungen": {
+      "pruefen": 8240
+    },
+    "seconds": 40.11
+  },
+  "quellen_je_land": {
+    "01": {
+      "osm": 42328,
+      "gleif": 7564,
+      "crm": 0
+    },
+    "02": {
+      "osm": 24197,
+      "gleif": 13528,
+      "crm": 0
+    },
+    "03": {
+      "osm": 115675,
+      "gleif": 17999,
+      "crm": 0
+    },
+    "04": {
+      "osm": 9961,
+      "gleif": 2198,
+      "crm": 0
+    },
+    "05": {
+      "osm": 211387,
+      "gleif": 47252,
+      "crm": 0
+    },
+    "06": {
+      "osm": 85973,
+      "gleif": 24687,
+      "crm": 0
+    },
+    "07": {
+      "osm": 58858,
+      "gleif": 9268,
+      "crm": 0
+    },
+    "08": {
+      "osm": 165362,
+      "gleif": 33895,
+      "crm": 0
+    },
+    "09": {
+      "osm": 201074,
+      "gleif": 48451,
+      "crm": 0
+    },
+    "10": {
+      "osm": 15289,
+      "gleif": 2208,
+      "crm": 0
+    },
+    "11": {
+      "osm": 50395,
+      "gleif": 14933,
+      "crm": 0
+    },
+    "12": {
+      "osm": 33751,
+      "gleif": 4456,
+      "crm": 0
+    },
+    "13": {
+      "osm": 27924,
+      "gleif": 2288,
+      "crm": 0
+    },
+    "14": {
+      "osm": 65589,
+      "gleif": 7762,
+      "crm": 0
+    },
+    "15": {
+      "osm": 31060,
+      "gleif": 2727,
+      "crm": 0
+    },
+    "16": {
+      "osm": 35572,
+      "gleif": 3215,
+      "crm": 0
+    },
+    "–": {
+      "osm": 510,
+      "gleif": 2274,
+      "crm": 0
+    }
+  },
+  "spitzen_ram_gesamt_mib": 293.2,
+  "hinweis": "OSM beschreibt Standorte. GLEIF ist auf aktive deutsche Einträge mit LEI beschränkt. Die Zuordnung zum Bundesland berücksichtigt auch geschätzte Postleitzahlen und verortete Gebäudeumrisse. Vorgeschlagene Verknüpfungen benötigen eine Einzelprüfung. Eine amtliche Vergleichsstatistik war nicht geladen.",
+  "abbruch_und_neustart": {
+    "vollstaendiger_stand_nach_abbruch_erhalten": true,
+    "verknuepfungen_nach_abbruch": 8240,
+    "neuer_lauf": "fertig",
+    "neuer_lauf_sekunden": 39.35,
+    "verknuepfungen_nach_neustart": 8240,
+    "teilstaende_beim_abbruch": {
+      "crm": 0,
+      "osm": 0,
+      "gleif": 1000
+    }
+  }
+}

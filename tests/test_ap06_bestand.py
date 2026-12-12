@@ -126,6 +126,63 @@ class Base(unittest.TestCase):
 
 
 class RunTests(Base):
+    def test_cancelled_refresh_keeps_published_counts_and_links(self):
+        self.seed()
+        first = bestand.run(self.conn, self.db)
+        published = bestand.coverage(self.conn)
+        previous_links = bestand.links(self.conn)
+        self.assertTrue(previous_links)
+        self.conn.execute('DELETE FROM osm_places')
+        self.conn.commit()
+        aborted = bestand.run(self.conn, self.db, cancelled=lambda: True)
+        self.assertEqual(aborted['status'], 'abgebrochen')
+        current = bestand.coverage(self.conn)
+        self.assertEqual(current['lauf']['id'], first['run_id'])
+        self.assertEqual(current['letzter_versuch']['status'], 'abgebrochen')
+        self.assertEqual(current['laender'], published['laender'])
+        self.assertEqual(bestand.links(self.conn), previous_links)
+
+    def test_older_completion_cannot_replace_a_newer_publication(self):
+        self.seed()
+        older = self.conn.execute('INSERT INTO bestand_runs DEFAULT VALUES').lastrowid
+        self.conn.commit()
+        latest = bestand.run(self.conn, self.db)
+        published = bestand.links(self.conn)
+        self.assertTrue(published)
+        bestand._finish(self.conn, older, 0, [], {}, {}, 'fertig')
+        self.assertEqual(bestand.coverage(self.conn)['lauf']['id'], latest['run_id'])
+        self.assertEqual(bestand.links(self.conn), published)
+
+    def test_cancelled_first_run_does_not_publish_a_zero_coverage(self):
+        bestand.load_statistik(self.conn, 'Berlin;500', 'Teststatistik', 'CC0', '2025')
+        bestand.run(self.conn, self.db, cancelled=lambda: True)
+        view = bestand.coverage(self.conn)
+        self.assertIsNone(view['lauf'])
+        self.assertEqual(view['laender'], [])
+        self.assertEqual(view['statistik']['quelle'], 'Teststatistik')
+
+    def test_partial_links_from_an_older_version_are_hidden_until_refresh(self):
+        self.seed()
+        bestand.run(self.conn, self.db)
+        aborted = self.conn.execute("INSERT INTO bestand_runs(status) VALUES('abgebrochen')").lastrowid
+        self.conn.execute('UPDATE bestand_links SET run_id=?', (aborted,))
+        self.conn.commit()
+        self.assertIsNone(bestand.coverage(self.conn)['lauf'])
+        self.assertEqual(bestand.links(self.conn), [])
+        restored = bestand.run(self.conn, self.db)
+        self.assertEqual(bestand.coverage(self.conn)['lauf']['id'], restored['run_id'])
+        self.assertTrue(bestand.links(self.conn))
+
+    def test_write_failure_rolls_back_links_and_publication(self):
+        self.seed()
+        first = bestand.run(self.conn, self.db)
+        published = bestand.links(self.conn)
+        self.conn.execute("CREATE TRIGGER stop_links BEFORE INSERT ON bestand_links BEGIN SELECT RAISE(ABORT,'Testfehler'); END")
+        with self.assertRaises(sqlite3.IntegrityError):
+            bestand.run(self.conn, self.db)
+        self.assertEqual(bestand.coverage(self.conn)['lauf']['id'], first['run_id'])
+        self.assertEqual(bestand.links(self.conn), published)
+
     def test_run_links_sources_and_changes_nothing(self):
         self.seed()
         before = [dict(r) for r in self.conn.execute('SELECT * FROM leads ORDER BY id')]
