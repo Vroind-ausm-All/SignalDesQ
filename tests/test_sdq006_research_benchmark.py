@@ -29,6 +29,20 @@ def rows(res, qid):
 
 
 class ValidationTests(unittest.TestCase):
+    def test_pilot_checks_double_review_and_size_groups(self):
+        ref = load('reference.json')
+        row = ref['queries'][0]['companies'][0]
+        row['checked_by'] = ['AB', ' ab ']
+        errors = ' '.join(bm.validate_reference(ref, pilot=True))
+        for expected in ('zwei unterschiedliche Prüfkürzel', '100 echte', 'Unbesetzte Gruppen'):
+            self.assertIn(expected, errors)
+        ref['synthetic'] = False
+        ref['queries'] = [ref['queries'][0]]
+        ref['queries'][0]['companies'] = [
+            dict(row, ref_id=str(i), name=f'Prüfbetrieb {i}', checked_by=['AB', 'CD'],
+                 sector=bm.SECTORS[i % 3], size=bm.SIZES[i // 3 % 3]) for i in range(100)]
+        self.assertEqual(bm.validate_reference(ref, pilot=True), [])
+
     def test_fixture_and_template_valid(self):
         self.assertEqual(bm.validate_reference(load('reference.json')), [])
         self.assertEqual(bm.validate_run(load('run.json')), [])

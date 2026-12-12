@@ -342,7 +342,7 @@ class DecisionAndWebsiteTests(SweepBase):
         sw.import_file(self.conn, GLEIF_CSV + '"L00000000000000000012","Nirgendwo Technik GmbH","Weg 9","","Stuttgart","DE","70190","HRB 77","GENERAL","ACTIVE","2018",""\n', {'plz': '70'})
         cands = {c['name']: c for c in self.cands()}
 
-        def fake_research(domain, include_persons=True):
+        def fake_research(domain, include_persons=True, expected_company=""):
             if domain == 'reithspezialkabel.de':
                 raise imprint.CrawlError('DNS: Domain existiert nicht')
             if domain == 'reith-spezialkabel.de':

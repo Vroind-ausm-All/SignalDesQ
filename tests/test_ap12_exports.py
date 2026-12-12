@@ -118,6 +118,18 @@ class ExportFormulaTests(unittest.TestCase):
         self.conn.commit()
         self.assertSafe(rc.export_csv(self.conn))
 
+    def test_rechercheexport_belegt_zusammengefuehrte_fundquellen(self):
+        lead = self.conn.execute("INSERT INTO leads(company) VALUES ('Testbetrieb GmbH')").lastrowid
+        run = self.conn.execute("INSERT INTO discovery_runs(source, params_json) VALUES ('osm', '{}')").lastrowid
+        self.conn.execute("""INSERT INTO discovery_candidates(run_id, name, lead_id, status, source, source_url, license,
+             retrieved_at, sources_json) VALUES (?, 'Testbetrieb GmbH', ?, 'uebernommen', 'osm', 'https://osm.example/1',
+             'ODbL 1.0', '2026-11-01', '[{"source":"gleif","license":"CC0","url":"https://lei.example/2"}]')""", (run, lead))
+        csv_export = rc.export_csv(self.conn)
+        for expected in ('© OpenStreetMap-Mitwirkende', 'openstreetmap.org/copyright', 'ODbL 1.0',
+                         'opendatacommons.org/licenses/odbl/1-0/', '2026-11-01',
+                         'https://osm.example/1', 'CC0', 'Abrufdatum unbekannt', 'https://lei.example/2'):
+            self.assertIn(expected, csv_export)
+
     def test_export_benchmark_fehlklassifikationen(self):
         import test_ap04_reference_measurement as ap04
         case = ap04.MeasureTests('test_all_metrics_with_counts')

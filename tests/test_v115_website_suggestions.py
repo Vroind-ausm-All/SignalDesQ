@@ -14,7 +14,7 @@ from sales_tool import imprint  # noqa: E402
 from sales_tool import sweep as sw  # noqa: E402
 
 
-def fake_research(domain, include_persons=True):
+def fake_research(domain, include_persons=True, expected_company=""):
     if domain.startswith('frisch'):  # Name + PLZ passen, Registernummer fehlt → nur „wahrscheinlich“
         return {'status': 'ok', 'home_url': f'https://{domain}/', 'imprint_url': f'https://{domain}/impressum',
                 'fields': {'legal_name': {'value': 'Frisch-Lamm Metzgereigesellschaft mbH'}, 'zip': {'value': '70173'},
@@ -69,7 +69,7 @@ class SuggestionTests(tb.SweepBase):
         c = sw.review_website(self.conn, self.frisch['id'], {'decision': 'ablehnen'})
         self.assertEqual((c['website'], c['website_status']), ('', 'abgelehnt'))
         tried = []
-        with mock.patch.object(imprint, 'research_domain', side_effect=lambda d, include_persons=True: tried.append(d) or fake_research(d)):
+        with mock.patch.object(imprint, 'research_domain', side_effect=lambda d, include_persons=True, expected_company="": tried.append(d) or fake_research(d)):
             sw.find_website(self.conn, self.frisch['id'])
         self.assertNotIn(rejected, tried, 'abgelehnte Domain wird nicht erneut vorgeschlagen')
         self.assertTrue(tried, 'andere Domain-Varianten werden weiter geprüft')

@@ -77,3 +77,9 @@ Eine erfundene Beispielliste mit allen Spalten liegt unter
 | Evidenzabdeckung | Werte mit Fundstelle / von SignalDesk genannte Werte (Website, Registernummer, Personen) bei Treffern |
 
 Zielwerte (Vorschlag, E4): Company Match Precision ≥ 95 %, Rollenpräzision ≥ 95 %, Rollen-Recall ≥ 70 %.
+
+Für die Pilotabnahme bei `import-table` und `measure` zusätzlich `--pilotpruefung` angeben.
+Das Werkzeug prüft mindestens 100 unterschiedliche reale Firmeneinträge, zwei verschiedene Prüfkürzel pro Eintrag
+und die Besetzung aller neun Kombinationen aus Bereich und Größe. Ob die Bestätigungen unabhängig und die Belege
+inhaltlich richtig sind, prüfen die Fachverantwortlichen. Bekannte Entwicklungsfälle außerhalb der abschließenden
+Testmenge halten. Die Datenbank der Endmessung nur mit Firmenname und Ort befüllen.

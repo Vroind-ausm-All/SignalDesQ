@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1782 SQL-Aufrufe in 84 Modulen: 1591 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1784 SQL-Aufrufe in 84 Modulen: 1593 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -88,7 +88,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `payments` | Rechnung und Steuer | organisation | nein | gobd | datev.py | accounting.py |
 | `pilot_items` | Firmenfindung | organisation | nein | fachlich | – | pilot.py |
 | `pilot_samples` | Firmenfindung | organisation | nein | fachlich | – | pilot.py |
-| `privacy_records` | Firmen und Kontakt | organisation | ja | fachlich | kanal_ampel.py, research_center.py, workday.py | company_data.py, quality.py |
+| `privacy_records` | Firmen und Kontakt | organisation | ja | fachlich | research_center.py, workday.py | company_data.py, kanal_ampel.py, quality.py |
 | `project_closings` | Angebote und Projekte | organisation | nein | fachlich | – | postcalc.py |
 | `proposals` | Angebote und Projekte | organisation | ja | fachlich | accounting.py, addenda.py, briefing.py, care.py, followups.py, handover.py, kickoff.py, learning.py, messages.py, offer_basis.py, offer_print.py, postcalc.py, qualification.py, reach.py, sales_integration.py, search.py, server.py, studies.py, today.py, workday.py | chances.py, offer_flow.py, revisions.py, sales_workspace.py |
 | `quick_scans` | Recherche | organisation | nein | kurz | research_center.py | quickscan.py, report.py, research/jobs.py, server.py |
@@ -166,7 +166,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `imap_drafts.py` | 6 | 0 | 2 |
 | `impressum_stichprobe.py` | 24 | 0 | 6 |
 | `imprint_batch.py` | 86 | 0 | 7 |
-| `kanal_ampel.py` | 14 | 0 | 3 |
+| `kanal_ampel.py` | 15 | 0 | 3 |
 | `kickoff.py` | 16 | 0 | 5 |
 | `kontingent.py` | 6 | 0 | 2 |
 | `lead_finder.py` | 28 | 0 | 6 |
@@ -198,7 +198,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `research/jobs.py` | 54 | 0 | 11 |
 | `research/osm_local.py` | 31 | 0 | 2 |
 | `research/sources.py` | 2 | 0 | 2 |
-| `research_center.py` | 51 | 0 | 25 |
+| `research_center.py` | 52 | 0 | 25 |
 | `revisions.py` | 7 | 0 | 3 |
 | `sales_integration.py` | 42 | 0 | 11 |
 | `sales_workspace.py` | 19 | 0 | 7 |

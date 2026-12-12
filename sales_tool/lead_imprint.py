@@ -42,6 +42,8 @@ def apply_for_lead(conn, db_path, lead):
     if row['status'] != 'done':
         return ('fehler' if row['status'] == 'failed' else 'hinweis'), row['error'] or 'Kein Impressum gefunden.', {'imprint_item': item['id']}, []
     result = json.loads(row['result_json'])
+    if result.get('needs_entity_choice'):
+        return 'hinweis', 'Mehrere Gesellschaften im Impressum. Rechtsträger unter Import & Prüfung auswählen.', {'imprint_item': item['id']}, []
     fields = result.get('fields') or {}
     found = [k for k, v in fields.items() if v and v.get('value')]
     applied, note = [], ''

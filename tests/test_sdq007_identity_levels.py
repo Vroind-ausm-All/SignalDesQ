@@ -72,7 +72,7 @@ class FinderEvidenceTests(SweepBase):
                        {'plz': '70'})
         c = next(x for x in self.cands() if x['name'] == 'Nirgendwo Technik GmbH')
 
-        def fake_research(domain, include_persons=True):
+        def fake_research(domain, include_persons=True, expected_company=""):
             return {'status': 'ok', 'home_url': f'https://{domain}/', 'fields': {'legal_name': {'value': 'Nirgendwo Technik e.K.'}, 'zip': {'value': '70190'}}}
         with mock.patch.object(imprint, 'research_domain', side_effect=fake_research):
             res = sw.find_website(self.conn, c['id'])

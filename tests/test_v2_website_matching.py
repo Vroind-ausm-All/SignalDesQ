@@ -163,7 +163,8 @@ class FinderTests(tb.SweepBase):
         c = self.add('Elektro Huber', street='Hauptstraße 5', _phone=PHONE, _email='info@huber-strom.example')
         tried = []
 
-        def research(domain, include_persons=True):
+        def research(domain, include_persons=True, expected_company=''):
+            self.assertEqual(expected_company, 'Elektro Huber')
             tried.append(domain)
             if domain == 'huber-strom.example':
                 return {'status': 'ok', 'home_url': 'https://huber-strom.example/', 'imprint_url': 'https://huber-strom.example/impressum',
@@ -205,7 +206,8 @@ class FinderTests(tb.SweepBase):
     def test_dead_source_website_falls_back_to_guesses(self):
         c = self.add('Malerbetrieb Huber', website='https://alt-huber.example', street='Gartenweg 12', _phone=PHONE)
 
-        def research(domain, include_persons=True):
+        def research(domain, include_persons=True, expected_company=''):
+            self.assertEqual(expected_company, 'Malerbetrieb Huber')
             if domain == 'malerbetrieb-huber.de':
                 return {'status': 'ok', 'home_url': 'https://malerbetrieb-huber.de/', 'site_domain': 'malerbetrieb-huber.de',
                         'fields': fields(legal_name='Huber Malerbetrieb e.K.', street='Gartenweg 12', zip='70173', business_phone=PHONE)}

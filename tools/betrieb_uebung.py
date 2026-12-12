@@ -100,27 +100,44 @@ def build_installation(root):
             for f in firms:
                 conn.execute("INSERT INTO leads(company, stage, website) VALUES (?, 'qualifiziert', ?)", (f, f'https://{f.split()[0].lower()}.example'))
             conn.commit()
-    accounts.create_account(d, 'erika', PW, 'Erika Fiktiv', actor='betreiber:uebung')
-    accounts.set_membership(d, 'erika', 'nord', 'vertrieb', actor='betreiber:uebung')
+    for user, org in (('erika', 'nord'), ('toni', 'sued')):
+        accounts.create_account(d, user, PW, user.title() + ' Fiktiv', actor='betreiber:uebung')
+        accounts.set_membership(d, user, org, 'vertrieb', actor='betreiber:uebung')
     return d
 
 
-def login_and_list(root):
+def check_restored_workspace(root, user):
+    import csv
+    import io
     d = tenancy.Directory(root)
     auth._FAILS.clear()
     server = ThreadingHTTPServer(('127.0.0.1', 0), make_multi_handler(d))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}'
     try:
-        ready = urllib.request.urlopen(base + '/readyz', timeout=10)
+        with urllib.request.urlopen(base + '/readyz', timeout=10) as r:
+            ready = r.status
         req = urllib.request.Request(base + '/api/zentral/login', method='POST', headers={'Content-Type': 'application/json'},
-                                     data=json.dumps({'username': 'erika', 'password': PW}).encode())
+                                     data=json.dumps({'username': user, 'password': PW}).encode())
         with urllib.request.urlopen(req, timeout=10) as r:
             cookie = '; '.join(c.split(';', 1)[0] for c in r.headers.get_all('Set-Cookie') or [])
-        with urllib.request.urlopen(urllib.request.Request(base + '/api/leads', headers={'Cookie': cookie}), timeout=10) as r:
-            data = json.loads(r.read())
+        def read_json(path):
+            req = urllib.request.Request(base + path, headers={'Cookie': cookie})
+            with urllib.request.urlopen(req, timeout=10) as response:
+                return json.load(response)
+
+        data = read_json('/api/leads')
         items = data if isinstance(data, list) else data.get('items') or data.get('leads') or []
-        return ready.status, sorted(x['company'] for x in items)
+        # „example“ trifft die Test-Websites beider Organisationen. Die Sitzung bestimmt den sichtbaren Bestand.
+        search = read_json('/api/suche?q=example')
+        hits = [hit for group in search['groups'] if group['key'] == 'firmen' for hit in group['items']]
+        details = [read_json(f"/api/leads/{hit['lead_id']}/file")['lead']['company'] for hit in hits]
+        export = urllib.request.Request(base + '/api/research-center/export.csv', headers={'Cookie': cookie})
+        with urllib.request.urlopen(export, timeout=10) as r:
+            table = csv.DictReader(io.StringIO(r.read().decode('utf-8-sig')), delimiter=';')
+            exported = sorted(row['Firma'] for row in table)
+        return {'ready': ready, 'firms': sorted(x['company'] for x in items), 'export': exported,
+                'search': sorted(hit['title'] for hit in hits), 'details': sorted(details)}
     finally:
         server.shutdown()
         server.server_close()
@@ -174,9 +191,14 @@ def case_a(base, p):
     want = {f['slug']: f['rows'].get('leads') for f in manifest['files'] if f.get('slug')}
     got = {o['slug']: rows(o['db_path'], 'leads') for o in d.list(include_archived=True)}
     p.step('A', 'Zeilenzahlen der Firmen gleich dem Manifest', got == want, json.dumps(got))
-    status, firms = login_and_list(new_root)
-    p.step('A', 'Dienst auf neuem Ordner: /readyz, Anmeldung, Firmenliste', status == 200 and firms == ['Alpha Fiktiv GmbH', 'Beta Beispiel KG'],
-           f'/readyz {status}, {len(firms)} Firmen sichtbar')
+    for user, org, expected in (('erika', 'Nord', ['Alpha Fiktiv GmbH', 'Beta Beispiel KG']), ('toni', 'Süd', ['Gamma Demo AG'])):
+        workspace = check_restored_workspace(new_root, user)
+        p.step('A', f'{org}: Anmeldung und eigene Firmenliste nach Restore', workspace['ready'] == 200 and workspace['firms'] == expected,
+               f"/readyz {workspace['ready']}, {len(workspace['firms'])} Firmen sichtbar")
+        p.step('A', f'{org}: Gleiche Suche findet nur eigene Firmen', workspace['search'] == expected)
+        p.step('A', f'{org}: Aus Treffern geöffnete Firmenakten zeigen den eigenen Bestand', workspace['details'] == expected)
+        p.step('A', f'{org}: Rechercheexport enthält ausschließlich die eigenen Firmen', workspace['export'] == expected,
+               f"{len(workspace['export'])} Firmen im CSV")
     code, out = betreiber_cli(new_root, 'protokoll-pruefen', '--anker', str(anchor_file))
     p.step('A', 'Wiederhergestelltes Verwaltungsprotokoll gegen den externen Anker von vor der Sicherung geprüft',
            code == 0 and out['anchor_ok'], f"{out.get('events')} Einträge")

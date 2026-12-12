@@ -1,20 +1,19 @@
 """Release-Signatur (AP14, R6.3, Prüfbericht F07): Ed25519 über die Bytes des Release-ZIPs, offline prüfbar.
 
-Verfahren: Die CI signiert das gebaute ZIP mit dem privaten Schlüssel aus dem GitHub-Secret ``SIGNALDESK_RELEASE_SIGNING_KEY``
-(Format wie die Sicherungsschlüssel: ``sdq-ed25519-privat-v1 <64 Hex-Zeichen>``). Der öffentliche Schlüssel liegt im
-Repository unter ``deploy/release-signatur.pub``. Die Signatur ``<zip>.sig`` sind die 64 rohen Bytes – prüfbar mit diesem
+Verfahren: Der Betreiber signiert die unveränderten ZIP-Bytes mit Ed25519 im eigenen Tresor oder
+mit einem isolierten Prozess über SIGNALDESK_RELEASE_SIGNING_KEY. Der öffentliche Schlüssel liegt unter
+deploy/release-signatur.pub. Die Signatur <zip>.sig enthält 64 rohe Bytes, prüfbar mit diesem
 Werkzeug (braucht ``cryptography``, Variante „team“) oder ganz ohne Python mit OpenSSL ≥ 3.0:
 
     python tools/release_signatur.py pem deploy/release-signatur.pub > release.pem
     openssl pkeyutl -verify -pubin -inkey release.pem -rawin -in SignalDesk-<v>.zip -sigfile SignalDesk-<v>.zip.sig
 
-Ist das Secret nicht gesetzt (Forks, Pull Requests, bevor der Eigentümer einen Schlüssel angelegt hat), signiert die CI mit
-einem nur für diesen Lauf erzeugten Schlüssel: eine **Probesignatur**. Sie prüft den Weg (Signieren → Prüfen bei der
-Installation), ist aber kein Herkunftsnachweis; gegen ``deploy/release-signatur.pub`` geprüft scheitert sie.
+Die CI erstellt ausdrücklich eine Probesignatur mit einem Einmalschlüssel. Die Produktion verlangt den
+passenden Tresorschlüssel. Prüfsumme und Signatur werden vor dem Entpacken geprüft.
 
 Befehle:
   schluessel-erzeugen --ordner DIR   Schlüsselpaar für den Eigentümer anlegen (nie im Repository)
-  signieren ZIP                      ``<zip>.sig`` schreiben (Secret aus der Umgebung, sonst Probesignatur)
+  signieren [--probe] ZIP            ``<zip>.sig`` schreiben (Tresorschlüssel, bei --probe Einmalschlüssel)
   pruefen ZIP [--oeffentlicher-schluessel PUB] [--signatur SIG]   Prüfsumme (``<zip>.sha256``) und Signatur prüfen
   pem PUB                            öffentlichen Schlüssel als PEM ausgeben (für OpenSSL)
 """
@@ -102,14 +101,15 @@ def cmd_generate(a):
     schluessel._private_write(priv, f'{PRIV_HEADER} {raw.hex()}\n')
     pub.write_text(pub_text(schluessel.public_from_private(raw)), encoding='ascii')
     print(f'Angelegt: {priv} (geheim, 0600) und {pub}.\n'
-          f'1. {pub.name} nach deploy/release-signatur.pub kopieren und einchecken.\n'
-          f'2. Inhalt von {priv.name} als GitHub-Secret {ENV_KEY} hinterlegen (gh secret set {ENV_KEY} < {priv}).\n'
-          '3. Den privaten Schlüssel zusätzlich offline verwahren (Passwort-Manager/Tresor) und hier löschen.')
+          f'Den privaten Schlüssel im eigenen Tresor verwahren. {pub.name} nach unabhängiger Kontrolle '
+          'als deploy/release-signatur.pub veröffentlichen.')
 
 
 def cmd_sign(a):
     zip_path = Path(a.zip)
-    secret = os.environ.get(ENV_KEY, '').strip()
+    secret = '' if a.probe else os.environ.get(ENV_KEY, '').strip()
+    if not secret and not a.probe:
+        raise SystemExit('Produktionssignatur abgebrochen: kein Tresorschlüssel bereitgestellt. Für Tests --probe verwenden.')
     if secret:
         raw, kind = _private_raw(secret), 'release'
         pub = schluessel.public_from_private(raw)
@@ -125,7 +125,7 @@ def cmd_sign(a):
         pub_file.write_text(pub_text(pub), encoding='ascii')
     sig_path(zip_path).write_bytes(schluessel.sign_bytes(raw, zip_path.read_bytes()))
     label = ('Release-Signatur mit dem Schlüssel aus dem Secret' if kind == 'release' else
-             f'PROBESIGNATUR mit einem Einmal-Schlüssel ({ENV_KEY} nicht gesetzt) – prüft nur den Weg, KEIN Herkunftsnachweis')
+             'PROBESIGNATUR mit einem Einmal-Schlüssel – prüft nur den Weg, KEIN Herkunftsnachweis')
     print(f'{sig_path(zip_path).name}: {label}; Schlüssel {schluessel._pub_id(pub)}, prüfen mit {pub_file.name}')
     for var, text in (('GITHUB_OUTPUT', f'art={kind}\npub={pub_file.as_posix()}\n'),
                       ('GITHUB_STEP_SUMMARY', f'**Signatur:** {label} (`{schluessel._pub_id(pub)}`)\n')):
@@ -151,6 +151,7 @@ def main(argv=None):
     g.add_argument('--ordner', required=True)
     s = sub.add_parser('signieren')
     s.add_argument('zip')
+    s.add_argument('--probe', action='store_true', help='Nur für Tests: einen Einmalschlüssel nutzen.')
     v = sub.add_parser('pruefen')
     v.add_argument('zip')
     v.add_argument('--oeffentlicher-schluessel', default=str(RELEASE_PUB))

@@ -372,7 +372,7 @@ def _job(db_path, payload, ctx):
         if not lead or not lead['website']:
             raise jobs.Skip('Firma ohne Website.')
     try:
-        result = imprint.research_domain(lead['website'], include_persons=True)  # Personen nur zum Vergleich, nie gespeichert
+        result = imprint.research_domain(lead['website'], include_persons=True, expected_company=lead['legal_name'] or lead['company'])
     except CrawlError as exc:
         kind, status = getattr(exc, 'kind', ''), getattr(exc, 'status', None)
         if kind == 'budget':

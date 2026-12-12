@@ -30,3 +30,17 @@ macht ihn rot.
 
 **Offen (organisatorisch):** Probeimport des DATEV-Stapels bei der Steuerberatung und Sichtprüfung in Excel und LibreOffice
 (R5.6).
+
+## Herkunft im Rechercheexport
+
+Die Spalte „Herkunft des Firmenfunds“ nennt pro erfasstem Fund die Quelle, Lizenzangabe,
+verfügbare Namensnennung, Abrufdatum und Fundstelle. Zusammengeführte Firmen können mehrere
+Fundquellen haben. Bei fehlendem Herkunftseintrag wird dies ausgewiesen. Die Spalte bezieht
+sich auf die Herkunft des Firmenfunds. Für angereicherte Einzelwerte enthält die Firmenakte
+eigene Feldbelege. Der Export erteilt keine Kontakterlaubnis.
+
+Für die Nutzung des Pilotexports prüft der Betreiber die konkreten Daten, seine Empfänger und
+den Zweck. Für LEI-Referenzdaten gelten die [GLEIF-Bedingungen](https://www.gleif.org/en/meta/lei-data-terms-of-use).
+Für OSM-Daten sind Namensnennung und [OpenStreetMap-Lizenz](https://www.openstreetmap.org/copyright)
+zu berücksichtigen. Externe Verzeichnisse der internen Qualitätsstichprobe haben keine
+dokumentierte Freigabe als Kundenbestand.

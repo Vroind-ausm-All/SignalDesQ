@@ -65,9 +65,8 @@ entfernen.
 
 ## 2a. Release-Paket vor dem Entpacken prüfen (ab 2.0.0-dev83)
 
-Jedes Release-ZIP hat zwei Begleitdateien: `<zip>.sha256` (Prüfsumme) und `<zip>.sig` (Ed25519-Signatur über die Bytes des
-ZIPs, 64 Bytes). Der öffentliche Schlüssel steht im Repository unter `deploy/release-signatur.pub` – ihn aus dem Repository
-bzw. einem bereits geprüften früheren Release nehmen, **nicht** aus dem Download, der geprüft werden soll.
+Zu einem signierten Release gehören `<zip>.sha256` (Prüfsumme) und `<zip>.sig` (Ed25519-Signatur über die ZIP-Bytes, 64 Bytes).
+Für die Produktionsprüfung den zuvor unabhängig bestätigten öffentlichen Schlüssel aus `deploy/release-signatur.pub` oder einem bereits geprüften früheren Release verwenden. Solange dieser Schlüssel fehlt, bleibt die Herkunft des Produktionspakets unbestätigt.
 
 ```
 # mit Python und cryptography (Variante „team“, z. B. das .venv einer bestehenden Installation):
@@ -85,22 +84,13 @@ mit einem veränderten Byte abgelehnt wird).
 
 **Verfahren und Begründung:** Ed25519 wie bei den Sicherungssätzen (`sales_tool/schluessel.py`, gleiches Schlüsselformat,
 keine neue Abhängigkeit). Gewählt statt einer GitHub-Attestierung (Sigstore), weil die Prüfung offline und ohne GitHub-Konto
-geht, auch mit OpenSSL allein, und keine weitere Action mit Schreibrechten nötig ist. Der private Schlüssel liegt nur als
-GitHub-Secret `SIGNALDESK_RELEASE_SIGNING_KEY` vor, nie im Repository (Regel 10). Ist das Secret nicht gesetzt (Forks, Pull
-Requests, vor der Einrichtung), signiert die CI mit einem Einmal-Schlüssel und schreibt **„PROBESIGNATUR – kein
-Herkunftsnachweis“** in Protokoll und Zusammenfassung; die Datei `probe-signatur.pub` liegt dann neben dem ZIP. Eine
-Probesignatur prüft nur den Weg; gegen `deploy/release-signatur.pub` geprüft scheitert sie.
+geht, auch mit OpenSSL allein, und keine weitere Action mit Schreibrechten nötig ist. Normale CI-Läufe signieren ausschließlich mit einem Einmalschlüssel über `signieren --probe`. Das zugehörige öffentliche Prüfmaterial liegt beim Testpaket. Für die Produktionssignatur verwahrt der Betreiber seinen Schlüssel im eigenen Tresor.
 
-**Einrichtung durch den Eigentümer (einmalig):**
+**Freigabe auf zwei Rechnern**
 
-1. Auf einem vertrauenswürdigen Rechner, **außerhalb** des Repositorys:
-   `python tools/release_signatur.py schluessel-erzeugen --ordner ~/signaldesk-release-schluessel`
-2. `release-ed25519.pub` nach `deploy/release-signatur.pub` kopieren und einchecken (erst danach das Secret setzen – mit
-   Secret, aber ohne eingecheckten Schlüssel bricht die CI ab).
-3. Inhalt von `release-ed25519.key` als Repository-Secret `SIGNALDESK_RELEASE_SIGNING_KEY` hinterlegen
-   (`gh secret set SIGNALDESK_RELEASE_SIGNING_KEY < ~/signaldesk-release-schluessel/release-ed25519.key`).
-4. Den privaten Schlüssel offline verwahren (Tresor/Passwort-Manager) und vom Rechner löschen. Schlüsselwechsel: neues Paar,
-   neuer öffentlicher Schlüssel im Repository, Secret ersetzen; ältere Releases bleiben mit dem alten Schlüssel prüfbar.
+1. Den öffentlichen Ed25519-Schlüssel im SignalDesk-Format über einen getrennten Weg bestätigen und unter `deploy/release-signatur.pub` veröffentlichen. Die vorherige Schlüsselversion für vorhandene Pakete aufbewahren.
+2. Commit und SHA-256 der freigegebenen ZIP im Signierprotokoll erfassen. Im Tresor die unveränderten ZIP-Bytes mit Ed25519 signieren. Die rohe Signatur (64 Bytes) neben der ZIP als `<zip>.sig` ablegen. Alternativ kann ein isolierter Signierprozess `python tools/release_signatur.py signieren <zip>` mit dem vom Tresor bereitgestellten Prozesswert `SIGNALDESK_RELEASE_SIGNING_KEY` verwenden. Der Befehl bricht bei fehlendem oder abweichendem Schlüssel ab.
+3. Auf dem zweiten Rechner Schlüsselkennung über den vereinbarten unabhängigen Kanal abgleichen. Prüfsumme, Signatur und Neuinstallation mit `python tools/install_check.py <zip> --variant basis --oeffentlicher-schluessel deploy/release-signatur.pub --report installation.json` prüfen. Commit, Hash, Schlüsselkennung, Testsystem und Prüfergebnis festhalten. Schlüsselwechsel und Wiederherstellung mit dem Betreiber absprechen.
 
 ## 3. Erste Organisation und erstes Konto
 

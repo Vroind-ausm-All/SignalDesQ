@@ -214,7 +214,7 @@ def _step_webfinden(conn, db_path, lead):
     if lead['website']:
         return 'fertig', f"Website laut Firmendaten: {normalize_domain(lead['website'])}", {}
     cand, hints, rejected = homepage.lead_profile(conn, lead)
-    targets = homepage.candidate_domains(lead['company'], lead['city'] or '', hints, rejected)
+    targets = homepage.candidate_domains(lead['company'], cand['city'], hints, rejected)
     if not targets:
         return 'hinweis', 'Aus dem Firmennamen lässt sich keine Domain ableiten – Website bitte selbst eintragen.', {}
     r = homepage.search(cand, targets, hints)

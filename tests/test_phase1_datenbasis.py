@@ -72,6 +72,37 @@ WEB = {
 
 
 class ExtractionTests(unittest.TestCase):
+    def test_partner_of_another_supplier_is_not_a_related_company(self):
+        text = ('Muster Handel GmbH & Co. KG\nKomplementärin: Muster Verwaltung GmbH\n'
+                'Sitz in Bonn\nBeispiel Vertrieb GmbH\nAmtsgericht Bonn HRB 12345')
+        result = imprint.extract(text, expected_company='Beispiel Vertrieb GmbH')
+        self.assertEqual(result['fields']['legal_name']['value'], 'Beispiel Vertrieb GmbH')
+        self.assertFalse(any(entity['role'] for entity in result['entities']))
+
+    def test_group_pages_keep_fields_and_roles_in_the_selected_section(self):
+        body = """<nav>Partner Fiktiv AG</nav><main><h1>Impressum</h1>
+          <h2>1. Beispiel Holding B.V.</h2><p>Managing Director: Lars Muster</p>
+          <h2>2. Beispiel Deutschland GmbH</h2><table><tr><td>Registergericht</td><td>Amtsgericht Bonn</td></tr>
+          <tr><td>Registernummer</td><td>HRB 98765</td></tr></table><p>Lisa Muster (Geschäftsführung)</p>
+          <h2>3. Beispiel Handel AG</h2><p>Amtsgericht Ulm HRB 56789</p><p>Vorstand: Kurt Beispiel</p></main>"""
+        text, _, mails = imprint.html_to_text(body)
+        unclear = imprint.extract(text)
+        self.assertTrue(unclear['needs_entity_choice'])
+        self.assertFalse(any(unclear['fields'].values()))
+        selected = imprint.extract(text, mails, expected_company='Beispiel Deutschland GmbH')
+        fields = selected['fields']
+        self.assertEqual(fields['legal_name']['value'], 'Beispiel Deutschland GmbH')
+        self.assertEqual(fields['register_number']['value'], 'HRB 98765')
+        self.assertEqual(fields['register_court']['value'], 'Amtsgericht Bonn')
+        self.assertEqual([p['name'] for p in selected['representatives']], ['Lisa Muster'])
+        self.assertNotIn('Partner Fiktiv AG', [e['name'] for e in selected['entities']])
+
+    def test_separate_register_line_belongs_to_general_partner(self):
+        text = 'Muster Holz GmbH & Co. KG\nKomplementärin:\nMuster Verwaltung GmbH\nAmtsgericht Bonn HRB 98765'
+        result = imprint.extract(text)
+        self.assertIsNone(result['fields']['register_number'])
+        self.assertEqual(result['entities'][1]['register'], 'Amtsgericht Bonn HRB 98765')
+
     def extract(self, name, domain=''):
         text, _, mails = imprint.html_to_text(html(name))
         return imprint.extract(text, mails, domain)
@@ -276,6 +307,7 @@ class BatchTests(unittest.TestCase):
         a, b = run['items']
         res = ib.review_item(self.conn, a['id'], {'decision': 'neu', 'entity_index': 1, 'include_representatives': False})
         self.assertEqual(self.conn.execute('SELECT company FROM leads WHERE id=?', (res['lead_id'],)).fetchone()[0], 'Musterwerk Verwaltungs GmbH')
+        self.assertFalse(self.conn.execute('SELECT register_number FROM leads WHERE id=?', (res['lead_id'],)).fetchone()[0])
         self.assertEqual(ib.review_item(self.conn, b['id'], {'decision': 'verwerfen'})['review_status'], 'verworfen')
         self.assertEqual(self.conn.execute('SELECT COUNT(*) FROM leads').fetchone()[0], 1)
 

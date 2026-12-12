@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev95 – Pilotprüfung für Recherche und Auslieferung
+
+- Deutsche PLZ-Ort-Paare aus dem CSV-Import stehen der Website-Suche auch bei älteren Importen zur Verfügung. Mehrere Gesellschaften im Impressum werden abschnittsweise ausgewertet.
+- Rechercheexporte nennen die Herkunft der Firmenfunde. Die Firmenakte hebt den Werbewiderspruch hervor. Die Datenschutzprüfung berücksichtigt die Länge des Kalendermonats.
+- Eine zusätzliche Pilotprüfung kontrolliert Referenzumfang, Größenklassen und zwei Prüfkürzel. Reguläre CI-Läufe verwenden Einmalschlüssel. Für die Auslieferung wird die Tresorsignatur getrennt geprüft.
+
 ## 2.0.0-dev94 – Von der Recherche bis zum Zahlungseingang
 
 - Die Firmenliste, die Sichtung und die Einzelsuche zeigen Lizenz und Abrufdatum. Lokale Importe und Altbestände ohne

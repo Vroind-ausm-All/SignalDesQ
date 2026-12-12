@@ -65,22 +65,25 @@ jobs:
           python-version: "3.12"
       - name: Release-ZIP bauen
         run: python tools/build_release.py --out dist
-      - name: Signieren (Secret, sonst Probesignatur – AP14)
+      - name: Paket mit einem Einmalschlüssel für den Installationstest signieren
         id: sign
         shell: bash
-        env:
-          SIGNALDESK_RELEASE_SIGNING_KEY: ${{ secrets.SIGNALDESK_RELEASE_SIGNING_KEY }}
         run: |
           python -m pip install --require-hashes -q -r requirements-lock-team.txt  # cryptography für Signatur und Prüfung
-          python tools/release_signatur.py signieren dist/SignalDesk-*[0-9].zip
+          python tools/release_signatur.py signieren --probe dist/SignalDesk-*[0-9].zip
       - name: Frische Installation prüfen (Signatur und Prüfsumme vor dem Entpacken)
         shell: bash
         run: python tools/install_check.py dist/SignalDesk-*[0-9].zip --variant ${{ matrix.variant }} --oeffentlicher-schluessel ${{ steps.sign.outputs.pub }} --report install-${{ matrix.os }}-${{ matrix.variant }}.json
+      - name: Zwei Organisationen auf frischer Linux-Installation wiederherstellen und prüfen
+        if: matrix.os == 'ubuntu-latest' && matrix.variant == 'basis'
+        run: python tools/betrieb_uebung.py --md betriebsuebung.md --json betriebsuebung.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: install-${{ matrix.os }}-${{ matrix.variant }}
-          path: install-*.json
+          path: |
+            install-*.json
+            betriebsuebung.*
 
   e2e:
     runs-on: ubuntu-latest
@@ -111,13 +114,11 @@ jobs:
           python tools/build_release.py --out b
           cmp a/*.zip b/*.zip
           cat a/*.sha256
-      - name: Signieren (Secret, sonst Probesignatur – AP14)
+      - name: Reproduzierbares Testpaket mit einem Einmalschlüssel signieren
         id: sign
-        env:
-          SIGNALDESK_RELEASE_SIGNING_KEY: ${{ secrets.SIGNALDESK_RELEASE_SIGNING_KEY }}
         run: |
           python -m pip install --require-hashes -q -r requirements-lock-team.txt
-          python tools/release_signatur.py signieren a/SignalDesk-*[0-9].zip
+          python tools/release_signatur.py signieren --probe a/SignalDesk-*[0-9].zip
       # Eigener Schritt: steps.sign.outputs ist erst nach dem Ende von „sign“ gesetzt, im selben Schritt wäre es leer.
       - name: Signatur prüfen
         run: python tools/release_signatur.py pruefen a/SignalDesk-*[0-9].zip --oeffentlicher-schluessel ${{ steps.sign.outputs.pub }}

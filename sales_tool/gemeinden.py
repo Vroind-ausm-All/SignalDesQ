@@ -84,6 +84,22 @@ def by_name(name, plz=''):
     return max(hits, key=lambda g: g['size']) if hits else None
 
 
+def import_ort(location, plz='', city=''):
+    """Ergänzt PLZ und Ort nur für ein passendes Paar im deutschen Ortsverzeichnis."""
+    match = re.fullmatch(r'(?:D[E]?[- ])?([0-9]{5})\s+(.+)', (location or '').strip(), re.I)
+    if not match:
+        return plz, city
+    code, name = match.groups()
+    if (plz and code != plz) or (city and _norm(name) != _norm(city)):
+        return plz, city
+    place = by_name(name, code)
+    if place and any(lo <= int(code) <= hi for lo, hi in place['plz']):
+        # by_name darf verkürzt suchen; keine mitangehängten Länder oder Freitexte übernehmen.
+        if place['key'] == _norm(name) or place['key'].startswith(_norm(name) + ' '):
+            return plz or code, city or name
+    return plz, city
+
+
 def haversine(lat1, lon1, lat2, lon2):
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)

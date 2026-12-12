@@ -72,8 +72,11 @@ class _TextAndLinks(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts, self.links, self._skip, self._href, self._atext = [], [], 0, None, []
         self.mailtos = []
+        self.nav_depth = 0
 
     def handle_starttag(self, tag, attrs):
+        if tag == 'nav':
+            self.nav_depth += 1
         if tag in self.SKIP:
             self._skip += 1
         if tag in self.BLOCK and tag != 'span':
@@ -81,10 +84,12 @@ class _TextAndLinks(HTMLParser):
         if tag == 'a':
             href = dict(attrs).get('href') or ''
             self._href, self._atext = href, []
-            if href.lower().startswith('mailto:'):
+            if not self.nav_depth and href.lower().startswith('mailto:'):
                 self.mailtos.append(href[7:].split('?')[0])
 
     def handle_endtag(self, tag):
+        if tag == 'nav' and self.nav_depth:
+            self.nav_depth -= 1
         if tag in self.SKIP and self._skip:
             self._skip -= 1
         if tag in self.BLOCK and tag != 'span':
@@ -96,7 +101,8 @@ class _TextAndLinks(HTMLParser):
     def handle_data(self, data):
         if self._skip:
             return
-        self.parts.append(data)
+        if not self.nav_depth:
+            self.parts.append(data)
         if self._href is not None:
             self._atext.append(data.strip())
 
@@ -137,14 +143,15 @@ def pdf_to_text(raw: bytes) -> str:
 
 LEGAL_FORMS = (r'GmbH\s*&\s*Co\.?\s*KGaA|GmbH\s*&\s*Co\.?\s*KG|UG\s*\(haftungsbeschränkt\)\s*&\s*Co\.?\s*KG|AG\s*&\s*Co\.?\s*KG|'
                r'gGmbH|GmbH|UG\s*\(haftungsbeschränkt\)|KGaA|AG|SE|KG|OHG|oHG|e\.\s?K\.|e\.\s?Kfm\.|e\.\s?Kfr\.|'
-               r'PartG\s*mbB|PartG|eG|e\.\s?V\.|GbR|Ltd\.?|Limited|B\.V\.|S\.A\.|Inc\.')
+               r'PartG\s*mbB|PartG|eG|e\.\s?V\.|GbR|Ltd\.?|Limited|B\.V\.|S\.A\.|SAS|S\.p\.A\.|Sàrl|Inc\.')
 COMPANY_RE = re.compile(r'([A-ZÄÖÜ0-9][\w&.,\'’+\-– ]{1,90}?\s(?:' + LEGAL_FORMS + r'))(?=$|[\s,;:)|/])')
 LABEL_PREFIX = re.compile(r'^(anbieter|betreiber|herausgeber|verantwortlich|firma|unternehmen|name|inhaber der website|'
                           r'angaben gemäß § ?5 (tmg|ddg)|diensteanbieter|website|webseite)\s*[:\-–]\s*', re.I)
 PLZ_RE = re.compile(r'(?<![\d-])(\d{5})\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß.\- ]{1,40}?)(?=$|\s*[,;|]|\s{2,}|\s+(?:Deutschland|Germany|DE)\b|\s+(?:Tel|Fon|Fax|E-Mail|Mail|www)\b|'
                     r'\s+(?:Amtsgericht|Registergericht|Handelsregister|HRB|HRA|USt|Umsatzsteuer|Geschäftsführ|Vertreten|Inhaber)\b)')
 STREET_RE = re.compile(r'([A-ZÄÖÜ][A-Za-zÄÖÜäöüß.\-\' ]{2,50}?\s\d{1,4}\s?[a-zA-Z]?(?:\s?[-–/]\s?\d{1,4}[a-z]?)?)(?=$|\s*[,;|]|\s+\d{5}\s)')
-REG_NUM_RE = re.compile(r'\b(HRB|HRA|GnR|PR|VR|GsR)\s*(?:Nr\.?|-Nr\.?|:)?\s*(\d{1,6}(?:\s?[A-Z]{1,2}\b)?)')
+REG_NUM_RE = re.compile(r'\b(HRB|HRA|GnR|PR|VR|GsR)\s*(?:-?Nr\.?)?\s*:?\s*'
+                        r'(\d{1,6}(?:\s?[A-Z]{1,2}\b(?!\s*(?:Registergericht|Amtsgericht|USt)))?)')
 COURT_RE = re.compile(r'(?:Amtsgerichts?|Registergericht\s*:?\s*(?:Amtsgericht)?|Registergericht)\s*:?\s*'
                       r'([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]+(?:\s(?:am|an der|im|in der|i\.)\s?[A-ZÄÖÜ]?[A-Za-zÄÖÜäöüß.()\-]+)?(?:\s\((?:Main|Oder|Breisgau)\))?)')
 VAT_RE = re.compile(r'\b(DE)\s?(\d{3})\s?(\d{3})\s?(\d{3})\b')
@@ -187,7 +194,7 @@ def _deobfuscate(text):
 
 
 def _clean_company(name):
-    name = LABEL_PREFIX.sub('', name.strip(' :-–,'))
+    name = LABEL_PREFIX.sub('', re.sub(r'^\d+\.\s+', '', name.strip(' :-–,')))
     name = re.sub(r'^(die|der|das|the)\s+', '', name, flags=re.I)
     return re.sub(r'\s{2,}', ' ', name).strip(' ,;:')
 
@@ -300,7 +307,9 @@ def _persons(lines, entity_names):
         if not m:
             continue
         keyword, rest = m.group(1), m.group(2).strip()
-        if not rest and idx + 1 < len(lines):
+        if line[:m.start()].rstrip().endswith('(') and rest == ')':
+            rest = line[:m.start()].rstrip()[:-1].strip()
+        elif not rest and idx + 1 < len(lines):
             rest = lines[idx + 1]
         if COMPANY_RE.search(rest) and not re.search(r'\b(diese|deren|sie)\b.*vertreten', rest, re.I):
             continue  # z. B. „vertreten durch die Muster Verwaltungs GmbH“ – Gesellschaft, keine Person
@@ -373,20 +382,64 @@ def _email(lines, mailtos, site_domain):
     return field
 
 
-def extract(text, mailtos=(), site_domain='', include_persons=True):
+def _entity_key(name):
+    return re.sub(r'[^\w]+', '', (name or '').casefold())
+
+
+def _without_partner_details(lines, partners):
+    """Separat ausgewiesene GmbH-Daten nicht der operativen KG zuordnen."""
+    data = list(lines)
+    for partner in partners:
+        if partner['excerpt'] not in lines:
+            continue
+        start = lines.index(partner['excerpt'])
+        for i in range(start, len(lines)):
+            match = REG_NUM_RE.search(lines[i])
+            if match and match[1] == 'HRB':
+                number, court, _ = _register_at(lines, i, match)
+                partner['register'] = ' '.join(filter(None, (court, number)))
+            if match and match[1] == 'HRA':
+                break
+            data[i] = ''
+            if i == start and match:  # Komplementärin einschließlich Register in einer Zeile
+                break
+    return data
+
+
+def extract(text, mailtos=(), site_domain='', include_persons=True, expected_company=''):
     """Deterministische Extraktion aus Impressumstext. Fehlende Felder bleiben None."""
     from .research.evidence import strip_invisible
     lines = [l.strip() for l in strip_invisible(text).splitlines() if l.strip()]  # AP13: auch PDF- und Fremdtext
     mailtos = [strip_invisible(m) for m in mailtos]
     entities = _entities(lines)
-    primary = next((e for e in entities if not e['role']), entities[0] if entities else None)
+    independent = [e for e in entities if not e['role']]
+    primary = independent[0] if len(independent) == 1 else next(
+        (e for e in independent if _entity_key(e['name']) == _entity_key(expected_company)), None)
+    if primary and any(e is not primary and (e['line'] == primary['line'] or
+                       _entity_key(e['name']) == _entity_key(expected_company)) for e in entities):
+        primary = None
+    needs_choice = bool(independent and not primary)
+    if len(independent) > 1 or needs_choice:
+        # Jede eigenständige Gesellschaft eröffnet ihren eigenen Anbieterabschnitt.
+        start = primary['line'] if primary else len(lines)
+        end = next((e['line'] for e in independent if e['line'] > start), len(lines))
+        lines = lines[start:end]
+        mailtos = []  # Die separate Linkliste ist seitenweit und enthält keine Absatzgrenzen.
+        if primary:
+            entities = [primary] + [e for e in entities if e is not primary and
+                                    (not e['role'] or start <= e['line'] < end)]
     fields = {k: None for k in ('legal_name', 'legal_form', 'street', 'zip', 'city', 'register_court', 'register_number',
                                 'vat_id', 'business_phone', 'business_email')}
+    partners = [e for e in entities if e['role']]
+    if primary and partners and (primary['legal_form'] or '').endswith('KG'):
+        lines = _without_partner_details(lines, partners)
+        # Links ohne ausgewiesenen Träger sind auf einem mehrteiligen Impressum mehrdeutig.
+        mailtos = [mail for mail in mailtos if any(mail in _deobfuscate(line) for line in lines)]
     if primary:
         fields['legal_name'] = _field(primary['name'], primary['excerpt'], 'hoch')
         if primary['legal_form']:
             fields['legal_form'] = _field(primary['legal_form'], primary['excerpt'], 'hoch')
-    fields.update(_address(lines, primary['line'] if primary else 0))
+    fields.update(_address(lines, primary['line'] if primary and len(independent) == 1 else 0))
     if not fields['zip'] and primary:
         fields.update(_address(lines, 0))
     fields.update(_register(lines, [e for e in entities if e is not primary]))
@@ -395,17 +448,19 @@ def extract(text, mailtos=(), site_domain='', include_persons=True):
     fields['business_email'] = _email(lines, mailtos, site_domain)
     persons = _persons(lines, [e['name'] for e in entities]) if include_persons else []
     warnings = []
-    independent = [e for e in entities if not e['role']]
     if len(independent) > 1:
         warnings.append(f'{len(independent)} Gesellschaften im Impressum erkannt – richtige Firma prüfen.')
-    if not primary:
+    if needs_choice:
+        warnings.append('Felder und Personen bleiben bis zur Auswahl des Rechtsträgers offen.')
+    elif not primary:
         warnings.append('Kein Firmenname mit Rechtsform gefunden (Einzelunternehmen oder ungewöhnliches Format) – manuell prüfen.')
     if fields['vat_id'] and not fields['vat_id'].get('checksum_ok'):
         warnings.append('USt-IdNr. besteht die Prüfziffernprüfung nicht – Tippfehler im Impressum oder Fehlerkennung.')
     if fields['register_number'] and not fields['register_court']:
         warnings.append('Registernummer ohne erkennbares Registergericht.')
     found = sum(1 for v in fields.values() if v)
-    return {'entities': [{k: e.get(k) for k in ('name', 'legal_form', 'role', 'excerpt', 'register')} for e in entities[:6]],
+    return {'needs_entity_choice': needs_choice,
+            'entities': [{k: e.get(k) for k in ('name', 'legal_form', 'role', 'excerpt', 'register')} for e in entities[:6]],
             'fields': fields, 'representatives': persons, 'warnings': warnings,
             'completeness': {'found': found, 'total': len(fields)}}
 
@@ -445,7 +500,7 @@ def _decode(url, ctype, data):
     return text, links, mailtos, 'impressum_html'
 
 
-def research_domain(domain_or_url, include_persons=True):
+def research_domain(domain_or_url, include_persons=True, expected_company=''):
     """Startseite laden → Impressum finden → extrahieren. Gibt ein Ergebnis-Dict zurück (wirft nur bei Totalausfall)."""
     url = domain_or_url.strip()
     if '://' not in url:
@@ -490,7 +545,7 @@ def research_domain(domain_or_url, include_persons=True):
         if stype2 == 'impressum_pdf' and not t2:
             log.append(f'{final}: PDF ohne auslesbaren Text – bitte manuell prüfen.')
             continue
-        result = extract(t2, mailtos2, site_domain, include_persons)
+        result = extract(t2, mailtos2, site_domain, include_persons, expected_company)
         best = (final, stype2, result)
         best_source[final] = _deobfuscate(t2) + '\n' + t2 + '\n' + '\n'.join('mailto:' + m for m in mailtos2)
         raw[final] = data2
@@ -498,7 +553,7 @@ def research_domain(domain_or_url, include_persons=True):
     if not best:
         # Manche Seiten haben die Pflichtangaben direkt auf der Startseite (One-Pager)
         if re.search(r'angaben gem|§ ?5 (tmg|ddg)|registergericht|handelsregister|umsatzsteuer-id|ust-id', text, re.I):  # v1.16: nicht nur „Impressum“-Link
-            best = (home_url, source_type, extract(text, mailtos, site_domain, include_persons))
+            best = (home_url, source_type, extract(text, mailtos, site_domain, include_persons, expected_company))
             log.append('Impressumsangaben auf der Startseite gefunden.')
     if not best:
         return {'status': 'kein_impressum', 'home_url': home_url, 'imprint_url': None, 'source_type': None,
