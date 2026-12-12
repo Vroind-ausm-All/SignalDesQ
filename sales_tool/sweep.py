@@ -1468,7 +1468,7 @@ def find_website(conn, cid):
     cand = conn.execute('SELECT * FROM discovery_candidates WHERE id=?', (cid,)).fetchone()
     hints = _hints(cand)
     rejected = set(json.loads(cand['imprint_json'] or '{}').get('rejected_domains', []))
-    guessed = homepage.candidate_domains(cand['name'], cand['city'], hints, rejected)
+    guessed = homepage.lookup_domains(conn, cand, hints, rejected)
     targets = [(cand['website'], 'laut Quelle')] if cand['website'] else list(guessed)
 
     def on_missing(index, dom):

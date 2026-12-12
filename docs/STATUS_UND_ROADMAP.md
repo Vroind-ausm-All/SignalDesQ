@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev97**, Schema **57** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 12.12.2026.
+Code-Stand: **2.0.0-dev98**, Schema **57** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 12.12.2026.
 
 ## Inhalt
 

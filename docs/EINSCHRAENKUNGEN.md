@@ -1,4 +1,6 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev97)
+# Bekannte Einschränkungen (Stand 2.0.0-dev98)
+
+Der Vergleich der Firmenrecherche verwendet veröffentlichte Firmen- und Branchenwebsites. Eine passende Verzeichnisdomain und Textbelege für Name und Funktion sind technische Prüfkriterien. Die unabhängige Bestätigung des Rechtsträgers und der aktuellen Rolle steht aus. [Messaufbau und Ergebnisse](bench/research/TREFFERQUALITAET_DEV98.md)
 
 Bei XRechnungen prüft SignalDesk fehlende Angaben bereits im Entwurf. Historische Rechnungen verwenden die bei der Festschreibung gespeicherten Verkäuferangaben. Die Postaufgabe erfordert eine manuelle Bestätigung. Sie belegt die Aufgabe zur Post. Eine Empfangsbestätigung wird separat erbracht.
 

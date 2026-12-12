@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1787 SQL-Aufrufe in 84 Modulen: 1596 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1788 SQL-Aufrufe in 84 Modulen: 1597 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -83,7 +83,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `org_units` | Recherche | organisation | nein | fachlich | – | org_graph.py |
 | `organizations` | Mandantenverzeichnis (eigene Datei) | installation | nein | fachlich | accounts.py, einladungen.py, ops.py | tenancy.py |
 | `osm_imports` | Firmenfindung | installation | nein | kurz | lead_finder.py | research/osm_local.py |
-| `osm_places` | Firmenfindung | installation | nein | kurz | bestand.py, imprint_batch.py, qualification.py | research/osm_local.py |
+| `osm_places` | Firmenfindung | installation | nein | kurz | bestand.py, imprint_batch.py, qualification.py, research/homepage.py | research/osm_local.py |
 | `outbox` | Mandantenverzeichnis (eigene Datei) | installation | nein | fachlich | – | mailer.py |
 | `payments` | Rechnung und Steuer | organisation | nein | gobd | datev.py | accounting.py |
 | `pilot_items` | Firmenfindung | organisation | nein | fachlich | – | pilot.py |
@@ -194,7 +194,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `research/benchmark.py` | 6 | 0 | 3 |
 | `research/budget.py` | 1 | 0 | 1 |
 | `research/catalog.py` | 35 | 0 | 8 |
-| `research/homepage.py` | 2 | 0 | 2 |
+| `research/homepage.py` | 3 | 0 | 3 |
 | `research/jobs.py` | 54 | 0 | 11 |
 | `research/osm_local.py` | 31 | 0 | 2 |
 | `research/sources.py` | 2 | 0 | 2 |
