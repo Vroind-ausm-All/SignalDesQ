@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev98 – Website-Vorschläge und belegte Rollen
+
+- Firmenbericht und Trefferprüfung berücksichtigen kurze Markendomains und passende Websites aus dem lokalen OpenStreetMap-Bestand. Ein Hinweis durchläuft die reguläre Impressumsprüfung. Das Limit bleibt bei zwölf Suchzielen.
+- Bei mehrzeiligen Rollenlisten bleiben Name und Funktion zum Originaltext zurückverfolgbar. Namensinitialen, Funktionszusätze in Klammern und nachgestellte Rollen werden unterstützt.
+- Vergleich auf denselben 100 Firmen mit eingefrorenen Seiten: 19 statt 16 Vorschläge treffen den Verzeichnishost. Bei 16 statt 10 Fällen führt dieser Vorschlag zu einer belegten Rolle. [Messung und Grenzen](docs/bench/research/TREFFERQUALITAET_DEV98.md)
+
 ## 2.0.0-dev97 – Abgleich von Firmenbeständen
 
 - Die Firmensuche zeigt lokale OSM- und GLEIF-Treffer schon vor dem ersten CRM-Eintrag. Leere Suchfelder zeigen die Größe des lokalen Bestands an.
