@@ -80,10 +80,13 @@ class KickoffBrowserTests(unittest.TestCase):
                         page.wait_for_load_state('networkidle')
                         self.assertEqual(page.locator('#ofKickoff [data-ko-row]').count(), rows_before, 'Zugangsdaten nicht angelegt')
                         self.assertNotIn('geheim123', page.locator('#ofKickoff').inner_text())
-                        n = page.locator('#ofKickoff [data-ko-row]').count()
-                        for _ in range(n):
-                            page.locator('#ofKickoff select[data-ko-state]:has(option[value="offen"]:checked)').first.select_option('erledigt')
-                            page.wait_for_load_state('networkidle')
+                        rows = page.locator('#ofKickoff [data-ko-row]')
+                        item_ids = rows.evaluate_all('(items) => items.map(item => item.dataset.koRow)')
+                        for item_id in item_ids:
+                            row = page.locator(f'#ofKickoff [data-ko-row="{item_id}"]')
+                            row.locator('[data-ko-state]').select_option('erledigt')
+                            # Erst die neu gerenderte Zeile bestätigt das Speichern durch den Server.
+                            page.locator(f'#ofKickoff .ho-erledigt[data-ko-row="{item_id}"]').wait_for()
                         page.wait_for_function('() => document.querySelector("#ofKickoff [data-ko-status]")?.textContent.trim() === "bereit zum Start"')
                         if SHOTS:
                             page.locator('#ofKickoff').screenshot(path=str(Path(SHOTS) / 'kompass.png'))

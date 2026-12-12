@@ -564,11 +564,9 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 
 ## OpenStreetMap ganz Deutschland zählen und einlesen (2.0.0-dev81, AP05)
 
-- **Die Zahl für Deutschland ist nicht gemessen.** Der Auszug von download.geofabrik.de (rund 4,6 GB) war aus der
-  Entwicklungsumgebung nicht erreichbar. Gemessen ist nur ein erfundener Auszug (1 Mio. Betriebe, 31 MB); Dauer und
-  Arbeitsspeicher lassen sich nicht auf den echten Auszug hochrechnen, weil der echte Auszug fast nur aus Knoten und Wegen
-  ohne Betrieb besteht, die der Leser trotzdem entpacken muss. Befehl für den Eigentümer: `docs/OPENSTREETMAP_LOKAL.md`,
-  Abschnitt „Ganz Deutschland“.
+- Der eingelesene Fortschritt lässt sich unter Windows auch am echten Deutschland-Auszug wiederaufnehmen. Das
+  [Messprotokoll](bench/d0-osm.json) nennt den Datenstand sowie die beiden Stoppstellen der gesonderten Probe.
+  Zeiten und Speicherbedarf der synthetischen Messung gelten nur für den dort beschriebenen Auszug.
 - **Ganz Deutschland nur über die Kommandozeile.** Der Upload in der Oberfläche ist auf 4 GB begrenzt und löscht die Datei
   nach dem Einlesen; Fortsetzen braucht die Originaldatei. Die Oberfläche zeigt eine wegen Speichergrenze unterbrochene
   Einlesung nicht gesondert an.
@@ -578,9 +576,9 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   ihre Lage oder eine gleichlautende fünfstellige PLZ einem deutschen Land zugeordnet werden.
 - **Rechtsform im Namen** nach derselben Regel wie die Firmensuche (`lead_finder.legal_form_of`). Sie achtet nicht auf
   Groß- und Kleinschreibung: Einzelne Wörter wie „Sa“ (Pizzeria Da Sa) oder „Kg“ zählen mit; Schreibfehler werden nicht erkannt.
-- **Speichergrenze:** gemessen wird der Arbeitsspeicher des Prozesses (Linux: aktueller Wert; macOS: Spitzenwert). Unter
-  Windows liefert die Standardbibliothek keinen Wert; dort wirkt `--max-mb` nicht. Geprüft wird nach jedem Block; ein einzelner
-  Block (bis 64 MB entpackt) kann die Grenze kurz überschreiten.
+- Unter Windows und Linux prüft `--max-mb` den aktuellen Arbeitsspeicher des Prozesses, unter macOS dessen bisherigen
+  Spitzenwert. Die Prüfung erfolgt nach jedem Block. Ein einzelner Block von bis zu 64 MB entpackter Größe kann die Grenze
+  kurz überschreiten.
 
 ## Kontingente, Angriffsflächen, Lasttest (2.0.0-dev82, AP13)
 

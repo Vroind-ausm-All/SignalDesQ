@@ -202,7 +202,8 @@ def _measure(argv):
             conn.execute('PRAGMA wal_checkpoint(TRUNCATE)')
     res['wall_s'] = round(time.perf_counter() - t, 2)
     res['peak_rss_mb'] = _peak_mb()
-    print(json.dumps(res, ensure_ascii=False))
+    # Die Pipe zwischen Messprozess und Aufrufer kann unter Windows verschiedene Codepages nutzen.
+    print(json.dumps(res, ensure_ascii=True))
 
 
 def _run(*args):
@@ -224,7 +225,7 @@ def _write(section, data, out):
     doc = json.loads(out.read_text(encoding='utf-8')) if out.exists() else {}
     doc.setdefault('titel', 'D0/D1 (AP05): OpenStreetMap-Bestand Deutschland – Zählung und Leistungsprofil')
     doc.setdefault('deutschland', {'status': 'nicht gemessen', 'je_bundesland': None,
-                                   'grund': 'Der Auszug von download.geofabrik.de (rund 4,6 GB) war aus der Entwicklungsumgebung nicht erreichbar.',
+                                   'grund': 'Für den Deutschland-Auszug von download.geofabrik.de liegt in dieser Ergebnisdatei noch keine Messung vor.',
                                    'anleitung': 'python tools/osm_d0.py deutschland germany-latest.osm.pbf --db <signaldesk.sqlite3> --max-mb 2000 '
                                                 '(Schritte: docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“)'})
     doc[section] = data
