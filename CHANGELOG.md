@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev96 – Ursachen bei der Website-Suche
+
+- Firmenbericht und Trefferliste unterscheiden fehlende Domains, gescheiterte Abrufe und mehrdeutige Anbieter. Der Bericht hält die Fehler je Ursache als Zähler fest.
+- Gesperrte oder unerreichbare Impressumslinks lassen die Prüfung offen. Weitere zugängliche Anbieterangaben können weiterhin einen Beleg liefern. Im Offline-Modus endet die Domainprüfung nach dem ersten Versuch.
+- Beim lokalen OpenStreetMap-Import wird die Speichergrenze auch unter Windows anhand des Arbeitssatzes geprüft. Das Messwerkzeug erfasst dort den Spitzenwert für Zählung und Import.
+
 ## 2.0.0-dev95 – Pilotprüfung für Recherche und Auslieferung
 
 - Deutsche PLZ-Ort-Paare aus dem CSV-Import stehen der Website-Suche auch bei älteren Importen zur Verfügung. Mehrere Gesellschaften im Impressum werden abschnittsweise ausgewertet.

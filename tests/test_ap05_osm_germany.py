@@ -176,8 +176,10 @@ class ResumeTests(Base):
 
     def test_memory_is_measurable(self):
         used = ol.rss_mb()
-        if sys.platform.startswith('linux'):
+        if sys.platform.startswith('linux') or sys.platform == 'win32':
             self.assertGreater(used, 5)
+        if sys.platform == 'win32':
+            self.assertGreaterEqual(ol._windows_rss_mb(peak=True), used)
         r = ol.import_file(self.db(), self.synth(500), 's.osm.pbf', max_mb=100000)
         self.assertEqual(r['status'], 'fertig')
         if used is not None:

@@ -1494,24 +1494,25 @@ def find_website(conn, cid):
                       (f.get('register_number') or {}).get('value') or '', _now(), cid))
         conn.commit()
         return {'status': status, 'website': web, 'evidence': why}
-    if r['dns_down']:
-        why = 'Namensauflösung (DNS) nicht verfügbar – Website-Zuordnung nicht möglich; Netzwerk prüfen und später erneut versuchen.'
-    else:
-        why = (f'{inspected} Website(s) geprüft, {len(missing)} Domain(s) existieren nicht, {errors} Abruf(e) fehlgeschlagen – '
-               'Website-Zuordnung unvollständig; später erneut versuchen.')
+    note = homepage.diagnostic_text(r)
     if errors:
+        why = 'Website-Zuordnung unvollständig: ' + note
         conn.execute("UPDATE discovery_candidates SET website_status='pruefung_fehlgeschlagen', website_evidence=? WHERE id=?", (why[:300], cid))
         conn.commit()
-        return {'status': 'pruefung_fehlgeschlagen', 'tried': tried, 'evidence': why}
-    if cand['website'] and cand['website'] not in missing and lf.normalize_domain(cand['website']) not in missing:
-        conn.execute("UPDATE discovery_candidates SET website_status='nicht_bestaetigt', website_evidence=? WHERE id=?",
-                     (('Website geprüft, aber Firma nicht eindeutig zuzuordnen – bitte selbst prüfen'
-                       + (' · Gegenbeleg: ' + '; '.join(against) if against else ''))[:300], cid))
+        return {'status': 'pruefung_fehlgeschlagen', 'tried': tried, 'evidence': why, 'diagnostics': homepage.diagnostics(r)}
+    source_missing = cand['website'] in missing or lf.normalize_domain(cand['website'] or '') in missing
+    if r['ambiguous'] or (cand['website'] and not source_missing):
+        detail = note or 'Website geprüft, aber Firma nicht eindeutig zuzuordnen – bitte selbst prüfen'
+        if against:
+            detail += ' · Gegenbeleg: ' + '; '.join(against)
+        conn.execute("UPDATE discovery_candidates SET website=?, website_status='nicht_bestaetigt', website_evidence=? WHERE id=?",
+                     ('' if source_missing else cand['website'], detail[:300], cid))
         conn.commit()
         return {'status': 'nicht_bestaetigt', 'tried': tried}
     existing = [d for d in tried if d not in missing]
-    text = (f'Keine passende Website: {inspected} vorhandene Website(s) geprüft'
+    text = (f'Keine Website bestätigt: {inspected} vorhandene Website(s) geprüft'
             + (f', {len(missing)} geratene Domain(s) gibt es nicht' if missing else '')
+            + (' · ' + note if note else '')
             + (' · Gegenbeleg: ' + '; '.join(against) if against else '')  # Gegenbeleg vor der Liste – Text wird gekürzt
             + (f' · Domains: {", ".join(existing)}' if existing else ''))
     if cand['website']:

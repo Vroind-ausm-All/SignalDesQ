@@ -167,7 +167,11 @@ def synthetic(n, seed=5):
 
 def _peak_mb():
     """Spitzenwert des Arbeitsspeichers dieses Prozesses. Linux: VmHWM (gilt erst ab dem Programmstart; ru_maxrss enthielte nach
-    fork/exec auch den Speicher des aufrufenden Prozesses). Sonst ru_maxrss, unter Windows None."""
+    fork/exec auch den Speicher des aufrufenden Prozesses). Unter Windows der Spitzenarbeitssatz."""
+    if sys.platform == 'win32':
+        from sales_tool.research.osm_local import _windows_rss_mb
+        peak = _windows_rss_mb(peak=True)
+        return round(peak, 1) if peak is not None else None
     try:
         for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines():
             if line.startswith('VmHWM:'):

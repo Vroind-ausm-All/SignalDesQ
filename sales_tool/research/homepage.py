@@ -236,6 +236,44 @@ def assess(cand, fields, hints=None, site_domain=''):
 
 # ---------------------------------------------------------------- Suche (gemeinsam für Treffer-Sichtung und Firmen-Bericht)
 
+_FAILURES = {
+    'robots': 'Abruf durch robots.txt gesperrt', 'tls': 'TLS-Zertifikat ungültig',
+    'timeout': 'Zeitlimit erreicht', 'network': 'Verbindung fehlgeschlagen',
+    'dns': 'Namensauflösung (DNS) gestört', 'offline': 'Offline-Modus aktiv',
+    'redirect': 'Weiterleitung nicht abgeschlossen', 'source': 'Quelle gesperrt',
+    'ssrf': 'Adresse durch Abrufregeln gesperrt', 'budget': 'Abrufbudget erreicht',
+    'size': 'Größenlimit erreicht', 'encoding': 'Inhalt nicht lesbar',
+    'content_type': 'Dateityp nicht unterstützt', 'http': 'HTTP-Fehler',
+    'other': 'Ursache unbekannt',
+}
+
+
+def _failure_key(exc):
+    kind = getattr(exc, 'kind', '')
+    code = getattr(exc, 'status', None)
+    if kind == 'http' and isinstance(code, int) and 100 <= code <= 599:
+        return f'http_{code}'
+    return kind if kind in _FAILURES else 'other'
+
+
+def diagnostics(result):
+    return {'errors': result['error_counts'], 'checked': result['inspected'],
+            'missing': 0 if result['dns_down'] else len(result['missing']),
+            'no_imprint': result['no_imprint'], 'ambiguous': result['ambiguous']}
+
+
+def diagnostic_text(result):
+    parts = []
+    for key, count in sorted(result['error_counts'].items(), key=lambda pair: (-pair[1], pair[0])):
+        label = 'HTTP ' + key[5:] if key.startswith('http_') else _FAILURES[key]
+        parts.append(f'{label} ({count})')
+    if result['ambiguous']:
+        parts.append(f"Rechtsträger manuell zuordnen ({result['ambiguous']})")
+    if result['no_imprint']:
+        parts.append(f"kein auswertbares Impressum ({result['no_imprint']})")
+    return ' · '.join(parts)
+
+
 def search(cand, targets, hints=None, research=None, on_missing=None):
     """Prüft die Domains nacheinander über das Impressum, bis eine zugeordnet werden kann.
     targets: Liste (domain, herkunft) – darf während der Suche wachsen (on_missing(index, domain) kann ergänzen).
@@ -247,7 +285,7 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
         from functools import partial
         research = partial(imprint.research_domain, expected_company=cand['name'])
     out = {'status': None, 'domain': '', 'origin': '', 'why': '', 'res': None, 'tried': [], 'missing': [], 'errors': 0,
-           'inspected': 0, 'against': [], 'dns_down': False}
+           'inspected': 0, 'against': [], 'dns_down': False, 'error_counts': {}, 'ambiguous': 0, 'no_imprint': 0}
     i = 0
     while i < len(targets):
         dom, origin = targets[i]
@@ -260,11 +298,24 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
             if on_missing:
                 on_missing(i - 1, dom)
             continue
-        except Exception:  # Fehler bedeutet nicht, dass die Website nicht existiert.
+        except Exception as exc:  # Fehler bedeutet nicht, dass die Website nicht existiert.
+            key = _failure_key(exc)
+            out['error_counts'][key] = out['error_counts'].get(key, 0) + 1
             out['errors'] += 1
+            if key == 'offline':  # Der Offline-Modus gilt für den gesamten Auftrag.
+                break
             continue
         out['inspected'] += 1
         if res.get('status') != 'ok':
+            if res.get('incomplete_reason') == 'budget':
+                out['error_counts']['budget'] = out['error_counts'].get('budget', 0) + 1
+                out['errors'] += 1
+                break
+            elif res.get('status') == 'kein_impressum':
+                out['no_imprint'] += 1
+            continue
+        if res.get('needs_entity_choice'):
+            out['ambiguous'] += 1
             continue
         status, why, _ = assess(cand, res.get('fields') or {}, hints, res.get('site_domain') or '')
         if not status:
@@ -277,6 +328,7 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
         return out
     if not out['errors'] and out['missing'] and not out['inspected'] and not dns_available():
         out['errors'], out['dns_down'] = len(out['missing']), True  # ohne Namensauflösung ist „gibt es nicht“ keine Aussage
+        out['error_counts']['dns'] = out['errors']
     return out
 
 
