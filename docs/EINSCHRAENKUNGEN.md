@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev94)
+# Bekannte Einschränkungen (Stand 2.0.0-dev95)
 
 Bei XRechnungen prüft SignalDesk fehlende Angaben bereits im Entwurf. Historische Rechnungen verwenden die bei der Festschreibung gespeicherten Verkäuferangaben. Die Postaufgabe erfordert eine manuelle Bestätigung. Sie belegt die Aufgabe zur Post. Eine Empfangsbestätigung wird separat erbracht.
 

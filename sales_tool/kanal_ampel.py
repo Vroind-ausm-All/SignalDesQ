@@ -19,7 +19,7 @@ import datetime as dt
 import json
 import re
 
-from .company_data import RETENTION_DAYS_PERSON, check_suppressed
+from .company_data import ART14_RIGHTS, RETENTION_DAYS_PERSON, check_suppressed
 
 DRAFT_TYPE = 'brief'
 ART14_MARKER = 'Hinweis nach Art. 14 DSGVO'
@@ -30,9 +30,7 @@ ART14_TEXT = (
     'Zweck: Anbahnung einer möglichen Geschäftsbeziehung mit Ihrem Unternehmen; wir verwenden die Angaben für dieses Schreiben '
     'und um unseren Kontakt zu dokumentieren. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der '
     'Geschäftsanbahnung). Verantwortlich: {verantwortlich}. {speicherung} '
-    'Sie können der Verarbeitung jederzeit widersprechen (Art. 21 DSGVO); eine kurze Nachricht an die genannte Anschrift genügt, '
-    'dann sprechen wir Sie nicht mehr an. Außerdem haben Sie das Recht auf Auskunft, Berichtigung und Löschung sowie ein '
-    'Beschwerderecht bei einer Datenschutzaufsichtsbehörde.')
+    + ART14_RIGHTS)
 COLORS = {'gruen': 'zulässig', 'gelb': 'nur mit dokumentiertem Grund', 'rot': 'nicht zulässig'}
 NOTICE = ('Einschätzung aus dem dokumentierten Kontaktstatus – keine Rechtsberatung und keine Erlaubnis. Gefunden heißt nicht '
           'erlaubt; vor jedem Kontakt selbst prüfen. Regeln und Wortlaut vorläufig bis zur Rechtsprüfung (E8).')
@@ -148,7 +146,7 @@ def _controller(conn):
     from .accounting import get_settings
     s = get_settings(conn)
     place = f"{s.get('zip') or ''} {s.get('city') or ''}".strip()
-    if not (s.get('company_name') and s.get('street') and place):
+    if not all(s.get(k) for k in ('company_name', 'street', 'zip', 'city')):
         return None
     return ', '.join(x for x in (s['company_name'], s['street'], place, s.get('email') or '') if x)
 
@@ -159,9 +157,9 @@ def _source(conn, lead, contact):
         p = conn.execute("SELECT source_url, collected_at FROM privacy_records WHERE contact_id=? AND source_url<>'' ORDER BY id LIMIT 1",
                          (contact['id'],)).fetchone()
         url, when = (p['source_url'], p['collected_at']) if p else (contact['source_url'] or '', contact['verification_date'] or contact['created_at'])
-        if not url.startswith(('http://', 'https://')):
+        if not url.startswith(('http://', 'https://')) or not _de(when):
             return None
-        return f'der Website Ihres Unternehmens ({url}, abgerufen am {_de(when)})' if _de(when) else f'der Website Ihres Unternehmens ({url})'
+        return f'der dokumentierten Quelle ({url}, abgerufen am {_de(when)})'
     from .akte_belege import field_evidence
     fields = {f['field']: f for f in field_evidence(conn, lead)}
     for key in ('legal_name', 'street', 'city', 'register_number'):
@@ -169,7 +167,7 @@ def _source(conn, lead, contact):
         if ev and ev['complete'] and (ev['url'] or ev['document']):
             where = f"{ev['url']}" if ev['url'] else f"Registerdokument „{ev['document']}“"
             what = 'dem Impressum Ihrer Website' if ev['url'] and 'impressum' in ev['source'].lower() else (
-                'einem Registerdokument' if ev['document'] else 'der Website Ihres Unternehmens')
+                'einem Registerdokument' if ev['document'] else f'der Quelle „{ev["source"]}“')
             return f'{what} ({where}, abgerufen am {_de(ev["found_at"])})'
     if lead['imprint_url'] and lead['imprint_checked_at']:
         return f"dem Impressum Ihrer Website ({lead['imprint_url']}, abgerufen am {_de(lead['imprint_checked_at'])})"
@@ -284,6 +282,13 @@ def posted_letter(conn, lead_id, draft_id, data):
                 hint = 'vollstaendig' if _complete_hint(row['body']) else 'unvollstaendig'
             when = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
             conn.execute('UPDATE mail_drafts SET post_recorded_at=?, posted_hint=? WHERE id=?', (when, hint, draft_id))
+            if hint == 'vollstaendig':
+                notice = row['body'].split(ART14_MARKER, 1)[1]
+                conn.execute("""UPDATE privacy_records SET art14_informed_at=? WHERE lead_id=? AND contact_id IS ?
+                             AND (contact_id IS NOT NULL OR kind='einzelunternehmen') AND art14_informed_at=''
+                             AND source_url<>'' AND instr(?, source_url || ', abgerufen am ' || strftime('%d.%m.%Y', collected_at) || ')')>0
+                             AND datetime(collected_at)<=datetime(?)""",
+                             (when[:10], lead_id, row['contact_id'], notice, row['created_at']))
         result = letter_detail(conn, lead_id, draft_id)
         if own_transaction:
             conn.commit()

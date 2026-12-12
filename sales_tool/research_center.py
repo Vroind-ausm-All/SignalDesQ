@@ -177,6 +177,7 @@ def _ts(s):
 # ---------------------------------------------------------------- Prüfliste
 
 def review_queue(conn):
+    from .company_data import ART14_DUE
     q = lambda sql, *a: conn.execute(sql, a).fetchone()[0] or 0
     items = [
         {'key': 'finder', 'label': 'Treffer der Firmensuche prüfen', 'count': q("SELECT COUNT(*) FROM discovery_candidates WHERE status='neu'"), 'view': 'finder'},
@@ -190,8 +191,8 @@ def review_queue(conn):
         {'key': 'contacts', 'label': 'Entscheider-Kandidaten prüfen', 'count': q("SELECT COUNT(*) FROM contact_candidates WHERE status IN ('kandidat','widerspruechlich')")
          + q("SELECT COUNT(*) FROM decision_contacts WHERE verification_status='ungeprueft'"), 'view': 'leads'},
         {'key': 'website_hypotheses', 'label': 'KI-/Regel-Befunde der URL-Recherche freigeben', 'count': q("SELECT COUNT(*) FROM findings WHERE review_status='ungeprueft'"), 'view': 'studio'},
-        {'key': 'privacy', 'label': 'Art.-14-Information überfällig', 'count': q("""SELECT COUNT(*) FROM privacy_records WHERE art14_informed_at=''
-                     AND collected_at <= datetime('now','-30 day')"""), 'view': 'datacheck'},
+        {'key': 'privacy', 'label': 'Art.-14-Information fällig', 'count': q(f"""SELECT COUNT(*) FROM privacy_records WHERE art14_informed_at=''
+                     AND {ART14_DUE} <= ?""", dt.date.today().isoformat()), 'view': 'datacheck'},
         {'key': 'changes', 'label': 'Erkannte Änderungen prüfen (Impressum, Website, Register)', 'count': q("SELECT COUNT(*) FROM change_events WHERE status='offen'"), 'view': 'quality'},
         {'key': 'retention', 'label': 'Löschfrist für Personendaten abgelaufen', 'count': q("SELECT COUNT(*) FROM privacy_records WHERE retention_until<>'' AND retention_until < date('now')"), 'view': 'quality'},
     ]
@@ -330,13 +331,44 @@ def _dossier_md(d):
 
 # ---------------------------------------------------------------- Export & Übergabe
 
+def _export_origins(conn):
+    """Fundquellen einschließlich zusammengeführter Treffer, eine Zeile je Quellenangabe."""
+    from .lead_finder import SOURCES
+    origins = {}
+    for row in conn.execute("""SELECT lead_id, source, source_url, license, retrieved_at, sources_json
+            FROM discovery_candidates WHERE lead_id IS NOT NULL AND status='uebernommen' ORDER BY id"""):
+        entries = [{'source': row['source'], 'url': row['source_url'], 'license': row['license'], 'retrieved_at': row['retrieved_at']}]
+        try:
+            additional = json.loads(row['sources_json'] or '[]')
+        except ValueError:
+            additional = []
+        if isinstance(additional, list):
+            entries.extend(e for e in additional if isinstance(e, dict) and isinstance(e.get('source'), str))
+        notes = origins.setdefault(row['lead_id'], [])
+        for entry in entries:
+            provider = SOURCES.get(entry['source'], {})
+            license_text = entry.get('license') or 'Lizenz ungeklärt'
+            credit = provider.get('attribution') or ''
+            if entry['source'] in ('osm', 'osm_local'):
+                credit = ('© OpenStreetMap-Mitwirkende · https://www.openstreetmap.org/copyright'
+                          ' · ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/')
+            details = (provider.get('title') or entry['source'], license_text, credit,
+                       entry.get('retrieved_at') or 'Abrufdatum unbekannt', entry.get('url') or 'Fundstelle unbekannt')
+            note = ' · '.join(str(value) for value in details if value)
+            if note not in notes:
+                notes.append(note)
+    return origins
+
+
 def export_csv(conn):
     rows = overview(conn, include_closed=True)['leads']
     from .exports import csv_text  # AP12 (F11): einheitlicher Formelschutz, auch für Tab und Wagenrücklauf
     from .workday import contact_lock
     out = []
+    origins = _export_origins(conn)
     header = (['Firma', 'Website', 'Phase', 'Rechtsstatus', 'Kontaktsperre', 'Recherchepriorität', 'Grundlage', 'Recherchestand %', 'Nächster Schritt',
-                'Website-Gesamt', 'Belegabdeckung %', 'Kaufsignale', 'davon Gegenhinweise', 'Top-Hypothese', 'Entscheider geprüft', 'Firmendaten %'])
+                'Website-Gesamt', 'Belegabdeckung %', 'Kaufsignale', 'davon Gegenhinweise', 'Top-Hypothese', 'Entscheider geprüft', 'Firmendaten %',
+                'Herkunft des Firmenfunds (Quelle · Lizenz · Hinweis · Abruf · Fundstelle)'])
     for r in rows:
         # 2.0.0-dev67 (R0.7): Sperre erreicht den Export – auch wenn sie nur über Domain/Name auf der Sperrliste steht
         lead = conn.execute('SELECT * FROM leads WHERE id=?', (r['lead_id'],)).fetchone()
@@ -345,6 +377,7 @@ def export_csv(conn):
                 '' if r['priority'] is None else r['priority'], r['priority_basis'], r['readiness_pct'],
                 r['next_step']['label'], '' if r['website_overall'] is None else r['website_overall'], '' if r['website_coverage'] is None else r['website_coverage'],
                 r['signals'], r['signals_contra'], (r['hypothesis'] or {}).get('hypothesis', ''), r['decision_checked'], r['data_pct']]
+        vals.append('\n'.join(origins.get(r['lead_id'], [])) or 'Keine Fundquelle dokumentiert')
         out.append(vals)
     return csv_text(out, header)
 

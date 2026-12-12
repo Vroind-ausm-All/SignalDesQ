@@ -85,6 +85,23 @@ class ReportBase(unittest.TestCase):
 
 
 class LightCrawlTests(ReportBase):
+    def test_importierte_ortsangaben_im_bericht(self):
+        from sales_tool.server import import_leads
+        from sales_tool.research import homepage
+        from sales_tool.gemeinden import import_ort
+        batch = {'rows': [{'company': 'Fiktiv Elbbau GmbH', 'location': '01067 Dresden'}]}
+        self.assertEqual(import_leads(self.conn, batch)['imported'], 1)
+        self.assertEqual(import_leads(self.conn, batch)['duplicates'], 1)
+        lead = self.conn.execute('SELECT * FROM leads').fetchone()
+        self.assertEqual((lead['zip'], lead['city']), ('01067', 'Dresden'))
+        self.conn.execute("UPDATE leads SET zip='', city=''")  # Import aus früherer Version
+        lead = self.conn.execute('SELECT * FROM leads').fetchone()
+        profile, _, _ = homepage.lead_profile(self.conn, lead)
+        self.assertEqual((profile['zip'], profile['city']), ('01067', 'Dresden'))
+        self.assertEqual(import_ort('01067 Dresden', '', 'Berlin'), ('', 'Berlin'))
+        for value in ('75001 Paris', 'Dresden und Umgebung', 'AT-1010 Wien'):
+            self.assertEqual(import_ort(value), ('', ''))
+
     def test_crawl_without_browser(self):
         crawl = wa.crawl_site(SITE, purpose='full')
         self.assertEqual(crawl['renderer'], 'html')

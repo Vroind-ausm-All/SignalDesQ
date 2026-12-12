@@ -182,10 +182,12 @@ def create_run(conn, data, db_path, start=True):
         raise ValueError('include_persons: true/false.')
     lead_id = data.get('lead_id')
     if lead_id is not None:
-        lead = conn.execute('SELECT id, website FROM leads WHERE id=?', (lead_id,)).fetchone() if isinstance(lead_id, int) else None
+        lead = conn.execute('SELECT id, website, legal_name, company FROM leads WHERE id=?', (lead_id,)).fetchone() if isinstance(lead_id, int) else None
         if not lead or not lead['website']:
             raise ValueError('Firma nicht gefunden oder ohne Website.')
         items, rejected = parse_input(lead['website'])
+        for item in items:
+            item['company_hint'] = lead['legal_name'] or lead['company']
     else:
         text, csv_text = data.get('domains') or '', data.get('csv') or ''
         if not isinstance(text, str) or not isinstance(csv_text, str) or len(text) + len(csv_text) > 300_000:
@@ -459,7 +461,7 @@ def _process(db_path, item_id, include_persons):
             return
     status, error, result, log = 'done', '', None, []
     try:
-        result = imprint.research_domain(item['domain'], include_persons=include_persons)
+        result = imprint.research_domain(item['domain'], include_persons=include_persons, expected_company=item['company_hint'])
         log = result.get('log', [])
         if result['status'] != 'ok':
             status, error = 'kein_impressum', result['warnings'][0]
@@ -524,7 +526,7 @@ def _process_wide(db_path, run_id, item_id, include_persons, shared=None):
     t0, c0 = time.perf_counter(), time.thread_time()  # AP08: Aufwand ohne die Drosselpause
     try:
         with budget.use(spent):
-            result = imprint.research_domain(item['domain'], include_persons=include_persons)
+            result = imprint.research_domain(item['domain'], include_persons=include_persons, expected_company=item['company_hint'])
         log = result.get('log', [])
         if result['status'] != 'ok':
             status, error = 'kein_impressum', result['warnings'][0]
@@ -746,12 +748,18 @@ def review_item(conn, item_id, data):
     fields = result.get('fields') or {}
     entity_index = data.get('entity_index', 0)
     entities = result.get('entities') or []
-    if entity_index and (isinstance(entity_index, bool) or not isinstance(entity_index, int) or not 0 <= entity_index < len(entities)):
+    ambiguous = result.get('needs_entity_choice', sum(not e.get('role') for e in entities) > 1)
+    if ambiguous and 'entity_index' not in data:
+        raise ValueError('Mehrere Gesellschaften erkannt. Bitte den Rechtsträger auswählen.')
+    if 'entity_index' in data and (type(entity_index) is not int or not 0 <= entity_index < len(entities)):
         raise ValueError('Ungültige Gesellschaft gewählt.')
-    if entity_index:
+    related = [e for e in entities if e.get('role')]
+    if entity_index or ambiguous:
         chosen = entities[entity_index]
-        fields = dict(fields, legal_name={'value': chosen['name'], 'excerpt': chosen['excerpt'], 'method': imprint.METHOD, 'quality': 'mittel'},
+        related = []
+        fields = dict(legal_name={'value': chosen['name'], 'excerpt': chosen['excerpt'], 'method': imprint.METHOD, 'quality': 'mittel'},
                       legal_form={'value': chosen['legal_form'], 'excerpt': chosen['excerpt'], 'method': imprint.METHOD, 'quality': 'mittel'} if chosen.get('legal_form') else None)
+        result = dict(result, representatives=[])
     selected = data.get('fields', [k for k in APPLY_FIELDS if fields.get(k)])
     if not isinstance(selected, list) or any(k not in APPLY_FIELDS for k in selected):
         raise ValueError('Ungültige Feldauswahl.')
@@ -799,7 +807,7 @@ def review_item(conn, item_id, data):
             continue
         conn.execute(f'UPDATE leads SET {key}=? WHERE id=?', (f['value'], lead_id))
         applied.append(key)
-    for ent in (result.get('entities') or [])[1:]:
+    for ent in related:
         add_fact(conn, lead_id, 'related_entity', f"{ent['name']}{' (' + ent['role'] + ')' if ent.get('role') else ''}{' – ' + ent['register'] if ent.get('register') else ''}",
                  source_type, source_url, ent.get('excerpt', ''), imprint.METHOD, 'mittel', 'ungeprueft', item_id)
     add_fact(conn, lead_id, 'imprint_url', source_url, source_type, source_url, '', imprint.METHOD, 'hoch', 'bestaetigt', item_id)

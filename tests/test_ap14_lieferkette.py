@@ -111,7 +111,7 @@ class ReleaseSignatureTests(unittest.TestCase):
     def test_probe_signature_without_secret(self):
         with mock.patch.dict(os.environ, {release_signatur.ENV_KEY: '', 'GITHUB_OUTPUT': str(self.dir / 'out')}), \
                 redirect_stdout(StringIO()) as out:
-            release_signatur.main(['signieren', str(self.zip)])
+            release_signatur.main(['signieren', str(self.zip), '--probe'])
         self.assertIn('PROBESIGNATUR', out.getvalue())
         self.assertIn('KEIN Herkunftsnachweis', out.getvalue())
         self.assertIn('art=probe', (self.dir / 'out').read_text(encoding='utf-8'))
@@ -120,6 +120,8 @@ class ReleaseSignatureTests(unittest.TestCase):
             release_signatur.verify(self.zip, self.pub)
 
     def test_secret_must_match_checked_in_public_key(self):
+        with mock.patch.dict(os.environ, {release_signatur.ENV_KEY: ''}), self.assertRaisesRegex(SystemExit, 'Produktionssignatur abgebrochen'):
+            release_signatur.main(['signieren', str(self.zip)])
         secret = f'{release_signatur.PRIV_HEADER} {os.urandom(32).hex()}'
         with mock.patch.dict(os.environ, {release_signatur.ENV_KEY: secret}), \
                 mock.patch.object(release_signatur, 'RELEASE_PUB', self.pub), self.assertRaisesRegex(SystemExit, 'passt nicht'):
@@ -158,7 +160,8 @@ class ReleaseSignatureCiTests(unittest.TestCase):
         install, release = job('install'), job('release')
         for name, text in (('install', install), ('release', release)):
             with self.subTest(name):
-                self.assertIn('SIGNALDESK_RELEASE_SIGNING_KEY: ${{ secrets.SIGNALDESK_RELEASE_SIGNING_KEY }}', text)
+                self.assertNotIn('secrets.SIGNALDESK_RELEASE_SIGNING_KEY', text)
+                self.assertIn('signieren --probe', text)
                 self.assertIn('pip install --require-hashes -q -r requirements-lock-team.txt', text)
                 self.assertIn('tools/release_signatur.py signieren', text)
         self.assertLess(install.index('release_signatur.py signieren'), install.index('install_check.py'))

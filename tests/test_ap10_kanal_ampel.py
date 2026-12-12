@@ -176,6 +176,14 @@ class AmpelTests(Base):
 
 
 class LetterTests(Base):
+    def test_monatsfrist_am_monatsende(self):
+        from sales_tool.company_data import ART14_DUE
+        for start, expected in (('2024-01-31', '2024-02-29'), ('2025-01-31', '2025-02-28'),
+                                ('2025-12-15', '2026-01-15')):
+            with self.subTest(start=start):
+                actual = self.conn.execute(f'SELECT {ART14_DUE} FROM (SELECT ? AS collected_at)', (start,)).fetchone()[0]
+                self.assertEqual(actual, expected)
+
     def test_first_letter_has_hint_with_source_followups_do_not(self):
         self.settings()
         lid = self.lead()
@@ -215,6 +223,7 @@ class LetterTests(Base):
         self.assertIn('z. Hd. Erika Beispiel', r['body'])
         self.post(lid, r)
         self.assertFalse(ka.create_letter(self.conn, lid, {'contact_id': cid})['art14'])
+        self.assertTrue(self.conn.execute('SELECT art14_informed_at FROM privacy_records WHERE contact_id=?', (cid,)).fetchone()[0])
         self.assertTrue(ka.create_letter(self.conn, lid, {})['art14'])
 
     def test_missing_source_or_controller_is_marked_and_hint_repeats(self):

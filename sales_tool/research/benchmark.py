@@ -62,9 +62,10 @@ def _reviewers(entry):
     return [c.strip() for c in (cb or []) if isinstance(c, str) and c.strip()]
 
 
-def validate_reference(ref):
+def validate_reference(ref, pilot=False):
     """Gibt eine Liste von Fehlern zurück (leer = in Ordnung)."""
     errs = []
+    pilot_firms, strata = set(), set()
     if not isinstance(ref, dict) or ref.get('format') != REF_FORMAT:
         return [f'format muss "{REF_FORMAT}" sein']
     queries = ref.get('queries')
@@ -110,6 +111,14 @@ def validate_reference(ref):
                 errs.append(f'{w}: status muss einer von {", ".join(STATUSES)} sein')
             if not _reviewers(c):
                 errs.append(f'{w}: checked_by fehlt (wer hat geprüft?)')
+            if pilot:
+                pilot_firms.add(((c.get('name') or '').strip().casefold(), c.get('zip') or ''))
+                if len({v.casefold() for v in _reviewers(c)}) < 2:
+                    errs.append(f'{w}: zwei unterschiedliche Prüfkürzel erforderlich')
+                if c.get('size') in SIZES and c.get('sector') in SECTORS:
+                    strata.add((c['sector'], c['size']))
+                else:
+                    errs.append(f'{w}: Bereich und Größenklasse für die Endmessung erforderlich')
             if not _DATE.match(str(c.get('checked_on') or '')):
                 errs.append(f'{w}: checked_on fehlt oder ist kein Datum JJJJ-MM-TT')
             ev = c.get('evidence')
@@ -132,6 +141,12 @@ def validate_reference(ref):
                         errs.append(f'{w}.persons[{pi}]: name fehlt')
                     elif set(person) - PERSON_FIELDS:
                         errs.append(f'{w}.persons[{pi}]: nur name und role erlaubt (keine Kontaktwege)')
+    if pilot:
+        if ref.get('synthetic') or len(pilot_firms) < 100:
+            errs.append('Pilotprüfung erfordert mindestens 100 echte, unterschiedliche Firmeneinträge.')
+        missing = [f'{sector}/{size}' for sector in SECTORS for size in SIZES if (sector, size) not in strata]
+        if missing:
+            errs.append('Unbesetzte Gruppen: ' + ', '.join(missing))
     return errs
 
 
@@ -350,7 +365,7 @@ def evaluate(ref, run):
         matched_refs = {ri for ri, _, _ in pairs}
         for ri, r in enumerate(refs):
             refs_n += 1
-            reviewers_2 += len(set(_reviewers(r))) >= 2
+            reviewers_2 += len({v.casefold() for v in _reviewers(r)}) >= 2
             if ri not in matched_refs and r['status'] == 'aktiv':
                 rows.append({'ref_id': r['ref_id'], 'cand_id': '', 'result': 'nicht_gefunden'})
         for ci in dup:

@@ -180,6 +180,7 @@ def _read_reference(path, args):
 
 
 def _table_options(p):
+    p.add_argument('--pilotpruefung', action='store_true', help='Für den Pilot zusätzlich Stichprobe, Schichten und zwei Prüfkürzel kontrollieren')
     p.add_argument('--suche', action='append', default=[], metavar='ID=BESCHREIBUNG')
     p.add_argument('--vollstaendig', action='append', default=[], metavar='ID', help='Suche ist abschließend erfasst')
     p.add_argument('--methode', action='append', default=[], metavar='ID=TEXT', help='Quellen, Stichtag, Prüfende')
@@ -189,7 +190,7 @@ def _table_options(p):
 def measure(args):
     """AP04: Referenzliste + SignalDesk-Datenbank → Kennzahlen einer Menge; Bericht nur mit Zahlen, Fehlerliste nur lokal."""
     ref = _read_reference(args.liste, args)
-    errs = bm.validate_reference(ref)
+    errs = bm.validate_reference(ref, pilot=args.pilotpruefung)
     if errs:
         for err in errs:
             print('FEHLER:', err)
@@ -324,7 +325,7 @@ def main(argv=None) -> int:
         except ValueError as exc:
             print('FEHLER:', exc)
             return 1
-        errs = bm.validate_reference(ref)
+        errs = bm.validate_reference(ref, pilot=args.pilotpruefung)
         if not errs:  # eine fehlerhafte Liste wird nicht geschrieben (sonst würde sie später versehentlich ausgewertet)
             _write(args.out, json.dumps(ref, ensure_ascii=False, indent=1))
         for err in errs:

@@ -365,16 +365,21 @@ def extend_retention(conn, record_id, data):
     return {'retention_until': new}
 
 
+# SQLite rollt z. B. den 31. Januar über den Februar hinaus. Auf dessen letzten Tag begrenzen.
+ART14_DUE = "min(date(collected_at, '+1 month'), date(collected_at, 'start of month', '+2 months', '-1 day'))"
+
+
 def privacy_rows(conn, lead_id=None):
-    sql = 'SELECT p.*, l.company FROM privacy_records p LEFT JOIN leads l ON l.id=p.lead_id'
+    sql = f'SELECT p.*, l.company, {ART14_DUE} AS art14_due FROM privacy_records p LEFT JOIN leads l ON l.id=p.lead_id'
     params = ()
     if lead_id:
         sql += ' WHERE p.lead_id=?'
         params = (lead_id,)
-    rows = [dict(r) for r in conn.execute(sql + ' ORDER BY p.id DESC LIMIT 500', params)]
+    rows = [dict(r) for r in conn.execute(sql + """ ORDER BY (p.art14_informed_at<>''),
+             CASE WHEN p.art14_informed_at='' THEN art14_due END, p.id DESC LIMIT 500""", params)]
     today = dt.date.today().isoformat()
     for r in rows:
-        r['overdue_art14'] = not r['art14_informed_at'] and r['collected_at'][:10] <= (dt.date.today() - dt.timedelta(days=30)).isoformat()
+        r['overdue_art14'] = bool(not r['art14_informed_at'] and r['art14_due'] and r['art14_due'] <= today)
         r['retention_expired'] = r['retention_until'] < today
     return rows
 
@@ -389,19 +394,23 @@ def mark_art14_informed(conn, record_id, informed_on=None):
     return {'saved': True}
 
 
+ART14_RIGHTS = (
+    'Sie können Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung verlangen und sich bei einer '
+    'Datenschutzaufsichtsbehörde beschweren.\n\nWiderspruch gegen Direktwerbung\n'
+    'Sie können der Verarbeitung Ihrer Daten für Direktwerbung jederzeit widersprechen (Art. 21 DSGVO). '
+    'Eine Nachricht an die genannte Anschrift genügt. Danach verwenden wir Ihre Daten nicht mehr für Direktwerbung.')
+
 ART14_TEMPLATE_SOLE = (
     'Hinweis nach Art. 14 DSGVO: Den Namen und die Geschäftsanschrift Ihres Betriebs haben wir öffentlich zugänglichen '
     'Betriebsangaben ({source}) entnommen, um Ihnen unsere Leistungen anzubieten (Art. 6 Abs. 1 lit. f DSGVO). '
     'Verantwortlich: {controller}. Wir speichern die Angaben höchstens bis {retention}, sofern daraus keine Geschäftsbeziehung entsteht. '
-    'Sie können der Verarbeitung jederzeit widersprechen (Art. 21 DSGVO) sowie Auskunft, Berichtigung und Löschung verlangen; '
-    'außerdem besteht ein Beschwerderecht bei einer Datenschutzaufsichtsbehörde.')
+    + ART14_RIGHTS)
 
 ART14_TEMPLATE = (
-    'Hinweis nach Art. 14 DSGVO: Ihren Namen und Ihre berufliche Funktion haben wir dem Impressum Ihres Unternehmens '
+    'Hinweis nach Art. 14 DSGVO: Ihren Namen und Ihre berufliche Funktion haben wir der dokumentierten Quelle '
     '({source}) entnommen, um Sie als zuständigen Ansprechpartner für ein mögliches Projekt anzusprechen '
     '(Art. 6 Abs. 1 lit. f DSGVO). Verantwortlich: {controller}. Wir speichern die Angaben höchstens bis {retention}. '
-    'Sie können der Verarbeitung jederzeit widersprechen (Art. 21 DSGVO) sowie Auskunft, Berichtigung und Löschung verlangen; '
-    'außerdem besteht ein Beschwerderecht bei einer Datenschutzaufsichtsbehörde.')
+    + ART14_RIGHTS)
 
 
 def art14_text(conn, record_id):

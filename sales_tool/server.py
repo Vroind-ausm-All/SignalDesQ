@@ -178,6 +178,9 @@ def import_leads(conn, payload):
             if check_suppressed(conn, website=d.get("website", ""), name=d["company"]):
                 results["suppressed"] = results.get("suppressed", 0) + 1
                 continue
+            if d.get("location"):
+                from .gemeinden import import_ort
+                d["zip"], d["city"] = import_ort(d["location"])
             cols = ",".join(d)
             vals = ",".join("?" for _ in d)
             conn.execute(f"INSERT INTO leads ({cols}) VALUES ({vals})", tuple(d.values()))

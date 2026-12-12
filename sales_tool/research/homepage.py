@@ -243,7 +243,9 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
     Eine Domain ohne DNS-Eintrag ist kein Abruffehler. Fehlt die Namensauflösung ganz, zählt sie doch als Fehler (dns_down)."""
     from .. import imprint
     from .safe_urls import DomainMissing, dns_available
-    research = research or imprint.research_domain
+    if research is None:
+        from functools import partial
+        research = partial(imprint.research_domain, expected_company=cand['name'])
     out = {'status': None, 'domain': '', 'origin': '', 'why': '', 'res': None, 'tried': [], 'missing': [], 'errors': 0,
            'inspected': 0, 'against': [], 'dns_down': False}
     i = 0
@@ -280,7 +282,9 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
 
 def lead_profile(conn, lead):
     """Treffer-ähnliche Sicht auf eine Firma (für ``assess``) samt Abgleichsmerkmalen und abgelehnten Domains."""
-    cand = {'name': lead['company'], 'zip': lead['zip'] or '', 'city': lead['city'] or '', 'street': lead['street'] or '',
+    from ..gemeinden import import_ort
+    zip_code, city = import_ort(lead['location'], lead['zip'] or '', lead['city'] or '')
+    cand = {'name': lead['company'], 'zip': zip_code, 'city': city, 'street': lead['street'] or '',
             'register_id': lead['register_number'] or '', 'register_court': lead['register_court'] or '', 'legal_form': lead['legal_form'] or ''}
     hints = hints_from(lead['business_phone'], lead['business_email'])
     rejected = set()

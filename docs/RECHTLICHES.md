@@ -32,9 +32,17 @@ Der erste Briefentwurf an eine Firma bzw. Person enthält diesen Textbaustein (P
 > mit Ihrem Unternehmen; wir verwenden die Angaben für dieses Schreiben und um unseren Kontakt zu dokumentieren. Rechtsgrundlage:
 > Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Geschäftsanbahnung). Verantwortlich: {eigene Firma, Anschrift, E-Mail
 > aus den Einstellungen}. Wir speichern die Angaben höchstens bis {Löschdatum | zwei Jahre}, sofern daraus keine Geschäftsbeziehung
-> entsteht. Sie können der Verarbeitung jederzeit widersprechen (Art. 21 DSGVO); eine kurze Nachricht an die genannte Anschrift
-> genügt, dann sprechen wir Sie nicht mehr an. Außerdem haben Sie das Recht auf Auskunft, Berichtigung und Löschung sowie ein
-> Beschwerderecht bei einer Datenschutzaufsichtsbehörde.
+> entsteht. Sie können Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung verlangen und sich bei einer Datenschutzaufsichtsbehörde beschweren.
+>
+> Widerspruch gegen Direktwerbung
+>
+> Sie können der Verarbeitung Ihrer Daten für Direktwerbung jederzeit widersprechen (Art. 21 DSGVO). Eine Nachricht an die genannte Anschrift genügt. Danach verwenden wir Ihre Daten nicht mehr für Direktwerbung.
+
+Die Datenschutzansicht stellt die frühesten noch offenen Monatsfristen an den Anfang. Die Monatsfrist läuft ab
+Erhebung, auch wenn noch kein Brief erstellt wurde. Beim ersten Kontakt oder bei früherer Offenlegung kann die
+Information früher erforderlich sein. Eine ausdrücklich bestätigte Postaufgabe mit vollständigem Hinweis wird beim
+passenden Datenschutzdatensatz mit derselben Quelle dokumentiert. Empfänger, ggf. Datenschutzbeauftragte,
+Drittlandbezüge, konkrete Aufbewahrungsregeln und den Einsatz im Einzelfall vor echter Ansprache fachlich prüfen.
 
 Für E8 zu klären: ob der Hinweis für juristische Personen ohne Personenbezug entfallen darf; ob Kategorien, Empfänger und
 Speicherdauer so genügen; ob ein Hinweis im ersten Brief „spätestens zum Zeitpunkt der ersten Mitteilung“ (Art. 14 Abs. 3 lit. b)

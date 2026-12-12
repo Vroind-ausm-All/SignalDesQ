@@ -61,7 +61,13 @@ class AppearanceBrowserTests(unittest.TestCase):
 
                         page.locator('[data-ap-theme="sand"]').click()
                         page.wait_for_function('() => document.documentElement.dataset.theme === "sand"')
-                        page.locator('[data-ap-density="kompakt"]').click()
+                        # Das sichtbare Layout wechselt sofort. Erst nach der gespeicherten Dichte neu laden.
+                        with page.expect_response(lambda r: r.url == base + '/api/ui/appearance'
+                                                  and r.request.method == 'PUT'
+                                                  and r.request.post_data_json.get('density') == 'kompakt') as saved:
+                            page.locator('[data-ap-density="kompakt"]').click()
+                        self.assertTrue(saved.value.ok)
+                        self.assertEqual(saved.value.json()['appearance']['density'], 'kompakt')
                         page.wait_for_function('() => document.documentElement.dataset.density === "kompakt"')
                         page.wait_for_load_state('networkidle')
                         self.assertEqual(page.locator('[data-ap-theme="sand"]').get_attribute('aria-pressed'), 'true')
