@@ -157,9 +157,13 @@ COURT_RE = re.compile(r'(?:Amtsgerichts?|Registergericht\s*:?\s*(?:Amtsgericht)?
 VAT_RE = re.compile(r'\b(DE)\s?(\d{3})\s?(\d{3})\s?(\d{3})\b')
 PHONE_RE = re.compile(r'(?<![\w])(?:Tel(?:efon)?|Fon|Phone|T)\s*\.?\s*[:.]?\s*(\+?\(?\d[\d\s/().\-–]{5,22}\d)')
 EMAIL_RE = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}')
-REP_RE = re.compile(r'(Geschäftsführer(?:in|innen)?|Geschäftsführung|Geschäftsleitung|Vorstandsvorsitzende[r]?|Vorstände|Vorstand|'
-                    r'Inhaber(?:in)?|Vertretungsberechtigte[r]?(?:\s(?:Geschäftsführer(?:in)?|Gesellschafter(?:in)?))?|Vertreten durch|'
-                    r'Managing Directors?|Persönlich haftende[r]? Gesellschafter(?:in)?)\s*[:\-–]?\s*(.*)', re.I)
+MANAGER = r'Geschäftsführer(?:/-in(?:nen)?|innen|in)?|Geschäftsführung'
+REP_ROLE = (rf'Vertreten durch(?:\s+(?:(?:den/die|den|die|ihre[n]?)\s+)?(?:{MANAGER}))?|'
+            rf'Vertretungsberechtigte[r]?(?:\s+(?:{MANAGER}|Gesellschafter(?:in)?|Partner))?|'
+            rf'{MANAGER}|Geschäftsleitung|Vorstandsvorsitzende[r]?|Vorstände|Vorstand|'
+            r'Inhaber(?:in)?|Managing Directors?|Persönlich haftende[r]? Gesellschafter(?:in)?')
+ROLE_WORD = re.compile(r'\b(?:' + REP_ROLE + r')\b', re.I)
+REP_RE = re.compile(r'\b(' + REP_ROLE + r')\b\s*[:\-–]?\s*(.*)', re.I)
 TITLE_RE = re.compile(r'\b(Dr\.|Prof\.|Dipl\.-[A-Za-zäöü.]+|Dipl\.|M\.A\.|B\.A\.|MBA|LL\.M\.|Ing\.|rer\. nat\.|med\.)\s*', re.I)
 NAME_TOKEN = re.compile(r"^(?:[A-ZÄÖÜ][a-zäöüßéèáàíóúç'’]+(?:-[A-ZÄÖÜ][a-zäöüßéèáàíóúç'’]+)?|von|van|de|der|den|zu|vom|di|da|le|la)$")
 GENERIC_MAIL = ('info', 'kontakt', 'contact', 'office', 'mail', 'hello', 'hallo', 'service', 'post', 'zentrale', 'empfang', 'buero', 'team', 'anfrage', 'vertrieb', 'sales')
@@ -300,20 +304,37 @@ def _vat(lines):
     return None
 
 
+def _role_label(wording):
+    return next((label for key, label in ROLE_LABELS.items() if key in wording.lower()), 'Vertretungsberechtigt')
+
+
 def _persons(lines, entity_names):
-    people, seen = [], set()
+    people = {}
     for idx, line in enumerate(lines):
         m = REP_RE.search(line)
         if not m:
             continue
         keyword, rest = m.group(1), m.group(2).strip()
-        if line[:m.start()].rstrip().endswith('(') and rest == ')':
-            rest = line[:m.start()].rstrip()[:-1].strip()
-        elif not rest and idx + 1 < len(lines):
+        prefix = line[:m.start()].rstrip()
+        if prefix.endswith('(') and rest == ')':
+            rest = prefix[:-1].strip()
+        elif prefix.endswith('(') and rest.startswith('):'):
+            rest = rest[2:].strip()  # „Management Board (Vorstand): Name, Name“
+        elif not rest and prefix.endswith(';') and not line.endswith(':'):
+            rest = prefix[:-1].strip()
+        excerpt = line
+        if not rest and idx + 1 < len(lines):
             rest = lines[idx + 1]
+            excerpt += '\n' + rest
+            # Nur ausdrücklich mit Komma oder Semikolon fortgesetzte Namenslisten verbinden.
+            for following in lines[idx + 2:idx + 7]:
+                if not rest.endswith((',', ';')) or ':' in following or COMPANY_RE.search(following) or ROLE_WORD.match(following):
+                    break
+                rest += ' ' + following
+                excerpt += '\n' + following
         if COMPANY_RE.search(rest) and not re.search(r'\b(diese|deren|sie)\b.*vertreten', rest, re.I):
             continue  # z. B. „vertreten durch die Muster Verwaltungs GmbH“ – Gesellschaft, keine Person
-        role = next((label for key, label in ROLE_LABELS.items() if key in keyword.lower()), 'Vertretungsberechtigt')
+        role = _role_label(keyword)
         # „vertreten durch die Geschäftsführerin Lea Nordmann“ → Artikel/Rollenwörter vor dem Namen entfernen
         lead_in = re.compile(r'^(?:(?:die|den|der|das|ihre[n]?|seine[n]?|unsere[n]?)\s+|(?:Geschäftsführer(?:in|innen)?|Geschäftsführung|Vorstand|Vorstände|Inhaber(?:in)?|Gesellschafter(?:in)?|Partner(?:in)?)\s*:?\s+)', re.I)
         while True:
@@ -325,23 +346,25 @@ def _persons(lines, entity_names):
             rest = stripped
         rest = re.split(r'\s(?:Sitz|Registergericht|Amtsgericht|Handelsregister|USt|Umsatzsteuer|Tel|E-Mail)\b', rest)[0]
         for chunk in re.split(r',|;|\s+und\s+|\s+&\s+|\s/\s|\s\|\s', rest):
-            name = TITLE_RE.sub('', chunk).strip(' .:()')
+            name = TITLE_RE.sub('', chunk).strip()
             name = re.sub(r'\s*\(.*?\)\s*', ' ', name).strip()
+            name = name.strip(' .:')
             tokens = name.split()
             if not 2 <= len(tokens) <= 4 or any(t.strip('.') in STOP_WORDS for t in tokens):
                 continue
-            if not all(NAME_TOKEN.match(t) for t in tokens) or not tokens[0][0].isupper() or not tokens[-1][0].isupper():
+            if not all(NAME_TOKEN.fullmatch(t) or (0 < pos < len(tokens)-1 and re.fullmatch(r'[A-ZÄÖÜ]\.', t))
+                       for pos, t in enumerate(tokens)) or not tokens[0][0].isupper() or not tokens[-1][0].isupper():
                 continue
             if any(name.lower() in e.lower() for e in entity_names):
                 continue
             key = name.lower()
-            if key in seen:
+            previous = people.get(key)
+            if previous and (previous['role'] != 'Vertretungsberechtigt' or role == previous['role']):
                 continue
-            seen.add(key)
-            people.append({'name': name, 'role': role, 'excerpt': line[:300], 'method': METHOD, 'quality': 'mittel'})
+            people[key] = {'name': name, 'role': role, 'excerpt': excerpt[:300], 'method': METHOD, 'quality': 'mittel'}
         if len(people) >= 6:
             break
-    return people
+    return list(people.values())
 
 
 def _phone(lines):
@@ -383,7 +406,8 @@ def _email(lines, mailtos, site_domain):
 
 
 def _entity_key(name):
-    return re.sub(r'[^\w]+', '', (name or '').casefold())
+    key = (name or '').casefold().replace('ä', 'ae').replace('ö', 'oe').replace('ü', 'ue')
+    return re.sub(r'[^\w]+', '', key.replace('&', ' und '))
 
 
 def _without_partner_details(lines, partners):
@@ -600,11 +624,6 @@ def _attach_evidence(result, source_text, source_url):
     result['completeness'] = {'found': sum(1 for v in checked.values() if v), 'total': len(checked)}
 
 
-ROLE_WORD = re.compile(r'Geschäftsführer(?:in|innen)?|Geschäftsführung|Geschäftsleitung|Vorstandsvorsitzende[r]?|Vorstände|Vorstand|'
-                       r'Inhaber(?:in)?|Vertretungsberechtigte[r]?|Vertreten durch|Managing Directors?|'
-                       r'Persönlich haftende[r]? Gesellschafter(?:in)?', re.I)
-
-
 def _person_refs(result, source_text, source_url):
     """AP07: Beleg v2 für Name und Funktion jeder vertretungsberechtigten Person – beide wörtlich aus derselben Zeile oder
     der Folgezeile (Name steht oft unter „Geschäftsführer:“). Ohne beide Fundstellen bleibt die Person ohne Beleg und wird
@@ -617,7 +636,8 @@ def _person_refs(result, source_text, source_url):
             continue
         nl = source_text.find('\n', start + len(line) + 1)
         end = len(source_text) if nl < 0 else nl  # Zeile plus Folgezeile
-        role = ROLE_WORD.search(source_text, start, start + len(line))
+        role = next((m for m in ROLE_WORD.finditer(source_text, start, start + len(line))
+                     if _role_label(m.group()) == rep['role']), None)
         if not role:
             continue
         name = ev.text_ref('full_name', rep['name'], source_text, source_url, METHOD, basis='visible_text', start_hint=start, end_hint=end)

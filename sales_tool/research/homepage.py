@@ -151,6 +151,13 @@ def candidate_domains(name, city='', hints=None, rejected=()):
         out.append((d, 'E-Mail-Domain laut Quelle'))
     guesses = domain_guesses(name, city)
     out += [(d, 'aus dem Namen') for d in guesses if not d.endswith('.com')]
+    words = _words(name, city)
+    if len(words) >= 3:
+        # Der dritte Namensbestandteil ist oft ein Zusatz zum eigentlichen Firmennamen.
+        pair = '-'.join(words[:2])
+        out.extend((pair + tld, 'Namensvariante') for tld in ('.de', '.com') if len(pair) <= 40)
+    if words and 3 <= len(words[0]) <= 40 and words[0] not in TRADE_WORDS:
+        out.append((words[0] + '.com', 'Namensvariante'))
     out += [(d, 'Namensvariante') for d in extra_guesses(name, city)]
     out += [(d, 'aus dem Namen') for d in guesses if d.endswith('.com')]
     seen, result = set(), []
@@ -160,6 +167,43 @@ def candidate_domains(name, city='', hints=None, rejected=()):
         seen.add(d)
         result.append((d, why))
     return result[:MAX_DOMAINS]
+
+
+def lookup_domains(conn, cand, hints=None, rejected=()):
+    """Ein eindeutiger lokaler OSM-Hinweis ergänzt die Suchziele; das Impressum entscheidet über die Zuordnung."""
+    from ..company_data import check_suppressed
+    from . import identity
+    guesses = candidate_domains(cand['name'], cand['city'], hints, rejected)
+    if not re.fullmatch(r'\d{5}', cand['zip'] or ''):
+        return guesses
+    core = identity.core_name(cand['name'])
+    family = identity.legal_family(cand['name'])
+    if len(core) < 3 or core in TRADE_WORDS:
+        return guesses
+    rows = conn.execute("""SELECT name,website FROM osm_places
+                           WHERE (zip=? OR (zip='' AND zip_guess=?)) AND website<>''""", (cand['zip'], cand['zip']))
+    domains = set()
+    for row in rows:
+        if identity.core_name(row['name']) != core:
+            continue
+        other_family = identity.legal_family(row['name'])
+        if family and other_family and family != other_family:
+            continue
+        domain = identity.norm_domain(row['website'])
+        if domain and re.fullmatch(r'[a-z0-9.-]+\.[a-z]{2,63}', domain):
+            domains.add(domain)
+    if len(domains) != 1:
+        return guesses
+    domain = domains.pop()
+    if domain in {identity.norm_domain(d) for d in rejected} or check_suppressed(conn, name=cand['name'], website=domain):
+        return [(d, why) for d, why in guesses if d != domain]
+    # Ein Standort kann auf eine andere Konzern- oder Standortwebsite führen.
+    # Quell-E-Mail und erste Namensdomain behalten Vorrang vor diesem zusätzlichen Hinweis.
+    after_primary = next((i + 1 for i, (_, why) in enumerate(guesses) if why != 'E-Mail-Domain laut Quelle'), len(guesses))
+    if domain in dict(guesses[:after_primary]):
+        return guesses
+    later = [(d, why) for d, why in guesses[after_primary:] if d != domain]
+    return (guesses[:after_primary] + [(domain, 'lokaler OpenStreetMap-Eintrag')] + later)[:MAX_DOMAINS]
 
 
 # ---------------------------------------------------------------- Abgleich
@@ -323,6 +367,8 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
             continue
         if origin == 'E-Mail-Domain laut Quelle':
             why += ' · Domain aus der E-Mail-Adresse der Quelle'
+        elif origin == 'lokaler OpenStreetMap-Eintrag':
+            why += ' · Domain aus dem lokalen OpenStreetMap-Eintrag'
         out.update(status=status, domain=dom, origin=origin, why=why, res=res)
         return out
     if not out['errors'] and out['missing'] and not out['inspected'] and not dns_available():
