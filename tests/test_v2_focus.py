@@ -200,7 +200,7 @@ class FrontendTests(unittest.TestCase):
         ll = (PUBLIC / 'leadlist.js').read_text(encoding='utf-8')
         for preset in focus.PRESETS:
             self.assertIn(f"key: '{preset}'", ll)
-        self.assertIn('Noch keine Firmen.', ll)
+        self.assertIn('Noch keine Firmen im CRM.', ll)
         self.assertIn('Keine Firma passt zu diesen Filtern.', ll)
         nav = (PUBLIC / 'nav.js').read_text(encoding='utf-8')
         self.assertIn("p.set('ansicht', window.leadList.preset)", nav)

@@ -2,6 +2,7 @@
 
 ## 2.0.0-dev97 – Abgleich von Firmenbeständen
 
+- Die Firmensuche zeigt lokale OSM- und GLEIF-Treffer schon vor dem ersten CRM-Eintrag. Leere Suchfelder zeigen die Größe des lokalen Bestands an.
 - Ein abgebrochener Quellenabgleich erhält die zuletzt vollständig berechneten Länderzahlen und Verknüpfungen. Die Ansicht zeigt den Abbruch an. Ein älterer parallel laufender Auftrag kann jüngere Ergebnisse nicht überschreiben.
 - Der Deutschland-Auszug mit 1.174.905 OpenStreetMap-Betriebseinträgen wurde vollständig importiert. Der lokale Abgleich mit 244.705 aktiven deutschen GLEIF-Einträgen ergab 8.240 Vorschläge zur Einzelprüfung. [Messwerte](docs/bench/ap06-deutschland.json)
 

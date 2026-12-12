@@ -66,6 +66,28 @@ class Ap06BrowserTests(unittest.TestCase):
         jobs.stop_workers(self.db)
         self.tmp.cleanup()
 
+    def test_local_search_before_first_crm_entry(self):
+        with contextlib.closing(sqlite3.connect(self.db)) as conn:
+            conn.execute('DELETE FROM leads')
+            conn.commit()
+        with sync_playwright() as playwright:
+            browser = launch(playwright)
+            try:
+                page = browser.new_page(viewport={'width': 1280, 'height': 850})
+                page.goto(self.base + '/#/firmen')
+                settle(page)
+                page.locator('#leadRows [data-bestand-kurz]').wait_for()
+                page.fill('#leadSearch', 'Spedition')
+                hits = page.locator('#leadRows .bst-hits')
+                hits.wait_for(timeout=5000)
+                self.assertIn('Fiktiv Spedition AG', hits.inner_text())
+                page.fill('#leadSearch', '')
+                page.locator('#leadRows [data-bestand-kurz]').filter(has_text='3 Betriebe aus OpenStreetMap').wait_for()
+                with contextlib.closing(sqlite3.connect(self.db)) as conn:
+                    self.assertEqual(conn.execute('SELECT COUNT(*) FROM leads').fetchone()[0], 0)
+            finally:
+                browser.close()
+
     def test_coverage_conflicts_statistics_and_local_hits(self):
         with sync_playwright() as p:
             browser = launch(p)
