@@ -1,0 +1,39 @@
+{
+  "paket": "AP18",
+  "datum_utc": "2026-12-12T14:30:41+00:00",
+  "sammlung": "CC-MAIN-2026-47",
+  "quelle": "https://index.commoncrawl.org/",
+  "abfrage": "Exakte Start-URL, eine Sammlung, nur CDX-Metadaten.",
+  "kontrollen_geplant": 3,
+  "messungen": [
+    {
+      "kontrolladresse": "https://www.gleif.org/",
+      "http": 200,
+      "archivtreffer": 1,
+      "archiv_http_status": {
+        "302": 1
+      },
+      "erster_zeitstempel": "20261117113710",
+      "letzter_zeitstempel": "20261117113710",
+      "dauer_sekunden": 9.85
+    },
+    {
+      "kontrolladresse": "https://www.geofabrik.de/",
+      "http": 200,
+      "archivtreffer": 1,
+      "archiv_http_status": {
+        "200": 1
+      },
+      "erster_zeitstempel": "20261109050339",
+      "letzter_zeitstempel": "20261109050339",
+      "dauer_sekunden": 8.3
+    },
+    {
+      "kontrolladresse": "https://www.destatis.de/",
+      "http": 404,
+      "archivtreffer": 0,
+      "dauer_sekunden": 7.88
+    }
+  ],
+  "aussage": "Öffentliche Startseiten dreier Institutionen als technische Kontrollen. Keine Stichprobe deutscher Firmen. Ein Archivzeitpunkt und ein damaliger HTTP-Status belegen weder ein aktuelles Impressum noch dessen Nutzungsrechte."
+}

@@ -51,6 +51,12 @@ Datei dort fort (gleicher Dateiname und gleiche Größe); `--neu` beginnt von vo
 **Bundesland:** über die PLZ des Eintrags (Ortsverzeichnis, Kreisschlüssel); ohne PLZ über die nächste Ortsmitte in höchstens
 10 km (Näherung, als „koordinate“ ausgewiesen); sonst „unbekannt“. Einträge mit `addr:country` ungleich DE zählen als „Ausland“.
 
+### Ergebnis des Deutschland-Laufs
+
+1.174.905 benannte OSM-Betriebseinträge, davon 519.743 mit Website und 56.034 mit erkannter Rechtsform im Namen. Zählung 1.339 Sekunden bei 63 MiB Spitzen-RAM. Import 2.163 Sekunden bei 140,5 MiB, Datenbank 309,1 MB.
+
+Die SQLite-Datenbank enthält dieselbe Zahl an Betriebseinträgen und Websites wie die Zählung. Ein Kartenobjekt kann einen Standort derselben Firma bezeichnen. Die Zahl der Rechtsträger und die Abdeckung gegenüber einem Firmenregister erfordern einen gesonderten Abgleich.
+
 ### Deutschland-Messung wiederholen
 
 Der geprüfte Auszug umfasst 4.900.989.900 Byte und enthält den Datenstand vom 11. Dezember 2026 um 21:21 UTC.
@@ -66,8 +72,7 @@ Der Auszug stammt von [Geofabrik](https://download.geofabrik.de/europe/germany.h
    `python tools/osm_d0.py deutschland <pfad>/germany-latest.osm.pbf --db <datenbank> --max-mb 2000`
    Die Datenbank ist beim Einzelplatz `~/.akquise-tool/akquise.sqlite3` (oder der beim Start mit `--db` genannte Pfad), im
    Server für mehrere Organisationen die `signaldesk.sqlite3` der Organisation. Das Werkzeug zählt zuerst (ein Durchlauf) und
-   liest dann ein (zwei Durchläufe: Betriebe, danach die Lage der Gebäudeumrisse). Wie lange das dauert, ist nicht gemessen;
-   mit mehreren Stunden rechnen.
+   liest dann ein (zwei Durchläufe: Betriebe, danach die Lage der Gebäudeumrisse). Die oben gemessenen Zeiten gelten für den verwendeten Windows-Rechner.
 4. Bricht der Lauf an der Speichergrenze ab, denselben Befehl noch einmal starten (gezählt wird dann erneut, eingelesen wird ab
    der gespeicherten Stelle). Steht im Ergebnis „teilweise“, ist das ein Teilergebnis, kein Befund.
 5. Ergebnis: `docs/bench/d0-osm.json`, Abschnitt `deutschland` – Zahlen je Bundesland, Dauer, Spitzen-RAM, Datenbankgröße; keine

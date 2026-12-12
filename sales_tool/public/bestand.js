@@ -8,7 +8,10 @@
   let kurz = null, kurzAt = 0, poll = null;
 
   function table(d) {
-    if (!d.laender.length) return '<div class="empty">Noch kein Abgleich. OpenStreetMap-Auszug oder GLEIF-Katalog einlesen, dann „Abgleich starten“.</div>';
+    if (!d.laender.length) {
+      const state = d.lauf ? 'Der Abgleich hat keine Einträge gefunden.' : 'Kein vollständiger Bestand verfügbar.';
+      return `<div class="empty">${state} Datenquellen prüfen und „Abgleich starten“ wählen.</div>`;
+    }
     const rows = d.laender.map(r => `<tr data-bst-land="${esc(r.land)}"><th scope="row">${esc(r.name)}</th><td>${num(r.crm)}</td><td>${num(r.osm)}</td><td>${num(r.gleif)}</td><td><b>${num(r.eindeutig)}</b></td>
       <td class="bst-cov">${esc(r.text)}${r.anteil != null ? ` <span class="bst-share">${r.anteil} %</span>` : ''}</td>
       <td>${r.fehlende_branchen.length ? `<details class="bst-missing"><summary>${r.fehlende_branchen.length} Branche(n) fehlen</summary><p>${r.fehlende_branchen.map(esc).join(' · ')}</p></details>` : '–'}</td></tr>`).join('');
@@ -29,7 +32,8 @@
     try {
       const d = await api('/abdeckung');
       const v = d.verknuepfungen || {};
-      $('#bstSummary').textContent = d.lauf ? `Stand ${fmtDate(d.lauf.finished_at.slice(0, 10))}: ${num(v.gleich)} gleich · ${num(v.pruefen)} zu prüfen · ${num(v.konflikt)} Konflikt(e)` : 'Noch kein Abgleich';
+      const stand = d.lauf ? `Stand ${fmtDate(d.lauf.finished_at.slice(0, 10))}: ${num(v.gleich)} gleich · ${num(v.pruefen)} zu prüfen · ${num(v.konflikt)} Konflikt(e)` : 'Noch kein Abgleich vollständig verfügbar';
+      $('#bstSummary').textContent = d.letzter_versuch?.status === 'abgebrochen' ? `Letzter Versuch abgebrochen. ${stand}` : stand;
       $('#bstTable').innerHTML = table(d);
       $('#bstStatState').innerHTML = statBox(d.statistik);
       $('#bstNote').textContent = `${d.hinweis} Über OpenStreetMap nicht zählbar: ${d.nicht_zaehlbar.join(', ') || '–'}.`;
