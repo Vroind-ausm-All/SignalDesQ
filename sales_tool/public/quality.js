@@ -113,8 +113,8 @@
       $('#rtDaily').textContent = r.daily.max_pages ? `Heute ${r.daily.pages} von ${r.daily.max_pages} Seiten${r.daily.exhausted ? ' – erreicht, Website-Aufträge warten bis morgen' : ''}` : `Heute ${r.daily.pages} Seiten abgerufen`;
     }
     $('#rtNotice').textContent = r.notice;
-    $('#rtStatus').textContent = `In Benutzung: Auswertung ${r.parser_in_use === 'scrapling' ? 'Scrapling ' + r.scrapling.version : 'eingebaut'}`
-      + ` · Scrapling ${r.scrapling.installed ? 'installiert' : 'nicht installiert (optional: requirements-research.txt)'}`
+    $('#rtStatus').textContent = `In Benutzung: Auswertung ${r.parser_in_use === 'lxml' ? 'lxml ' + r.lxml.version : 'eingebaut'}`
+      + ` · lxml ${r.lxml.installed ? 'installiert' : 'nicht installiert (optional: requirements-research.txt)'}`
       + ` · Trafilatura ${r.trafilatura && r.trafilatura.installed ? 'installiert' : 'nicht installiert'}`
       + ` · NLP ${r.nlp && r.nlp.installed ? 'installiert' : 'nicht installiert (optional: requirements-nlp.txt)'}`
       + ` · Browser ${r.browser.installed ? 'installiert' : 'nicht installiert'}`;

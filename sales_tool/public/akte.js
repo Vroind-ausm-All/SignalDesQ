@@ -72,7 +72,6 @@
   const TABS = ['ueberblick', 'kontakt', 'bedarf', 'recherche', 'stammdaten'];
   const panel = name => document.querySelector(`[data-lf-panel="${name}"]`);
   let headAction = null;
-  const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const shortDate = d => new Intl.DateTimeFormat('de-DE', {day: 'numeric', month: 'short'}).format(new Date(`${String(d).slice(0, 10)}T12:00:00`));
   const STAGE_TONE = s => (s === 'gewonnen' ? ' is-done' : ['verloren', 'gesperrt'].includes(s) ? ' is-overdue' : s === 'angebot' ? ' is-underway' : '');
   const stageName = s => (typeof stageNames !== 'undefined' && stageNames[s]) || s;
@@ -165,7 +164,7 @@
 
   // ---- Überblick: Vereinbart · Chancen · Klappzeilen; rechts Kontext und Phasen
   function dueText(d) {
-    const t = todayIso();
+    const t = localIsoDate();
     if (!d) return '<span class="muted">ohne Datum</span>';
     if (d < t) return `<span class="ui-pill is-overdue">überfällig seit ${esc(shortDate(d))}</span>`;
     if (d === t) return '<span class="ui-pill is-attention">fällig heute</span>';
@@ -207,7 +206,7 @@
     const rows = list.map(c => `<div class="ui-row lf-ch-row" role="button" tabindex="0" data-lf-ch="${c.id}" aria-label="Chance ${esc(c.title)} öffnen">
         <span class="ui-main"><b>${esc(c.title)}</b><small>${c.need_confirmed && c.confirmed_at ? 'Bedarf bestätigt am ' + esc(fmtDate(String(c.confirmed_at).slice(0, 10))) : esc(c.offer_title || 'Bedarf noch offen')}</small></span>
         <span class="ui-cut">${c.next_step ? esc(c.next_step) : '<span class="muted">–</span>'}</span>
-        <span>${c.next_date ? (c.next_date < todayIso() ? `<span class="ui-pill is-overdue">${esc(shortDate(c.next_date))}</span>` : c.next_date === todayIso() ? '<span class="ui-pill is-attention">heute</span>' : esc(shortDate(c.next_date))) : '<span class="muted">–</span>'}</span>
+        <span>${c.next_date ? (c.next_date < localIsoDate() ? `<span class="ui-pill is-overdue">${esc(shortDate(c.next_date))}</span>` : c.next_date === localIsoDate() ? '<span class="ui-pill is-attention">heute</span>' : esc(shortDate(c.next_date))) : '<span class="muted">–</span>'}</span>
         <span><span class="ui-pill${tone(c.stage)}">${esc(c.stage_label)}</span></span><span class="ui-num">${chanceValue(c, lead)}</span><span class="ui-chev" aria-hidden="true">›</span></div>`).join('');
     return `<div class="ui-list lf-chances" id="lfChances" aria-label="Chancen"><div class="ui-row-head"><span>Chance</span><span>Nächster Schritt</span><span>Fällig</span><span>Status</span><span class="ui-num">Wert</span><span class="ui-sr">Öffnen</span></div>
       ${rows || '<div class="ui-empty">Noch keine Chance – sie entsteht mit dem ersten Angebot oder über „＋ Neue Chance“ im Reiter „Bedarf &amp; Angebot“. <button type="button" class="ui-txt" data-lf-tabjump="bedarf">Zu Bedarf &amp; Angebot</button></div>'}</div>`;
@@ -309,7 +308,7 @@
     return `<section class="ui-card lf-proof-card" id="lfSeal" aria-labelledby="lfSealTitle"><h2 class="ui-section" id="lfSealTitle">Prüfsiegel</h2>
         <ul class="lf-seals">${seal(seals.identity, 'identity')}${seal(seals.contacts, 'contacts')}</ul>
         <small class="muted">${esc(seals.notice)}</small>
-        <div class="lf-fresh" id="lfFresh"><span>Datenalter: <b>${esc(age)}</b>${f.checked_at ? ' (' + day(f.checked_at) + ')' : ''}</span>
+        <div class="lf-fresh" id="lfFresh"><span>Datenalter: <b>${esc(age)}</b>${f.checked_at ? ' (' + day(f.checked_on || f.checked_at) + ')' : ''}</span>
           <span class="ui-pill ${FRESH_TONE[f.state] || ''}">${esc({aktuell: 'aktuell', laeuft: 'wird neu geprüft', faellig: 'Neuprüfung fällig', fehler: 'nicht geprüft', budget: 'Budget erreicht', offline: 'offline', gesperrt: 'gesperrt', ohne_website: 'ohne Website'}[f.state] || f.state)}</span>
           <small class="muted">${esc(f.detail)} Schwelle: ${f.threshold_days} Tage.</small></div>
         ${hints ? `<div class="lf-hints" role="status"><span class="ui-small">Hinweise – nichts wurde automatisch geändert</span><ul>${hints}</ul>
@@ -331,10 +330,11 @@
     const persons = a.persons.map(p => `<details class="lf-kanal-p" data-lf-person="${p.id}"><summary>${esc(p.name)}${p.role ? ', ' + esc(p.role) : ''}${p.lock ? ' <span class="sw-web bad">gesperrt</span>' : ''}</summary>${lights(p.channels)}</details>`).join('');
     const opts = [`<option value="">Firma${hinted.has(0) ? '' : first}</option>`,
       ...a.persons.filter(p => !p.lock).map(p => `<option value="${p.id}">${esc(p.name)}${hinted.has(p.id) ? '' : first}</option>`)].join('');
+    const pending = a.pending_letters.map(p => `<li><button type="button" class="text-button" data-lf-letter-open="${p.id}">${esc(p.subject)} · ${esc(p.recipient || 'Firma')} · ${esc(p.created_at.slice(0, 10))}</button></li>`).join('');
     const form = a.lock ? '' : `<form id="lfLetterForm" class="lf-letter-form">
         <label class="ui-field">Empfänger<select name="contact_id">${opts}</select></label>
         <label class="ui-field">Betreff<input name="subject" maxlength="200" placeholder="z. B. Ihre Anfragen über die Website"></label>
-        <button type="submit" class="btn btn-ghost">Briefentwurf anlegen</button></form><div id="lfLetter" class="lf-letter" aria-live="polite"></div>`;
+        <button type="submit" class="btn btn-ghost">Briefentwurf anlegen</button></form>${pending ? `<details><summary>Offene Briefentwürfe (${a.pending_letters.length})</summary><ul>${pending}</ul></details>` : ''}<div id="lfLetter" class="lf-letter" aria-live="polite"></div>`;
     return `<section class="ui-card lf-kanal-card" id="lfAmpel" aria-labelledby="lfAmpelTitle"><h2 class="ui-section" id="lfAmpelTitle">Kanal-Ampel</h2>
         ${lights(a.company)}${persons ? `<div class="lf-kanal-ps"><span class="ui-small">Personen</span>${persons}</div>` : ''}
         <small class="muted">${esc(a.notice)}</small>${form}</section>`;
@@ -344,7 +344,8 @@
     return `<div class="lf-letter-head"><b>${r.art14 ? 'Erster Brief mit Hinweis nach Art. 14 DSGVO' : 'Folgebrief ohne erneuten Hinweis'}</b>${r.missing.length ? `<span class="sw-web mid">fehlt: ${r.missing.map(esc).join(', ')}</span>` : ''}</div>
       ${r.provisional ? `<p class="lf-letter-prov" role="note">${esc(r.provisional)}</p>` : ''}
       <pre class="lf-letter-body">${esc(r.body)}</pre>
-      <span class="acc-btn-group"><button type="button" class="text-button" data-lf-letter-copy>Text kopieren</button></span><small class="muted">${esc(r.notice)}</small>`;
+      <span class="acc-btn-group"><button type="button" class="text-button" data-lf-letter-copy>Text kopieren</button></span>
+      ${r.post_recorded_at ? `<p>Postaufgabe dokumentiert · ${esc(r.post_recorded_at.slice(0, 10))}</p>` : `<div>${r.art14 ? '<label><input type="checkbox" data-lf-included> Der angezeigte Datenschutzhinweis lag bei.</label>' : ''} <button type="button" class="btn btn-ghost" data-lf-letter-post>Manuelle Postaufgabe bestätigen</button></div>`}<small class="muted">${esc(r.notice)}</small>`;
   }
 
   const PHASES = [['Recherche', ['recherche'], 'recherche'], ['Qualifiziert', ['qualifiziert', 'kontakt', 'antwort'], 'ueberblick'],
@@ -427,10 +428,11 @@
   }
 
   async function go(action) {
+    if (action.view === 'chance') return openChance(action.ref);
     if (action.view === 'quote_from_need') return quoteFromNeed();
     if (action.focus === 'permission') { setTab('stammdaten'); $('#leadForm [name=permission]')?.focus(); $('#leadForm [name=permission]')?.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
     if (action.focus === 'need') { const d = $('#lfNeedForm')?.closest('details'); if (d) { setTab('ueberblick'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'center'}); } else { setTab('bedarf'); $('#discoveryForm')?.scrollIntoView({behavior: 'smooth'}); } return; }
-    if (action.view === 'signals' || action.view === 'accounting') { closeModal(); return switchView(action.view); }
+    if (action.view === 'signals') { closeModal(); return switchView(action.view); }
     closeModal();
     return window.goAction(action);
   }
@@ -467,6 +469,19 @@
       const row = e.target.closest('[data-lf-ch]');
       if (row) return openChance(row.dataset.lfCh);
       if (e.target.closest('[data-lf-quote]')) return quoteFromNeed();
+      const openLetter = e.target.closest('[data-lf-letter-open]');
+      if (openLetter || (e.target.closest('[data-lf-letter-post]') && letter)) {
+        const lid = currentLeadId;
+        try {
+          const id = openLetter ? openLetter.dataset.lfLetterOpen : letter.id;
+          const path = `/leads/${lid}/briefentwurf/${id}`;
+          const included = !!$('#lfLetter [data-lf-included]')?.checked;
+          if (!openLetter && !confirm('Wurde dieser Brief tatsächlich zur Post gegeben? ' + (included ? 'Der angezeigte Hinweis wird als beigefügt dokumentiert.' : 'Die Postaufgabe wird ohne beigefügten Hinweis dokumentiert.'))) return;
+          const r = openLetter ? await api(path) : await api(path + '/postaufgabe', 'POST', {confirmed: true, included_hint: included});
+          if (currentLeadId === lid) { letter = {...r, lead: lid}; await render(lid); }
+        } catch (err) { toast(err.message, true); }
+        return;
+      }
       if (e.target.closest('[data-lf-letter-copy]') && letter) { navigator.clipboard.writeText(letter.body).then(() => toast('Brieftext kopiert – nicht versendet')).catch(() => toast('Kopieren nicht erlaubt – Text bitte markieren', true)); return; }
       const sg = e.target.closest('[data-lf-sug]');
       if (sg) {

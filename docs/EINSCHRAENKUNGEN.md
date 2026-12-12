@@ -1,4 +1,6 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev93)
+# Bekannte Einschränkungen (Stand 2.0.0-dev94)
+
+Bei XRechnungen prüft SignalDesk fehlende Angaben bereits im Entwurf. Historische Rechnungen verwenden die bei der Festschreibung gespeicherten Verkäuferangaben. Die Postaufgabe erfordert eine manuelle Bestätigung. Sie belegt die Aufgabe zur Post. Eine Empfangsbestätigung wird separat erbracht.
 
 **Ergänzung für 2.0.0-dev1:** Eine übereinstimmende Registernummer ohne Vergleich des Registergerichts gilt nur noch als Vorschlag. Die folgenden Aussagen dokumentieren den früheren Stand. Der aktuelle Entwicklungsstand und offene Prüfungen stehen in `V2_ENTWICKLUNGSSTAND.md` und `UEBERGABE_FABLE.md`.
 
@@ -537,11 +539,10 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   dokumentierten Kontaktstatus, keine Rechtsberatung und keine Erlaubnis. Sie prüft nicht, ob eine eingetragene Einwilligung oder
   mutmaßliche Einwilligung inhaltlich trägt – sie verlangt nur, dass ein Nachweis eingetragen ist.
 - Die Ampel kennt drei Wege (Brief, Telefon, E-Mail). Persönliche Ansprache, Messenger und soziale Netzwerke bewertet sie nicht.
-- Der Hinweis nach Art. 14 DSGVO steht nur im ersten **Briefentwurf** je Firma bzw. Person. E-Mail-Entwürfe und Telefonate
-  bekommen keinen Hinweis; ein erster Kontakt per Telefon oder E-Mail erscheint in der Kennzahl als „ohne Hinweis“.
-- „Erster Brief“ heißt: noch kein Briefentwurf mit **vollständigem** Hinweis an diesen Empfänger. Ob ein Entwurf versendet wurde,
-  weiß SignalDesk nicht – die Kennzahl „Erstkontakte mit Art.-14-Hinweis“ zählt Entwürfe, nicht Sendungen. Den Vermerk
-  „nach Art. 14 informiert“ setzt weiter nur der Mensch.
+- Jeder Briefentwurf an denselben Empfänger enthält den Hinweis, bis eine Postaufgabe mit vollständigem Hinweis
+  bestätigt oder die Information im Datenschutzregister dokumentiert wurde. Briefe an verschiedene Personen zählen getrennt.
+- Die Kennzahl bezieht sich auf die erste manuell bestätigte Postaufgabe je Firma bzw. Person. E-Mails und Telefonate
+  liegen außerhalb dieser Messung. Den Vermerk „nach Art. 14 informiert“ setzt der Nutzer im Datenschutzregister.
 - Die Quelle im Hinweis stammt aus den Belegen (Fundstelle und Abrufdatum eines bestätigten Feldbelegs, sonst Impressum-Adresse
   mit Prüfdatum oder der Datenschutz-Nachweis der Person). Fehlt sie oder fehlen die eigenen Firmendaten (Verantwortlicher), steht
   [FEHLT: …] im Text, und der Hinweis gilt als unvollständig. Briefentwürfe lassen sich in SignalDesk nicht bearbeiten; Änderungen

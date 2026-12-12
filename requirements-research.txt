@@ -1,17 +1,8 @@
-# Optional ab SignalDesk v1.15: Scrapling als HTML-Auswertung (Masterplan 2.0, Sprint 1).
-# Ohne diese Pakete arbeitet SignalDesk mit dem eingebauten Parser – gleiche Ergebnisse im Testgelände.
-# Bewusst NUR der Kern von Scrapling (kein „scrapling[fetchers]“): dessen Abruf tarnt sich als Chrome,
-# setzt einen Google-Referer und zieht patchright/browserforge/Playwright nach (≈ 362 MB) – nicht eingebaut.
+# Optionale HTML-Auswertung mit lxml. Der eingebaute Parser bleibt der Standard.
 # Gemessene Hauptversionen fest; Abhängigkeiten als Bereich – die genaue, auf Windows/Linux und Python 3.11–3.14
 # installierbare Version mit Prüfsumme steht in requirements-lock-research.txt (tools/make_lock.py, v1.19).
 # Lizenzen siehe docs/BESTANDTEILE.md.
-scrapling==0.5.1          # BSD-3-Clause
 lxml>=5.3,<7              # BSD-3-Clause
-cssselect>=1.2,<2         # BSD-3-Clause (1.6 braucht Python ≥ 3.11)
-orjson>=3.10,<4           # MPL-2.0 AND (Apache-2.0 OR MIT)
-tld>=0.13,<1              # MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later
-w3lib>=2.1,<3             # BSD-3-Clause (2.6 braucht Python ≥ 3.11)
-typing_extensions>=4.12   # PSF-2.0
 
 # Optional ab v1.16: Trafilatura als Haupttext-Leser (Schalter „Haupttext“). Im Testgelände 23× langsamer als der
 # eingebaute Leser und verlor 12 von 60 Hauptüberschriften – daher nicht Standard. Lizenz Apache-2.0.

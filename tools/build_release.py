@@ -45,7 +45,8 @@ EXECUTABLE = ('.sh', '.command')
 
 def git_files():
     try:
-        proc = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, check=False)
+        # Unter Windows kann ein temporär geändertes Prozessumfeld leere Git-Einstellungen verlieren.
+        proc = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, env=os.environ.copy(), capture_output=True, check=False)
         if proc.returncode == 0:
             return sorted(f for f in proc.stdout.decode('utf-8').split('\0') if f)
     except FileNotFoundError:
@@ -90,7 +91,7 @@ def source_epoch():
             raise SystemExit('Ungültiger Zeitstempel im Quellpaket.')
         return int(value)
     try:
-        return int(subprocess.run(['git', 'log', '-1', '--format=%ct'], cwd=ROOT, capture_output=True, check=True).stdout.strip())
+        return int(subprocess.run(['git', 'log', '-1', '--format=%ct'], cwd=ROOT, env=os.environ.copy(), capture_output=True, check=True).stdout.strip())
     except (subprocess.CalledProcessError, ValueError, OSError):
         return 1767225600  # 2026-01-01
 

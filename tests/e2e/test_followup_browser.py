@@ -52,7 +52,10 @@ class FollowupBrowserTests(unittest.TestCase):
                 with sync_playwright() as playwright:
                     browser = playwright.chromium.launch(executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None)
                     try:
-                        page = browser.new_page(viewport={'width': 1366, 'height': 900})
+                        page = browser.new_page(viewport={'width': 1366, 'height': 900}, timezone_id='Europe/Berlin')
+                        # In Berlin ist bereits heute, in UTC noch gestern. Das Angebotsdatum folgt dem lokalen Geschäftstag.
+                        gestern = dt.date.today() - dt.timedelta(days=1)
+                        page.clock.set_fixed_time(dt.datetime.combine(gestern, dt.time(23, 30), dt.timezone.utc))
                         errors, outside = [], []
                         page.on('pageerror', lambda exc: errors.append(str(exc)))
                         page.on('request', lambda r: outside.append(r.url) if '127.0.0.1' not in r.url else None)

@@ -115,7 +115,7 @@ def main():
     ap.add_argument('--only', default='', help='Kommagetrennte Hosts')
     ap.add_argument('--skip-slow', action='store_true', help='langsam.example auslassen')
     ap.add_argument('--fetcher', default='', help='http | legacy (ab v1.15)')
-    ap.add_argument('--parser', default='', help='auto | scrapling | stdlib (ab v1.15)')
+    ap.add_argument('--parser', default='', help='auto | lxml | stdlib (ab v1.15)')
     args = ap.parse_args()
     imprint.SLEEP = lambda s: None
     try:

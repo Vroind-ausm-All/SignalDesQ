@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1768 SQL-Aufrufe in 84 Modulen: 1579 mit festem SQL-Text, 148 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1782 SQL-Aufrufe in 84 Modulen: 1591 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -128,7 +128,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | Modul | Aufrufe | nicht lesbar | Tabellen |
 |---|---:|---:|---:|
 | `abrechnung.py` | 7 | 0 | 2 |
-| `accounting.py` | 73 | 0 | 12 |
+| `accounting.py` | 76 | 0 | 12 |
 | `accounting_api.py` | 1 | 0 | 1 |
 | `accounts.py` | 82 | 0 | 10 |
 | `addenda.py` | 5 | 0 | 1 |
@@ -166,10 +166,10 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `imap_drafts.py` | 6 | 0 | 2 |
 | `impressum_stichprobe.py` | 24 | 0 | 6 |
 | `imprint_batch.py` | 86 | 0 | 7 |
-| `kanal_ampel.py` | 9 | 0 | 3 |
+| `kanal_ampel.py` | 14 | 0 | 3 |
 | `kickoff.py` | 16 | 0 | 5 |
 | `kontingent.py` | 6 | 0 | 2 |
-| `lead_finder.py` | 25 | 0 | 6 |
+| `lead_finder.py` | 28 | 0 | 6 |
 | `lead_imprint.py` | 14 | 0 | 6 |
 | `learning.py` | 5 | 0 | 2 |
 | `mailer.py` | 3 | 0 | 1 |
@@ -210,4 +210,4 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `tenancy.py` | 11 | 0 | 3 |
 | `today.py` | 26 | 0 | 11 |
 | `website_scorer.py` | 38 | 0 | 8 |
-| `workday.py` | 66 | 0 | 17 |
+| `workday.py` | 69 | 0 | 17 |

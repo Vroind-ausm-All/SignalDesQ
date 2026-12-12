@@ -7,9 +7,9 @@
 - **Eine Sperre schlägt jede Ampel:** Sperre der Firma (``workday.contact_lock``: Widerspruch, Phase „gesperrt“, Sperrliste),
   Widerspruch der Person oder ihre E-Mail bzw. ihr Name auf der Sperrliste machen jeden Kanal rot und „gesperrt“ – unabhängig
   von einer Einwilligung. Die Ampel ist eine Anzeige: sie setzt nie ``permission``, ändert keine Phase und versendet nichts.
-- **Art.-14-Hinweis im ersten Brief:** Der erste Briefentwurf an eine Firma bzw. Person (je Firma und Person einmal) bekommt den
+- **Art.-14-Hinweis im ersten Brief:** Jeder Briefentwurf bis zur bestätigten Postaufgabe mit Hinweis oder dokumentierten Information bekommt den
   Hinweis mit konkreter Quelle (Fundstelle und Abrufdatum aus den Belegen), Zweck, Rechtsgrundlage, Speicherdauer,
-  Widerspruchsrecht und Verantwortlichem (eigene Firmendaten aus den Einstellungen). Folgebriefe bekommen ihn nicht noch einmal.
+  Widerspruchsrecht und Verantwortlichem (eigene Firmendaten aus den Einstellungen). Die Bestätigung gilt für den jeweiligen Empfänger.
   Fehlt etwas, steht [FEHLT: …] im Text. Der Wortlaut ist vorläufig, bis die Rechtsprüfung (Entscheidung E8) vorliegt.
 - **Kein Versand:** Briefentwürfe sind Text zum Ausdrucken; sie gehen auch nicht per IMAP in den Entwürfe-Ordner.
 """
@@ -121,7 +121,11 @@ def ampel(conn, lead, lock=None):
     for c in conn.execute('SELECT * FROM decision_contacts WHERE lead_id=? ORDER BY id', (lead['id'],)):
         persons.append({'id': c['id'], 'name': c['full_name'], 'role': c['job_title'] or '', 'lock': person_lock(conn, c),
                         'channels': channels(conn, lead, c, lock)})
+    pending = conn.execute("""SELECT d.id, d.subject, d.created_at, p.full_name AS recipient FROM mail_drafts d
+        LEFT JOIN decision_contacts p ON p.id=d.contact_id AND p.lead_id=d.lead_id
+        WHERE d.lead_id=? AND d.draft_type='brief' AND d.post_recorded_at='' ORDER BY d.id DESC""", (lead['id'],))
     return {'company': channels(conn, lead, None, lock), 'persons': persons, 'lock': lock, 'notice': NOTICE,
+            'pending_letters': [dict(row) for row in pending],
             'hinted': [k or 0 for k in _hinted(conn, lead['id'])]}  # Empfänger mit vollständigem Hinweis (0 = Firma)
 
 
@@ -132,12 +136,12 @@ def _complete_hint(body):
 
 
 def _hinted(conn, lead_id):
-    """Empfänger (contact_id, None = Firma), deren Brief schon einen vollständigen Art.-14-Hinweis enthält: {contact_id: draft_id}."""
-    out = {}
-    for r in conn.execute('SELECT id, contact_id, body FROM mail_drafts WHERE lead_id=? AND draft_type=? ORDER BY id', (lead_id, DRAFT_TYPE)):
-        if _complete_hint(r['body']):
-            out.setdefault(r['contact_id'], r['id'])
-    return out
+    """Empfänger mit bestätigter Postaufgabe samt Hinweis oder ausdrücklich dokumentierter Information."""
+    rows = conn.execute("""SELECT contact_id FROM mail_drafts
+        WHERE lead_id=? AND draft_type='brief' AND post_recorded_at<>'' AND posted_hint='vollstaendig'
+        UNION SELECT contact_id FROM privacy_records WHERE lead_id=? AND art14_informed_at<>''
+        AND (contact_id IS NOT NULL OR kind='einzelunternehmen')""", (lead_id, lead_id))
+    return {r['contact_id'] for r in rows}
 
 
 def _controller(conn):
@@ -252,31 +256,83 @@ def create_letter(conn, lead_id, data):
             'provisional': ART14_VORLAEUFIG if hint else '',
             'notice': 'Briefentwurf, nicht versendet – ausdrucken und selbst per Post senden.'
                       + (' Erster Brief: mit Hinweis nach Art. 14 DSGVO.' if hint else
-                         ' Folgebrief: der vollständige Art.-14-Hinweis stand schon in einem früheren Brief an diesen Empfänger.')}
+                         ' Eine frühere Information dieses Empfängers ist dokumentiert.')}
 
 
 # ---------------------------------------------------------------- Kennzahl
 
+def posted_letter(conn, lead_id, draft_id, data):
+    """Manuelle Bestätigung für genau diesen Brief. Ein Wiederholungsversuch bewahrt den ersten Eintrag."""
+    from .workday import ContactLocked, _lead, assert_contact_allowed
+    if not isinstance(data, dict) or set(data) != {'confirmed', 'included_hint'} or data['confirmed'] is not True or type(data['included_hint']) is not bool:
+        raise ValueError('Postaufgabe und beigefügten Hinweis ausdrücklich bestätigen.')
+    own_transaction = not conn.in_transaction
+    if own_transaction:
+        conn.execute('BEGIN IMMEDIATE')
+    try:
+        row = _letter_row(conn, lead_id, draft_id)
+        if not row['post_recorded_at']:
+            assert_contact_allowed(conn, _lead(conn, lead_id), 'Postaufgabe dokumentieren')
+            if row['contact_id'] is not None:
+                contact = conn.execute('SELECT * FROM decision_contacts WHERE id=? AND lead_id=?', (row['contact_id'], lead_id)).fetchone()
+                if not contact or person_lock(conn, contact):
+                    raise ContactLocked('Person gelöscht oder gesperrt.')
+            if data['included_hint'] and ART14_MARKER not in row['body']:
+                raise ValueError('Dieser Briefentwurf enthält keinen dokumentierten Hinweis.')
+            hint = 'ohne'
+            if data['included_hint']:
+                hint = 'vollstaendig' if _complete_hint(row['body']) else 'unvollstaendig'
+            when = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
+            conn.execute('UPDATE mail_drafts SET post_recorded_at=?, posted_hint=? WHERE id=?', (when, hint, draft_id))
+        result = letter_detail(conn, lead_id, draft_id)
+        if own_transaction:
+            conn.commit()
+        return result
+    except Exception:
+        if own_transaction:
+            conn.rollback()
+        raise
+
+
+def _letter_row(conn, lead_id, draft_id):
+    row = conn.execute("SELECT * FROM mail_drafts WHERE lead_id=? AND id=? AND draft_type='brief'", (lead_id, draft_id)).fetchone()
+    if not row:
+        raise ValueError('Briefentwurf für diese Firma nicht gefunden.')
+    return row
+
+
+def letter_detail(conn, lead_id, draft_id):
+    r = _letter_row(conn, lead_id, draft_id)
+    hint = ART14_MARKER in r['body']
+    return {'id': r['id'], 'subject': r['subject'], 'body': r['body'], 'missing': json.loads(r['missing_json']),
+            'art14': hint, 'art14_complete': _complete_hint(r['body']), 'provisional': ART14_VORLAEUFIG if hint else '',
+            'post_recorded_at': r['post_recorded_at'], 'posted_hint': r['posted_hint'],
+            'notice': 'Postaufgabe manuell bestätigt.' if r['post_recorded_at'] else 'Briefentwurf zur manuellen Bearbeitung.'}
+
+
 def first_contact_rate(conn):
-    """Anteil Erstkontakte mit vollständigem Art.-14-Hinweis. Erstkontakt = erster schriftlicher Entwurf (Brief oder E-Mail)
-    je Firma und Person. Gezählt werden Entwürfe – ob versendet wurde, weiß SignalDesk nicht."""
-    first = {}
-    for r in conn.execute('SELECT id, lead_id, contact_id, draft_type, body FROM mail_drafts ORDER BY id'):
-        first.setdefault((r['lead_id'], r['contact_id']), r)
-    n = len(first)
-    complete = partial = 0
-    for r in first.values():
-        if _complete_hint(r['body']):
-            complete += 1
-        elif ART14_MARKER in r['body']:
-            partial += 1
+    rows = conn.execute("""SELECT posted_hint, COUNT(*) AS n FROM (
+        SELECT posted_hint, ROW_NUMBER() OVER (PARTITION BY lead_id, contact_id ORDER BY post_recorded_at, id) AS pos
+        FROM mail_drafts WHERE draft_type='brief' AND post_recorded_at<>''
+        ) WHERE pos=1 GROUP BY posted_hint""")
+    counts = {r['posted_hint']: r['n'] for r in rows}
+    n = sum(counts.values())
+    complete, partial = counts.get('vollstaendig', 0), counts.get('unvollstaendig', 0)
     return {'first_contacts': n, 'with_hint': complete, 'hint_incomplete': partial, 'without_hint': n - complete - partial,
             'pct': round(100 * complete / n) if n else None,
-            'notice': 'Erstkontakt = erster Brief- oder E-Mail-Entwurf je Firma bzw. Person. Gezählt wird der vollständige Hinweis '
-                      '(Quelle und Verantwortlicher eingetragen); ob versendet wurde, weiß SignalDesk nicht. Wortlaut vorläufig (E8).'}
+            'notice': 'Je Firma bzw. Person zählt die erste manuell bestätigte Postaufgabe und der dafür dokumentierte Hinweis.'}
 
 
 def route(h, conn, method, route_):
+    m = re.fullmatch(r'/api/leads/(\d+)/briefentwurf/(\d+)(/postaufgabe)?', route_)
+    if m:
+        lead_id, draft_id = int(m[1]), int(m[2])
+        if method == 'GET' and not m[3]:
+            h._send(200, letter_detail(conn, lead_id, draft_id))
+            return True
+        if method == 'POST' and m[3]:
+            h._send(200, posted_letter(conn, lead_id, draft_id, h._body()))
+            return True
     m = re.fullmatch(r'/api/leads/(\d+)/briefentwurf', route_)
     if m and method == 'POST':
         h._send(201, create_letter(conn, int(m.group(1)), h._body()))

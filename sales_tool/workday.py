@@ -353,6 +353,46 @@ def evidence_coverage(conn, lead):
 
 # ---------------------------------------------------------------- Firmenakte
 
+def _commercial_step(conn, lid, proposals, bills, invoiced):
+    """Nach einem angenommenen Angebot haben offene Belege und weitere Chancen Vorrang vor früheren Rechercheaufgaben."""
+    def action(label, detail, view, ref):
+        return {'label': label, 'detail': detail, 'step': 'abschluss',
+                'action': {'label': label, 'view': view, 'lead_id': lid, 'ref': ref}}
+
+    pending = conn.execute("""SELECT i.id, i.number, i.due_date FROM invoices i LEFT JOIN proposals p ON p.id=i.proposal_id
+        WHERE (i.lead_id=? OR p.lead_id=?) AND i.status IN ('offen','teilbezahlt') AND i.kind<>'storno'
+        ORDER BY i.due_date, i.id LIMIT 1""", (lid, lid)).fetchone()
+    if pending and pending['due_date'] < dt.date.today().isoformat():
+        return action('Überfällige Rechnung prüfen', pending['number'], 'accounting', pending['id'])
+    for bill in bills:
+        if bill['draft_ids']:
+            return action('Rechnungsentwurf prüfen', bill['number'], 'accounting', min(bill['draft_ids']))
+        if not bill['complete']:
+            label = 'Restbetrag abrechnen' if bill['state'] == 'teilweise' else 'Angenommenes Angebot abrechnen'
+            return action(label, bill['number'], 'quotes', bill['proposal_id'])
+    if pending:
+        return action('Zahlungseingang prüfen', pending['number'], 'accounting', pending['id'])
+    draft = conn.execute("""SELECT id, buyer_name FROM invoices WHERE lead_id=? AND status='entwurf'
+        ORDER BY id LIMIT 1""", (lid,)).fetchone()
+    if draft:
+        return action('Rechnungsentwurf prüfen', draft['buyer_name'], 'accounting', draft['id'])
+    if not (bills or invoiced):
+        return None
+    active = next((p for p in proposals if p['status'] in ('entwurf', 'gesendet_manuell')), None)
+    if active:
+        return action('Offenes Angebot prüfen', active['number'], 'quotes', active['id'])
+    chance = conn.execute("""SELECT id, title, next_step FROM opportunities WHERE lead_id=? AND stage IN ('bedarf','termin','angebot')
+        AND (is_first=0 OR next_step<>'') ORDER BY next_date='', next_date, id LIMIT 1""", (lid,)).fetchone()
+    if chance:
+        return action(chance['next_step'] or 'Offene Chance prüfen', chance['title'], 'chance', chance['id'])
+    if any(b['state'] == 'monatlich' for b in bills):
+        return {'label': 'Betreuung öffnen', 'detail': 'Bisherige Abrechnung bezahlt. Nächsten Leistungsmonat prüfen.',
+                'step': 'abschluss', 'action': {'label': 'Betreuung öffnen', 'view': 'orders', 'lead_id': lid}}
+    return {'label': 'Auftrag abgerechnet und bezahlt' if bills else 'Rechnung bezahlt',
+            'detail': 'Alle angenommenen Angebote sind abgerechnet. Keine offene Zahlung.' if bills else 'Keine offene Zahlung für diese Firma.',
+            'step': 'abschluss', 'action': None}
+
+
 def _steps(conn, lead, lock):
     lid = lead['id']
     report = conn.execute("SELECT status FROM company_reports WHERE lead_id=? ORDER BY id DESC LIMIT 1", (lid,)).fetchone()
@@ -368,7 +408,8 @@ def _steps(conn, lead, lock):
     invoiced = bool(conn.execute("SELECT 1 FROM invoices WHERE lead_id=? AND status NOT IN ('entwurf','storniert') AND kind<>'storno' LIMIT 1", (lid,)).fetchone())
     # SDQ-001: angenommene Angebote erst als abgerechnet zählen, wenn sie vollständig berechnet sind (Abschlag ≠ abgerechnet)
     from .accounting import proposal_billing, needs_billing
-    accepted_bills = [proposal_billing(conn, p['id']) for p in props if p['status'] == 'angenommen']
+    accepted_bills = [dict(proposal_billing(conn, p['id']), proposal_id=p['id'], number=p['number'])
+                      for p in props if p['status'] == 'angenommen']
     open_bills = [b for b in accepted_bills if needs_billing(b)]
     rest_cents = sum(b['remaining_net_cents'] or 0 for b in open_bills)
     if accepted_bills:
@@ -410,6 +451,9 @@ def _steps(conn, lead, lock):
     elif lead['stage'] == 'verloren':
         nxt = {'label': 'Verloren – keine Aktion nötig', 'detail': 'Bei neuem Anlass Phase zurücksetzen.', 'action': None}
     else:
+        nxt = _commercial_step(conn, lid, props, accepted_bills, invoiced)
+        if nxt:
+            return S, nxt
         for s in S:
             if s['done']:
                 continue
@@ -446,7 +490,10 @@ def timeline(conn, lead_id, limit=200):
             T.append(_ev(r['updated_at'], 'angebot', f"Angebot {r['number'] or '#' + str(r['id'])}: {r['status'].replace('_', ' ')}", '', r['id']))
     for r in q('SELECT * FROM mail_drafts WHERE lead_id=?'):
         T.append(_ev(r['created_at'], 'mail', f"{'Briefentwurf' if r['draft_type'] == 'brief' else 'Mail-Entwurf'}: {r['subject']}",
-                     f"Anlass: {r['contact_basis']} (nicht versendet)", r['id']))
+                     f"Anlass: {r['contact_basis']}", r['id']))
+        if r['post_recorded_at']:
+            T.append(_ev(r['post_recorded_at'], 'mail', f"Postaufgabe bestätigt: {r['subject']}",
+                         'Beigefügter Hinweis: ' + r['posted_hint'], r['id']))
     for r in q('SELECT * FROM tasks WHERE lead_id=?'):
         T.append(_ev(r['created_at'], 'aufgabe', f"Aufgabe: {r['title']}", (f"fällig {r['due_date']}" if r['due_date'] else 'ohne Termin') + (' · erledigt' if r['done'] else ''), r['id']))
     for r in q('SELECT * FROM company_reports WHERE lead_id=?'):
@@ -509,14 +556,14 @@ def day_summary(conn, day=None, db_path=None):
     day = day or _today().isoformat()
     one = lambda sql, *a: conn.execute(sql, (day, *a)).fetchone()[0]
     done = {
-        'neue_leads': one("SELECT COUNT(*) FROM leads WHERE date(created_at)=?"),
-        'gesichtet': one("SELECT COUNT(*) FROM discovery_candidates WHERE date(updated_at)=? AND status IN ('uebernommen','verworfen','zusammengefuehrt','dublette')"),
-        'berichte': one("SELECT COUNT(*) FROM company_reports WHERE date(finished_at)=? AND status='done'"),
-        'telefonate': one("SELECT COUNT(*) FROM calls WHERE date(created_at)=?"),
-        'termine_eingetragen': one("SELECT COUNT(*) FROM meetings WHERE date(created_at)=?"),
+        'neue_leads': one("SELECT COUNT(*) FROM leads WHERE date(created_at,'localtime')=?"),
+        'gesichtet': one("SELECT COUNT(*) FROM discovery_candidates WHERE date(updated_at,'localtime')=? AND status IN ('uebernommen','verworfen','zusammengefuehrt','dublette')"),
+        'berichte': one("SELECT COUNT(*) FROM company_reports WHERE date(finished_at,'localtime')=? AND status='done'"),
+        'telefonate': one("SELECT COUNT(*) FROM calls WHERE date(created_at,'localtime')=?"),
+        'termine_eingetragen': one("SELECT COUNT(*) FROM meetings WHERE date(created_at,'localtime')=?"),
         'bedarf_bestaetigt': one("SELECT COUNT(*) FROM discovery WHERE date(confirmed_at)=?"),
-        'angebote': one("SELECT COUNT(*) FROM proposals WHERE date(created_at)=?"),
-        'aufgaben_erledigt': one("SELECT COUNT(*) FROM tasks WHERE date(done_at)=?"),
+        'angebote': one("SELECT COUNT(*) FROM proposals WHERE date(created_at,'localtime')=?"),
+        'aufgaben_erledigt': one("SELECT COUNT(*) FROM tasks WHERE date(done_at,'localtime')=?"),
     }
     tomorrow = (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()
     overdue = conn.execute("""SELECT COUNT(*) FROM tasks t LEFT JOIN leads l ON l.id=t.lead_id WHERE t.done=0 AND t.due_date<>'' AND t.due_date<=?

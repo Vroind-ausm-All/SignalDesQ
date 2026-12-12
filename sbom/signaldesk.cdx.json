@@ -1,7 +1,7 @@
 {
  "bomFormat": "CycloneDX",
  "specVersion": "1.5",
- "serialNumber": "urn:uuid:07438cc9-fba7-5096-ac14-ad9d96270881",
+ "serialNumber": "urn:uuid:fc98e4c4-1aef-5d0b-b7cc-7d86d80d30f5",
  "version": 1,
  "metadata": {
   "tools": {
@@ -9,7 +9,7 @@
     {
      "type": "application",
      "name": "tools/make_sbom.py",
-     "version": "2.0.0-dev93"
+     "version": "2.0.0-dev94"
     }
    ]
   },
@@ -17,7 +17,7 @@
    "type": "application",
    "bom-ref": "signaldesk",
    "name": "SignalDesk",
-   "version": "2.0.0-dev93",
+   "version": "2.0.0-dev94",
    "licenses": [
     {
      "license": {
@@ -2411,45 +2411,6 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/cssselect@1.6.0",
-   "name": "cssselect",
-   "version": "1.6.0",
-   "purl": "pkg:pypi/cssselect@1.6.0",
-   "scope": "optional",
-   "licenses": [
-    {
-     "expression": "BSD-3-Clause"
-    }
-   ],
-   "hashes": [
-    {
-     "alg": "SHA-256",
-     "content": "6df6eab9b264c0f2092a6e386b33610e1684a25e27925ecebe25e3d97cbf3525"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "8c83a7139e97b93aa5ebdc0f46e785f7056a08a8bf201e597a6a2629d7eb11db"
-    }
-   ],
-   "properties": [
-    {
-     "name": "signaldesk:released",
-     "value": "2026-10-09"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://pypi.org/project/cssselect/1.6.0/"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "bom-ref": "pkg:pypi/cymem@2.0.16",
    "name": "cymem",
    "version": "2.0.16",
@@ -2807,105 +2768,6 @@
     {
      "type": "distribution",
      "url": "https://pypi.org/project/dateparser/1.5.0/"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "bom-ref": "pkg:pypi/frostwork@0.2.2",
-   "name": "frostwork",
-   "version": "0.2.2",
-   "purl": "pkg:pypi/frostwork@0.2.2",
-   "scope": "optional",
-   "licenses": [
-    {
-     "expression": "Apache-2.0"
-    }
-   ],
-   "hashes": [
-    {
-     "alg": "SHA-256",
-     "content": "0e4d32156f366b20c7ffafc0f8d4413ddab9a952f6d990b7429810d9f518532b"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "13a84aa5cc734c9f83dad7b4a61e823e91d59acc415255658d629fe8afdefde7"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "35ca9a828ee8c584bb087457d55cc6306d930d49d0acf28f25dce69aca8b4cd8"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "3b0314b8d5bb696e268cfceef2e72cbe766874e124bc8cd6ae70f00c6d7b7092"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "67c5a59aeb88ab27d9381503903ac559abb4f6138e97069af2cf17e03179dfe3"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "73c2fde0a0a34d58c124de315c6dd1356f42ab1131ac7e494d4678b9d735595e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "76f27de29a6e1bd903e55e6619b60e905f6f0abf7bbe73a34b022ae96359fa80"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "7f57a1fc96324ce2bab7a30acf10cfad264688ba65c99eeffaf532c154ec16a2"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "806ad0ef6ce55cb5fac735adb6022c9a5b513a20587f5e2ddbb99fe7351a4243"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "98f0a24eaacffddac21abfa0ea060cc170f65cd4570f0c7fbea3eeb11230e643"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "9bbb7014559b8773271866321f5dd89f36a29c4a90547df080f0013653fd33a3"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "a4f0956321c95139353916036bbf4a94e4c5d82a43c22833da3d4a05da8a1780"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "b35c09f5a951cdc4cde831e546db8dbf53050bf4edc2aa266ea3881fb66d4525"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "c9f0c569d5bb373983286cf47006e0f4ace259482da3a1fc2b611b6f3f38a1d1"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "da4ac35a703b68a6fd1ad92dba53abeed4d38bcfaa5125b6f7f50b4405de7066"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e77620bd1bb4216a0b8ed48b30910aeade21d3a71053d7ceb067ddc8a66aa378"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f989422f0e14872dd58081d431d588f55fecf0f0e7faa77a619eb844404bd994"
-    }
-   ],
-   "properties": [
-    {
-     "name": "signaldesk:released",
-     "value": "2026-11-05"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://pypi.org/project/frostwork/0.2.2/"
     }
    ]
   },
@@ -5660,273 +5522,6 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/orjson@3.13.0",
-   "name": "orjson",
-   "version": "3.13.0",
-   "purl": "pkg:pypi/orjson@3.13.0",
-   "scope": "optional",
-   "licenses": [
-    {
-     "expression": "MPL-2.0 AND (Apache-2.0 OR MIT)"
-    }
-   ],
-   "hashes": [
-    {
-     "alg": "SHA-256",
-     "content": "0526a3456db67b264c6d661b5f090077f326b6cd074d0ef53a72763595dec5d7"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "08bf722f923d2100bc5e5a5dcf72c656db557049c1bea26582fdd5dd9d5395a1"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "1807c2fa49d393c7ee95fd1ef1b39cbb24aa3ccd81f30b84503ba59407666960"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "1d84820b2ec4ac975cba482214032de5b0dbdd17046170c98e642ef9c4a4ee4b"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "2715c4808d1571029ed18fd07a82140bf3ba7def0dc89f8d015c416e3649bf87"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "3ef75ed7e81dae34a3649f82df52cd85f9ac839a7d6ec78ab355b33b3b27ef7f"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "4329c19b8a25693f60a77b867c9d2a3ab637b20e36f5b7bea7f5acb492b44b15"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "45e34deb3437509f4ec9888dd9ee5dc426cfe21be10f1eb4ea3a9e4d33034f9e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "4e5c8175e1574dcbe446ee654275d353c1d78bbd9a0dc9f209bf35c9df72d171"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "4ee06e53b998c71ce3eb93b86222912fdd9dcced685ac64d4525d36fac338ea4"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "4f66eac85b072092e9941c3111882afd7527bf926cbc717038fa3654b582002b"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "50a5202ba388b3850ba24437951727d3aa6d79a21964a30ae8dc6a059a5fd34c"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "51d11525bc3ca736fa97ce4e4c7da9999cc00bf261522bede43b4e7531bd7965"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "554948becd1110123ef9f6a6e1310fd92b2d07d2cbac6dbf65df3de75702e736"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "58a9619d88f8818d9ab6b39d70d203789457ba13c1ed5d274f33ce9ae7e81a36"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "5ef4d4157392a0439b74f7e49e5636b4ea43d9616bd0884effc0195fffcaa2d5"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "637dbca1fccffe83780e806fbc0f17427c0c59bf822528eb0acc8f0aa9f19acb"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "64e8f345048d988c8b68d3882e5d41028fca1219a9939b32e4a77be34c8ae8e3"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "65c4e0e106ccc7265b488385659117a6805c37d042f737558ecd68aa0c67ad8f"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "6adcaa85d79977659a448b4123a88eb33511a11ed2db243535ad7ea88a6668e0"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "6c8bfe728b81b0fd58a3c7f3f9c5a113f87f2992c9948e0f28707aafd737c0bc"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "6d0684895b119ad167fb4ec05113639dc7f728022deec4756a710e838ed92e7a"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "6ff2a2c67f35202f7d823753d38ad371a9b7fc297567cdfff4420e763cb9f6f8"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "7804dd1d6161da0e53b284c2aebf20f23e78eaac617300803e1467d1828d987f"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "78a12d4f8d740cc9ae197f5223682e5e960ba61b4fb2ce5a6a3bb54e83fde28e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "7991921c5da527a963b6d4cffd0e4ea89c7e71d4be0c8be1bfe6edb223ce7d96"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "7b3bc6b81835ce65f4729ae401607583d41139c6de95bc7453f450f1391d3e7b"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "83705c12b4afde10c62a5dd3fe6fdb21b7900bd0dcd5af1c85612ae94d0ee590"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "84d87e322e1674408f85adea63f11aa19201eba082755aec20ebc217f493bbd2"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "8594956a75223f657e1e68c568c0eeb3dd145f02cd6b78a47fd9a8095dbc4eae"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "89bcf2d4bc6c9a7e1763c8cf534f38712e66b76a0fefda7fb7785462f0d635e4"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "89efecad02515df7f318d0613b5dfd6d2a1acd323a2b8294712789a715945525"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "8c2ac5c09b017c484df1b4c68b2cf250b4e8ba08204cb58e7cd6cbbc71a9c902"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "91d933e668ff0ffe164d7c2daec36beba6d1ce7fadb71538fbe142a71f8a1e6e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "93c70a5e22bbbbdeafc7b273441e8452a196041d67fd4d9a9c450c66370a8486"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "948bad47f2e2e43527f14248364a0e5dee26dd3184691010ec4a1ebeb0fd6771"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "9825b954155b345c4759f24e5f8d652b9aec2261bb5d4e1abe06bba0a1200535"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "a0377d6962fa431c93ecd78fdea771bb62ec545b24ee0c5d4e32acf2260af259"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "a79cdc4934fe81f593072c94e13da3095e9d41c2deef8f6ff2901794ca1c5042"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "a7bfc7db961c7d96cb75889dc6a1e4ae1e91d87ee61da564f582bd742b8dfeef"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "ac81530647c3423107cf61c3481e91f57134e9ddfb6ef83f5150ccbdcbc3a3ee"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "ae1d895cf7bbfd50ef34bb63bb727b14514f259f3e3f8dd010783bd38e864c6e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "b081f0e7b600ff24513dec4ca75507fa05e904607847e386e8310d5b7b96b6c7"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "b571236d8393edcd3236e07423f762bfcf571f852aad667a3bce9e7b755e0790"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "b74c30e56346aad067937d766846ee74c231d1d18aad3f324e9b9261de3b2d5e"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "bceadfd314bd238f584fc229a4bbaf0e573597e7a026dec5429fbf29fd66c641"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "c5e3ccaac3106e8fa6e2f2f6962449d7c757d7b067e41b395a19d6f0d6cec892"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "c749ab3ac30b5ab1ffb7677f8b92eacfdfdc5260210baa398f845bc3714c05d8"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "cbed5f4c4b88d94bcc36115f4c3bb3aa25da1563a5c3328aa3acebce2b083040"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "dd61e64802d51d1e4f16531c64536354fc3bc67932dc0cff254044f72bf0f187"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "dd9d9a101bd8dbfad112170f009cd155e52bb8c936468821a0d03cbb96c0e426"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "ded33b972cffdaf4ca0ac917338ab61d2bb10d68987dbcae641c313fbfdbf499"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e8e05549f3b30f9d8a8e28c5aba11cc2a4b90b90961ec685ca58444b0815fc09"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e9b61676116f755126b90e740a9cff36b91562f47ec330056cc88cc3b9f02f4b"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "efa160215c4630836d3b1250af4c7a305acd8239e0d75aff986b8088c2fcacb6"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "f5c05a8fee59309f537590a1ff12d3c1009c485e96a50a9ac60dd085c09d0fc0"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "fb8644dc6d705e1269ed2842bf4dbe2b4e50d670de503bf79d5cef3a5148a4c7"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "fbbad6b9b1da43f25c1f5b20cd5a268e028a2fc95d5a8d1ade6059973bc71584"
-    }
-   ],
-   "properties": [
-    {
-     "name": "signaldesk:released",
-     "value": "2026-10-07"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://pypi.org/project/orjson/3.13.0/"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "bom-ref": "pkg:pypi/packaging@26.3",
    "name": "packaging",
    "version": "26.3",
@@ -8181,45 +7776,6 @@
   },
   {
    "type": "library",
-   "bom-ref": "pkg:pypi/scrapling@0.5.1",
-   "name": "scrapling",
-   "version": "0.5.1",
-   "purl": "pkg:pypi/scrapling@0.5.1",
-   "scope": "optional",
-   "licenses": [
-    {
-     "expression": "BSD-3-Clause"
-    }
-   ],
-   "hashes": [
-    {
-     "alg": "SHA-256",
-     "content": "210e2b96cf2a67b0bb77e3671b2767bbad4ba41444b9a12adea7fd735b8cabaa"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "c9eb0ef22a05e00e19827a179544fea2bc91b663585f637d428453d3b00ceb17"
-    }
-   ],
-   "properties": [
-    {
-     "name": "signaldesk:released",
-     "value": "2026-11-04"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://pypi.org/project/scrapling/0.5.1/"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "bom-ref": "pkg:pypi/setuptools@84.2.1",
    "name": "setuptools",
    "version": "84.2.1",
@@ -9372,10 +8928,6 @@
     {
      "name": "signaldesk:variant",
      "value": "nlp"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
     }
    ],
    "externalReferences": [
@@ -9542,45 +9094,6 @@
     {
      "type": "distribution",
      "url": "https://pypi.org/project/urllib3/2.8.0/"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "bom-ref": "pkg:pypi/w3lib@2.6.0",
-   "name": "w3lib",
-   "version": "2.6.0",
-   "purl": "pkg:pypi/w3lib@2.6.0",
-   "scope": "optional",
-   "licenses": [
-    {
-     "expression": "BSD-3-Clause"
-    }
-   ],
-   "hashes": [
-    {
-     "alg": "SHA-256",
-     "content": "821f78cfdeb9e675c736ffe0b874bd1e50e9e02997e675ce046b373c009f27be"
-    },
-    {
-     "alg": "SHA-256",
-     "content": "e62ce6b7f845b5e8588223d44e64990673a0fefd6815d6b3f2e6d39bf9ef308c"
-    }
-   ],
-   "properties": [
-    {
-     "name": "signaldesk:released",
-     "value": "2026-11-05"
-    },
-    {
-     "name": "signaldesk:variant",
-     "value": "research"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://pypi.org/project/w3lib/2.6.0/"
     }
    ]
   },
@@ -10249,10 +9762,8 @@
     "pkg:pypi/confection@1.3.4",
     "pkg:pypi/courlan@1.4.0",
     "pkg:pypi/cryptography@50.0.2",
-    "pkg:pypi/cssselect@1.6.0",
     "pkg:pypi/cymem@2.0.16",
     "pkg:pypi/dateparser@1.5.0",
-    "pkg:pypi/frostwork@0.2.2",
     "pkg:pypi/greenlet@3.5.6",
     "pkg:pypi/h11@0.16.0",
     "pkg:pypi/htmldate@1.11.0",
@@ -10268,7 +9779,6 @@
     "pkg:pypi/mdurl@0.1.2",
     "pkg:pypi/murmurhash@1.0.16",
     "pkg:pypi/numpy@2.4.6",
-    "pkg:pypi/orjson@3.13.0",
     "pkg:pypi/packaging@26.3",
     "pkg:pypi/playwright@1.64.1",
     "pkg:pypi/preshed@3.0.15",
@@ -10283,7 +9793,6 @@
     "pkg:pypi/regex@2026.11.9",
     "pkg:pypi/requests@2.34.2",
     "pkg:pypi/rich@15.0.0",
-    "pkg:pypi/scrapling@0.5.1",
     "pkg:pypi/setuptools@84.2.1",
     "pkg:pypi/shellingham@1.5.4",
     "pkg:pypi/smart-open@9.0.3",
@@ -10301,7 +9810,6 @@
     "pkg:pypi/tzdata@2026.6",
     "pkg:pypi/tzlocal@5.4.5",
     "pkg:pypi/urllib3@2.8.0",
-    "pkg:pypi/w3lib@2.6.0",
     "pkg:pypi/wasabi@1.1.3",
     "pkg:pypi/weasel@1.0.1",
     "pkg:pypi/wrapt@2.5.2"

@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0-dev94 – Von der Recherche bis zum Zahlungseingang
+
+- Die Firmenliste, die Sichtung und die Einzelsuche zeigen Lizenz und Abrufdatum. Lokale Importe und Altbestände ohne
+  belegtes Abrufdatum weisen die Lücke aus. Im Desktop-Theme „Professionell“ folgen Firmenliste und Sichtung der gewählten
+  Zeilendichte. Die eingeklappte Navigation misst 64 px und die Filterleiste der Firmenliste 268 px.
+- Die Firmenakte führt vom angenommenen Angebot zum Rechnungsentwurf und zur offenen Zahlung. Weitere Angebote,
+  Verkaufschancen und laufende Betreuung bleiben nach dem Bezahlen erreichbar.
+- In der Akte lassen sich Briefentwürfe wieder öffnen und tatsächliche Postaufgaben manuell dokumentieren.
+  Für die Kennzahl zählt die erste bestätigte Postaufgabe je Empfänger. Ein Entwurf allein verbraucht den Datenschutzhinweis nicht.
+- XRechnungen unterstützen die vom Kunden vergebene Lieferantennummer (BT-29) und die eigene Registernummer (BT-30).
+  Vor der Festschreibung nennt der Entwurf fehlende XRechnungsangaben. Der XML-Download prüft die gespeicherte Fassung.
+  Druckrechnung und Zahlungsbuchung bleiben auch bei fehlenden XML-Angaben möglich. Nach dem Speichern der
+  Firmenstammdaten aktualisiert auch die bereits geöffnete Rechnungsliste den nächsten Schritt.
+- Beim Zurückgehen aus einem Angebot bleibt die Liste geöffnet. Wiederholte Ladeanfragen mit identischen Projektdaten
+  erhalten Eingaben zur Zeiterfassung. Die Installationsprüfung lässt bestehende Desktop-Verknüpfungen unberührt.
+- Versanddatum, Nachfassfristen, Tagesaufgaben und Zeiterfassung verwenden den lokalen Kalendertag auch kurz nach Mitternacht.
+  Firmenakte und Datenpflege zeigen das Alter einer Quellenprüfung in lokalen Kalendertagen. Tagesplan und Tagesabschluss zählen neue Suchen, Angebote und erledigte Arbeit zum selben Geschäftstag.
+- Referenzberichte verwenden die gespeicherten Recherchekennzahlen. Der Arbeitsspeicher wird bei der laufenden Messung
+  ausgewiesen und bleibt bei der nachträglichen Auswertung einer Datenbank unbekannt.
+- Der optionale HTML-Parser nutzt lxml direkt. Installationen mit der früheren Parserwahl verwenden nach dem Update lxml.
+
 ## 2.0.0-dev93 – AP08 Stichprobe, Leistung und Kosten je geprüftem Kontakt
 
 - **Stichprobe der Impressum-Funde (D2):** Unter Finden → Import → „04 / Messung“ ziehst du 20, 50 oder 100 zufällige Funde

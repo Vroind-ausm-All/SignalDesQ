@@ -37,7 +37,7 @@ from sales_tool.server import make_handler, prepare_database
 
 SHOTS = os.environ.get('SIGNALDESK_E2E_SHOTS')
 SELLER = {'company_name': 'Beispiel Studio', 'owner_name': 'Alex Muster', 'street': 'Musterweg 1', 'zip': '20457', 'city': 'Hamburg',
-          'tax_number': '22/123/45678', 'email': 'rechnung@studio.example', 'iban': 'DE89 3704 0044 0532 0130 00'}
+          'seller_registration_id': 'HRA 1001', 'phone': '+49 40 123456', 'tax_number': '22/123/45678', 'email': 'rechnung@studio.example', 'iban': 'DE89 3704 0044 0532 0130 00'}
 SECTIONS = ['firma', 'preise', 'zielkunden', 'darstellung', 'kalender', 'datenquellen', 'sicherung', 'ki-werkzeuge', 'hilfe']
 LABELS = {'firma': 'Meine Firma', 'preise': 'Leistungen & Preise', 'zielkunden': 'Zielkunden', 'darstellung': 'Darstellung',
           'kalender': 'Kalender & Postfach', 'datenquellen': 'Datenquellen', 'sicherung': 'Sicherung & Zugang', 'ki-werkzeuge': 'KI-Werkzeuge',
@@ -88,7 +88,7 @@ class UiEinstellungenAbrechnenBrowserTests(unittest.TestCase):
                                                       ('Demo Garten GmbH', 'Pflege November', ago(5), '89', 'rechnung'),
                                                       ('Beispiel Druck KG', 'Flyer', '', '600', 'rechnung')):
                     inv = acc.create_invoice(conn, {'buyer_name': who, 'buyer_street': 'Werkstraße 5', 'buyer_zip': '70173', 'buyer_city': 'Stuttgart',
-                                                    'buyer_email': 'buchhaltung@beispiel.example', 'service_from': issue or today.isoformat(),
+                                                    'buyer_reference': 'Bestellung 42', 'buyer_email': 'buchhaltung@beispiel.example', 'service_from': issue or today.isoformat(),
                                                     'issue_date': issue, 'kind': kind, 'payment_days': 14,
                                                     'lines': [{'description': what, 'quantity': 1, 'unit': 'pauschal', 'unit_price_eur': price, 'vat_rate': 19}]})
                     if issue:
@@ -384,6 +384,8 @@ class UiEinstellungenAbrechnenBrowserTests(unittest.TestCase):
                         page.locator('#accSettingsForm button[type="submit"]').click()
                         page.wait_for_function('() => !document.querySelector("[data-es-state=firma] .ui-pill")', timeout=10000)
                         self.assertTrue(page.locator('#esFirmaMissing').is_hidden())
+                        # Der zwischengespeicherte Entwurf kennt den neuen Stand bereits vor dem nächsten Abruf.
+                        self.assertIn('Prüfen und festschreiben', row(ids[3]).text_content())
                         go('#/abrechnen')
                         page.wait_for_function('() => document.querySelectorAll("#accInvoiceRows .ui-row").length === 4')
                         page.wait_for_function('() => document.getElementById("accMasterFold").classList.contains("hidden")')

@@ -144,7 +144,7 @@ def main(argv=None):
         bat = (root / 'SignalDesk_starten.bat').read_bytes()
         ok('Startdatei mit Windows-Zeilenenden', b'\r\n' in bat and b'\n' not in bat.replace(b'\r\n', b''))
         t1 = time.monotonic()
-        r = subprocess.run([a.python, '-m', 'sales_tool.bootstrap', '--setup-only', '--no-browser', '--variante', a.variant],
+        r = subprocess.run([a.python, '-m', 'sales_tool.bootstrap', '--setup-only', '--no-browser', '--no-shortcut', '--variante', a.variant],
                            cwd=str(root), capture_output=True, text=True, errors='replace', env={**os.environ, 'PYTHONUTF8': '1'})
         print(r.stdout[-1500:], r.stderr[-1500:], sep='\n', flush=True)
         report['setup_seconds'] = round(time.monotonic() - t1, 1)

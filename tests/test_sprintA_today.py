@@ -13,6 +13,7 @@ from unittest import mock
 from urllib.request import urlopen
 
 from sales_tool import today as td
+from sales_tool.workday import day_summary
 from sales_tool.model import connect, init_db
 from sales_tool.sales_workspace import make_proposal
 from sales_tool.server import make_handler
@@ -137,6 +138,18 @@ class PipelineAndPlanTests(TodayBase):
         self.conn.execute("INSERT INTO discovery_runs(source, params_json, status) VALUES ('ted', '{}', 'done')")
         steps = {s['key']: s for s in td.today_view(self.conn)['plan']['steps']}
         self.assertTrue(steps['finden']['done'], 'heute schon gesucht und nichts zu sichten')
+
+    def test_midnight_search_and_new_lead_belong_to_local_business_day(self):
+        day = dt.date(2026, 8, 3)
+        local_midnight = dt.datetime.combine(day, dt.time(0, 5)).astimezone()
+        stamp = local_midnight.astimezone(dt.timezone(dt.timedelta(hours=-12))).isoformat()
+        self.conn.execute("INSERT INTO discovery_runs(source, params_json, status, created_at) VALUES ('gleif','{}','done',?)", (stamp,))
+        self.lead('Beispielfirma am Tagesanfang', created_at=stamp)
+        for check_day, expected in ((day, True), (day - dt.timedelta(days=1), False)):
+            with self.subTest(day=check_day):
+                steps = td.today_view(self.conn, check_day)['plan']['steps']
+                self.assertEqual(next(s for s in steps if s['key'] == 'finden')['done'], expected)
+                self.assertEqual(day_summary(self.conn, check_day.isoformat())['done']['neue_leads'], int(expected))
 
     def test_capabilities_are_honest(self):
         self.conn.execute("INSERT INTO discovery_runs(source, params_json, status, error) VALUES ('gleif', '{}', 'failed', 'Quelle antwortet mit HTTP 400: Bad filter')")

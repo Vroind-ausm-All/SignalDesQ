@@ -74,9 +74,12 @@ def _address(parent, street, city, zip_code, country):
     _el(country_el, 'cbc:IdentificationCode', country or 'DE')
 
 
-def xrechnung_warnings(inv):
-    seller = inv['seller']
+def xrechnung_warnings(inv, seller=None):
+    seller = inv['seller'] if seller is None else seller
     warnings = []
+    if not (seller.get('vat_id') or seller.get('seller_registration_id') or inv.get('supplier_number')):
+        warnings.append('Verkäuferkennung fehlt (BR-CO-26). Eigene USt-IdNr. oder Registernummer in „Meine Firma“ '
+                        'oder die vom Kunden vergebene Lieferantennummer im Rechnungsentwurf eintragen.')
     if not seller.get('email'):
         warnings.append('Elektronische Adresse des Verkäufers (E-Mail) fehlt (BT-34).')
     if not seller.get('phone'):
@@ -84,7 +87,7 @@ def xrechnung_warnings(inv):
     if not inv['buyer_email']:
         warnings.append('Elektronische Adresse des Käufers (E-Mail) fehlt (BT-49).')
     if not inv['buyer_reference']:
-        warnings.append('Käuferreferenz/Leitweg-ID fehlt (BT-10) – Rechnungsnummer wird ersatzweise eingetragen.')
+        warnings.append('Käuferreferenz/Leitweg-ID fehlt (BT-10).')
     if not seller.get('iban'):
         warnings.append('IBAN fehlt (BR-DE-23-a).')
     return warnings
@@ -108,7 +111,7 @@ def xrechnung_xml(conn, invoice_id):
         if note:
             _el(root, 'cbc:Note', note)
     _el(root, 'cbc:DocumentCurrencyCode', 'EUR')
-    _el(root, 'cbc:BuyerReference', inv['buyer_reference'] or inv['number'])
+    _el(root, 'cbc:BuyerReference', inv['buyer_reference'])
     if inv['service_to']:
         period = _el(root, 'cac:InvoicePeriod')
         _el(period, 'cbc:StartDate', inv['service_from'])
@@ -119,7 +122,9 @@ def xrechnung_xml(conn, invoice_id):
         _el(ref, 'cbc:IssueDate', inv['corrects']['issue_date'])
 
     party = _el(_el(root, 'cac:AccountingSupplierParty'), 'cac:Party')
-    _el(party, 'cbc:EndpointID', seller.get('email') or 'unbekannt@invalid', schemeID='EM')
+    _el(party, 'cbc:EndpointID', seller.get('email'), schemeID='EM')
+    if inv.get('supplier_number'):
+        _el(_el(party, 'cac:PartyIdentification'), 'cbc:ID', inv['supplier_number'])
     _address(party, seller.get('street'), seller.get('city'), seller.get('zip'), seller.get('country'))
     if seller.get('vat_id'):
         pts = _el(party, 'cac:PartyTaxScheme')
@@ -129,14 +134,17 @@ def xrechnung_xml(conn, invoice_id):
         pts = _el(party, 'cac:PartyTaxScheme')
         _el(pts, 'cbc:CompanyID', seller['tax_number'])
         _el(_el(pts, 'cac:TaxScheme'), 'cbc:ID', 'FC')
-    _el(_el(party, 'cac:PartyLegalEntity'), 'cbc:RegistrationName', seller.get('company_name'))
+    legal = _el(party, 'cac:PartyLegalEntity')
+    _el(legal, 'cbc:RegistrationName', seller.get('company_name'))
+    if seller.get('seller_registration_id'):
+        _el(legal, 'cbc:CompanyID', seller['seller_registration_id'])
     contact = _el(party, 'cac:Contact')
     _el(contact, 'cbc:Name', seller.get('owner_name') or seller.get('company_name'))
-    _el(contact, 'cbc:Telephone', seller.get('phone') or '-')
-    _el(contact, 'cbc:ElectronicMail', seller.get('email') or 'unbekannt@invalid')
+    _el(contact, 'cbc:Telephone', seller.get('phone'))
+    _el(contact, 'cbc:ElectronicMail', seller.get('email'))
 
     buyer = _el(_el(root, 'cac:AccountingCustomerParty'), 'cac:Party')
-    _el(buyer, 'cbc:EndpointID', inv['buyer_email'] or 'unbekannt@invalid', schemeID='EM')
+    _el(buyer, 'cbc:EndpointID', inv['buyer_email'], schemeID='EM')
     _address(buyer, inv['buyer_street'], inv['buyer_city'], inv['buyer_zip'], inv['buyer_country'])
     if inv['buyer_vat_id']:
         pts = _el(buyer, 'cac:PartyTaxScheme')

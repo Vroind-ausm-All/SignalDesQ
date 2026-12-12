@@ -3,6 +3,19 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euros = n => new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number(n)||0);
+function localIsoDate(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function addIsoDays(iso, days) {
+  // ISO-Kalendertage ohne Uhrzeit lassen sich unabhängig von der Sommerzeit addieren.
+  const date = new Date(iso + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 const fmtDate = s => s ? new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(`${s}T12:00:00`)) : 'ohne Termin';
 const short = (s,n=75) => String(s||'').length>n ? String(s).slice(0,n-1)+'…' : String(s||'');
 const stageNames = {recherche:'Recherche',qualifiziert:'Qualifiziert',kontakt:'Kontakt geprüft',antwort:'Rückmeldung',termin:'Termin',angebot:'Angebot',gewonnen:'Gewonnen',verloren:'Verloren',gesperrt:'Gesperrt'};
@@ -18,6 +31,19 @@ document.addEventListener('DOMContentLoaded',()=>{fetch('/api/system/offline').t
 let loadRun=null;
 async function reload(){if(loadRun)loadRun.ctl.abort();const run={ctl:new AbortController()};loadRun=run;const o={signal:run.ctl.signal};run.done=(async()=>{try{const r=await Promise.all([api('/leads','GET',undefined,o),api('/tasks','GET',undefined,o),api('/stats','GET',undefined,o)]);if(loadRun!==run)return;[leads,tasks,stats]=r;renderAll()}catch(e){if(e.name!=='AbortError')throw e;if(loadRun!==run&&loadRun)return loadRun.done}finally{if(loadRun===run&&!run.ctl.signal.aborted)loadRun=null}})();return run.done}
 function cancelLoad(){if(!loadRun)return false;loadRun.ctl.abort(new DOMException('Laden abgebrochen.','AbortError'));loadRun=null;return true}
+function sourceCaption(origin) {
+  if (!origin) return 'Übernahmequelle offen';
+  const names = {osm: 'OpenStreetMap', gleif: 'GLEIF', wikidata: 'Wikidata', ted: 'TED', gleif_csv: 'GLEIF-Import', csv: 'CSV-Import', liste: 'Eigene Liste'};
+  return (names[origin.source] || origin.source || 'Quelle offen') + ' · ' + (origin.license || 'Lizenz offen');
+}
+function sourceDate(origin) {
+  const value = String(origin?.retrieved_at || '').trim();
+  if (!value) return 'Abrufdatum offen';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Abruf ' + value.split('-').reverse().join('.');
+  const iso = value.replace(' ', 'T');
+  const stamp = new Date(/[zZ]$|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z');
+  return Number.isNaN(stamp.getTime()) ? 'Abrufdatum offen' : 'Abruf ' + localIsoDate(stamp).split('-').reverse().join('.');
+}
 function switchView(view){currentView=view;$$('.content').forEach(e=>e.classList.add('hidden'));$('#view'+view[0].toUpperCase()+view.slice(1)).classList.remove('hidden');$$('.nav').forEach(e=>e.classList.toggle('active',e.dataset.view===view));$('#sectionBreadcrumb').textContent={dashboard:'Übersicht',leads:'Firmenliste',tasks:'Aufgaben',playbook:'Hilfe & Leitfaden',pipeline:'Pipeline',studio:'KI-Studio',research:'URL-Recherche',workspace:'Kontakt & Termine',quotes:'Angebote',orders:'Aufträge & Betreuung',insights:'Auswertung',accounting:'Rechnungen',expenses:'Ausgaben',revenue:'Auswertung',tax:'Steuer & Export',finder:'Neue Suche',sichten:'Sichten',datacheck:'Import',scoring:'Website-Scoring',signals:'Kaufsignale',center:'Recherche & Berichte',quality:'Datenpflege',settings:'Einstellungen',report:'Firmen-Bericht',contacts:'Kontakte',compare:'Vergleich'}[view]||'';if(view==='studio'){refreshAiHealth();loadArchive()}if(view==='research'){loadResearchHistory()}if(view==='workspace'&&window.refreshSalesWorkspace)window.refreshSalesWorkspace();if(view==='workspace'&&window.refreshActionCenter)window.refreshActionCenter();if(view==='quotes'&&window.refreshSalesQuotes)window.refreshSalesQuotes();if(view==='accounting'&&window.refreshAccounting)window.refreshAccounting();if((view==='finder'||view==='sichten')&&window.refreshLeadFinder)window.refreshLeadFinder();if(view==='datacheck'&&window.refreshDatacheck)window.refreshDatacheck();if(view==='scoring'&&window.refreshScoring)window.refreshScoring();if(view==='signals'&&window.refreshSignals)window.refreshSignals();if(view==='center'&&window.refreshCenter)window.refreshCenter();if(view==='center'&&window.refreshReportsList)window.refreshReportsList();if(['quality','settings','center'].includes(view)&&window.refreshQuality)window.refreshQuality();if(view==='settings'&&window.loadPricingSettings)window.loadPricingSettings();if(view==='dashboard'&&window.refreshToday)window.refreshToday();if(window.markResearchSubnav)window.markResearchSubnav(view);window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderDashboard();renderLeads();renderTasks();renderPipeline();renderStudioLeadOptions();$('#dueBadge').textContent=stats.tasks_due?stats.tasks_due:''}
 function renderDashboard(){if(window.refreshToday)window.refreshToday()}
@@ -26,7 +52,7 @@ function renderLeads(){const q=$('#leadSearch').value.toLowerCase().trim();const
 function applyDataWidths(root){root.querySelectorAll('[data-w]').forEach(el=>{el.style.width=Math.max(0,Math.min(100,Number(el.dataset.w)||0))+'%'})}
 function taskLine(t,today){return `<div class="task-line ${t.done?'done':''}"><input type="checkbox" aria-label="Aufgabe erledigt" data-done="${t.id}" ${t.done?'checked':''} ${!t.done&&['zu_pruefen','abgelehnt'].includes(t.permission_status)?'disabled title="Kontaktaktion erst freigeben"':''}><span><b>${escapeHTML(t.title)}</b> ${t.company?'<small>· '+escapeHTML(t.company)+'</small>':''}${t.permission_status&&t.permission_status!=='nicht_erforderlich'?` <span class="si-perm ${escapeHTML(t.permission_status)}">${{zu_pruefen:'Freigabe offen',freigegeben:'freigegeben',abgelehnt:'abgelehnt'}[t.permission_status]||escapeHTML(t.permission_status)}${t.channel?' · '+escapeHTML(t.channel):''}</span>`:''}</span><small class="${!t.done&&t.due_date&&t.due_date<=today?'late':''}">${fmtDate(t.due_date)}</small><button class="del-task" aria-label="Löschen" data-del-task="${t.id}">✕</button></div>`}
 // v1.13: offene Aufgaben gegliedert (tasks.js); hier nur die erledigten.
-function renderTasks(){const today=new Date().toISOString().slice(0,10);const done=tasks.filter(t=>t.done);
+function renderTasks(){const today=localIsoDate();const done=tasks.filter(t=>t.done);
  $('#taskRows').innerHTML=done.map(t=>taskLine(t,today)).join('')||'<div class="empty">Noch nichts erledigt.</div>';
  if(window.refreshTaskOverview)window.refreshTaskOverview()}
 function renderOffers(){let idx=0;$('#offerCards').innerHTML=Object.entries(config.offers).map(([key,o])=>`<div class="offer-card"><small>ANGEBOT 0${++idx}</small><h3>${escapeHTML(o.title)}</h3><strong>${escapeHTML(o.price_label||'')}</strong><p>${escapeHTML(o.weeks||'')} · ${escapeHTML(o.outcome)}</p><small class="muted">Vorlage laut Leistungskatalog – Preis aus den Positionen</small><button class="text-button" data-offer="${key}">Damit Firma anlegen ↗</button></div>`).join('')}

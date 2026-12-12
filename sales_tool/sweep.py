@@ -226,7 +226,7 @@ def _now():
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
 
 
-def store_items(conn, sweep_id, run_id, source, items, ctx, index=None, cindex=None):
+def store_items(conn, sweep_id, run_id, source, items, ctx, index=None, cindex=None, *, retrieved_at=''):
     """Filtert, führt zusammen und speichert Treffer. Gibt Zähler zurück.
     v1.17: Dubletten zuverlässig erkennen – sicher gleiche Firmen werden zusammengeführt, mögliche Dubletten nicht doppelt
     aufgeführt, sondern beim Haupteintrag zur Prüfung gezeigt; fremde Firmen (andere Rechtsform/Register/Ort) bleiben getrennt."""
@@ -297,7 +297,7 @@ def store_items(conn, sweep_id, run_id, source, items, ctx, index=None, cindex=N
                 match_reason = hit[3]
             elif hit:
                 possible = hit
-        src_entry = {'source': source, 'url': item.get('source_url', '')}
+        src_entry = {'source': source, 'url': item.get('source_url', ''), 'license': license_text, 'retrieved_at': retrieved_at}
         if match_reason:
             src_entry['match'] = match_reason[:120]
         if existing:
@@ -356,7 +356,7 @@ def store_items(conn, sweep_id, run_id, source, items, ctx, index=None, cindex=N
                 'employees': int(item.get('employees') or 0), 'legal_form': legal, 'register_id': item.get('register_id', ''),
                 'signal_type': item.get('signal_type', 'kein_signal'), 'signal_note': item.get('signal_note', ''),
                 'signal_date': item.get('signal_date', ''), 'source_url': item.get('source_url', ''), 'license': license_text,
-                'status': status, 'duplicate_lead_id': dup, 'sources_json': json.dumps([src_entry], ensure_ascii=False),
+                'status': status, 'duplicate_lead_id': dup, 'retrieved_at': retrieved_at, 'sources_json': json.dumps([src_entry], ensure_ascii=False),
                 'distance_km': dist, 'industry_key': item.get('industry_key', ''), 'lei': item.get('lei', ''), 'org_kind': kind,
                 'website_status': 'quelle' if item.get('website') else '',
                 'website_evidence': f"Website laut {lf.SOURCES.get(source, {}).get('title', source)}" if item.get('website') else '',
@@ -702,7 +702,7 @@ def _run_gleif_api(conn, sid, run_id, ctx, area, ua, index, state):
             items = lf.gleif_items(data, city=pl['name'], postcode=ctx.get('postcode_only', ''))
             for it in items:
                 it['distance_km'] = pl['distance_km']
-            c = store_items(conn, sid, run_id, 'gleif', items, ctx, index)
+            c = store_items(conn, sid, run_id, 'gleif', items, ctx, index, retrieved_at=_now())
             for k in total:
                 total[k] += c[k]
             leis += [it['lei'] for it in items if it.get('lei')]
@@ -774,7 +774,7 @@ def _run_wikidata(conn, sid, run_id, ctx, area, ua, index):
         lab = b.get('industryLabel', {}).get('value', '')
         if lab and not re.fullmatch(r'Q\d+', lab) and lab not in item['industry']:
             item['industry'] = (item['industry'] + ', ' + lab).strip(', ')[:200]
-    counts = store_items(conn, sid, run_id, 'wikidata', list(merged.values()), ctx, index)
+    counts = store_items(conn, sid, run_id, 'wikidata', list(merged.values()), ctx, index, retrieved_at=_now())
     return counts, f'{len(merged)} Unternehmen mit Sitz im Umkreis'
 
 
@@ -845,7 +845,7 @@ def _run_osm(conn, sid, run_id, ctx, area, ua, index):
                       'source_url': f"https://www.openstreetmap.org/{el.get('type', 'node')}/{el.get('id', '')}",
                       # nur für den Website-Abgleich; gespeichert werden E-Mail-Domain und Telefon-Prüfwert (research/homepage.py)
                       '_phone': tags.get('phone') or tags.get('contact:phone') or '', '_email': tags.get('email') or tags.get('contact:email') or ''})
-    counts = store_items(conn, sid, run_id, 'osm', items, ctx, index)
+    counts = store_items(conn, sid, run_id, 'osm', items, ctx, index, retrieved_at=_now())
     return counts, (f"{len(items)} Einträge in PLZ {ctx['postcode_only']}" if ctx.get('postcode_only') else f'{len(items)} Einträge im Umkreis') + (f' ({len(errors)} von {len(chunks)} Teilabfragen überlastet)' if errors else '')
 
 
@@ -863,7 +863,7 @@ def _run_ted(conn, sid, run_id, ctx, area, ua, index):
                 it['distance_km'] = pl['distance_km']
         if regional:
             items = [it for it in items if it.get('distance_km') is not None]
-        cnt = store_items(conn, sid, run_id, 'ted', items, ctx, index)
+        cnt = store_items(conn, sid, run_id, 'ted', items, ctx, index, retrieved_at=_now())
         for k in total:
             total[k] += cnt[k]
     where = f'Auftraggeber im Suchgebiet ({len(places)} Orte), letzte 90 Tage' if regional else 'bundesweit, letzte 30 Tage'

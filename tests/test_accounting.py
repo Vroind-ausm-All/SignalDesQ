@@ -430,7 +430,7 @@ class AccountingHttpTests(unittest.TestCase):
         self.assertEqual(lead_after['stage'], 'gewonnen')
         status, inv, _ = self.call('/api/accounting/invoices/from-proposal', 'POST', {'proposal_id': prop['id']})
         self.assertEqual(status, 201, inv)
-        payload = buyer(lines=[{k: l[k] for k in ('description', 'quantity', 'unit', 'unit_price_cents', 'vat_rate')} for l in inv['lines']],
+        payload = buyer(buyer_reference='Bestellung 42', lines=[{k: l[k] for k in ('description', 'quantity', 'unit', 'unit_price_cents', 'vat_rate')} for l in inv['lines']],
                         lead_id=lead['id'])
         status, inv, _ = self.call(f"/api/accounting/invoices/{inv['id']}", 'PUT', payload)
         self.assertEqual(status, 200, inv)

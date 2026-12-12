@@ -15,6 +15,8 @@ import datetime as dt
 import json
 import re
 
+from .quality import local_check_time
+
 OPEN_STAGES = ('recherche', 'qualifiziert', 'kontakt', 'antwort', 'termin', 'angebot')
 STAGE_ACTIONS = {
     'recherche': {'label': 'Firmen-Berichte erstellen', 'view': 'center', 'hint': 'Ein Klick: Impressum, Website, Inhalte, Ansprechpartner, Signale'},
@@ -44,10 +46,8 @@ def _label(row):
 
 
 def _days_since(ts, today):
-    try:
-        return (today - dt.date.fromisoformat(str(ts)[:10])).days
-    except ValueError:
-        return 0
+    stamp = local_check_time(ts)
+    return (today - stamp.date()).days if stamp else 0
 
 
 def wiedervorlage(conn, today=None):
@@ -307,7 +307,7 @@ def plan(conn, items, pot, today=None):
     perms = conn.execute("SELECT COUNT(*) FROM tasks t LEFT JOIN leads l ON l.id=t.lead_id WHERE t.done=0 AND t.permission_status='zu_pruefen' AND (l.id IS NULL OR l.stage<>'gesperrt')").fetchone()[0]
     follow = sum(1 for i in items if i['kind'] in ('nachfassen', 'angebot_frist', 'angebot_entwurf'))
     new_candidates = conn.execute("SELECT COUNT(*) FROM discovery_candidates WHERE status='neu'").fetchone()[0]
-    searched_today = conn.execute("SELECT 1 FROM discovery_runs WHERE substr(created_at,1,10)=?", (today,)).fetchone() is not None
+    searched_today = conn.execute("SELECT 1 FROM discovery_runs WHERE date(created_at,'localtime')=?", (today,)).fetchone() is not None
     steps = [
         {'key': 'termine', 'title': 'Termine von heute und morgen vorbereiten', 'count': meetings, 'view': 'today', 'anchor': 'wiedervorlage',
          'why': 'Gespräche haben feste Zeiten – zuerst Dossier und Bedarfsfragen lesen.'},

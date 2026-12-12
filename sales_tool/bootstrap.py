@@ -8,7 +8,7 @@ Installationsvarianten (v1.19, Masterplan 2.0 Sprint 6) – feste Versionen mit 
     basis    nur Python-Standardbibliothek, nichts aus dem Internet (Website-Recherche per HTTP funktioniert trotzdem)
     browser  + Browser-Prüfung für JavaScript-Seiten (Playwright + Chromium, ca. 150 MB) – Standard
     team     + verschlüsselte Sicherungen (cryptography)
-    voll     + Recherche-Extras (Scrapling-Auswertung, Trafilatura)
+    voll     + Recherche-Extras (lxml-Auswertung, Trafilatura)
 Liegt ein Ordner `wheels/` neben dem Programm (Offline-Paket), wird nur daraus installiert – ganz ohne Internet.
 
 Ablauf
@@ -253,6 +253,7 @@ def main(argv=None):
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--db', default=None, help='Pfad zur Datenbank (Standard: ~/.akquise-tool/akquise.sqlite3)')
     parser.add_argument('--reinstall', action='store_true', help='Crawler-Installation erzwingen')
+    parser.add_argument('--no-shortcut', action='store_true', help='Keine Desktop-Verknüpfung anlegen')
     parser.add_argument('--setup-only', action='store_true', help='Nur einrichten, nicht starten')
     parser.add_argument('--variante', choices=list(VARIANTS), help='Installationsvariante (basis, browser, team, voll)')
     parser.add_argument('--offline', action='store_true', help='Ohne Internet: nichts installieren, Offline-Modus einschalten')
@@ -296,7 +297,8 @@ def main(argv=None):
     else:
         variant = choose_variant(args.variante, read_marker(), fresh)
         ensure_crawler(py, args.reinstall, variant=variant)
-    ensure_shortcut()
+    if not args.no_shortcut:
+        ensure_shortcut()
     if args.setup_only:
         say('Einrichtung abgeschlossen.')
         return 0

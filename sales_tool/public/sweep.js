@@ -189,14 +189,14 @@ function soleHint(p) {
           <div class="ui-main sw-main"><b>${esc(c.name)}</b><small>${esc(sub.join(' · ') || ' ')}${hasDup(c) ? ' · <span class="fd-warn">⚠ mögliche Dublette</span>' : ''}</small></div></div>
         <div>${webPill(c)}</div>
         <div class="ui-num">${c.distance_km != null ? `${c.distance_km.toLocaleString('de-DE', KM)} km` : '<span class="muted">–</span>'}</div>
-        <div class="ui-cut">${names.length ? `<span class="ui-pill">${esc(names[0])}</span>${names.length > 1 ? ` <small class="fd-more-src">+${names.length - 1}</small>` : ''}` : ''}</div>
+        <div class="ui-main fd-origin" title="${esc(sourceCaption(c))} · ${esc(sourceDate(c))}"><b>${esc(sourceCaption(c))}${names.length > 1 ? ` (+${names.length - 1})` : ''}</b><small>${esc(sourceDate(c))}</small></div>
         <div>${open ? `<button type="button" class="ui-txt" data-sw-do="uebernehmen" data-id="${c.id}">Übernehmen</button>` : `<span class="ui-small">${esc(state)}</span>`}</div>
         <div class="ui-chev" aria-hidden="true">›</div>
       </div>
       <div class="fd-more ${isOpen ? '' : 'hidden'}" id="swMore${c.id}">
         <small class="fd-facts">${esc(facts.join(' · '))}</small>
         <div class="sw-web-line">${webCell(c)}${contact.business_phone ? ` · ☎ ${esc(contact.business_phone)}` : ''}${contact.business_email ? ` · ✉ ${esc(contact.business_email)}` : ''}${contact.imprint_url ? ` · <a href="${esc(contact.imprint_url)}" target="_blank" rel="noopener noreferrer">Impressum ↗</a>` : ''}</div>
-        <div class="sw-srcs">${srcs}${c.signal_note ? `<small>${esc(c.signal_note.slice(0, 140))}</small>` : ''}</div>${dupBlock(c)}
+        <div class="sw-srcs">${srcs}<small>${esc(sourceCaption(c))} · ${esc(sourceDate(c))}</small>${c.signal_note ? `<small>${esc(c.signal_note.slice(0, 140))}</small>` : ''}</div>${dupBlock(c)}
         <div class="sw-btns fd-acts">${acts}</div>
       </div>
     </article>`;

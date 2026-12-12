@@ -22,11 +22,11 @@
   }
   const esc = v => escapeHTML(String(v ?? ''));
   const deDate = s => s ? new Intl.DateTimeFormat('de-DE').format(new Date(`${s}T12:00:00`)) : '–';
-  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const statusNames = {entwurf: 'Entwurf', offen: 'Offen', teilbezahlt: 'Teilbezahlt', bezahlt: 'Bezahlt', storniert: 'Storniert'};
   const kindNames = {rechnung: 'Rechnung', abschlag: 'Abschlag', schluss: 'Schlussrechnung', storno: 'Storno'};
   const methodNames = {ueberweisung: 'Überweisung', lastschrift: 'Lastschrift', paypal: 'PayPal', bar: 'Bar', sonstiges: 'Sonstiges'};
   let catalog = null, settings = null, editingId = null, invoices = [], invView = 'alle';
+  let settingsRevision = 0;
   const VIEWS = ['accounting', 'expenses', 'revenue', 'tax'];
   const LOAD = {accounting: () => Promise.all([loadInvoices(), loadOverview()]), expenses: () => loadExpenses(),
     revenue: () => Promise.all([loadOverview(), loadReport()]), tax: () => loadReport()};
@@ -52,8 +52,21 @@
   // SDQ-003: Zurück/Vor auf #/abrechnen zeigt die Liste – ein Entwurf mit ungespeicherten Eingaben bleibt aber offen
   window.accShowList = () => { if ($('#viewAccounting').dataset.accMode !== 'list' && !editorDirty()) { setMode('list'); loadInvoices(); } };
 
+  function applySettings(value) {
+    const requiredChanged = Boolean(settings?.missing?.length) !== Boolean(value.missing?.length);
+    settings = value;
+    if (requiredChanged && invoices.length) renderInvoices();
+  }
+
+  async function readSettings() {
+    // Ein vor dem Speichern gestarteter Lesezugriff darf den bestätigten Stand nicht zurücksetzen.
+    const revision = settingsRevision;
+    const value = await api('/accounting/settings');
+    if (revision === settingsRevision) applySettings(value);
+  }
+
   window.refreshAccounting = async function (view) {
-    try { await loadCatalog(); settings = await api('/accounting/settings'); await LOAD[view || here()](); }
+    try { await loadCatalog(); await readSettings(); await LOAD[view || here()](); }
     catch (e) { toast(e.message, true); }
   };
 
@@ -120,7 +133,7 @@
   function dueCell(r) {
     if (!isOpen(r) || !r.due_date) return '<span class="ui-small">–</span>';
     if (r.overdue_days > 0) return `<span class="ui-pill is-overdue">${r.overdue_days === 1 ? '1 Tag' : r.overdue_days + ' Tage'} überfällig</span>`;
-    if (r.due_date === iso(new Date())) return '<span class="ui-pill is-attention">heute</span>';
+    if (r.due_date === localIsoDate()) return '<span class="ui-pill is-attention">heute</span>';
     return `<span class="acc-date">${short(r.due_date)}</span>`;
   }
   function statusPill(r) {
@@ -197,7 +210,7 @@
     $('#accLeadSelect').innerHTML = leadOptions(inv?.lead_id);
     const defaults = {buyer_country: 'DE', payment_days: settings?.payment_days ?? 14, tax_mode: settings?.small_business ? 'kleinunternehmer' : 'regel', kind: 'rechnung'};
     const data = {...defaults, ...(inv || {})};
-    for (const key of ['kind', 'buyer_name', 'buyer_contact', 'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'buyer_email', 'issue_date', 'service_from', 'service_to', 'tax_mode', 'payment_days', 'intro_text', 'closing_text']) {
+    for (const key of ['kind', 'buyer_name', 'buyer_contact', 'buyer_street', 'buyer_zip', 'buyer_city', 'buyer_country', 'buyer_vat_id', 'buyer_reference', 'supplier_number', 'buyer_email', 'issue_date', 'service_from', 'service_to', 'tax_mode', 'payment_days', 'intro_text', 'closing_text']) {
       if (f.elements[key] && data[key] !== undefined && data[key] !== null) f.elements[key].value = data[key];
     }
     $('#accLines').innerHTML = (inv?.lines?.length ? inv.lines : [{}]).map(lineRow).join('');
@@ -205,6 +218,7 @@
     $('#accEditorKicker').textContent = inv?.kind ? `${kindNames[inv.kind] || 'Rechnung'} · Entwurf` : 'Entwurf – noch nicht gespeichert';
     ['#accDeleteDraft', '#accPreview', '#accFinalize'].forEach(s => $(s).classList.toggle('hidden', !editingId));
     $('#accChecks').innerHTML = inv?.checks?.length ? `<div class="sales-banner sales-warning"><b>Vor der Festschreibung fehlt:</b><ul>${inv.checks.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : (editingId ? '<div class="sales-banner">Pflichtangaben vollständig. Nach der Festschreibung ist die Rechnung unveränderbar.</div>' : '');
+    if (inv?.xrechnung_missing?.length) $('#accChecks').insertAdjacentHTML('beforeend', xrechnungMissing(inv));
     updateTotals();
     editorBase = editorSnap();
   }
@@ -260,7 +274,8 @@
     const inv = await saveDraft();
     if (!inv) return;
     if (inv.checks.length) { toast('Pflichtangaben fehlen – siehe Hinweis', true); return; }
-    if (!confirm('Rechnung festschreiben? Danach erhält sie eine fortlaufende Nummer und ist unveränderbar. Korrekturen nur per Storno.')) return;
+    const xmlNotice = inv.xrechnung_missing.length ? '\n\nXRechnung-Export gesperrt. ' + inv.xrechnung_missing.join(' ') + '\nTrotzdem als Druckrechnung festschreiben?' : '';
+    if (!confirm('Rechnung festschreiben? Danach erhält sie eine fortlaufende Nummer und ist unveränderbar. Korrekturen nur per Storno.' + xmlNotice)) return;
     try {
       const final = await api(`/accounting/invoices/${inv.id}/finalize`, 'POST', {confirm: true});
       toast(`Rechnung ${final.number} festgeschrieben – nichts wurde versendet`);
@@ -285,6 +300,10 @@
     return `<div class="sales-banner ${c.valid === false ? 'sales-warning' : ''}" data-acc-check-state="${c.valid === null ? 'offen' : c.valid ? 'ok' : 'fehler'}"><b>${esc(head)}</b>${c.profile ? ' · ' + esc(c.profile) : ''}${c.errors.length ? `<ul>${items(c.errors)}</ul>` : ''}${c.warnings.length ? `<ul class="muted">${items(c.warnings)}</ul>` : ''}<small class="muted">${esc(c.notice)}</small></div>`;
   }
 
+  function xrechnungMissing(inv) {
+    return `<div class="sales-banner sales-warning"><b>Für den XRechnung-Export fehlt</b><ul>${inv.xrechnung_missing.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`;
+  }
+
   function showDetail(inv) {
     setMode('detail');
     const el = $('#accDetail');
@@ -295,11 +314,11 @@
     el.innerHTML = `<div class="ui-head"><button type="button" class="ui-back" data-acc-close-detail>← Rechnungen</button><h1>${esc(inv.number)}</h1>${statusPill(inv)}<span class="ui-meta">${esc(inv.buyer_name)} · ${esc(kindNames[inv.kind] || '')}</span><span class="ui-sp"></span><a class="btn btn-primary" href="/rechnung/${inv.id}" target="_blank" rel="noopener">Drucken / PDF ↗</a></div>
       <div class="ui-card acc-detail"><div class="acc-detail-grid"><div><small>Rechnungsdatum</small><b>${deDate(inv.issue_date)}</b></div><div><small>Fällig</small><b>${deDate(inv.due_date)}</b></div><div><small>Brutto</small><b>${money(inv.gross_cents)}</b></div><div><small>Offen</small><b>${money(inv.outstanding_cents)}</b>${inv.overdue_days ? `<small class="late">${inv.overdue_days} Tage überfällig</small>` : ''}</div></div>
       ${inv.corrects ? `<p class="muted">Storniert Rechnung ${esc(inv.corrects.number)} vom ${deDate(inv.corrects.issue_date)}.</p>` : ''}${inv.corrected_by.length ? `<p class="muted">Storniert durch ${inv.corrected_by.map(c => `<button type="button" class="text-button" data-acc-open="${c.id}">${esc(c.number)}</button>`).join(', ')}.</p>` : ''}
-      <div class="acc-btn-group"><a class="btn btn-ghost" href="/api/accounting/invoices/${inv.id}/xrechnung" download>E-Rechnung (XRechnung XML) ↓</a><button type="button" class="btn btn-ghost" data-acc-check="${inv.id}">E-Rechnung prüfen</button>${inv.kind !== 'storno' ? `<button type="button" class="btn btn-ghost" data-acc-duplicate="${inv.id}">Als neuen Entwurf kopieren</button>` : ''}${inv.status === 'offen' && inv.kind !== 'storno' ? `<button type="button" class="btn btn-danger" data-acc-cancel="${inv.id}">Stornieren</button>` : ''}</div>
+      <div class="acc-btn-group">${inv.xrechnung_missing.length ? xrechnungMissing(inv) : `<a class="btn btn-ghost" href="/api/accounting/invoices/${inv.id}/xrechnung" download>E-Rechnung (XRechnung XML) ↓</a>`}<button type="button" class="btn btn-ghost" data-acc-check="${inv.id}">E-Rechnung prüfen</button>${inv.kind !== 'storno' ? `<button type="button" class="btn btn-ghost" data-acc-duplicate="${inv.id}">Als neuen Entwurf kopieren</button>` : ''}${inv.status === 'offen' && inv.kind !== 'storno' ? `<button type="button" class="btn btn-danger" data-acc-cancel="${inv.id}">Stornieren</button>` : ''}</div>
       <p class="muted">Die XRechnung ist die rechtlich maßgebliche E-Rechnung für Geschäftskunden; das PDF ist eine Ansichtskopie. Nichts wird automatisch versendet.</p><div id="accCheckResult" aria-live="polite"></div>
       <div class="sales-cols acc-detail-cols">
         <div><div class="sales-subhead">Zahlungseingänge</div><div class="sales-list">${payments}</div>
-          ${open ? `<form class="sales-form" id="accPaymentForm"><div class="acc-row3"><label>Betrag €<input name="amount_eur" inputmode="decimal" value="${(inv.outstanding_cents / 100).toFixed(2).replace('.', ',')}"></label><label>Datum<input type="date" name="paid_on" value="${iso(new Date())}"></label><label>Art<select name="method">${catalog.payment_methods.map(m => `<option value="${m}">${esc(methodNames[m])}</option>`).join('')}</select></label></div><label>Notiz (z. B. Kontoauszug-Nr.)<input name="note" maxlength="300"></label><button type="submit" class="btn btn-ghost">Zahlung erfassen</button></form>` : ''}</div>
+          ${open ? `<form class="sales-form" id="accPaymentForm"><div class="acc-row3"><label>Betrag €<input name="amount_eur" inputmode="decimal" value="${(inv.outstanding_cents / 100).toFixed(2).replace('.', ',')}"></label><label>Datum<input type="date" name="paid_on" value="${localIsoDate()}"></label><label>Art<select name="method">${catalog.payment_methods.map(m => `<option value="${m}">${esc(methodNames[m])}</option>`).join('')}</select></label></div><label>Notiz (z. B. Kontoauszug-Nr.)<input name="note" maxlength="300"></label><button type="submit" class="btn btn-ghost">Zahlung erfassen</button></form>` : ''}</div>
         <div><div class="sales-subhead">Mahnwesen</div>${dunning || '<div class="empty">Keine Mahnungen.</div>'}
           ${open && inv.overdue_days ? `<form class="sales-form" id="accDunningForm"><label>Stufe<select name="level">${Object.entries(catalog.dunning_levels).map(([k, v]) => `<option value="${k}" ${Number(k) === Math.min(3, (inv.dunning.at(-1)?.level || 0) + 1) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label><label class="quote-addon"><input type="checkbox" name="include_interest"><span>Verzugszinsen (§ 288 Abs. 2 BGB)<small>Basiszins + 9 Prozentpunkte, nur bei Verzug eines Geschäftskunden</small></span></label><label class="quote-addon"><input type="checkbox" name="include_fee"><span>Verzugspauschale 40 € (§ 288 Abs. 5 BGB)</span></label><button type="submit" class="btn btn-ghost">Mahnschreiben entwerfen</button></form><div id="accDunningPreview"></div>` : (open ? '<p class="muted">Noch nicht fällig.</p>' : '')}</div>
       </div></div>`;
@@ -330,7 +349,7 @@
     try {
       const [rows, docs] = await Promise.all([api('/accounting/expenses' + ($('#accShowCancelled').checked ? '?all=1' : '')), api('/accounting/documents')]);
       const f = $('#accExpenseForm');
-      if (!f.elements.expense_date.value) f.elements.expense_date.value = iso(new Date());
+      if (!f.elements.expense_date.value) f.elements.expense_date.value = localIsoDate();
       $('#accExpCount').textContent = `${rows.filter(x => x.status !== 'storniert').length} erfasst${docs.length ? ` · ${docs.length} E-Rechnung${docs.length === 1 ? '' : 'en'} archiviert` : ''}`;
       $('#accExpenseList').innerHTML = rows.length ? rows.map(x => `<div class="sales-item ${x.status === 'storniert' ? 'acc-cancelled' : ''}"><div><strong>${esc(x.supplier)} · ${money(x.gross_cents)}${x.reverse_charge ? ' · §13b' : ''}</strong><small>${deDate(x.expense_date)} · ${esc(x.category_label)} (${esc(x.account_skr03)}) · ${x.vat_cents ? 'USt. ' + money(x.vat_cents) : 'ohne USt.'} · ${x.paid_on ? 'bezahlt ' + deDate(x.paid_on) : 'unbezahlt'}${x.receipt_ref ? ' · ' + esc(x.receipt_ref) : ''}${x.status === 'storniert' ? ' · STORNIERT' : ''}</small>${x.warnings.map(w => `<small class="late">${esc(w)}</small>`).join('')}</div><div class="acc-btn-group">${x.status === 'aktiv' && !x.paid_on ? `<button type="button" class="btn btn-ghost" data-acc-exp-paid="${x.id}">Heute bezahlt</button>` : ''}${x.document_id ? `<a class="btn btn-ghost" href="/api/accounting/documents/${x.document_id}/xml" download>XML</a>` : ''}${x.status === 'aktiv' ? `<button type="button" class="btn btn-ghost" data-acc-exp-cancel="${x.id}">Storno</button>` : ''}</div></div>`).join('') : '<div class="empty">Noch keine Ausgaben erfasst.</div>';
       $('#accDocuments').innerHTML = docs.length ? docs.slice(0, 15).map(d => `<div class="sales-item"><div><strong>${esc(d.supplier || '?')} · ${esc(d.number || '?')}</strong><small>${esc(d.format)} · ${esc(d.created_at)} · ${d.expense_id ? 'gebucht' : 'noch nicht gebucht'}</small></div><a class="btn btn-ghost" href="/api/accounting/documents/${d.id}/xml" download>Original ↓</a></div>`).join('') : '<div class="empty">Noch keine E-Rechnung importiert.</div>';
@@ -348,7 +367,7 @@
     try {
       const x = await api('/accounting/expenses', 'POST', d);
       toast('Ausgabe gespeichert' + (x.warnings.length ? ' – bitte Hinweise beachten' : ''));
-      f.reset(); f.elements.document_id.value = ''; f.elements.expense_date.value = iso(new Date()); $('#accEinvoiceResult').innerHTML = '';
+      f.reset(); f.elements.document_id.value = ''; f.elements.expense_date.value = localIsoDate(); $('#accEinvoiceResult').innerHTML = '';
       loadExpenses();
     } catch (err) { toast(err.message, true); }
   }
@@ -383,7 +402,7 @@
       quarter: [new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 0)], prev_quarter: [new Date(y, q * 3 - 3, 1), new Date(y, q * 3, 0)],
       year: [new Date(y, 0, 1), new Date(y, 11, 31)], prev_year: [new Date(y - 1, 0, 1), new Date(y - 1, 11, 31)],
     }[kind];
-    return r ? r.map(iso) : null;
+    return r ? r.map(localIsoDate) : null;
   }
 
   function applyPreset() {
@@ -427,7 +446,7 @@
   async function loadSettings() {
     if (!$('#accSettingsForm')) return;
     try {
-      settings = await api('/accounting/settings');
+      await readSettings();
       const f = $('#accSettingsForm');
       for (const el of f.elements) {
         if (!el.name || !(el.name in settings)) continue;
@@ -444,8 +463,13 @@
     const f = e.target, d = Object.fromEntries(new FormData(f).entries());
     d.small_business = f.elements.small_business.checked;
     d.payment_days = Number(d.payment_days || 0);
-    try { settings = await api('/accounting/settings', 'PUT', d); toast(settings.missing.length ? 'Gespeichert – noch fehlend: ' + settings.missing.join(', ') : 'Stammdaten gespeichert'); loadSettings(); }
-    catch (err) { toast(err.message, true); }
+    try {
+      const updated = await api('/accounting/settings', 'PUT', d);
+      settingsRevision++;
+      applySettings(updated);
+      toast(settings.missing.length ? 'Gespeichert – noch fehlend: ' + settings.missing.join(', ') : 'Stammdaten gespeichert');
+      loadSettings();
+    } catch (err) { toast(err.message, true); }
   }
 
   // ------------------------------------------------------------ Events
@@ -525,7 +549,7 @@
       const delPay = t.closest('[data-acc-del-payment]');
       if (delPay) { if (!confirm('Zahlung zurücknehmen? Der Vorgang wird protokolliert.')) return; try { const inv = await api('/accounting/payments/' + delPay.dataset.accDelPayment, 'DELETE'); showDetail(inv); loadInvoices(); } catch (err) { toast(err.message, true); } return; }
       const paid = t.closest('[data-acc-exp-paid]');
-      if (paid) { try { await api(`/accounting/expenses/${paid.dataset.accExpPaid}/paid`, 'POST', {paid_on: iso(new Date())}); loadExpenses(); } catch (err) { toast(err.message, true); } return; }
+      if (paid) { try { await api(`/accounting/expenses/${paid.dataset.accExpPaid}/paid`, 'POST', {paid_on: localIsoDate()}); loadExpenses(); } catch (err) { toast(err.message, true); } return; }
       const ec = t.closest('[data-acc-exp-cancel]');
       if (ec) { const reason = prompt('Ausgabe stornieren? Grund:'); if (reason === null) return; try { await api(`/accounting/expenses/${ec.dataset.accExpCancel}/cancel`, 'POST', {confirm: true, reason}); toast('Ausgabe storniert'); loadExpenses(); } catch (err) { toast(err.message, true); } }
     });

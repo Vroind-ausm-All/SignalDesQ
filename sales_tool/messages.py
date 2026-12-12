@@ -69,7 +69,8 @@ def init_messages(conn):
     if 'salutation' not in cols:
         conn.execute("ALTER TABLE decision_contacts ADD COLUMN salutation TEXT NOT NULL DEFAULT ''")
     mcols = {r[1] for r in conn.execute('PRAGMA table_info(mail_drafts)')}
-    for name, decl in (('template_id', 'INTEGER'), ('missing_json', "TEXT NOT NULL DEFAULT '[]'"), ('proposal_id', 'INTEGER'), ('contact_id', 'INTEGER')):
+    for name, decl in (('template_id', 'INTEGER'), ('missing_json', "TEXT NOT NULL DEFAULT '[]'"), ('proposal_id', 'INTEGER'), ('contact_id', 'INTEGER'),
+                       ('post_recorded_at', "TEXT NOT NULL DEFAULT ''"), ('posted_hint', "TEXT NOT NULL DEFAULT ''")):
         if name not in mcols:
             conn.execute(f'ALTER TABLE mail_drafts ADD COLUMN {name} {decl}')
 

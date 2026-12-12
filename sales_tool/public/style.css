@@ -1476,6 +1476,16 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
 .sp-item.sp-gone{color:var(--muted)}
 .sp-quote{margin:4px 0;padding-left:8px;border-left:2px solid var(--line);color:var(--muted);font-size:12px}
 
+/* Firmenliste und Sichtung: Quellen auf schmalen Bildschirmen, fixierte Kopfzeile und Firmennamen auf dem Desktop. */
+.ll-source-mobile{display:none}
+@media(min-width:901px){
+  #viewLeads .ll-main>.ui-list{overflow:auto;max-height:calc(100dvh - 8rem)}
+  #leadHead{position:sticky;top:0;z-index:2;background:var(--surface-2)}
+  #leadTable :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+  #leadHead th:first-child,#leadRows tr:hover td:first-child{background:var(--surface-2)}
+}
+@media(max-width:900px){#leadTable .ll-source-mobile{display:block;color:var(--muted);font-size:11px}}
+
 @font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/geist-400.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/geist-500.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/geist-600.woff2) format('woff2')}
@@ -1490,3 +1500,15 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
 :root[data-theme="professionell"] td{height:var(--table-row);padding-top:6px;padding-bottom:6px;line-height:16px;vertical-align:middle}
 :root[data-theme="professionell"][data-density="kompakt"] td{padding-top:4px;padding-bottom:4px}
 :root[data-theme="professionell"][data-density="komfort"] td{padding-top:12px;padding-bottom:12px}
+
+@media(min-width:901px){
+  :root[data-theme="professionell"] body.nav-collapsed .sidebar{width:64px}
+  :root[data-theme="professionell"] .ll-facets{flex-basis:268px}
+  :root[data-theme="professionell"] #viewLeads{padding-top:12px;gap:8px}
+  :root[data-theme="professionell"][data-density="kompakt"] :is(#viewLeads,#swReview){--table-row:36px}
+  :root[data-theme="professionell"][data-density="komfort"] :is(#viewLeads,#swReview){--table-row:56px}
+  :root[data-theme="professionell"] :is(#leadTable .ui-row,#swReview .fd-row){min-height:var(--table-row);font-size:13px;line-height:16px}
+  :root[data-theme="professionell"] #leadTable .ui-row td{height:auto;padding:0;line-height:16px}
+  :root[data-theme="professionell"] :is(#leadTable .ui-row small,#swReview .fd-row small){margin-top:0;line-height:15px}
+  :root[data-theme="professionell"] :is(#leadTable .ll-source b,#swReview .fd-origin b){font-size:12px;font-weight:500}
+}

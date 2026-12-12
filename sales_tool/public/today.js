@@ -59,11 +59,17 @@
       if (target) setTimeout(() => target.scrollIntoView({behavior: 'smooth', block: 'start'}), 150);
       return;
     }
+    if (a.view === 'accounting' && a.ref) {
+      switchView('accounting');
+      await window.refreshAccounting();
+      return window.accOpenInvoice(a.ref);
+    }
     if (a.view === 'quotes') {
       switchView('quotes');
       if (window.refreshSalesQuotes) await window.refreshSalesQuotes();
       let pid = a.ref;
       if (!pid && lead && a.open_latest) pid = (await latestProposal(lead))?.id;
+      if (pid && window.wsOpenProposal) { await window.wsOpenProposal(pid); $('#quoteSaved')?.scrollIntoView({block: 'start'}); return; }
       if (pid) { const b = $(`[data-quote-open="${pid}"]`); if (b) { b.click(); setTimeout(() => $('#quoteSaved')?.scrollIntoView({behavior: 'smooth'}), 300); } return; }
       if (lead) { selectLead('#quoteForm [name=lead_id]', lead); toast('Firma vorausgewählt – Paket wählen und Festpreis berechnen'); }
       return;
@@ -114,7 +120,6 @@
   // (Aufgabe, Eingang/Rückruf); sonst steht dort das besondere Ziel des Schritts (z. B. „Angebot öffnen“), wenn es nicht die Akte ist.
   const BUCKET = {zusage_ueberfaellig: ['überfällig', 'bad'], termin: ['Termin', 'wait'], zusage_heute: ['zugesagt', 'mid'], angebot_frist: ['Frist', 'mid'],
     nachfassen: ['nachfassen', 'wait'], angebot_entwurf: ['Entwurf', 'wait'], bedarfsanalyse: ['Bedarf', 'wait'], recherche: ['Recherche', 'off'], akquise: ['neuer Kontakt', 'off']};
-  const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const shortDate = d => new Intl.DateTimeFormat('de-DE', {day: 'numeric', month: 'short'}).format(new Date(`${d}T12:00:00`));
 
   // Was lässt sich direkt abhaken? Aufgaben über /tasks/ID, Eingänge über /inbound/ID/done – beides vorhandene Schnittstellen.
@@ -133,7 +138,7 @@
   }
 
   function dueCell(i) {
-    const t = todayIso();
+    const t = localIsoDate();
     if (!i.due) return '<span class="muted">–</span>';
     if (i.overdue || i.due < t) return `<span class="ui-pill is-overdue">überfällig</span><small>seit ${esc(shortDate(i.due))}</small>`;
     if (i.due === t) return '<span class="ui-pill is-attention">heute</span>';

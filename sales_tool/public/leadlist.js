@@ -31,12 +31,11 @@
 
   function readCols() { try { const v = JSON.parse(localStorage.getItem(COLS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function writeCols() { try { localStorage.setItem(COLS_KEY, JSON.stringify(extra)); } catch (e) { /* ohne Speicher: nur für diese Sitzung */ } }
-  const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const rank = id => (window.leadGradeRank ? window.leadGradeRank(id) : 2);
 
   const TEST = {
     alle: () => true,
-    heute: l => !!l.next_date && l.next_date <= todayIso() && !CLOSED.includes(l.stage),
+    heute: l => !!l.next_date && l.next_date <= localIsoDate() && !CLOSED.includes(l.stage),
     ohne_schritt: l => CONTACT.includes(l.stage) && !l.next_date,
     angebote: l => l.stage === 'angebot',
     recherche: l => l.stage === 'recherche',
@@ -56,11 +55,11 @@
   };
   let facets = {passung: [], faellig: [], erlaubnis: []}, facetsOn = (() => { try { return localStorage.getItem(FACETS_KEY) === '1'; } catch (e) { return false; } })();
   function dueKey(l) {
-    const d = l.next_date || '', t = todayIso();
+    const d = l.next_date || '', t = localIsoDate();
     if (!d) return 'ohne';
     if (d < t) return 'ueber';
     if (d === t) return 'heute';
-    const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    const week = addIsoDays(t, 7);
     return d <= week ? 'woche' : 'spaeter';
   }
   const facetOk = (l, skip) => skip === true || Object.entries(facets).every(([k, v]) => k === skip || !v.length || FACETS[k].test(l, v));
@@ -112,7 +111,7 @@
 
   // Fälligkeit als Status-Pille: rot überfällig, gelb heute, sonst das Datum ohne Farbe
   function dueCell(l) {
-    const t = todayIso(), d = l.next_date || '';
+    const t = localIsoDate(), d = l.next_date || '';
     if (!d) return l.next_step ? '<span class="muted">ohne Datum</span>' : '<span class="muted">–</span>';
     if (d < t) return `<span class="ui-pill is-overdue" title="überfällig seit ${esc(fmtDate(d))}">überfällig</span><small>seit ${esc(shortDate(d))}</small>`;
     if (d === t) return '<span class="ui-pill is-attention">heute</span>';
@@ -131,14 +130,14 @@
     return `<th${cls ? ` class="${cls}"` : ''}${dir ? ` aria-sort="${dir}"` : ''}><button type="button" class="ll-sort" data-ll-sort="${key}" title="Nach ${esc(label.toLowerCase())} sortieren">${esc(label)}${mark}</button></th>`;
   }
   function head() {
-    return `<tr class="ui-row-head">${th('company', 'FIRMA')}${th('next', 'NÄCHSTER SCHRITT')}${th('due', 'FÄLLIG')}${th('stage', 'PHASE', 'll-stage')}${th('fit', 'PASSUNG')}${shown().map(k => th(k, COLS[k][0])).join('')}<th><span class="ui-sr">Schnellansicht</span></th></tr>`;
+    return `<tr class="ui-row-head">${th('company', 'FIRMA')}${th('next', 'NÄCHSTER SCHRITT')}${th('due', 'FÄLLIG')}${th('stage', 'PHASE', 'll-stage')}${th('fit', 'PASSUNG')}<th class="ll-source">QUELLE</th>${shown().map(k => th(k, COLS[k][0])).join('')}<th><span class="ui-sr">Schnellansicht</span></th></tr>`;
   }
 
   // Spaltenbreiten folgen den zugeschalteten Spalten (CSSOM, die CSP erlaubt keine style-Attribute im HTML)
   function columns() {
     // Schnellansicht offen (ab 1280 px rückt die Liste zur Seite): schmale Liste mit Firma · Phase · Knopf, der Rest steht im Panel
     const narrow = typeof peek !== 'undefined' && peek.open && peek.source === 'leads' && matchMedia('(min-width:1280px)').matches;
-    const tpl = narrow ? 'minmax(0,1fr) 128px 36px' : ['minmax(0,2fr)', 'minmax(0,1.6fr)', '112px', '128px', '172px', ...shown().map(k => COLS[k][1]), '36px'].join(' ');
+    const tpl = narrow ? 'minmax(0,1fr) 128px 36px' : ['minmax(0,1.5fr)', 'minmax(0,1.15fr)', '80px', '94px', 'minmax(0,1fr)', 'minmax(0,1.25fr)', ...shown().map(k => COLS[k][1]), '36px'].join(' ');
     $('#leadTable')?.style.setProperty('--ui-cols', tpl);
   }
 
@@ -148,8 +147,9 @@
       signal: () => `<td class="ui-main"><b>${esc(short(config.signals[l.signal_type]?.[1] || '', 46))}</b><small>${l.signal_source ? '✓ Beleg vorhanden' : 'Ohne Beleg'}</small></td>`,
       offer: () => `<td class="ui-cut">${l.offer && config.offers[l.offer] ? esc(config.offers[l.offer].title) : '<span class="muted">noch nicht gewählt</span>'}</td>`,
     };
-    return `<tr class="ui-row" data-lead="${l.id}" tabindex="0" title="Akte öffnen"><td class="ui-main"><b>${esc(l.company)}</b><small>${esc(l.industry || 'Branche unbekannt')} · ${l.employees || '?'} MA</small></td>
+    return `<tr class="ui-row" data-lead="${l.id}" tabindex="0" title="Akte öffnen"><td class="ui-main"><b>${esc(l.company)}</b><small>${esc(l.industry || 'Branche unbekannt')} · ${l.employees || '?'} MA</small><span class="ll-source-mobile">${esc(sourceCaption(l.origin))}${l.origin ? ' · ' + esc(sourceDate(l.origin)) : ''}</span></td>
       <td class="ll-next">${nextCell(l)}</td><td class="ll-due">${dueCell(l)}</td><td class="ll-stage">${stagePill(l.stage)}</td><td class="fit-cell">${window.leadGradeCell ? window.leadGradeCell(l.id) : ''}</td>
+      <td class="ui-main ll-source" title="${esc(sourceCaption(l.origin))} · ${esc(sourceDate(l.origin))}"><b>${esc(sourceCaption(l.origin))}</b><small>${l.origin ? esc(sourceDate(l.origin)) : 'Kein Quelleneintrag'}</small></td>
       ${shown().map(k => cells[k]()).join('')}<td class="ll-peek-cell"><button type="button" class="ll-peek-btn" data-ll-peek="${l.id}" aria-label="Schnellansicht ${esc(l.company)}" title="Schnellansicht (Leertaste)">›</button></td></tr>`;
   }
 
@@ -183,6 +183,7 @@
         <button type="button" class="icon-close" data-ll-peek-close aria-label="Schnellansicht schließen">×</button></div>
         ${blocked ? '<p class="ll-peek-block" role="note"><b>Keine Kontaktaufnahme.</b> Diese Firma ist gesperrt bzw. hat widersprochen.</p>' : ''}
         <dl class="ll-peek-facts">
+          ${fact('Quelle', esc(sourceCaption(l.origin)) + (l.origin ? '<small>' + esc(sourceDate(l.origin)) + '</small>' : ''))}
           ${fact('Phase', stagePill(l.stage))}
           ${fact('Nächster Schritt', nextCell(l))}
           ${fact('Fällig', dueCell(l))}

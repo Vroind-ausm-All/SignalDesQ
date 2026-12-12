@@ -258,11 +258,12 @@ def peak_rss_mb():
         return None
 
 
-def kennzahl(conn, review_seconds=None):
+def kennzahl(conn, review_seconds=None, *, mit_prozessspeicher=True):
     """Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ mit Zähler und Nenner.
 
     Gezählt werden Domains des Breitenlaufs mit erfasstem Aufwand (ab 2.0.0-dev93). Die Drosselpause zwischen Domains desselben
     Hosts und das Warten auf das Tagesbudget zählen nicht zur Laufzeit – sie kosten keine Rechenleistung, nur Kalenderzeit.
+    Beim nachträglichen Bericht gibt es keinen Messwert für den Spitzenspeicher des damaligen Rechercheprozesses.
     """
     where = "r.kind='breite' AND b.finished_at<>'' AND (b.pages>0 OR b.wall_ms>0)"
     agg = conn.execute(f'''SELECT COUNT(*), COALESCE(SUM(b.pages),0), COALESCE(SUM(b.bytes),0), COALESCE(SUM(b.wall_ms),0),
@@ -286,7 +287,7 @@ def kennzahl(conn, review_seconds=None):
         'je_kontakt': per,
         'je_domain': {'laufzeit_ms': _percentiles(conn, 'wall_ms', where, n), 'abrufe': _percentiles(conn, 'pages', where, n),
                       'bytes': _percentiles(conn, 'bytes', where, n), 'cpu_ms': _percentiles(conn, 'cpu_ms', where, n)},
-        'spitzen_ram_mb': peak_rss_mb(),
+        'spitzen_ram_mb': peak_rss_mb() if mit_prozessspeicher else None,
         'hinweis': ('Noch kein geprüfter Kontakt – Kosten je Kontakt erst nach Übernahme eines Kandidaten oder einer Stichprobe.'
                     if not contacts else
                     'Abrufe = Seiten im Budget (ohne robots.txt). Prüferzeit = Median der Stichprobe je Person, nicht der Übernahme.'),

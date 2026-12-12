@@ -68,14 +68,24 @@ def _now():
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
 
 
-def _age_days(ts, today=None):
-    if not ts:
-        return None
+def local_check_time(ts, zone=None):
+    """SQLite speichert Zeitstempel in UTC. Ein reines Quelldatum bezeichnet bereits einen Kalendertag."""
+    value = str(ts or '').strip()
     try:
-        d = dt.date.fromisoformat(str(ts)[:10])
-    except ValueError:
+        if len(value) == 10:
+            day = dt.date.fromisoformat(value)
+            return dt.datetime.combine(day, dt.time(), tzinfo=zone).astimezone(zone)
+        stamp = dt.datetime.fromisoformat(value)
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=dt.timezone.utc)
+        return stamp.astimezone(zone)
+    except (ValueError, OverflowError, OSError):
         return None
-    return ((today or dt.date.today()) - d).days
+
+
+def _age_days(ts, today=None):
+    checked = local_check_time(ts)
+    return ((today or dt.date.today()) - checked.date()).days if checked else None
 
 
 # ---------------------------------------------------------------- Einstellungen

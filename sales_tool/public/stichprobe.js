@@ -58,29 +58,35 @@
     });
   }
 
+  let overviewRequest = 0;
   async function load() {
     if (!$('#spBox')) return;
+    const request = ++overviewRequest;
     try {
       const o = await api('/impressum-stichprobe');
+      if (request !== overviewRequest) return;
       $('#spKennzahl').innerHTML = kennzahlHtml(o.kennzahl, o.summary);
       $('#spList').innerHTML = o.samples.length ? o.samples.map(s => `<div class="sales-item"><div><strong>${esc(s.art_label)}</strong>
           <small>${esc(String(s.created_at).slice(0, 16))} · ${s.metrics.gesamt - s.metrics.offen} von ${s.metrics.gesamt} beurteilt · ${pct(s.metrics.praezision)} richtig</small></div>
           <button type="button" class="btn btn-ghost" data-sp-open="${s.id}">Öffnen</button></div>`).join('')
         : '<div class="empty">Noch keine Stichprobe. Erst einen Breitenlauf durchführen, dann hier Funde ziehen.</div>';
-    } catch (e) { $('#spKennzahl').textContent = e.message; }
+    } catch (e) { if (request === overviewRequest) $('#spKennzahl').textContent = e.message; }
   }
 
   const queue = window.uiSerial ? window.uiSerial() : fn => fn();
   function judge(id, verdict) {
+    const sampleId = current.id;
     const seconds = Math.min(3600, Math.round((Date.now() - lastAction) / 100) / 10);  // Zeit seit dem letzten Urteil bzw. dem Öffnen
     lastAction = Date.now();
     return queue(async () => {
       try {
         await api(`/impressum-stichprobe/eintrag/${id}`, 'POST', {verdict, seconds});
-        const y = window.scrollY;
-        renderSample(await api(`/impressum-stichprobe/${current.id}`));
-        window.scrollTo(0, y);
-        load();
+        const [sample] = await Promise.all([api(`/impressum-stichprobe/${sampleId}`), load()]);
+        if (current?.id === sampleId) {
+          const y = window.scrollY;
+          renderSample(sample);
+          window.scrollTo(0, y);
+        }
       } catch (e) { toast(e.message, true); }
     });
   }

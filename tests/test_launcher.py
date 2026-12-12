@@ -69,7 +69,7 @@ class BootstrapTests(unittest.TestCase):
         with mock.patch.object(bootstrap, 'instance_running', return_value=False), \
              mock.patch.object(bootstrap, 'ensure_venv', return_value=Path('/venv/python')), \
              mock.patch.object(bootstrap, 'ensure_crawler', return_value=True), \
-             mock.patch.object(bootstrap, 'ensure_shortcut'), \
+             mock.patch.object(bootstrap, 'ensure_shortcut') as shortcut, \
              mock.patch.object(bootstrap.subprocess, 'call', return_value=0) as call:
             self.assertEqual(bootstrap.main(['--port', '9000']), 0)
             cmd = call.call_args[0][0]
@@ -79,7 +79,9 @@ class BootstrapTests(unittest.TestCase):
             bootstrap.main(['--no-browser'])
             self.assertNotIn('--open-browser', call.call_args[0][0])
             call.reset_mock()
-            self.assertEqual(bootstrap.main(['--setup-only']), 0)
+            shortcut.reset_mock()
+            self.assertEqual(bootstrap.main(['--setup-only', '--no-shortcut']), 0)
+            shortcut.assert_not_called()
             call.assert_not_called()
 
     def test_second_start_only_opens_browser(self):

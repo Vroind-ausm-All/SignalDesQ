@@ -130,7 +130,7 @@ class FindenBrowserTests(unittest.TestCase):
                         self.assertEqual(m['n'], 11)
                         self.assertLessEqual(m['top'], 280, m)
                         self.assertGreaterEqual(m['full'], 7, m)
-                        self.assertEqual(round(m['h']), 56)
+                        self.assertEqual(round(m['h']), 40)
                         heads = page.evaluate('() => [...document.querySelectorAll("#swReview .ui-row-head > span")].map(s => s.textContent.trim())')
                         self.assertEqual(heads[:4], ['Firma', 'Website', 'Entfernung', 'Quelle'])
                         self.assertIn('11', page.text_content('#swCounts'))

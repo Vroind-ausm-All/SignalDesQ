@@ -152,9 +152,23 @@ def init_lead_finder(conn):
         status TEXT NOT NULL DEFAULT 'neu', duplicate_lead_id INTEGER, lead_id INTEGER REFERENCES leads(id) ON DELETE SET NULL,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
+      CREATE INDEX IF NOT EXISTS idx_discovery_cand_lead ON discovery_candidates(lead_id) WHERE lead_id IS NOT NULL;
       CREATE INDEX IF NOT EXISTS idx_discovery_cand_run ON discovery_candidates(run_id);
       CREATE INDEX IF NOT EXISTS idx_discovery_runs_source ON discovery_runs(source, created_at);
     ''')
+
+    if 'retrieved_at' not in {r[1] for r in conn.execute('PRAGMA table_info(discovery_candidates)')}:
+        conn.execute("ALTER TABLE discovery_candidates ADD COLUMN retrieved_at TEXT NOT NULL DEFAULT ''")
+
+
+def lead_origins(conn):
+    """Erster übernommener Quelleneintrag je Firma, in einer Abfrage für die Liste."""
+    origins = {}
+    for row in conn.execute("""SELECT lead_id, source, license, retrieved_at, source_url FROM discovery_candidates
+            WHERE lead_id IS NOT NULL AND status='uebernommen' ORDER BY lead_id, id"""):
+        if row['lead_id'] not in origins:
+            origins[row['lead_id']] = dict(row)
+    return origins
 
 
 # ---------------------------------------------------------------- HTTP
@@ -726,6 +740,7 @@ def run_search(conn, data):
                 'employees': int(item.get('employees') or 0), 'legal_form': legal, 'register_id': item.get('register_id', ''),
                 'signal_type': item.get('signal_type', 'kein_signal'), 'signal_note': item.get('signal_note', ''),
                 'signal_date': item.get('signal_date', ''), 'source_url': item.get('source_url', ''), 'license': license_text,
+                'retrieved_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
                 'status': 'gesperrt' if blocked else ('dublette' if dup else 'neu'), 'duplicate_lead_id': dup}
         conn.execute(f"INSERT INTO discovery_candidates ({','.join(cols)}) VALUES ({','.join('?' for _ in cols)})", tuple(cols.values()))
         stored += 1
