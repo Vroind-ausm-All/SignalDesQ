@@ -364,7 +364,9 @@ class UiEinstellungenAbrechnenBrowserTests(unittest.TestCase):
                         self.assertEqual(page.text_content('#accEditorTitle'), 'Neue Rechnung')
                         self.assertTrue(page.locator('#accInvoiceForm [name="buyer_name"]').is_visible())
                         self.assertEqual(head_primaries(page), [])
-                        self.assertLessEqual(top(page, '#accEditor .ui-card'), 200)
+                        page.wait_for_function(
+                            '() => Math.round(document.querySelector("#accEditor .ui-card").getBoundingClientRect().top) <= 200',
+                            timeout=5000)
                         if SHOTS:
                             page.screenshot(path=str(Path(SHOTS) / 'abrechnen_editor.png'))
                         page.locator('#accEditorClose').click()

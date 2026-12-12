@@ -990,7 +990,8 @@
       "abhaengig_von": [],
       "abnahme": [
         "Validator- und Importprotokoll abgelegt"
-      ]
+      ],
+      "nachweis": "Dev96, 12.12.2026: KoSIT-Validator 1.6.3, Konfiguration XRechnung 3.0.2 vom 02.09.2026. Fünf aus einer leeren Testdatenbank erzeugte Muster akzeptiert (Registerkennung, gemischte Steuersätze, Storno, Reverse Charge, Kleinunternehmer). Negativkontrolle mit fehlender Anbieterkennung abgelehnt (BR-CO-26). DATEV-Prüfpaket mit fünf Buchungen und drei Musterbelegen erzeugt. Die fünf Exportzeilen stimmen mit dem Kontrollsatz überein. Fachprüfung offen: Import im DATEV-Testbestand und dokumentierter Belegabgleich durch die Steuerberatung."
     },
     {
       "id": "R6.1",
@@ -2238,12 +2239,12 @@
       ]
     },
     "fragen_an_eigentuemer": [
-      "E3: Referenzliste mit ≥ 100 Firmen füllen (Vorlage freigaben/referenzliste-vorlage.xlsx in den Projektdateien, nicht ins Repository) und fünf Pilotnutzer benennen. Blockiert AP19 und alle Zielwert-Messungen.",
+      "E3: Zwei unabhängig Prüfende für die vorbereiteten Firmenlisten und fünf Pilotnutzer benennen. Endmenge nach belegter Größenklasse festlegen. Danach AP19 und Zielwertmessungen durchführen.",
       "E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.",
       "E2 erweitern: Statistik-Regionalzahlen (Unternehmensregister) und optionale Lizenzanbieter als Quellen freigeben, bevor AP06 bzw. AP18 sie nutzen.",
       "D0/D1 (AP05): Deutschland-Auszug germany-latest.osm.pbf von download.geofabrik.de laden und python tools/osm_d0.py deutschland <datei> --db <signaldesk.sqlite3> --max-mb 2000 ausführen (Anleitung docs/OPENSTREETMAP_LOKAL.md, Abschnitt „Ganz Deutschland“); Ergebnis docs/bench/d0-osm.json einchecken. Danach AP05 abschließen.",
       "D0–D4 als verbindliche Pakete in die Planquelle übernehmen (dann als eigene Phase oder als Pakete in R1/R2/R4) – bis dahin führt nur dieser Arbeitsplan sie.",
-      "E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport und XRechnung-Validator."
+      "E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport mit der Steuerberatung."
     ],
     "pakete": [
       {
@@ -2833,7 +2834,8 @@
           "Alle Kennzahlen mit Zähler und Nenner",
           "R5.3: jede Korrektur mit vorher rotem Test",
           "R1.5, R2.1, R2.2 mit Messwert im Nachweis"
-        ]
+        ],
+        "nachweis": "Dev96: Zwei verschieden sortierte Arbeitslisten für die unabhängige Prüfung derselben 100 öffentlich ausgewählten Firmen wurden lokal bereitgestellt. Sieben vorher für die Entwicklung betrachtete Fälle sind für die spätere Testmengenauswahl gekennzeichnet. Die unabhängigen Gegenzeichnungen, der Schichtenabgleich und die Endmessung stehen aus. Für fünf Pilotnutzer liegen fünf Aufgaben und ein leerer Beobachtungsbogen vor. Der Pilottest ist ausstehend."
       },
       {
         "id": "AP20",

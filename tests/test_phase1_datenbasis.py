@@ -204,9 +204,9 @@ class ResearchDomainTests(unittest.TestCase):
                 raise FetchError('Zugangsregel der Testseite', 'robots')
             return url, 'text/html', b'<a href="/impressum">Impressum</a>'
         imprint.FETCH = blocked_page
-        with self.assertRaises(FetchError) as raised:
-            imprint.research_domain('firmenprobe.example')
-        self.assertEqual(raised.exception.kind, 'robots')
+        result = imprint.research_domain('firmenprobe.example')
+        self.assertEqual(result['incomplete_reason'], 'robots')
+        self.assertEqual(result['fields'], {})
 
     def test_vermutete_fehlende_pfade_und_spaeterer_erfolg(self):
         from sales_tool.research.fetchers.base import FetchError

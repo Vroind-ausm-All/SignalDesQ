@@ -97,7 +97,9 @@ class WebsiteFindingTests(GlanceBase):
         v = self.report(lid)
         self.assertNotIn(DOMAIN, self.web.hosts)
         self.assertIsNone(v['website_suggestion'])
-        self.assertIn('gibt es nicht', v['report']['steps']['webfinden']['detail'])
+        step = v['report']['steps']['webfinden']
+        self.assertIn('ohne DNS-Eintrag', step['detail'])
+        self.assertEqual(step['status'], 'hinweis')
 
     def test_suppressed_domain_is_not_entered(self):
         add_suppression(self.conn, 'domain', DOMAIN, 'Widerspruch')

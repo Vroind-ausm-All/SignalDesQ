@@ -445,6 +445,10 @@ def _next_item(db_path, run_id, shared=None):
         return row['id'] if cur.rowcount else 'retry'
 
 
+def _incomplete_status(result):
+    return 'failed' if result.get('incomplete_reason') not in (None, '', 'budget') else 'kein_impressum'
+
+
 def _process(db_path, item_id, include_persons):
     with connect(db_path) as conn:
         item = conn.execute('SELECT * FROM batch_items WHERE id=?', (item_id,)).fetchone()
@@ -464,7 +468,7 @@ def _process(db_path, item_id, include_persons):
         result = imprint.research_domain(item['domain'], include_persons=include_persons, expected_company=item['company_hint'])
         log = result.get('log', [])
         if result['status'] != 'ok':
-            status, error = 'kein_impressum', result['warnings'][0]
+            status, error = _incomplete_status(result), result['warnings'][0]
     except CrawlError as exc:
         status, error = 'failed', str(exc)
     except Exception as exc:  # unerwartete Fehler: protokollieren, Lauf fortsetzen
@@ -529,7 +533,7 @@ def _process_wide(db_path, run_id, item_id, include_persons, shared=None):
             result = imprint.research_domain(item['domain'], include_persons=include_persons, expected_company=item['company_hint'])
         log = result.get('log', [])
         if result['status'] != 'ok':
-            status, error = 'kein_impressum', result['warnings'][0]
+            status, error = _incomplete_status(result), result['warnings'][0]
     except CrawlError as exc:
         status, error = 'failed', str(exc)
     except Exception as exc:  # unerwartete Fehler: protokollieren, Lauf fortsetzen

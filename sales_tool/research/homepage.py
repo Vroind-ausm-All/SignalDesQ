@@ -248,9 +248,7 @@ _FAILURES = {
 }
 
 
-def _failure_key(exc):
-    kind = getattr(exc, 'kind', '')
-    code = getattr(exc, 'status', None)
+def _failure_key(kind, code):
     if kind == 'http' and isinstance(code, int) and 100 <= code <= 599:
         return f'http_{code}'
     return kind if kind in _FAILURES else 'other'
@@ -291,6 +289,7 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
         dom, origin = targets[i]
         i += 1
         out['tried'].append(dom)
+        key = ''
         try:
             res = research(dom, include_persons=False)
         except DomainMissing:
@@ -299,19 +298,19 @@ def search(cand, targets, hints=None, research=None, on_missing=None):
                 on_missing(i - 1, dom)
             continue
         except Exception as exc:  # Fehler bedeutet nicht, dass die Website nicht existiert.
-            key = _failure_key(exc)
+            key = _failure_key(getattr(exc, 'kind', ''), getattr(exc, 'status', None))
+        else:
+            out['inspected'] += 1
+            if res.get('incomplete_reason'):
+                key = _failure_key(res['incomplete_reason'], res.get('incomplete_http_status'))
+        if key:
             out['error_counts'][key] = out['error_counts'].get(key, 0) + 1
             out['errors'] += 1
-            if key == 'offline':  # Der Offline-Modus gilt für den gesamten Auftrag.
+            if key in ('offline', 'budget'):
                 break
             continue
-        out['inspected'] += 1
         if res.get('status') != 'ok':
-            if res.get('incomplete_reason') == 'budget':
-                out['error_counts']['budget'] = out['error_counts'].get('budget', 0) + 1
-                out['errors'] += 1
-                break
-            elif res.get('status') == 'kein_impressum':
+            if res.get('status') == 'kein_impressum':
                 out['no_imprint'] += 1
             continue
         if res.get('needs_entity_choice'):

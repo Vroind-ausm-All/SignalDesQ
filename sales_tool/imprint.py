@@ -569,12 +569,14 @@ def research_domain(domain_or_url, include_persons=True, expected_company=''):
             log.append('Impressumsangaben auf der Startseite gefunden.')
     if not best:
         if first_failure is not None:
-            raise first_failure
-        warning = ('Impressumsprüfung wegen des Abrufbudgets unvollständig.' if budget_reached
-                   else 'Kein auswertbares Impressum auf den geprüften Seiten gefunden.')
+            reason, warning = first_failure.kind, 'Impressumsprüfung wegen eines Abruffehlers unvollständig.'
+        elif budget_reached:
+            reason, warning = 'budget', 'Impressumsprüfung wegen des Abrufbudgets unvollständig.'
+        else:
+            reason, warning = '', 'Kein auswertbares Impressum auf den geprüften Seiten gefunden.'
         return {'status': 'kein_impressum', 'home_url': home_url, 'imprint_url': None, 'source_type': None,
                 'checked_at': _now(), 'log': log, 'entities': [], 'fields': {}, 'representatives': [],
-                'warnings': [warning], 'incomplete_reason': 'budget' if budget_reached else '',
+                'warnings': [warning], 'incomplete_reason': reason, 'incomplete_http_status': getattr(first_failure, 'status', None),
                 'completeness': {'found': 0, 'total': 10}, 'site_domain': site_domain}
     final, stype, result = best
     result.update({'status': 'ok', 'home_url': home_url, 'imprint_url': final, 'source_type': stype,
