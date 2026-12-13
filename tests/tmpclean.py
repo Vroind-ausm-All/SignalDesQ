@@ -18,7 +18,7 @@ RETRY_ERRNOS = {errno.ENOTEMPTY, errno.EEXIST, errno.ENOTDIR}
 
 def cleanup_tmp(tmp, attempts=40, pause=0.25):
     from sales_tool.research import jobs
-    jobs.stop_all_workers()
+    stopped = jobs.stop_all_workers()
     for attempt in range(attempts):
         try:
             tmp.cleanup()
@@ -27,5 +27,11 @@ def cleanup_tmp(tmp, attempts=40, pause=0.25):
             if not isinstance(exc, PermissionError) and exc.errno not in RETRY_ERRNOS:
                 raise
             if attempt == attempts - 1:
+                if not stopped:
+                    # Sonst bliebe nur „WinError 32“ – die Ursache ist dann meist ein Worker, der mitten in einem Schritt hängt
+                    # (z. B. ein echter Netzabruf statt Attrappe) und seine Verbindung zur Datenbank noch hält.
+                    import threading
+                    busy = sorted(t.name for t in threading.enumerate() if t.name.startswith('research-worker'))
+                    exc.add_note(f'Recherche-Worker nach 10 s nicht beendet: {", ".join(busy) or "?"}')
                 raise
             time.sleep(pause)

@@ -23,6 +23,8 @@ from sales_tool import lead_finder as lf
 from sales_tool import sweep as sw
 from sales_tool.company_data import add_suppression
 from sales_tool.model import connect, init_db
+from sales_tool.research import jobs
+from sales_tool.research import safe_urls
 from sales_tool.server import make_handler
 
 LEI_A, LEI_B, LEI_C = 'A' * 18 + '01', 'B' * 18 + '02', 'C' * 18 + '03'
@@ -388,14 +390,28 @@ class SweepHttpTests(SweepBase):
     def setUp(self):
         lf.wikidata_reset()
         super().setUp()
+        # Website-Suche nur über Attrappen: Der Abschluss der Sammelsuche reiht Website-Schritte ein, und die schon laufenden
+        # Recherche-Worker arbeiten sie ab. Ohne Attrappe fragten sie echtes DNS und echte Firmen-Websites ab (geratene Domains
+        # wie reith.de) und hielten dabei die Datenbank offen – unter Windows scheiterte dann das Aufräumen (WinError 32).
+        self.web_calls = []
+        self._orig_web = (imprint.FETCH, safe_urls.dns_available)
+        imprint.FETCH, safe_urls.dns_available = self._no_web, (lambda max_age=300: True)
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(self.db))
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.port = self.server.server_address[1]
 
     def tearDown(self):
+        # Erst alle Schritte abwarten, die POST /api/sweeps angestoßen hat (Quellen, Abschluss, Website-Suche), damit kein
+        # Worker mehr eine Verbindung zur Datenbank hält; dann den Server beenden und aufräumen.
+        jobs.wait_idle(self.db, 30)
         self.server.shutdown()
         self.server.server_close()
+        imprint.FETCH, safe_urls.dns_available = self._orig_web
         super().tearDown()
+
+    def _no_web(self, url, *args, **kwargs):
+        self.web_calls.append(url)
+        raise safe_urls.DomainMissing('Attrappe: keine Website-Abrufe in Tests')
 
     def call(self, path, method='GET', body=None, ctype='application/json'):
         c = HTTPConnection('127.0.0.1', self.port, timeout=30)
@@ -422,6 +438,8 @@ class SweepHttpTests(SweepBase):
         self.assertEqual(self.call('/api/sweeps/import', 'POST', b'x', 'application/x-www-form-urlencoded')[0], 400)
         self.assertEqual(self.call('/api/sweeps')[0], 200)
         self.assertEqual(self.call('/api/sweep-candidates?status=quatsch')[0], 400)
+        self.assertTrue(jobs.wait_idle(self.db, 30), 'Schritte der Sammelsuche (auch die Website-Suche) laufen noch')
+        self.assertTrue(self.web_calls, 'Website-Suche lief – nur gegen die Attrappe, nie gegen echte Websites')
 
 
 if __name__ == '__main__':
