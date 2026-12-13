@@ -4,7 +4,8 @@ robots.txt (RFC 9309):
 - 2xx: Regeln gelten; „*“ und „$“ werden unterstützt; der längste passende Pfad gewinnt, bei Gleichstand „Allow“.
 - 4xx (Datei „nicht verfügbar“): Abruf erlaubt. Ausnahme 429: wir behandeln „zu viele Anfragen“ vorsichtig als gesperrt.
 - 5xx oder nicht erreichbar: vollständig gesperrt.
-- Weiterleitungen werden gefolgt (bis 5), nur innerhalb derselben Firma und mit Sicherheitsprüfung je Schritt.
+- Weiterleitungen werden gefolgt (bis 5), auch auf einen anderen Host (RFC 9309 2.3.1.2), mit Sicherheitsprüfung je Schritt;
+  mehr als 5 oder eine Schleife: Datei „nicht verfügbar“ (wie 4xx).
 - Ergebnis je Website (Schema + Host + Port) eine Stunde im Speicher – nicht mehr vor jeder Seite neu laden.
 """
 from __future__ import annotations
@@ -64,7 +65,7 @@ class RobotsRules:
     @classmethod
     def parse(cls, text, agent_token=AGENT_TOKEN):
         groups, current, seen_rule = [], None, False
-        for raw in text.splitlines():
+        for raw in text.lstrip('\ufeff').splitlines():  # Byte-Order-Mark am Dateianfang (RFC 9309: UTF-8)
             line = raw.split('#', 1)[0].strip()
             if ':' not in line:
                 continue
@@ -80,7 +81,8 @@ class RobotsRules:
                 seen_rule = True
                 if value or key == 'allow':
                     current['rules'].append((key == 'allow', value))
-        mine = [g for g in groups if any(a != '*' and a in agent_token for a in g['agents'])]
+        # RFC 9309 2.2.1: Produkt-Token ohne Version, Groß-/Kleinschreibung egal – genau unser Token, kein Teilwort
+        mine = [g for g in groups if any(a.split('/')[0].strip() == agent_token for a in g['agents'])]
         chosen = mine or [g for g in groups if '*' in g['agents']]
         rules = [(allow, path) for g in chosen for allow, path in g['rules'] if path]
         return cls(rules=[(allow, path, _pattern(path)) for allow, path in rules], reason='robots.txt')

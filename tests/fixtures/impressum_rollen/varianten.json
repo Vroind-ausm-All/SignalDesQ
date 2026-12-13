@@ -1,0 +1,468 @@
+{
+ "hinweis": "Erfundene Impressumszeilen (Firmen und Personen frei erfunden). Recherchequalität 2.0.0-dev99.",
+ "kopf": "Impressum\nAngaben gemäß § 5 DDG\n{firma}\nMusterweg 12\n70173 Stuttgart\n",
+ "positiv": [
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer\nMax Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Vertreten durch den Geschäftsführer Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Vertreten durch: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Vertreten durch: Max Probst (Geschäftsführer)",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Vertretungsberechtigter Geschäftsführer: Dipl.-Ing. Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführende Gesellschafter: Max Probst, Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführender Gesellschafter: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "GF: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer*in: Lea Nordmann",
+   "erwartet": [
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer:in: Lea Nordmann",
+   "erwartet": [
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführung: Max Probst und Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max Probst, Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Max Probst (Geschäftsführer)",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Max Probst, Geschäftsführer",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Max Probst – Geschäftsführer",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer | Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max Probst-Nordmann",
+   "erwartet": [
+    "Max Probst-Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Dr. Max von Probst",
+   "erwartet": [
+    "Max von Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max A. Probst",
+   "erwartet": [
+    "Max A. Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Jörg Müller",
+   "erwartet": [
+    "Jörg Müller"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: MAX PROBST",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Prokurist: Lea Nordmann",
+   "erwartet": [
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inhaber: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inh. Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inh.: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inhaberin: Lea Nordmann",
+   "erwartet": [
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Firmeninhaber: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Betriebsinhaber: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Geschäftsinhaber: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inhaber: Elektromeister Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inhaber: Max Probst, Elektroinstallateurmeister",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inhaber\nMax Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst e.K.",
+   "zeilen": "Inhaber: Max Probst e.K.",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Max Probst (Inhaber)",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Elektro Probst",
+   "zeilen": "Inhaber/in: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Probst & Nordmann GbR",
+   "zeilen": "Gesellschafter: Max Probst, Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Probst & Nordmann GbR",
+   "zeilen": "Vertreten durch die Gesellschafter Max Probst und Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Probst Beratung Partnerschaftsgesellschaft mbB",
+   "zeilen": "Partner: Max Probst, Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Probst Beratung Partnerschaftsgesellschaft mbB",
+   "zeilen": "Vertreten durch die Partner Max Probst und Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv AG",
+   "zeilen": "Vorstand: Max Probst (Vorsitzender), Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv AG",
+   "zeilen": "Vorstand: Max Probst, Lea Nordmann\nVorsitzender des Aufsichtsrats: Tom Erdacht",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH & Co. KG",
+   "zeilen": "Persönlich haftende Gesellschafterin: Lumen Verwaltungs GmbH, vertreten durch den Geschäftsführer Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH & Co. KG",
+   "zeilen": "Komplementärin: Lumen Verwaltungs GmbH\nGeschäftsführer: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Managing Director: Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max Probst · Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max Probst / Lea Nordmann",
+   "erwartet": [
+    "Max Probst",
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Tom Erdacht (Geschäftsführer)",
+   "erwartet": [
+    "Tom Erdacht"
+   ]
+  },
+  {
+   "firma": "Probst Steuerberatung",
+   "zeilen": "Inhaber: Steuerberater Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Probst Steuerberatung",
+   "zeilen": "Max Probst, Steuerberater (Inhaber)",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Herr Max Probst",
+   "erwartet": [
+    "Max Probst"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführerin: Frau Lea Nordmann",
+   "erwartet": [
+    "Lea Nordmann"
+   ]
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Max Probst",
+   "erwartet": []
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Ansprechpartner: Max Probst",
+   "erwartet": []
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Max Probst\nRegistergericht: Amtsgericht Stuttgart\nRegisternummer: HRB 123456",
+   "erwartet": [
+    "Max Probst"
+   ]
+  }
+ ],
+ "negativ": [
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Unsere Partner: Kunz Webagentur, Nordlicht Media"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Partner: Muster Software GmbH"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Technischer Partner: Kunz Webagentur"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Gesellschafter: Probst Holding GmbH"
+  },
+  {
+   "firma": "Probst & Nordmann GbR",
+   "zeilen": "Gesellschafter: Familie Probst"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Webdesign: Kunz Media"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Bildnachweis: Max Probst Fotografie"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Verantwortlich nach § 18 MStV: Max Probst"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Datenschutzbeauftragter: Max Probst"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Ansprechpartner Vertrieb: Max Probst"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Werden Sie Partner: Jetzt Bewerben"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Inhaber der Website: Lumen Fiktiv GmbH"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Vertreten durch die Lumen Verwaltungs GmbH"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Geschäftsführer: Lumen Verwaltungs GmbH"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Wir suchen einen Geschäftsführer Vertrieb Mitte"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "GF-Assistenz: Max Probst"
+  },
+  {
+   "firma": "Lumen Fiktiv GmbH",
+   "zeilen": "Partnerprogramm: Neue Kunden"
+  }
+ ]
+}

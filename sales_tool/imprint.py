@@ -20,15 +20,18 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .website_analyzer import CrawlError, public_url, robots_allowed, same_company_host
 
-METHOD = 'regel:impressum-v1'
+METHOD = 'regel:impressum-v2'  # v2 (dev99): weitere Rollenschreibweisen, Anrede/Beruf nicht im Namen
 AGENT = 'SignalDeskResearch/1.15 (+public company data research; single pages, no bulk crawling)'  # nur ASCII; Abruf: research.policy.AGENT
 MAX_HTML = 2_000_000
 MAX_PDF = 5_000_000
 REQUEST_DELAY = 1.0  # Sekunden zwischen zwei Abrufen derselben Domain
 IMPRINT_WORDS = ('impressum', 'imprint', 'legal notice', 'legal-notice', 'site notice', 'anbieterkennzeichnung',
                  'rechtliche hinweise', 'rechtliches', 'legal', 'pflichtangaben', 'herausgeber')
+# Merkmale einer Seite mit Pflichtangaben – auch ohne das Wort „Impressum“ (z. B. „Kontakt“ mit Registerangaben)
+IMPRINT_MARKERS = re.compile(r'impressum|imprint|legal notice|anbieterkennzeichnung|§ ?5 (?:tmg|ddg)|angaben gem|'
+                             r'vertreten durch|registergericht|handelsregister|umsatzsteuer-?id|ust\.?-?id', re.I)
 NOT_IMPRINT = ('datenschutz', 'privacy', 'cookie', 'agb', 'terms', 'barrierefrei', 'widerruf')
-FALLBACK_PATHS = ('/impressum', '/imprint', '/de/impressum')
+FALLBACK_PATHS = ('/impressum', '/impressum.html', '/imprint', '/de/impressum', '/impressum.php', '/index.php/impressum')
 
 
 # ---------------------------------------------------------------- Abruf (in Tests ersetzbar)
@@ -157,21 +160,36 @@ COURT_RE = re.compile(r'(?:Amtsgerichts?|Registergericht\s*:?\s*(?:Amtsgericht)?
 VAT_RE = re.compile(r'\b(DE)\s?(\d{3})\s?(\d{3})\s?(\d{3})\b')
 PHONE_RE = re.compile(r'(?<![\w])(?:Tel(?:efon)?|Fon|Phone|T)\s*\.?\s*[:.]?\s*(\+?\(?\d[\d\s/().\-–]{5,22}\d)')
 EMAIL_RE = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}')
-MANAGER = r'Geschäftsführer(?:/-in(?:nen)?|innen|in)?|Geschäftsführung'
+# „Geschäftsführer*in“, „Geschäftsführer:in“, „Geschäftsführer/-in“; „Geschäftsführende Gesellschafter“ (Recherchequalität dev99)
+GENDER = r'(?:\*in(?:nen)?|:in(?:nen)?|/-?in(?:nen)?|innen|in)?'
+MANAGER = (rf'Geschäftsführende[r]?(?:\s+Gesellschafter{GENDER})?|Geschäftsführer{GENDER}|Geschäftsführung')
+OWNER = rf'(?:Firmen|Betriebs|Geschäfts)?Inhaber{GENDER}|Inh\.'
 REP_ROLE = (rf'Vertreten durch(?:\s+(?:(?:den/die|den|die|ihre[n]?)\s+)?(?:{MANAGER}))?|'
-            rf'Vertretungsberechtigte[r]?(?:\s+(?:{MANAGER}|Gesellschafter(?:in)?|Partner))?|'
+            rf'Vertretungsberechtigte[r]?(?:\s+(?:{MANAGER}|Gesellschafter{GENDER}|Partner))?|'
             rf'{MANAGER}|Geschäftsleitung|Vorstandsvorsitzende[r]?|Vorstände|Vorstand|'
-            r'Inhaber(?:in)?|Managing Directors?|Persönlich haftende[r]? Gesellschafter(?:in)?')
-ROLE_WORD = re.compile(r'\b(?:' + REP_ROLE + r')\b', re.I)
-REP_RE = re.compile(r'\b(' + REP_ROLE + r')\b\s*[:\-–]?\s*(.*)', re.I)
+            rf'{OWNER}|Managing Directors?|Persönlich haftende[r]? Gesellschafter{GENDER}')
+# Rollen, die nur am Zeilenanfang mit Doppelpunkt als Funktion gelten („Partner: …“, nicht „Unsere Partner …“)
+LEAD_ROLE = rf'Gesellschafter{GENDER}|Partner{GENDER}|Prokurist{GENDER}|Prokuristen|GF'
+ROLE_WORD = re.compile(r'(?<!\w)(?:' + REP_ROLE + '|' + LEAD_ROLE + r')(?!\w)', re.I)
+REP_RE = re.compile(r'(?<!\w)(' + REP_ROLE + r')(?!\w)\s*[:\-–]?\s*(.*)', re.I)
+LEAD_RE = re.compile(r'^(' + LEAD_ROLE + r')\s*:\s*(.*)$', re.I)
+SALUTATION = re.compile(r'^(?:Herrn?|Frau|Hr\.|Fr\.)\s+')
+# Berufsbezeichnung vor dem Namen („Inhaber: Elektromeister Max Probst“) – nicht Teil des Namens
+PROFESSION = re.compile(r'^(?:[A-ZÄÖÜ][a-zäöüß]*(?:meister|berater|anwalt|anwältin|prüfer|ingenieur|architekt|techniker|'
+                        r'kaufmann|kauffrau|ökonom|wirt|bevollmächtigter)(?:in)?|Steuerbevollmächtigte[r]?)\s+')
+SOLE_SUFFIX = re.compile(r'\s+e\.\s?(?:K\.|Kfm\.|Kfr\.)$')
 TITLE_RE = re.compile(r'\b(Dr\.|Prof\.|Dipl\.-[A-Za-zäöü.]+|Dipl\.|M\.A\.|B\.A\.|MBA|LL\.M\.|Ing\.|rer\. nat\.|med\.)\s*', re.I)
 NAME_TOKEN = re.compile(r"^(?:[A-ZÄÖÜ][a-zäöüßéèáàíóúç'’]+(?:-[A-ZÄÖÜ][a-zäöüßéèáàíóúç'’]+)?|von|van|de|der|den|zu|vom|di|da|le|la)$")
 GENERIC_MAIL = ('info', 'kontakt', 'contact', 'office', 'mail', 'hello', 'hallo', 'service', 'post', 'zentrale', 'empfang', 'buero', 'team', 'anfrage', 'vertrieb', 'sales')
-ROLE_LABELS = {'geschäftsführ': 'Geschäftsführung', 'geschäftsleitung': 'Geschäftsleitung', 'vorstand': 'Vorstand',
-               'inhaber': 'Inhaber/in', 'managing': 'Geschäftsführung', 'persönlich haftend': 'Persönlich haftende/r Gesellschafter/in',
-               'vertret': 'Vertretungsberechtigt'}
+ROLE_LABELS = {'geschäftsführ': 'Geschäftsführung', 'gf': 'Geschäftsführung', 'geschäftsleitung': 'Geschäftsleitung',
+               'vorstand': 'Vorstand', 'inhaber': 'Inhaber/in', 'inh.': 'Inhaber/in', 'managing': 'Geschäftsführung',
+               'persönlich haftend': 'Persönlich haftende/r Gesellschafter/in', 'vertret': 'Vertretungsberechtigt',
+               'prokur': 'Prokurist/in', 'gesellschafter': 'Gesellschafter/in', 'partner': 'Partner/in'}
 STOP_WORDS = {'Straße', 'Str', 'Strasse', 'Weg', 'Platz', 'Telefon', 'Tel', 'Fax', 'Mail', 'Amtsgericht', 'Handelsregister',
-              'Registergericht', 'Deutschland', 'Germany', 'Umsatzsteuer', 'Impressum', 'Kontakt', 'Sitz', 'Gesellschaft'}
+              'Registergericht', 'Deutschland', 'Germany', 'Umsatzsteuer', 'Impressum', 'Kontakt', 'Sitz', 'Gesellschaft',
+              'Familie', 'Team', 'Webdesign', 'Design', 'Agentur', 'Media', 'Fotografie', 'Konzept',
+              'Vertrieb', 'Technik', 'Finanzen', 'Marketing', 'Personal', 'Einkauf', 'Produktion', 'Verwaltung',
+              'Mitte'}
 
 
 def vat_checksum_ok(vat: str) -> bool:
@@ -308,20 +326,46 @@ def _role_label(wording):
     return next((label for key, label in ROLE_LABELS.items() if key in wording.lower()), 'Vertretungsberechtigt')
 
 
+def _role_in(line):
+    """Erste Rollenangabe der Zeile: (Rollenwort, Rest, Text davor). Rollen wie „Partner:“ zählen nur am Zeilenanfang."""
+    m = REP_RE.search(line)
+    lead = LEAD_RE.match(line)
+    if lead and (not m or lead.start() <= m.start()):
+        return lead.group(1), lead.group(2).strip(), ''
+    if not m:
+        return None
+    return m.group(1), m.group(2).strip(), line[:m.start()].rstrip()
+
+
+def _clean_name(chunk, role):
+    name = TITLE_RE.sub('', chunk).strip()
+    name = re.sub(r'\s*\(.*?\)\s*', ' ', name).strip()
+    if role == 'Inhaber/in':
+        name = SOLE_SUFFIX.sub('', name.strip())  # „Inhaber: Max Probst e.K.“ – die Person ist der Kaufmann
+    name = name.strip(' .:|·•–-')
+    while True:  # „Elektromeister Herr Max Probst“ – Anrede und Beruf in beliebiger Reihenfolge
+        stripped = TITLE_RE.sub('', PROFESSION.sub('', SALUTATION.sub('', name))).strip()
+        if stripped == name or len(stripped.split()) < 2:
+            break
+        name = stripped
+    return name.strip(' .:')
+
+
 def _persons(lines, entity_names):
     people = {}
     for idx, line in enumerate(lines):
-        m = REP_RE.search(line)
-        if not m:
+        found = _role_in(line)
+        if not found:
             continue
-        keyword, rest = m.group(1), m.group(2).strip()
-        prefix = line[:m.start()].rstrip()
+        keyword, rest, prefix = found
+        if re.search(r'\b(?:suchen|gesucht|stellenangebot|bewerb\w*|karriere)\b', prefix, re.I):
+            continue  # Stellenanzeige, keine Pflichtangabe
         if prefix.endswith('(') and rest == ')':
             rest = prefix[:-1].strip()
         elif prefix.endswith('(') and rest.startswith('):'):
             rest = rest[2:].strip()  # „Management Board (Vorstand): Name, Name“
-        elif not rest and prefix.endswith(';') and not line.endswith(':'):
-            rest = prefix[:-1].strip()
+        elif not rest and re.search(r'[,;|·–-]$', prefix) and not line.endswith(':'):
+            rest = prefix[:-1].strip()  # nachgestellte Funktion: „Max Probst, Geschäftsführer“
         excerpt = line
         if not rest and idx + 1 < len(lines):
             rest = lines[idx + 1]
@@ -332,11 +376,20 @@ def _persons(lines, entity_names):
                     break
                 rest += ' ' + following
                 excerpt += '\n' + following
-        if COMPANY_RE.search(rest) and not re.search(r'\b(diese|deren|sie)\b.*vertreten', rest, re.I):
-            continue  # z. B. „vertreten durch die Muster Verwaltungs GmbH“ – Gesellschaft, keine Person
         role = _role_label(keyword)
+        company = COMPANY_RE.search(rest)
+        if company and role == 'Inhaber/in' and SOLE_SUFFIX.search(company.group(1)):
+            company = None  # Einzelkaufmann: Name des Inhabers mit „e.K.“
+        if company and not re.search(r'\b(diese|deren|sie)\b.*vertreten', rest, re.I):
+            # „Komplementärin: Muster Verwaltungs GmbH, vertreten durch den Geschäftsführer Max Probst“
+            inner = REP_RE.search(rest, company.end())
+            if not inner or COMPANY_RE.search(inner.group(2)):
+                continue
+            keyword, rest = inner.group(1), inner.group(2).strip()
+            role = _role_label(keyword)
+        rest = rest.lstrip('|·•:–- ')
         # „vertreten durch die Geschäftsführerin Lea Nordmann“ → Artikel/Rollenwörter vor dem Namen entfernen
-        lead_in = re.compile(r'^(?:(?:die|den|der|das|ihre[n]?|seine[n]?|unsere[n]?)\s+|(?:Geschäftsführer(?:in|innen)?|Geschäftsführung|Vorstand|Vorstände|Inhaber(?:in)?|Gesellschafter(?:in)?|Partner(?:in)?)\s*:?\s+)', re.I)
+        lead_in = re.compile(r'^(?:(?:die|den|der|das|ihre[n]?|seine[n]?|unsere[n]?)\s+|(?:Geschäftsführer(?:in|innen)?|Geschäftsführung|Vorstand|Vorstände|Inhaber(?:in)?|Gesellschafter(?:in|innen)?|Partner(?:in|innen)?)\s*:?\s+)', re.I)
         while True:
             stripped = lead_in.sub('', rest, count=1)
             if stripped == rest:
@@ -345,17 +398,16 @@ def _persons(lines, entity_names):
                 role = 'Geschäftsführung'
             rest = stripped
         rest = re.split(r'\s(?:Sitz|Registergericht|Amtsgericht|Handelsregister|USt|Umsatzsteuer|Tel|E-Mail)\b', rest)[0]
-        for chunk in re.split(r',|;|\s+und\s+|\s+&\s+|\s/\s|\s\|\s', rest):
-            name = TITLE_RE.sub('', chunk).strip()
-            name = re.sub(r'\s*\(.*?\)\s*', ' ', name).strip()
-            name = name.strip(' .:')
+        sole = [e for e in entity_names if SOLE_SUFFIX.search(e)]
+        for chunk in re.split(r',|;|\s+und\s+|\s+&\s+|\s/\s|\s\|\s|\s[·•]\s', rest):
+            name = _clean_name(chunk, role)
             tokens = name.split()
             if not 2 <= len(tokens) <= 4 or any(t.strip('.') in STOP_WORDS for t in tokens):
                 continue
             if not all(NAME_TOKEN.fullmatch(t) or (0 < pos < len(tokens)-1 and re.fullmatch(r'[A-ZÄÖÜ]\.', t))
                        for pos, t in enumerate(tokens)) or not tokens[0][0].isupper() or not tokens[-1][0].isupper():
                 continue
-            if any(name.lower() in e.lower() for e in entity_names):
+            if any(name.lower() in e.lower() for e in entity_names if not (role == 'Inhaber/in' and e in sole)):
                 continue
             key = name.lower()
             previous = people.get(key)
@@ -437,6 +489,11 @@ def extract(text, mailtos=(), site_domain='', include_persons=True, expected_com
     mailtos = [strip_invisible(m) for m in mailtos]
     entities = _entities(lines)
     independent = [e for e in entities if not e['role']]
+    if len(independent) > 1:
+        # „Elektro Probst e.K. / Inhaber: Max Probst e.K.“ – derselbe Einzelkaufmann, kein zweiter Rechtsträger
+        owner = re.compile(r'^(?:' + OWNER + r')\s*:?\s', re.I)
+        independent = [e for e in independent if not (e is not independent[0] and SOLE_SUFFIX.search(e['name'])
+                                                       and owner.match(e['excerpt']))]
     primary = independent[0] if len(independent) == 1 else next(
         (e for e in independent if _entity_key(e['name']) == _entity_key(expected_company)), None)
     if primary and any(e is not primary and (e['line'] == primary['line'] or
@@ -455,6 +512,7 @@ def extract(text, mailtos=(), site_domain='', include_persons=True, expected_com
     fields = {k: None for k in ('legal_name', 'legal_form', 'street', 'zip', 'city', 'register_court', 'register_number',
                                 'vat_id', 'business_phone', 'business_email')}
     partners = [e for e in entities if e['role']]
+    person_lines = lines  # Geschäftsführer der Komplementärin führen die KG – Personen vor dem Ausblenden der GmbH-Daten
     if primary and partners and (primary['legal_form'] or '').endswith('KG'):
         lines = _without_partner_details(lines, partners)
         # Links ohne ausgewiesenen Träger sind auf einem mehrteiligen Impressum mehrdeutig.
@@ -470,7 +528,7 @@ def extract(text, mailtos=(), site_domain='', include_persons=True, expected_com
     fields['vat_id'] = _vat(lines)
     fields['business_phone'] = _phone(lines)
     fields['business_email'] = _email(lines, mailtos, site_domain)
-    persons = _persons(lines, [e['name'] for e in entities]) if include_persons else []
+    persons = _persons(person_lines, [e['name'] for e in entities]) if include_persons else []
     warnings = []
     if len(independent) > 1:
         warnings.append(f'{len(independent)} Gesellschaften im Impressum erkannt – richtige Firma prüfen.')
@@ -524,21 +582,51 @@ def _decode(url, ctype, data):
     return text, links, mailtos, 'impressum_html'
 
 
+# Fehler an der Startseite, nach denen die Variante mit bzw. ohne „www.“ geprüft wird (wie bei der Eingabe im Browser).
+# Nicht bei robots.txt, Sperren oder 401/403: Ein anderer Name ist kein Weg um eine Regel herum.
+WWW_RETRY = ('network', 'tls', 'timeout', 'dns_missing')
+WWW_RETRY_STATUS = (404, 410, 500, 502, 503, 504)
+
+
+def _start_page(raw, log):
+    """Startseite einer Domain. v1.16: erst https, bei reinem Verbindungsfehler http (kein Rückfall bei Zertifikatsfehlern).
+    dev99: Antwortet der Name ohne „www.“ nicht (kein DNS-Eintrag, keine Verbindung, Zertifikat nur für www, Fehlerseite),
+    wird www.<domain> geprüft. Bleibt beides erfolglos, gilt der Fehler des ersten Namens – außer dieser hatte gar keinen
+    DNS-Eintrag: dann zählt der Fehler von www (die Website gibt es, sie ist nur gestört)."""
+    if '://' in raw:
+        return FETCH(raw, None)
+
+    def attempt(host):
+        try:
+            return FETCH('https://' + host, None)
+        except CrawlError as exc:
+            if getattr(exc, 'kind', '') != 'network':
+                raise
+            res = FETCH('http://' + host, None)
+            log.append('Website ohne funktionierendes HTTPS – unverschlüsselt (http) gelesen.')
+            return res
+
+    try:
+        return attempt(raw)
+    except CrawlError as exc:
+        kind, status = getattr(exc, 'kind', ''), getattr(exc, 'status', None)
+        retry = kind in WWW_RETRY or (kind == 'http' and status in WWW_RETRY_STATUS)
+        if raw.lower().startswith('www.') or '/' in raw or not retry:
+            raise
+        try:
+            res = attempt('www.' + raw)
+        except CrawlError as www_exc:
+            if kind == 'dns_missing':
+                raise www_exc from exc
+            raise exc from None
+        log.append(f'{raw} nicht erreichbar ({exc}) – www.{raw} gelesen.')
+        return res
+
+
 def research_domain(domain_or_url, include_persons=True, expected_company=''):
     """Startseite laden → Impressum finden → extrahieren. Gibt ein Ergebnis-Dict zurück (wirft nur bei Totalausfall)."""
-    url = domain_or_url.strip()
-    if '://' not in url:
-        url = 'https://' + url
     log = []
-    try:
-        home_url, ctype, data = FETCH(url, None)
-    except CrawlError as exc:
-        # v1.16: ohne angegebenes Schema erst https, bei reinem Verbindungsfehler http (kein Rückfall bei Zertifikatsfehlern)
-        if '://' in domain_or_url.strip() or getattr(exc, 'kind', '') != 'network':
-            raise
-        url = 'http://' + url.split('://', 1)[1]
-        home_url, ctype, data = FETCH(url, None)
-        log.append('Website ohne funktionierendes HTTPS – unverschlüsselt (http) gelesen.')
+    home_url, ctype, data = _start_page(domain_or_url.strip(), log)
     origin = home_url
     site_domain = (urlsplit(origin).hostname or '').lower()
     site_domain = site_domain[4:] if site_domain.startswith('www.') else site_domain
@@ -570,7 +658,7 @@ def research_domain(domain_or_url, include_persons=True, expected_company=''):
                 first_failure = exc
             continue
         t2, links2, mailtos2, stype2 = _decode(final, ctype2, data2)
-        if stype2 == 'impressum_html' and not re.search(r'impressum|imprint|legal notice|anbieterkennzeichnung|§ ?5 (tmg|ddg)|angaben gem', t2, re.I):
+        if stype2 == 'impressum_html' and not IMPRINT_MARKERS.search(t2):
             # Seite ohne Impressumsmerkmale; evtl. verlinkt sie auf ein PDF-Impressum
             pdfs = [l for l in find_imprint_links(final, links2) if l.lower().endswith('.pdf')]
             if pdfs:

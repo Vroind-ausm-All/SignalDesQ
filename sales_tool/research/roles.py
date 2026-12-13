@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = 'rollen-v1'
+VERSION = 'rollen-v2'  # v2 (dev99): Gesellschafter/in, Partner/in
 
 # (Schlüssel, Bezeichnung, Abteilung, Ebene, Muster)
 RULES = (
@@ -44,6 +44,9 @@ RULES = (
     ('finanzen', 'Finanzen', 'Finanzen', 'fach', r'\bbuchhalt\w*|\bcontroller\w*|\bcontrolling\b'),
     ('bereichsleitung', 'Bereichs-/Abteilungsleitung', 'unklar', 'leitung',
      r'\bbereichsleit\w*|\babteilungsleit\w*|\bteamleit\w*|\bniederlassungsleit\w*|\bstandortleit\w*'),
+    # dev99: Funktionen aus dem Impressum von GbR und Partnerschaften; „HR Business Partner“ greift vorher bei „Personal“.
+    ('gesellschafter', 'Gesellschafter/in', 'Geschäftsleitung', 'leitung', r'\bgesellschafter(?:in|innen)?\b'),
+    ('partner', 'Partner/in', 'Geschäftsleitung', 'leitung', r'\bpartner(?:in|innen)?\b'),
 )
 _COMPILED = tuple((k, label, dept, level, re.compile(rx, re.I)) for k, label, dept, level, rx in RULES)
 MAX_TITLE = 160

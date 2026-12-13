@@ -1,0 +1,240 @@
+{
+ "messung": "Rollenerkennung im Impressum an erfundenen Schreibweisen (tests/fixtures/impressum_rollen/varianten.json)",
+ "werkzeug": "python tools/bench_impressum_rollen.py [--code PFAD] [--label TEXT]",
+ "umgebung": "Linux-Container, Python 3.13, nur erfundene Zeilen, kein Netz",
+ "hinweis": "Entwicklungsmenge: Die Regeln wurden an diesen Fällen entwickelt. Die Zahlen belegen die abgedeckten Schreibweisen, nicht Präzision oder Recall auf echten Firmen (dafür Wiedergabe der 100 Firmen bzw. Referenzliste E3).",
+ "vorher": {
+  "stand": "vorher 2.0.0-dev98",
+  "methode": "regel:impressum-v1",
+  "faelle": 55,
+  "richtig": 29,
+  "gegenproben": 17,
+  "fehlfunde": 1,
+  "personen": 38,
+  "personen_mit_beleg": 38,
+  "nicht_erkannt": [
+   {
+    "zeilen": "Geschäftsführende Gesellschafter: Max Probst, Lea Nordmann",
+    "erwartet": [
+     "Max Probst",
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsführender Gesellschafter: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "GF: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsführer*in: Lea Nordmann",
+    "erwartet": [
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsführer:in: Lea Nordmann",
+    "erwartet": [
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Max Probst, Geschäftsführer",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Max Probst – Geschäftsführer",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsführer | Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsführer: MAX PROBST",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Prokurist: Lea Nordmann",
+    "erwartet": [
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Inh. Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Inh.: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Firmeninhaber: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Betriebsinhaber: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsinhaber: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Inhaber: Elektromeister Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": [
+     "Elektromeister Max Probst"
+    ]
+   },
+   {
+    "zeilen": "Inhaber: Max Probst e.K.",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Inhaber/in: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Gesellschafter: Max Probst, Lea Nordmann",
+    "erwartet": [
+     "Max Probst",
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Partner: Max Probst, Lea Nordmann",
+    "erwartet": [
+     "Max Probst",
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Persönlich haftende Gesellschafterin: Lumen Verwaltungs GmbH, vertreten durch den Geschäftsführer Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Komplementärin: Lumen Verwaltungs GmbH\nGeschäftsführer: Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Geschäftsführer: Max Probst · Lea Nordmann",
+    "erwartet": [
+     "Max Probst",
+     "Lea Nordmann"
+    ],
+    "gefunden": []
+   },
+   {
+    "zeilen": "Inhaber: Steuerberater Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": [
+     "Steuerberater Max Probst"
+    ]
+   },
+   {
+    "zeilen": "Geschäftsführer: Herr Max Probst",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": [
+     "Herr Max Probst"
+    ]
+   },
+   {
+    "zeilen": "Geschäftsführerin: Frau Lea Nordmann",
+    "erwartet": [
+     "Lea Nordmann"
+    ],
+    "gefunden": [
+     "Frau Lea Nordmann"
+    ]
+   }
+  ],
+  "fehlfund_zeilen": [
+   {
+    "zeilen": "Wir suchen einen Geschäftsführer Vertrieb Mitte",
+    "gefunden": [
+     "Vertrieb Mitte"
+    ]
+   }
+  ]
+ },
+ "nachher": {
+  "stand": "2.0.0-dev99",
+  "methode": "regel:impressum-v2",
+  "faelle": 55,
+  "richtig": 54,
+  "gegenproben": 17,
+  "fehlfunde": 0,
+  "personen": 63,
+  "personen_mit_beleg": 63,
+  "nicht_erkannt": [
+   {
+    "zeilen": "Geschäftsführer: MAX PROBST",
+    "erwartet": [
+     "Max Probst"
+    ],
+    "gefunden": []
+   }
+  ],
+  "fehlfund_zeilen": []
+ }
+}
