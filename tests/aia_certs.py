@@ -1,6 +1,6 @@
 """Erfundene Testzertifikate für die AIA-Prüfung (nur zur Laufzeit erzeugt, Schlüssel nie im Repository).
 
-Erzeugt auch tests/fixtures/aia/*.pem (nur öffentliche Zertifikate): python tests/aia_certs.py tests/fixtures/aia
+Erzeugt auch tests/fixtures/aia/zertifikate.json (nur öffentliche Zertifikate, DER als Base64; keine .pem-Dateien im Repository,\ntests/test_ap14_lieferkette.py): python tests/aia_certs.py tests/fixtures/aia
 """
 import datetime as dt
 from cryptography import x509
@@ -47,9 +47,13 @@ def chain(host='aia-fiktiv.example'):
 
 
 if __name__ == '__main__':
+    import base64
+    import json
     import sys
     from pathlib import Path
     out = Path(sys.argv[1])
     c = chain()
-    for k in ('root', 'inter', 'leaf'):
-        (out / {'root': 'wurzel.pem', 'inter': 'zwischen.pem', 'leaf': 'website.pem'}[k]).write_bytes(c[k])
+    data = {'hinweis': 'Nur öffentliche, erfundene Testzertifikate (DER, Base64) – keine Schlüssel. Erzeugt mit: python tests/aia_certs.py tests/fixtures/aia'}
+    for k, field in (('root', 'wurzel'), ('inter', 'zwischen'), ('leaf', 'website')):
+        data[field] = base64.b64encode(x509.load_pem_x509_certificate(c[k]).public_bytes(serialization.Encoding.DER)).decode()
+    (out / 'zertifikate.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

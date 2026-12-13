@@ -226,31 +226,32 @@ class RobotsRfcTests(unittest.TestCase):
         self.assertFalse(calls[0][1], 'robots.txt darf auf einen anderen Host weiterleiten (RFC 9309 2.3.1.2)')
 
 
-AIA_DIR = Path(__file__).resolve().parent / 'fixtures' / 'aia'
+AIA_CERTS = Path(__file__).resolve().parent / 'fixtures' / 'aia' / 'zertifikate.json'  # nur öffentliche Zertifikate, als DER
 
 
 def pem_der(name):
-    import ssl
-    return ssl.PEM_cert_to_DER_cert((AIA_DIR / name).read_text(encoding='ascii'))
+    import base64
+    return base64.b64decode(json.loads(AIA_CERTS.read_text(encoding='utf-8'))[name])
 
 
 class AiaParsingTests(unittest.TestCase):
     """Nur öffentliche, erfundene Zertifikate (Wurzel → Zwischen → Website) – läuft ohne Zusatzpakete."""
     def test_issuer_url_and_only_the_real_issuer_is_accepted(self):
+        import ssl
         from sales_tool.research.fetchers import aia
-        leaf, inter, root = pem_der('website.pem'), pem_der('zwischen.pem'), pem_der('wurzel.pem')
+        leaf, inter, root = pem_der('website'), pem_der('zwischen'), pem_der('wurzel')
         self.assertEqual(aia.ca_issuers_url(leaf), 'http://ca-fiktiv.example/zwischen.cer')
         self.assertTrue(aia.suitable(leaf, inter))
         self.assertFalse(aia.suitable(leaf, root), 'eine selbst ausgestellte Wurzel wird nie nachgeladen')
         self.assertFalse(aia.suitable(leaf, leaf))
-        self.assertEqual(aia.to_der((AIA_DIR / 'zwischen.pem').read_bytes()), inter)
+        self.assertEqual(aia.to_der(ssl.DER_cert_to_PEM_cert(inter).encode('ascii')), inter)
         self.assertIsNone(aia.to_der(b'<html>keine Zertifikatsdatei</html>'))
         self.assertEqual(aia.ca_issuers_url(b'\x30\x03\x02\x01\x00'), '', 'kaputte Daten: keine Adresse, kein Absturz')
 
     def test_added_issuer_is_never_a_trust_anchor(self):
         import ssl
         from sales_tool.research.fetchers import aia
-        ctx = aia.context_with(pem_der('zwischen.pem'))
+        ctx = aia.context_with(pem_der('zwischen'))
         if hasattr(ssl, 'VERIFY_X509_PARTIAL_CHAIN'):
             self.assertFalse(ctx.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN)
         self.assertTrue(ctx.check_hostname)
