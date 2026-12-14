@@ -2,7 +2,7 @@
 
 Automatisch erzeugt mit `tools/sql_inventory.py` aus dem Quelltext (SDQ-010). Nicht von Hand ändern.
 
-1791 SQL-Aufrufe in 84 Modulen: 1600 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 93 von 93 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
+1801 SQL-Aufrufe in 85 Modulen: 1610 mit festem SQL-Text, 150 aus festen Teilen zusammengesetzt, 37 über eine Hilfsfunktion, 4 Hilfsfunktionen, die SQL nur weiterreichen, und 0 nicht statisch lesbar. 94 von 94 Tabellen der Hauptdatenbank werden im Quelltext namentlich angesprochen, dazu die Tabellen des Offline-Firmenkatalogs und des Mandantenverzeichnisses (je eigene Datei).
 
 Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufbewahrung): `sales_tool/data_map.py`. „nur lesen“ nennt Module, die eine Tabelle lesen, aber nicht schreiben.
 
@@ -70,7 +70,8 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `kickoff_items` | Angebote und Projekte | organisation | ja | fachlich | – | kickoff.py |
 | `kickoffs` | Angebote und Projekte | organisation | nein | fachlich | – | kickoff.py |
 | `lead_not_duplicate` | Firmen und Kontakt | organisation | nein | fachlich | – | duplicates.py |
-| `leads` | Firmen und Kontakt | organisation | ja | fachlich | accounting.py, ai_lab.py, akte_belege.py, backup_restore.py, bestand.py, buying_center.py, caldav.py, calendar_feed.py, candidates.py, care.py, customer_report.py, decision_finder.py, dimensionen.py, expert_review.py, explorer.py, focus.py, handover.py, imap_drafts.py, impressum_stichprobe.py, kickoff.py, messages.py, model.py, offer_print.py, org_graph.py, postcalc.py, qualification.py, reach.py, register_docs.py, research/jobs.py, sales_integration.py, search.py, signal_pruefung.py, studies.py, website_scorer.py | buying_signals.py, chances.py, company_data.py, duplicates.py, imprint_batch.py, lead_finder.py, lead_imprint.py, offer_flow.py, quality.py, quickscan.py, report.py, research_center.py, sales_workspace.py, server.py, sweep.py, today.py, workday.py |
+| `leads` | Firmen und Kontakt | organisation | ja | fachlich | accounting.py, ai_lab.py, akte_belege.py, backup_restore.py, bestand.py, buying_center.py, caldav.py, calendar_feed.py, candidates.py, care.py, customer_report.py, decision_finder.py, dimensionen.py, expert_review.py, explorer.py, focus.py, handover.py, imap_drafts.py, impressum_stichprobe.py, kickoff.py, messages.py, model.py, offer_print.py, org_graph.py, postcalc.py, qualification.py, reach.py, register_docs.py, research/jobs.py, research/lizenz.py, sales_integration.py, search.py, signal_pruefung.py, studies.py, website_scorer.py | buying_signals.py, chances.py, company_data.py, duplicates.py, imprint_batch.py, lead_finder.py, lead_imprint.py, offer_flow.py, quality.py, quickscan.py, report.py, research_center.py, sales_workspace.py, server.py, sweep.py, today.py, workday.py |
+| `license_links` | Firmenfindung | organisation | nein | fachlich | – | research/lizenz.py |
 | `login_failures` | Mandantenverzeichnis (eigene Datei) | zugang | nein | fachlich | – | accounts.py |
 | `mail_drafts` | Firmen und Kontakt | organisation | nein | fachlich | server.py, workday.py | imap_drafts.py, kanal_ampel.py, sales_workspace.py |
 | `meetings` | Firmen und Kontakt | organisation | nein | fachlich | caldav.py, calendar_feed.py, focus.py, messages.py, reach.py, sales_integration.py, today.py, workday.py | chances.py, sales_workspace.py, server.py |
@@ -196,6 +197,7 @@ Einordnung der Tabellen (Organisation, Installation, Zugang; Personenbezug; Aufb
 | `research/catalog.py` | 35 | 0 | 8 |
 | `research/homepage.py` | 3 | 0 | 3 |
 | `research/jobs.py` | 54 | 0 | 11 |
+| `research/lizenz.py` | 10 | 0 | 2 |
 | `research/osm_local.py` | 31 | 0 | 2 |
 | `research/sources.py` | 2 | 0 | 2 |
 | `research_center.py` | 52 | 0 | 25 |

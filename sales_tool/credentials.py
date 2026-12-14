@@ -14,6 +14,8 @@ Seit 2.0.0-dev55 (SDQ-004, Audit B3):
 - Die Oberfläche bekommt Passwörter nie zurück, nur „hinterlegt: ja/nein“ und welcher Speicher benutzt wird.
 - Rotation: neues Passwort eingeben ersetzt das alte überall; Widerruf: „Vergessen“ löscht es aus Arbeitsspeicher, sicherem
   Speicher und Altdatei. Empfehlung: ein App-Passwort des Anbieters statt des Hauptpassworts verwenden.
+- AP18 (2.0.0-dev100): Schlüssel für Lizenzanbieter (``lizenz:<quelle>``) liegen auf demselben Weg – je Datenbank, also je
+  Organisation getrennt, nie in der Datenbank, nie in Sicherung oder Export.
 """
 from __future__ import annotations
 
@@ -21,12 +23,15 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
 from pathlib import Path
 
 KINDS = ('caldav', 'imap')
+LICENSE_PREFIX = 'lizenz:'
+_LICENSE_RE = re.compile(r'lizenz:[a-z][a-z0-9_]{1,39}')
 SERVICE = 'SignalDesk'
 _MEMORY: dict = {}
 _LOCK = threading.Lock()
@@ -225,10 +230,19 @@ def _legacy_drop(db_path, kind):
 
 # ---------------------------------------------------------------- Schnittstelle (unverändert)
 
+def license_kind(source_id):
+    """AP18: Zugangsart für den Schlüssel eines Lizenzanbieters (Quelle der Source Registry)."""
+    return LICENSE_PREFIX + str(source_id)
+
+
+def known_kind(kind):
+    return kind in KINDS or bool(_LICENSE_RE.fullmatch(str(kind)))
+
+
 def put(db_path, kind, password, remember=False):
     """Passwort setzen. remember=True legt es im sicheren Speicher ab, falls vorhanden; sonst nur bis zum Neustart.
     Gibt zurück, ob es gemerkt wurde."""
-    if kind not in KINDS:
+    if not known_kind(kind):
         raise ValueError('Unbekannte Zugangsart.')
     if not isinstance(password, str) or not 1 <= len(password) <= 500:
         raise ValueError('Passwort fehlt oder ist zu lang.')

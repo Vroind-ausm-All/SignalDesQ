@@ -243,6 +243,7 @@
         <div class="ui-fold-body"><p class="ui-small">${f.lead.website ? `Website: <a href="${esc(f.lead.website)}" target="_blank" rel="noopener noreferrer">${esc(f.lead.website.replace(/^https?:\/\//, ''))} ↗</a> · ` : 'Noch keine Website eingetragen. '}Die vollständige Bewertung mit Kriterien und Belegen steht im Reiter „Recherche“.</p>
           <button type="button" class="ui-txt" data-lf-jump="leadScoreResult">Zur Website-Bewertung →</button></div></details>
       ${f.proof ? proofFold(f.proof) : ''}
+      ${f.licenses ? licFold(f.licenses) : ''}
       <details class="ui-fold" id="lfSrc"${cdHint ? ' open' : ''}><summary><b>Quellen &amp; Belege</b><span>${cdHint ? '<span class="ui-pill is-attention">Website bestätigen</span> ' : ''}Belegabdeckung ${cov.pct} % · ${sources} von ${cov.items.length} Bereichen belegt</span></summary>
         <div class="ui-fold-body lf-src">${companyData(cd)}${coverage(cov)}</div></details>
       <details class="ui-fold" id="lfSig"><summary><b>Kaufsignale</b><span>${esc(item('anlass').detail)}</span></summary>
@@ -293,6 +294,25 @@
     return `<details class="ui-fold" id="lfProof"><summary><b>Firmendaten mit Fundstelle</b><span>${p.fields.length ? `${n} von ${p.fields.length} Angaben belegt${without ? ` · ${without} ohne Beleg` : ''}` : 'noch keine Firmendaten'}</span></summary>
       <div class="ui-fold-body"><ul class="lf-proof">${rows || '<li class="ui-empty">Noch keine Firmendaten – Impressum lesen oder Registerdokument hochladen.</li>'}</ul>
       <p class="ui-small">Nur Angaben mit bestätigtem Beleg und wörtlichem Auszug gelten als belegt. „Ohne Beleg“: Wert steht im Firmenprofil, aber keine Fundstelle bestätigt ihn.</p></div></details>`;
+  }
+
+  // AP18: Lizenzdaten – nur die ID beim Anbieter ist gespeichert; Werte je nach Speicherrecht nur angezeigt oder mit Fundstelle gespeichert
+  function licFold(l) {
+    const linked = new Set(l.links.map(k => k.source));
+    const LABEL = {name: 'Name', rechtsform: 'Rechtsform', anschrift: 'Anschrift', ort: 'Ort', website: 'Website', branche: 'Branche',
+      mitarbeiterzahl: 'Mitarbeiterzahl', registergericht: 'Registergericht', registernummer: 'Registernummer', status: 'Status',
+      eintragungsdatum: 'Eintragungsdatum', euid: 'EUID'};
+    const vals = k => Object.entries(k.values || {}).map(([f, v]) => `<li><span class="muted">${esc(LABEL[f] || f)}</span><b>${esc(v.value)}</b><small class="muted" title="Fundstelle in der Antwort des Anbieters">${esc(v.json_path)}</small></li>`).join('');
+    const open = !l.locked;  // gesperrte Firma: kein Verknüpfen, kein Abruf – Entfernen bleibt möglich
+    const rows = l.links.map(k => `<li class="lf-lic" data-lic-row="${esc(k.source)}"><span><b>${esc(k.title)}</b> · ID beim Anbieter: ${esc(k.external_id)}</span>
+        <small>${k.store_mode === 'nur_id' ? 'Speicherrecht: nur die ID – Werte werden nur angezeigt, nicht gespeichert' : 'Speicherrecht: erlaubte Felder mit Fundstelle'}${k.retrieved_at ? ' · abgerufen ' + day(k.retrieved_at) : ''}</small>
+        ${Object.keys(k.values || {}).length ? `<ul class="lf-lic-vals">${vals(k)}</ul>` : ''}
+        <span class="acc-btn-group">${!open ? '' : k.available ? `<button type="button" class="text-button" data-lic-fetch="${esc(k.source)}">Abrufen</button>` : '<span class="muted">Anbieter für diese Organisation aus</span>'}<button type="button" class="text-button" data-lic-unlink="${esc(k.source)}">Verknüpfung entfernen</button></span></li>`).join('');
+    const add = (open ? l.providers : []).filter(p => !linked.has(p.id)).map(p => `<li class="lf-lic" data-lic-add="${esc(p.id)}"><b>${esc(p.title)}</b>
+        ${p.enabled ? `<input type="text" maxlength="80" placeholder="${esc(p.id_label)}" aria-label="${esc(p.id_label)} bei ${esc(p.title)}" data-lic-id="${esc(p.id)}"><button type="button" class="text-button" data-lic-link="${esc(p.id)}">Verknüpfen</button>${p.key_stored ? '' : ' <small class="muted">ohne Schlüssel kein Abruf – Einstellungen → Datenquellen</small>'}` : '<small class="muted">für diese Organisation aus (Prüfung und Freigabe offen)</small>'}</li>`).join('');
+    return `<details class="ui-fold" id="lfLic"><summary><b>Lizenzdaten</b><span>${l.links.length ? `${l.links.length} Anbieter verknüpft` : 'nicht verknüpft'}</span></summary>
+      <div class="ui-fold-body">${open ? '' : `<p class="ui-small lf-lic-lock">Firma ist ${esc(l.locked)} – kein Verknüpfen und kein Abruf beim Anbieter.</p>`}<ul class="lf-lics">${rows}${add}</ul>
+      <p class="ui-small">Gespeichert wird die ID der Firma beim Anbieter. Abgerufen wird nur mit dem eigenen Schlüssel deiner Organisation; ein Abruf setzt keine Kontakterlaubnis.</p></div></details>`;
   }
 
   function seal(s, kind) {
@@ -500,6 +520,26 @@
       if (e.target.closest('[data-lf-read]')) {
         try { await api(`/leads/${currentLeadId}/company-data/read`, 'POST', {}); toast('Impressum wird gelesen – Firmendaten kommen in leere Felder'); render(currentLeadId); }
         catch (err) { toast(err.message, true); }
+        return;
+      }
+      const lic = e.target.closest('[data-lic-link],[data-lic-fetch],[data-lic-unlink]');
+      if (lic) {
+        const lid = currentLeadId, ds = lic.dataset;
+        try {
+          if (ds.licLink) {
+            const v = box.querySelector(`[data-lic-id="${ds.licLink}"]`)?.value.trim();
+            if (!v) return toast('Bitte die ID beim Anbieter eintragen', true);
+            await api(`/leads/${lid}/lizenzen/${ds.licLink}`, 'PUT', {external_id: v}); toast('Verknüpft – noch nichts abgerufen');
+          } else if (ds.licFetch) {
+            lic.disabled = true;
+            const r = await api(`/leads/${lid}/lizenzen/${ds.licFetch}/abruf`, 'POST', {});
+            toast(`${Object.keys(r.values).length} Angaben abgerufen${r.stored ? ' und mit Fundstelle gespeichert' : ' – nur angezeigt, nicht gespeichert'}`);
+          } else {
+            if (!confirm('Verknüpfung mit diesem Anbieter entfernen? Gespeicherte Werte dieses Anbieters werden gelöscht.')) return;
+            await api(`/leads/${lid}/lizenzen/${ds.licUnlink}`, 'DELETE'); toast('Verknüpfung entfernt');
+          }
+          if (currentLeadId === lid) await render(lid);
+        } catch (err) { lic.disabled = false; toast(err.message, true); }
         return;
       }
       if (e.target.closest('[data-need-add]')) { const svcs = await services(); box.querySelector('.lf-need-rows').insertAdjacentHTML('beforeend', needRow(svcs)); qa('.lf-need-row', box).forEach(r => syncRow(r, svcs)); return; }

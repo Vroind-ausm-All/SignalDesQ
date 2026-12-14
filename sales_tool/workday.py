@@ -525,6 +525,7 @@ def lead_file(conn, lead_id):
     from .qualification import assessment
     from .kanal_ampel import ampel
     from .dimensionen import for_lead as dimensions_for
+    from .research.lizenz import for_lead as licenses_for
     privacy = [dict(r) for r in conn.execute("""SELECT id, kind, retention_until, art14_informed_at FROM privacy_records
                                                 WHERE lead_id=? AND kind='einzelunternehmen'""", (lead_id,))]
     return {'privacy': privacy, 'company_data': company_data_status(conn, lead_id),
@@ -533,7 +534,8 @@ def lead_file(conn, lead_id):
             'assessment': assessment(conn, lead), 'coverage': evidence_coverage(conn, lead), 'open_tasks': open_tasks, 'timeline': timeline(conn, lead_id),
             'proof': proof_view(conn, lead),  # AP09: Prüfsiegel, Quelle je Feld, Frische
             'channels': ampel(conn, lead, lock),  # AP10: Kanal-Ampel je Firma und Person – eine Sperre schlägt jede Ampel
-            'dimensions': dimensions_for(conn, lead)}  # AP21 (U6): vier erklärte Dimensionen mit Begründung und Lücken
+            'dimensions': dimensions_for(conn, lead),  # AP21 (U6): vier erklärte Dimensionen mit Begründung und Lücken
+            'licenses': licenses_for(conn, lead_id)}  # AP18: Anbieter-ID je Lizenzanbieter, Werte nach Speicherrecht
 
 
 # ---------------------------------------------------------------- Tagesabschluss

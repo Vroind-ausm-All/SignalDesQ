@@ -39,7 +39,8 @@ ADMIN_ONLY = (r'/api/auth/users.*', r'/api/auth/settings', r'/api/quality/settin
 ADMIN_WRITE = {('POST', '/api/caldav'), ('POST', '/api/imap')}
 # R1.1 (2.0.0-dev69): Quellen ein- oder ausschalten nur durch die Verwaltung; ansehen dürfen alle angemeldeten Rollen.
 # AP12 (F06): Aufträge aus der Quarantäne nach einer Wiederherstellung freigeben oder verwerfen – nur die Verwaltung.
-ADMIN_WRITE_PATTERNS = (r'/api/sources/.+', r'/api/research/quarantaene/.+')
+# AP18 (2.0.0-dev100): Schlüssel eines Lizenzanbieters hinterlegen oder entfernen – nur die Verwaltung.
+ADMIN_WRITE_PATTERNS = (r'/api/sources/.+', r'/api/research/quarantaene/.+', r'/api/lizenzen/.+')
 ACCOUNTING = r'/api/accounting/.*|/rechnung/.*'
 # R4.6 (2.0.0-dev74): Exporte mit Personenbezug (Organisationsgraph) nur für Verwaltung und Vertrieb – nicht „lesen“/„buchhaltung“
 EXPORT_PATTERNS = (r'/api/leads/\d+/graph/export',)
