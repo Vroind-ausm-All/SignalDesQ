@@ -204,9 +204,8 @@ class ManifestTests(unittest.TestCase):
             (self.folder / 'manifest.json').write_text(original, encoding='utf-8')
 
     def test_checksum_refused(self):
-        with sqlite3.connect(self.folder / 'orgs' / 'nord.sqlite3') as c:
+        with contextlib.closing(sqlite3.connect(self.folder / 'orgs' / 'nord.sqlite3')) as c, c:
             c.execute("INSERT INTO leads(company) VALUES ('Untergeschoben Fiktiv')")
-        c.close()
         with self.assertRaisesRegex(ValueError, 'Prüfsumme'):
             self.restore()
 

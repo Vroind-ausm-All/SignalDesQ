@@ -9,6 +9,7 @@ während gelöscht wird, und legt dabei die SQLite-Begleitdateien (-wal/-shm) ne
 „Directory not empty“ (gesehen im CI-Lauf von 2.0.0-dev20). Auch das wird kurz abgewartet und wiederholt.
 """
 import errno
+import gc
 import time
 
 # ENOTDIR: Python 3.10 unter Windows – ist die Datei noch gesperrt, versucht tempfile sie wie einen Ordner zu löschen und
@@ -18,7 +19,8 @@ RETRY_ERRNOS = {errno.ENOTEMPTY, errno.EEXIST, errno.ENOTDIR}
 
 def cleanup_tmp(tmp, attempts=40, pause=0.25):
     from sales_tool.research import jobs
-    jobs.stop_all_workers()
+    if not jobs.stop_all_workers():  # langsamer Windows-Runner: ein Schritt läuft noch – zu Ende laufen lassen statt mitlöschen
+        jobs.stop_all_workers(timeout=30)
     for attempt in range(attempts):
         try:
             tmp.cleanup()
@@ -28,4 +30,7 @@ def cleanup_tmp(tmp, attempts=40, pause=0.25):
                 raise
             if attempt == attempts - 1:
                 raise
+            # Windows gibt eine Datei erst frei, wenn das letzte Handle zu ist. Verbindungen, die nur noch in einem
+            # Referenzzyklus hängen (z. B. über einen gefangenen Fehler), schließt erst die Speicherbereinigung.
+            gc.collect()
             time.sleep(pause)

@@ -7,6 +7,7 @@ import os
 import signal
 import socket
 import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 import tempfile
@@ -95,7 +96,7 @@ class HealthAndLogTests(Base):
         self.assertEqual(set(data), {'status', 'version'})  # über den Proxy: keine Einzelheiten
 
     def test_readyz_fails_on_outdated_org_schema(self):
-        with sqlite3.connect(self.orgs['sued']) as c:
+        with closing(sqlite3.connect(self.orgs['sued'])) as c, c:
             c.execute('PRAGMA user_version = 3')
         status, data, _ = Client(self.base).call('/readyz')
         self.assertEqual((status, data['status']), (503, 'nicht_bereit'))
@@ -155,7 +156,7 @@ class BackupTests(Base):
     def test_tampered_file_fails_restore_test(self):
         m = ops.backup_all(self.dir)
         target = Path(m['path']) / 'orgs' / 'sued.sqlite3'
-        with sqlite3.connect(target) as c:
+        with closing(sqlite3.connect(target)) as c, c:
             c.execute("INSERT INTO leads(company, stage) VALUES ('Untergeschoben', 'neu')")
         report = ops.verify_backup(self.dir, m['name'])
         self.assertFalse(report['ok'])
@@ -168,7 +169,7 @@ class BackupTests(Base):
         m = ops.backup_all(self.dir)
         folder = Path(m['path'])
         target = folder / 'orgs' / 'nord.sqlite3'
-        with sqlite3.connect(target) as c:
+        with closing(sqlite3.connect(target)) as c, c:
             c.execute('DELETE FROM leads')
         manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
         for f in manifest['files']:  # jemand passt die Prüfsumme an – die Zeilenzahlen verraten es trotzdem

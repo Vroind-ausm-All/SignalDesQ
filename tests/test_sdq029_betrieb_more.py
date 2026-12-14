@@ -10,6 +10,7 @@ import csv
 import json
 import shutil
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import threading
@@ -236,7 +237,7 @@ class RestoreInstallationTests(Base):
             ops.restore_installation(m['path'], self.root, confirm=True)  # die laufende Installation bleibt unberührt
         self.assertEqual(_companies(self.orgs['nord']), ['Nord Fiktiv GmbH'])
         org_file = Path(m['path']) / next(f['file'] for f in m['files'] if f['slug'] == 'sued')
-        with sqlite3.connect(org_file) as c:
+        with closing(sqlite3.connect(org_file)) as c, c:
             c.execute("INSERT INTO leads(company, stage) VALUES ('Untergeschoben Fiktiv', 'neu')")
         new_root = self.base_dir / 'neu'
         with self.assertRaisesRegex(ValueError, 'Prüfsumme'):

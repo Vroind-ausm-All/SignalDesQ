@@ -88,5 +88,19 @@ class CiGateTests(unittest.TestCase):
         self.assertNotIn('ruff', sbom_names)
 
 
+class RawConnectionTests(unittest.TestCase):
+    """Ein with-Block direkt um sqlite3.connect(…) schreibt fest, schließt die Datei aber nicht. Unter Windows bleibt sie dann gesperrt,
+    bis der Garbage Collector läuft, und das Aufräumen im Test scheitert zufällig (WinError 32)."""
+
+    def test_with_connect_always_closes(self):
+        bad = []
+        for folder in ('sales_tool', 'tools', 'tests'):
+            for path in (ROOT / folder).rglob('*.py'):
+                for no, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                    if re.search(r'\bwith\s+sqlite3\.connect\(', line):
+                        bad.append(f'{path.relative_to(ROOT)}:{no}')
+        self.assertEqual(bad, [], 'Rohe Verbindung mit contextlib.closing(sqlite3.connect(…)) öffnen')
+
+
 if __name__ == '__main__':
     unittest.main()

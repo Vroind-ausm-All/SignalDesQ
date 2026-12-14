@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-dev99 – Recherchequalität: Impressum, Abruf und Rollen
+
+- Das Impressum erkennt weitere Schreibweisen von Funktionen: „Inh.“, Firmen- und Betriebsinhaber, geschäftsführende Gesellschafter, „GF:“, gegenderte Formen wie „Geschäftsführer*in“, nachgestellte Funktionen, Gesellschafter, Partner und Prokuristen am Zeilenanfang, Geschäftsführer der Komplementärin und Einzelkaufleute (e.K.). Anrede und Berufsbezeichnung („Herr“, „Elektromeister“) stehen nicht mehr im Namen. Stellenanzeigen und Abteilungsnamen ergeben keine Person mehr. Auf 55 erfundenen Schreibweisen steigt die Erkennung von 29 auf 54, Fehlfunde in 17 Gegenproben sinken von 1 auf 0. Jede Person hat Belege für Name und Funktion. [Messung](docs/bench/research/RECHERCHEQUALITAET_DEV99.md)
+- Ist die Startseite ohne „www“ nicht erreichbar (Verbindung, TLS, Zeitlimit, fehlende Domain, fehlende Seite oder Serverfehler), liest die Recherche „www.<domain>“ und vermerkt das im Protokoll. Weitere Impressumspfade (`/impressum.php`, `/index.php/impressum`, `/de/impressum`) werden geprüft. Bei robots.txt-Sperren oder 401/403 gibt es keinen zweiten Versuch.
+- Fehlt einer Website das Zwischenzertifikat, lädt der Abruf es über die im Zertifikat genannte Adresse nach (AIA) und prüft die Kette dann vollständig gegen die Systemzertifikate. Bei mehreren öffentlichen Adressen eines Hosts wird die nächste versucht. robots.txt folgt RFC 9309 genauer: Byte-Order-Mark, exakter Produktname, zu viele Umleitungen gelten als „nicht verfügbar“.
+- Ein Impressum-Breitenlauf bleibt nicht mehr dauerhaft auf „läuft“ stehen, wenn ein Arbeiter mit einem Fehler aussteigt (unter Windows z. B. kurz „database is locked“). Angefangene Einträge gehen zurück in die Warteschlange, und der Lauf startet seine Arbeiter neu. Bleibt der Fehler nach drei Runden, pausiert der Lauf mit Grund „Fehler“ und lässt sich fortsetzen. Tests öffnen Datenbankdateien nur noch mit `contextlib.closing`, damit unter Windows keine Datei bis zum Garbage Collector gesperrt bleibt; ein Wächtertest in `tests/test_ci_gates.py` verhindert das alte Muster.
+- Die Tagesgrenze teilt keine Domain mehr: Der Breitenlauf verbucht Startseite und Impressum einer Domain vorab im Tagesbudget und gibt nicht genutzte Seiten zurück. Bisher konnte die Grenze zwischen beide Seiten fallen; dann wurde die Startseite am nächsten Tag ein zweites Mal abgerufen (unter Windows in der CI sichtbar, mit Netzlaufzeit reproduzierbar).
+
 ## 2.0.0-dev98 – Website-Vorschläge und belegte Rollen
 
 - Firmenbericht und Trefferprüfung berücksichtigen kurze Markendomains und passende Websites aus dem lokalen OpenStreetMap-Bestand. Ein Hinweis durchläuft die reguläre Impressumsprüfung. Das Limit bleibt bei zwölf Suchzielen.

@@ -10,7 +10,7 @@
   const RUN_STATUS = {running: 'läuft', paused: 'pausiert', done: 'fertig', cancelled: 'abgebrochen'};
   // AP07 (2.0.0-dev92): Grund einer Pause
   const PAUSE = {tagesbudget: 'wartet auf das Tagesbudget (geht morgen weiter)', neustart: 'durch Neustart pausiert', nutzer: 'von dir pausiert',
-    quarantaene: 'in Quarantäne nach Wiederherstellung'};
+    quarantaene: 'in Quarantäne nach Wiederherstellung', fehler: 'nach wiederholtem Fehler angehalten – „Fortsetzen“ versucht es erneut'};
   const runState = r => esc(RUN_STATUS[r.status] || r.status) + (r.status === 'paused' && PAUSE[r.paused_reason] ? ' – ' + esc(PAUSE[r.paused_reason]) : '');
   const fmtN = n => Number(n || 0).toLocaleString('de-DE');
   let pageOffset = 0;

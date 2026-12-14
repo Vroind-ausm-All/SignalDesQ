@@ -196,6 +196,24 @@ class WideRunTests(Base):
         homes = [h for h, p in self.web.calls if p == '/']
         self.assertEqual(len(homes), len(set(homes)), 'nach jeder Pause geht es beim nächsten Eintrag weiter – nichts doppelt')
 
+    def test_daily_limit_never_splits_a_domain(self):
+        """Die Tagesgrenze fällt nie zwischen Startseite und Impressum: Die Seiten einer Domain werden vorab verbucht, sonst würde
+        die Startseite am nächsten Tag ein zweites Mal abgerufen. Ein Arbeiter und eine ungerade Grenze machen den Fall sicher."""
+        run = self.start(domains='\n'.join(domain(i) for i in range(6)), parallel=1)
+        today, days = dt.date(2026, 12, 11), 0
+        with mock.patch.object(budget, 'TODAY', lambda: (today + dt.timedelta(days=days)).isoformat()), \
+                mock.patch.object(budget, '_daily_limit', lambda key: 5):  # Einstellung erlaubt nur 200/1000/5000
+            self.go(run['id'])
+            while self.run_row(run['id'])['status'] != 'done':
+                days += 1
+                self.assertLess(days, 10, 'Lauf endet nicht')
+                self.assertEqual(ib.resume_waiting(self.db), 1)
+                ib.wait_for(run['id'], timeout=300, db_path=self.db)
+        self.assertEqual(self.counts(run['id']), {'done': 5, 'kein_impressum': 1})  # Domain 3 hat kein Impressum
+        homes = [h for h, p in self.web.calls if p == '/']
+        self.assertEqual(sorted(homes), sorted(set(homes)), 'keine Startseite doppelt abgerufen')
+        self.assertEqual(days, 2, 'je Tag zwei vollständige Domains (4 von 5 Seiten), die fünfte Seite bleibt frei')
+
     def test_resume_after_restart(self):
         run = self.start()
         with self.conn() as conn:  # Zustand wie nach einem Absturz: Lauf aktiv, fünf Einträge mitten in der Bearbeitung
@@ -213,6 +231,41 @@ class WideRunTests(Base):
         self.assertEqual(len(homes), N - 395, 'nur Unerledigtes wird abgerufen')
         self.assertIn(domain(0), homes, 'unterbrochene Einträge laufen erneut')
         self.assertNotIn(domain(100), homes, 'erledigte nicht')
+
+
+class WorkerFailureTests(Base):
+    """Unter Windows meldet SQLite bei vielen gleichzeitigen Schreibern gelegentlich „database is locked“ (CI-Lauf vom 13.12.2026,
+    test_resume_after_restart: Lauf blieb auf „running“). Ein Arbeiter darf daran nicht still sterben und den Lauf hängen lassen."""
+
+    def flaky_next_item(self, fail_calls):
+        real, calls, lock = ib._next_item, [0], threading.Lock()
+
+        def wrapped(*args, **kwargs):
+            with lock:
+                calls[0] += 1
+                n = calls[0]
+            item = real(*args, **kwargs)
+            if n in fail_calls:  # Eintrag ist schon auf „running“ gesetzt – wie ein Fehler direkt danach
+                raise sqlite3.OperationalError('database is locked')
+            return item
+        return mock.patch.object(ib, '_next_item', wrapped)
+
+    def test_locked_database_does_not_leave_run_hanging(self):
+        run = self.start()
+        with self.flaky_next_item({10, 11, 12}):
+            self.go(run['id'])
+        row = self.run_row(run['id'])
+        self.assertEqual(row['status'], 'done', 'kurzer Sperrfehler: Eintrag wird erneut bearbeitet, Lauf endet')
+        self.assertEqual(self.counts(run['id']).get('running', 0), 0)
+        self.assertEqual(self.counts(run['id']).get('pending', 0), 0)
+
+    def test_persistent_error_pauses_instead_of_running_forever(self):
+        run = self.start()
+        with self.flaky_next_item(set(range(1, 10_000))):
+            self.go(run['id'])
+        row = self.run_row(run['id'])
+        self.assertEqual((row['status'], row['paused_reason']), ('paused', 'fehler'))
+        self.assertEqual(self.counts(run['id']).get('running', 0), 0, 'kein Eintrag bleibt als „läuft“ hängen')
 
 
 class LockAndCandidateTests(Base):

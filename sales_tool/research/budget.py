@@ -43,6 +43,8 @@ class Budget:
     started: float = field(default_factory=lambda: CLOCK())
     exhausted: str = ''
     daily_refused: bool = False  # ein Abruf scheiterte am Tagesbudget der Organisation
+    daily_prepaid: int = 0  # vorab verbuchte Seiten des Tagesbudgets (daily_prepay), werden bei jedem Abruf zuerst genutzt
+    daily_day: str = ''  # Tag, auf den die vorab verbuchten Seiten gebucht sind
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     @classmethod
@@ -177,6 +179,12 @@ def _tenant_key(key=None):
 
 def daily_before(key=None):
     """Vor einem Abruf: Tagesbudget der Organisation prüfen und die Seite verbuchen."""
+    b = current()
+    if b is not None:
+        with b._lock:
+            if b.daily_prepaid > 0:  # Seite wurde schon mit daily_prepay verbucht
+                b.daily_prepaid -= 1
+                return
     key = _tenant_key(key)
     limit = _daily_limit(key or None)
     with _USAGE_LOCK:
@@ -192,6 +200,36 @@ def daily_after(nbytes, key=None):
     key = _tenant_key(key)
     with _USAGE_LOCK:
         _entry(key)['bytes'] += int(nbytes or 0)
+
+
+def daily_prepay(pages, key=None):
+    """Mehrere Seiten des Tagesbudgets auf einmal verbuchen, bevor ein Eintrag beginnt (Breitenlauf: Startseite und Impressum
+    einer Domain). So fällt die Tagesgrenze nie mitten in eine Domain, und die Startseite wird am nächsten Tag nicht ein zweites
+    Mal abgerufen. Ergebnis: (Seiten, Tag) zum Übertragen in das Budget des Eintrags – (0, '') ohne Tagesgrenze – oder None, wenn
+    heute nicht mehr genug Seiten frei sind."""
+    key = _tenant_key(key)
+    limit = _daily_limit(key or None)
+    if not limit:
+        return 0, ''
+    with _USAGE_LOCK:
+        e = _entry(key)
+        if e['pages'] + pages > limit or e['bytes'] > limit * DAILY_BYTES_PER_PAGE:
+            return None
+        e['pages'] += pages
+        return pages, e['day']
+
+
+def daily_refund(b, key=None):
+    """Nicht genutzte, vorab verbuchte Seiten zurückgeben (nur am selben Tag; danach zählt der neue Tag ohnehin von vorn)."""
+    with b._lock:
+        pages, day, b.daily_prepaid = b.daily_prepaid, b.daily_day, 0
+    if pages <= 0:
+        return
+    key = _tenant_key(key)
+    with _USAGE_LOCK:
+        e = _entry(key)
+        if e['day'] == day:
+            e['pages'] = max(0, e['pages'] - pages)
 
 
 def daily_exhausted(key=None):

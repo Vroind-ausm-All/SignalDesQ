@@ -22,6 +22,7 @@ import zlib
 from urllib.parse import urljoin, urlsplit
 
 from .. import policy as pol
+from . import aia
 from ..safe_urls import check_url, resolve_public, same_site
 from .base import FetchError, FetchResult
 
@@ -38,13 +39,58 @@ class _PinnedHTTPConnection(http.client.HTTPConnection):
 
 
 class _PinnedHTTPSConnection(http.client.HTTPSConnection):
-    def __init__(self, host, port, ip, timeout):
-        super().__init__(host, port, timeout=timeout, context=ssl.create_default_context())
+    def __init__(self, host, port, ip, timeout, context=None):
+        super().__init__(host, port, timeout=timeout, context=context or ssl.create_default_context())
         self._ip = ip
 
     def connect(self):
         sock = socket.create_connection((self._ip, self.port), self.timeout)
         self.sock = self._context.wrap_socket(sock, server_hostname=self.host)  # Zertifikat gilt für den Namen, nicht die IP
+
+
+MAX_ADDRESSES = 4  # höchstens so viele geprüfte Adressen je Abruf nacheinander versuchen
+
+
+def _connect(cls, host, port, ips, policy, deadline):
+    """Verbindet der Reihe nach mit den geprüften Adressen (Recherchequalität dev99). Viele Namen liefern zuerst eine
+    IPv6-Adresse, die im Netz des Nutzers nicht erreichbar ist – dann zählt die nächste geprüfte Adresse, wie im Browser.
+    Es wird nie eine ungeprüfte Adresse angesteuert (Pinning bleibt); TLS-Fehler werden nicht mit einer anderen Adresse
+    wiederholt, weil das Zertifikat zum Namen gehört."""
+    last = None
+    for ip in ips[:MAX_ADDRESSES]:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        conn = cls(host, port, ip, min(policy.timeout, remaining))
+        try:
+            conn.connect()
+            return conn, ip
+        except ssl.SSLCertVerificationError as exc:
+            conn.close()
+            if cls is not _PinnedHTTPSConnection or exc.verify_code != aia.ISSUER_MISSING:
+                raise
+            # Website ohne Zwischenzertifikat: wie der Browser über AIA nachladen, die Kette bleibt voll geprüft (aia.py)
+            ctx = aia.repair(host, port, ip, min(policy.timeout, max(0.1, deadline - time.monotonic())), policy)
+            if ctx is None:
+                raise
+            conn = cls(host, port, ip, min(policy.timeout, max(0.1, deadline - time.monotonic())), context=ctx)
+            try:
+                conn.connect()
+            except BaseException:
+                conn.close()
+                raise
+            return conn, ip
+        except ssl.SSLError:
+            conn.close()
+            raise
+        except (socket.timeout, TimeoutError, ConnectionError, OSError) as exc:
+            conn.close()
+            last = exc
+    if isinstance(last, (socket.timeout, TimeoutError)):
+        raise FetchError('Zeitüberschreitung (keine Antwort).', 'timeout') from last
+    if last is None:
+        raise FetchError('Zeitüberschreitung (Gesamtbudget aufgebraucht).', 'timeout')
+    raise FetchError(f'Nicht erreichbar ({last})', 'network') from last
 
 
 def _now():
@@ -61,9 +107,10 @@ def _single(url, policy, deadline, accept, limit_for, conditional=None):
     if remaining <= 0:
         raise FetchError('Zeitüberschreitung (Gesamtbudget aufgebraucht).', 'timeout')
     cls = _PinnedHTTPSConnection if p.scheme == 'https' else _PinnedHTTPConnection
-    conn = cls(p.hostname, port, ips[0], min(policy.timeout, remaining))
     path = (p.path or '/') + (f'?{p.query}' if p.query else '')
+    conn = None
     try:
+        conn, ip = _connect(cls, p.hostname, port, ips, policy, deadline)
         headers = {'User-Agent': policy.user_agent, 'Accept': accept, 'Accept-Encoding': 'gzip, deflate',
                    'Accept-Language': 'de,en;q=0.5', 'Connection': 'close'}
         for key, name in (('etag', 'If-None-Match'), ('last_modified', 'If-Modified-Since')):
@@ -74,7 +121,7 @@ def _single(url, policy, deadline, accept, limit_for, conditional=None):
         resp = conn.getresponse()
         status, headers = resp.status, {k.lower(): v for k, v in resp.getheaders()}
         if 300 <= status < 400:  # Weiterleitung oder 304 „unverändert“: kein Inhalt lesen
-            return status, headers, b'', ips[0]
+            return status, headers, b'', ip
         ctype = (headers.get('content-type') or '').split(';')[0].strip().lower()
         limit = limit_for(ctype)
         declared = headers.get('content-length', '')
@@ -91,7 +138,7 @@ def _single(url, policy, deadline, accept, limit_for, conditional=None):
             if size > limit:
                 raise FetchError('Seite zu groß.', 'size')
             chunks.append(chunk)
-        return status, headers, b''.join(chunks), ips[0]
+        return status, headers, b''.join(chunks), ip
     except (socket.timeout, TimeoutError) as exc:
         raise FetchError('Zeitüberschreitung (keine Antwort).', 'timeout') from exc
     except ssl.SSLCertVerificationError as exc:
@@ -103,7 +150,8 @@ def _single(url, policy, deadline, accept, limit_for, conditional=None):
             raise
         raise FetchError(f'Nicht erreichbar ({exc})', 'network') from exc
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
 
 
 def _decode_content(body, encoding, policy):
@@ -143,6 +191,11 @@ def robots_check(url, policy=pol.DEFAULT_POLICY):
             if exc.kind in ('network', 'timeout', 'tls') and not exc.status:
                 # Website selbst nicht erreichbar: kein robots-Verbot, sondern ein Verbindungsfehler (nicht zwischenspeichern)
                 raise FetchError(f'Website nicht erreichbar ({exc})', exc.kind) from exc
+            if exc.kind == 'redirect' and not exc.status:
+                # RFC 9309 2.3.1.2: mehr als fünf Weiterleitungen oder eine Schleife → robots.txt „nicht verfügbar“ (wie 4xx)
+                rules = pol.RobotsRules(allow_all=True, reason=f'robots.txt nicht verfügbar ({exc}) – Abruf erlaubt (RFC 9309)')
+                pol.ROBOTS.put(url, rules)
+                return rules.allowed(url), rules.reason
             rules = pol.rules_from_response(exc.status, b'') if exc.status else pol.RobotsRules(
                 disallow_all=True, reason=f'robots.txt nicht prüfbar ({exc}) – vorsorglich gesperrt (RFC 9309)')
         pol.ROBOTS.put(url, rules)
@@ -151,7 +204,9 @@ def robots_check(url, policy=pol.DEFAULT_POLICY):
 
 def _robots_policy(policy):
     from dataclasses import replace
-    return replace(policy, respect_robots=False, max_html=policy.max_robots, allowed_types=policy.allowed_types + ('',),
+    # robots.txt darf auf einen anderen Host weiterleiten (RFC 9309) – jede Station wird weiterhin geprüft (öffentlich, Port)
+    return replace(policy, respect_robots=False, same_site_redirects=False, max_html=policy.max_robots,
+                   allowed_types=policy.allowed_types + ('',),
                    extra={**{k: v for k, v in policy.extra.items() if k != 'conditional'}, 'robots': True})
 
 

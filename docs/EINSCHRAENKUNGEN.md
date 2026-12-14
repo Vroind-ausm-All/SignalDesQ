@@ -1,6 +1,8 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev98)
+# Bekannte Einschränkungen (Stand 2.0.0-dev99)
 
 Der Vergleich der Firmenrecherche verwendet veröffentlichte Firmen- und Branchenwebsites. Eine passende Verzeichnisdomain und Textbelege für Name und Funktion sind technische Prüfkriterien. Die unabhängige Bestätigung des Rechtsträgers und der aktuellen Rolle steht aus. [Messaufbau und Ergebnisse](bench/research/TREFFERQUALITAET_DEV98.md)
+
+Die Impressumsregeln von dev99 wurden an erfundenen Schreibweisen entwickelt. Namen ganz in Großbuchstaben („MAX PROBST“) werden weiterhin nicht erkannt. Die Wirkung auf echte Firmen ist erst nach einer erneuten Wiedergabe oder einem Live-Lauf der 100 Firmen bekannt. Die Wiedergabe misst nur den Rollengewinn, weil neue Abrufwege (www, AIA) keine gespeicherten Antworten haben. [Messung](bench/research/RECHERCHEQUALITAET_DEV99.md)
 
 Bei XRechnungen prüft SignalDesk fehlende Angaben bereits im Entwurf. Historische Rechnungen verwenden die bei der Festschreibung gespeicherten Verkäuferangaben. Die Postaufgabe erfordert eine manuelle Bestätigung. Sie belegt die Aufgabe zur Post. Eine Empfangsbestätigung wird separat erbracht.
 
@@ -722,7 +724,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Referenzliste (E3).
 - **Langsam mit Absicht.** Das Tagesbudget begrenzt den Lauf: Bei 1.000 Seiten pro Tag und 2 Seiten je Domain schafft er etwa
   500 Domains am Tag, bei 5.000 Seiten etwa 2.500. 300.000 Domains brauchen damit Monate. Das Tagesbudget hebt nur die
-  Einstellung „Seiten pro Tag“.
+  Einstellung „Seiten pro Tag“. Seit 2.0.0-dev99 werden beide Seiten einer Domain vorab verbucht; reicht der Rest des Tages
+  nicht mehr für eine ganze Domain, bleibt er ungenutzt (höchstens eine Seite je Tag).
 - **Drosselung je Host grob.** Als Host gilt die Domain ohne Unterdomain (letzte zwei Teile). Mehrere Firmen bei einem
   gemeinsamen Anbieter mit eigenen Domains werden nicht gemeinsam gedrosselt. Die Pause gilt innerhalb eines laufenden Programms,
   auch über Organisationen hinweg; getrennte Installationen wissen nichts voneinander. Andere Abrufe (Einzelrecherche, Website-

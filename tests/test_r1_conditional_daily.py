@@ -140,6 +140,9 @@ class HttpHeaderTests(unittest.TestCase):
             def __init__(self, host, port, ip, timeout):
                 pass
 
+            def connect(self):  # seit dev99 verbindet der Abruf ausdrücklich (nächste Adresse bei Netzfehler)
+                pass
+
             def request(self, method, path, headers):
                 sent['headers'] = headers
 
