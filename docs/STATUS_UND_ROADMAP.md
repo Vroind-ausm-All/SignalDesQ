@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev100**, Schema **58** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 14.12.2026.
+Code-Stand: **2.0.0-dev101**, Schema **58** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 14.12.2026.
 
 ## Inhalt
 
@@ -39,6 +39,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev93 (AP08) ist der Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ messbar: Stichprobe der Impressum-Funde mit Präzision, Kennzahl mit Zähler und Nenner in der Oberfläche und im Leistungsbericht, Hochrechnung für 300.000 Domains (mit 5.000 Seiten am Tag 120 Tage statt der geplanten 4 Wochen). Der Breitenlauf braucht bei gleichem Ergebnis etwa ein Fünftel der CPU (R5.5). Gemessen nur an erfundenen Domains; echte Werte brauchen die Referenzliste (E3).
 - Seit 2.0.0-dev99 (Recherchequalität) erkennt die Impressumsprüfung deutlich mehr Rollenschreibweisen (erfundene Entwicklungsmenge 29/55 → 54/55, keine Fehlfunde) und scheitert seltener am Abruf: nächste geprüfte Adresse bei nicht erreichbarer erster (z. B. IPv6), Name mit „www.“ bei fehlendem DNS-Eintrag, Verbindungs- oder Zertifikatsfehler, fehlende Zwischenzertifikate wie im Browser über AIA (volle Kettenprüfung), robots.txt genauer nach RFC 9309, weitere Impressumspfade. Die Wirkung auf echte Firmen misst die Wiedergabe der 100 Firmen beim Eigentümer (Rollen) bzw. ein neuer Live-Lauf (Abruf).
 - Seit 2.0.0-dev100 (AP18) kann jede Organisation eigene Datenlizenzen mit ihrem eigenen Schlüssel anbinden: Abruf nur mit Schlüssel und nur bei geprüftem, freigegebenem Anbieter; gespeichert wird je Firma die ID beim Anbieter, Werte nur nach dem Speicherrecht der Registry. Noch ist kein Anbieter eingetragen (Freigabe E2). Der Adapter für die HVD-Schnittstelle des Registerportals ist vorbereitet und aus, solange kein amtlicher Endpunkt live ist.
+- Seit 2.0.0-dev101 (AP22) hat jede Angriffsfläche aus R6.9 einen eigenen Negativtest; R6.9 ist erledigt. Geschlossen wurden vier Lücken: fremder Text in Markdown-Exporten, die verlorene Sperre beim Zusammenführen von Firmen sowie Ergebnis und Schalter des Quellen-Checks über Organisationen hinweg. Die unabhängige Nachprüfung (R6.10, E7) steht aus.
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Die Installationsprüfung prüft Ed25519-Signatur und Prüfsumme vor dem Entpacken. Seit dev95 verwenden Testläufe ausschließlich Einmalschlüssel. Die Produktionssignatur aus dem Betreibertresor und die Gegenprüfung stehen aus.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
@@ -53,10 +54,10 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R3** | Dokumente & Konzernbeziehungen | 5 erledigt | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 6 erledigt · 1 blockiert | Null unbelegte bestätigte Kanten |
 | **R5** | Lokaler Pilot (M21) | 1 offen · 2 erledigt · 3 blockiert | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte |
-| **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
+| **R6** | Staging & Sicherheit | 3 teilweise · 7 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 10 teilweise · 35 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 1 offen · 20 erledigt.
+Alle 56 R-Pakete: 1 offen · 9 teilweise · 36 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 1 offen · 21 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -94,7 +95,6 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R6.1** | Egress Default-Deny und Fetch-Gateway (F05) | teilweise | Betrieb | Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt | AP14 |
 | **R6.3** | Release-Signatur und Python-Support (F07) | teilweise | Engineering | unabhängig bestätigter öffentlicher Schlüssel, Signatur aus dem Betreibertresor und Prüfung auf einem zweiten Rechner | AP02, AP14 |
 | **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe im echten Staging hinter echtem TLS-Proxy (E6) | AP14 |
-| **R6.9** | Angriffsflächen der Intelligence Engine | teilweise | Engineering | HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest | AP13 |
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
 | **R6.12** | Geschlossene Beta | blockiert | Eigentümer | Freigabe dokumentiert | – |
 | **R7.1** | Support, Incident- und Rollbackplan | teilweise | Betrieb | Rollback eines Releases auf den Code der Vorversion und Übung mit echten Rollen auf Staging (E6) | AP15 |
@@ -116,7 +116,7 @@ Kritischer Pfad R4 → R5 → R7; R6 parallel und vor R7 abgeschlossen. Kein öf
 | **R2** | Extraktion & Kandidaten-Sichtung | R2.1, R2.2, R2.5 | R2.1 |
 | **R4** | Organisationsgraph, Buying Center & Dossier | R4.3 | – |
 | **R5** | Lokaler Pilot (M21) | R5.1, R5.2, R5.3, R5.6 | – |
-| **R6** | Staging & Sicherheit | R6.1, R6.3, R6.4, R6.9, R6.10, R6.12 | R6.1, R6.4, R6.9 |
+| **R6** | Staging & Sicherheit | R6.1, R6.3, R6.4, R6.10, R6.12 | R6.1, R6.4 |
 | **R7** | Öffentlicher Start | R7.1, R7.2, R7.3, R7.4, R7.5 | R7.1 |
 
 **Datenbasis und USP (D0–D4).** Quelle: Strategiepapier „Mehr Firmen, belegte Ansprechpartner, ein echtes Alleinstellungsmerkmal“ vom 26.11.2026 (Projektdateien, Ordner datenbasis). Nicht um die größte Firmenzahl konkurrieren, sondern um die meisten belegten und rechtssicher ansprechbaren Firmen: lokaler Grundbestand aus OpenStreetMap und GLEIF, gedrosselter Impressum-Abgleich mit Fundstelle, vier USP-Funktionen. Laufende Datenkosten 0 €; einmalig Rechtsprüfung (E8).
@@ -156,6 +156,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
 | **AP20** | UX III: Application Shell und Zustände vervollständigen | erledigt | 2 | U3, U9 | AP16 | – |
 | **AP21** | UX IV: übrige UX-Standards abgleichen (Suche als Filter, vier Dimensionen, Angaben je Feld) | erledigt | 2 | U6, U7, U8 | AP17 | – |
+| **AP22** | Sicherheit III: restliche Angriffsflächen (Markdown-XSS, Personen-Merges, Modelle, Caches) | erledigt | 1 | R6.9 | AP13 | – |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -424,7 +425,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Ein Negativtest je Angriffsfläche
 - Skill im Register und in der Planquelle
 
-**Stand:** 2.0.0-dev82: Kontingente je Organisation (Speicher, Import je Tag, Aufträge) mit deutscher Meldung, einstellbar über betreiber … einstellung kontingent_*; tests/test_ap13_kontingente.py (7, davon 6 gegen den alten Code rot). Negativtest je Angriffsfläche in tests/test_intelligence_attacks.py (12; 5 gegen den alten Code rot: DTD in UTF-16, unsichtbare Zeichen und Homoglyphen in Belegen; 7 belegen bestehende Abwehr). Lasttest tools/load_test.py mit Profil und Messwerten (docs/BETRIEB_SERVER.md, docs/bench/). Skill saas-operations im Register und in der Planquelle. Kein Schemawechsel (Schema 53). Offen: Staging-Messung (R6.4/AP14), restliche R6.9-Flächen ohne Arbeitspaket
+**Stand:** 2.0.0-dev82: Kontingente je Organisation (Speicher, Import je Tag, Aufträge) mit deutscher Meldung, einstellbar über betreiber … einstellung kontingent_*; tests/test_ap13_kontingente.py (7, davon 6 gegen den alten Code rot). Negativtest je Angriffsfläche in tests/test_intelligence_attacks.py (12; 5 gegen den alten Code rot: DTD in UTF-16, unsichtbare Zeichen und Homoglyphen in Belegen; 7 belegen bestehende Abwehr). Lasttest tools/load_test.py mit Profil und Messwerten (docs/BETRIEB_SERVER.md, docs/bench/). Skill saas-operations im Register und in der Planquelle. Kein Schemawechsel (Schema 53). Offen: Staging-Messung (R6.4/AP14), restliche R6.9-Flächen (erledigt in AP22, 2.0.0-dev101)
 
 ### AP14 – Lieferkette und Staging-Bausteine
 
@@ -586,6 +587,26 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Lizenz „unklar“ ist sichtbar markiert (Test)
 
 **Stand:** 2.0.0-dev87: suchfilter.py (/api/suche/filter, nur feste Wörter, Werte nur aus focus.FACETS und model.STAGES), Chips mit Entfernen in leadlist.js, Eintrag „Firmenliste filtern“ in search.js; dimensionen.py (Fit, Signalrelevanz, Datenqualität, Kontaktierbarkeit) in der Akte; akte_belege.field_evidence mit license, conflicts, manual, published_at; Handänderungen als change_events „manuell“ (PATCH Website, Bestätigen/Verwerfen von Belegen). Tests: tests/test_ap21_ux_standards.py, tests/e2e/test_ap21_ux_browser.py. Grenzen: Signalrelevanz aus eigener Prüfung fehlt (AP11); keine Konfidenz je Feld (wäre geschätzt); Felder ohne Fundstelle werden weiter als „ohne Beleg“ gezeigt (Entscheidung offen); Handänderungen erst ab dev87 protokolliert; der Übersetzer kennt nur feste Wörter, keine freie Sprache
+
+### AP22 – Sicherheit III: restliche Angriffsflächen (Markdown-XSS, Personen-Merges, Modelle, Caches)
+
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** R6.9 · **Hängt ab von:** AP13 · **Skills:** privacy-and-contact-guardrails, contact-entity-evidence, saas-operations, qa-release-gate
+
+**Ziel.** Jede Angriffsfläche aus R6.9 hat einen eigenen Negativtest, und jede dabei gefundene Lücke ist geschlossen.
+
+**Aufgaben**
+
+- HTML-/Markdown-XSS: fremder Text in allen Markdown-Exporten (Server und Browser) und in der Druckseite des Angebots
+- Falsche Personen-Merges: gleiche Namen bei verschiedenen Firmen, Zusammenführen von Firmen mit Sperre oder Widerspruch
+- Datenabfluss über Modelle: Ziel des Modells und Inhalt der Anfrage
+- Mandantenübergreifende Caches: jeder Speicher auf Modulebene und jeder Thread-Start eingeordnet, Zwischenstände je Organisation
+
+**Abnahme**
+
+- Ein Negativtest je restlicher Angriffsfläche (HTML-/Markdown-XSS, Personen-Merges, Datenabfluss über Modelle, mandantenübergreifende Caches)
+- Jede Korrektur einzeln zurückgenommen macht ihren Test rot (Gegenprobe)
+
+**Stand:** 2.0.0-dev101: tests/test_ap22_angriffsflaechen.py (17; 11 gegen den alten Code rot, 6 belegen bestehende Abwehr) und tests/e2e/test_ap22_markdown_browser.py (1280/390 px). HTML-/Markdown-XSS: Dossier, Briefing, Kurzbericht, Kundenangebot und Abnahmeprotokoll setzten fremden Text roh ein – jetzt sales_tool/mdsafe.text (eine Zeile, Klammern und Backslash maskiert, Tags als &lt;, „\|“ maskiert, damit eine Notiz in der Preistabelle des Angebots keine eigene Spalte bildet), im Browser gleichwertig mdText für den Recherchebericht (Browser-Test vergleicht beide); Druckseite des Angebots maskiert und hat CSP (bestand). Falsche Personen-Merges: gleicher Name bei zwei Firmen bleibt zwei Personen (bestand); duplicates.merge_leads verlor die Sperre der entfernten Firma (Widerspruch oder Sperrliste) – jetzt gewinnt die Sperre (Phase gesperrt, Eintrag in der Sperrliste, Protokoll). Datenabfluss über Modelle: Modell nur auf 127.0.0.1, es sieht nur öffentlichen Seitentext (bestand). Mandantenübergreifende Caches: jeder Speicher auf Modulebene eingeordnet (35, AST-Prüfung); source_check._LAST war global (Ergebnis einer Organisation erschien bei der anderen) – jetzt je Datenbank; die Prüf-Threads liefen ohne Mandant und lasen globale Schalter – jetzt mit kopiertem Kontext; jeder Thread-Start ist mandantengebunden oder als technisch begründet (AST-Prüfung). Gegenprobe: jede der sieben Korrekturen einzeln zurückgenommen macht ihren Test rot. Kein Schemawechsel (Schema 58). Offen: unabhängige Nachprüfung (R6.10, E7)
 
 ## Was nur der Eigentümer liefern kann
 

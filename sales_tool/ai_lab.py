@@ -56,8 +56,9 @@ def lead_brief(conn, lead_id: int):
     findings = conn.execute('''SELECT f.* FROM findings f JOIN analysis_runs r ON r.id=f.run_id
                                WHERE f.lead_id=? AND f.review_status='freigegeben' AND r.status='done'
                                ORDER BY f.id DESC LIMIT 8''', (lead_id,)).fetchall()
-    def safe(v):
-        return str(v or 'Nicht dokumentiert').replace('\r',' ').replace('\n', ' ').strip()[:2000]
+    def safe(v):  # AP22: fremder Text entschärft – eine Zeile, kein HTML, kein Link
+        from .mdsafe import text
+        return text(str(v or '')[:2000], 'Nicht dokumentiert')
     lines = [f'# Recherche- und Gesprächsbriefing: {safe(lead["company"])}', '',
              '## Unternehmensprofil', f'- Website: {safe(lead["website"])}',
              f'- Branche: {safe(lead["industry"])}', f'- Standort: {safe(lead["location"])}',

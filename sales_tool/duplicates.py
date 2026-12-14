@@ -161,6 +161,8 @@ def merge_leads(conn, keep, drop):
     if inv_d:
         raise ValueError(f'Firma #{drop} hat Rechnungen und muss erhalten bleiben – bitte umgekehrt zusammenführen (#{drop} behalten).')
     verdict, score, reason = ident.decide(lead_item(k), lead_item(d))
+    from .workday import contact_lock
+    lock = '' if contact_lock(conn, k) else contact_lock(conn, d)  # AP22: Sperre gewinnt – die der aufgelösten Firma geht nicht verloren
     moved = {}
     try:
         conn.execute('SAVEPOINT merge_leads')
@@ -175,21 +177,29 @@ def merge_leads(conn, keep, drop):
             upd['employees'] = d['employees']
         note = (k['note'] or '') + (f"\n\n[Zusammengeführt aus #{drop} {d['company']}]\n{d['note']}" if d['note'] else '')
         upd['note'] = note.strip()[:8000]
+        if lock:  # Widerspruch und Sperrliste gelten für die zusammengeführte Firma (Regel 2)
+            upd.update(permission='nicht_kontaktieren', stage='gesperrt')
         conn.execute(f"UPDATE leads SET {', '.join(f + '=?' for f in upd)}, updated_at=datetime('now') WHERE id=?", (*upd.values(), keep))
+        if lock:
+            from .company_data import suppress_lead
+            suppress_lead(conn, keep, f'Zusammenführung mit gesperrter Firma #{drop}: {lock}'[:300])
         conn.execute('DELETE FROM leads WHERE id=?', (drop,))
         conn.execute('DELETE FROM lead_not_duplicate WHERE a=? OR b=?', (drop, drop))
         detail = (f"Firma #{drop} „{d['company']}“ hierher zusammengeführt ({reason}). Übernommen: "
                   + (', '.join(f'{v} {t}' for t, v in sorted(moved.items())) or 'keine verknüpften Daten')
-                  + (f"; ergänzte Felder: {', '.join(f for f in upd if f != 'note')}" if len(upd) > 1 else ''))
+                  + (f"; ergänzte Felder: {', '.join(f for f in upd if f not in ('note', 'permission', 'stage'))}" if len(set(upd) - {'note', 'permission', 'stage'}) else '')
+                  + (f'; Sperre der aufgelösten Firma übernommen ({lock})' if lock else ''))
         conn.execute('INSERT INTO activities(lead_id, activity_type, detail) VALUES (?,?,?)', (keep, 'notiz', detail[:900]))
-        _audit(conn, 'lead', keep, 'zusammengefuehrt', {'drop': drop, 'drop_company': d['company'], 'verdict': verdict, 'reason': reason, 'moved': moved})
+        _audit(conn, 'lead', keep, 'zusammengefuehrt', {'drop': drop, 'drop_company': d['company'], 'verdict': verdict, 'reason': reason, 'moved': moved,
+                                                         'lock': lock})
         conn.execute('RELEASE merge_leads')
     except Exception:
         conn.execute('ROLLBACK TO merge_leads')
         conn.execute('RELEASE merge_leads')
         raise
     conn.commit()
-    return {'keep': keep, 'dropped': drop, 'moved': moved, 'filled': [f for f in upd if f != 'note'], 'verdict': verdict, 'reason': reason}
+    return {'keep': keep, 'dropped': drop, 'moved': moved, 'filled': [f for f in upd if f not in ('note', 'permission', 'stage')], 'verdict': verdict,
+            'reason': reason, 'lock': lock}
 
 
 def mark_not_duplicate(conn, a, b):
