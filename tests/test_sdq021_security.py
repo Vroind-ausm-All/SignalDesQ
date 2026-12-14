@@ -4,6 +4,7 @@
 gilt nur einmal; Wiederherstellungscodes gelten einmal; die Pflicht zwingt zur Einrichtung; der Betreiber kann zurücksetzen;
 Fehlversuche sperren auch nach einem Neustart. Das Protokoll erkennt veränderte und entfernte Einträge. Alle Daten fiktiv."""
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import threading
@@ -260,7 +261,7 @@ class AuditChainTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def sql(self, statement, args=()):
-        with sqlite3.connect(self.db) as c:
+        with closing(sqlite3.connect(self.db)) as c, c:
             c.execute(statement, args)
 
     def test_intact(self):
@@ -321,7 +322,7 @@ class EncryptedExportTests(unittest.TestCase):
             self.assertIn('Verschlüsselt übergeben', zf.read('manifest.json').decode('utf-8'))
             db = Path(self.tmp.name) / 'x.sqlite3'
             db.write_bytes(zf.read('signaldesk.sqlite3'))
-        with sqlite3.connect(db) as c:
+        with closing(sqlite3.connect(db)) as c, c:
             self.assertEqual(c.execute('SELECT company FROM leads').fetchone()[0], 'Nord Fiktiv GmbH')
 
     def test_rules(self):

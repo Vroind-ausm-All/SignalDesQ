@@ -5,6 +5,7 @@ Je Befund ein Negativtest am Server oder an der Funktion. Alle Daten fiktiv, kei
 import json
 import re
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import threading
@@ -325,7 +326,7 @@ class AuditAnchorTests(Base):
         self.assertEqual(anchor['format'], 'signaldesk-protokoll-anker-1')
         audit_trail.record(self.dir, 'betreiber:test', 'probe', 'b')
         self.assertTrue(audit_trail.verify_anchor(self.dir, anchor)['ok'])
-        with sqlite3.connect(self.root / 'organisationen.sqlite3') as c:  # Ende abschneiden: Kette selbst bleibt „gültig“
+        with closing(sqlite3.connect(self.root / 'organisationen.sqlite3')) as c, c:  # Ende abschneiden: Kette selbst bleibt „gültig“
             c.execute('DELETE FROM audit_events WHERE id >= ?', (anchor['last_id'],))
         self.assertTrue(audit_trail.verify(self.dir)['ok'])
         out = audit_trail.verify_anchor(self.dir, anchor)

@@ -522,11 +522,13 @@ def _process_wide(db_path, run_id, item_id, include_persons, shared=None):
                             WHERE id=?""", (item_id,))
             conn.commit()
             return None
-        if budget.daily_exhausted():
+        prepaid = budget.daily_prepay(WIDE_PAGES)  # alle Seiten der Domain vorab: die Tagesgrenze teilt nie eine Domain
+        if prepaid is None:
             _pause_daily(conn, run_id, item_id)
             return 'tagesbudget'
     GATE.wait(item['domain'])
     spent = budget.Budget(mode='quick', max_pages=WIDE_PAGES, max_hosts=2, max_seconds=120, max_bytes=10_000_000)
+    spent.daily_prepaid, spent.daily_day = prepaid
     status, error, result, log = 'done', '', None, []
     t0, c0 = time.perf_counter(), time.thread_time()  # AP08: Aufwand ohne die Drosselpause
     try:
@@ -539,6 +541,8 @@ def _process_wide(db_path, run_id, item_id, include_persons, shared=None):
         status, error = 'failed', str(exc)
     except Exception as exc:  # unerwartete Fehler: protokollieren, Lauf fortsetzen
         status, error = 'failed', f'Unerwarteter Fehler: {exc.__class__.__name__}'
+    finally:
+        budget.daily_refund(spent)  # nicht genutzte Seiten (z. B. nur Startseite) zurück ins Tagesbudget
     cost = (spent.pages, spent.bytes, round((time.perf_counter() - t0) * 1000, 2), round((time.thread_time() - c0) * 1000, 2))
     with _db(db_path, shared) as conn:
         if spent.daily_refused and status != 'done':

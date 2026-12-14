@@ -724,7 +724,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Referenzliste (E3).
 - **Langsam mit Absicht.** Das Tagesbudget begrenzt den Lauf: Bei 1.000 Seiten pro Tag und 2 Seiten je Domain schafft er etwa
   500 Domains am Tag, bei 5.000 Seiten etwa 2.500. 300.000 Domains brauchen damit Monate. Das Tagesbudget hebt nur die
-  Einstellung „Seiten pro Tag“.
+  Einstellung „Seiten pro Tag“. Seit 2.0.0-dev99 werden beide Seiten einer Domain vorab verbucht; reicht der Rest des Tages
+  nicht mehr für eine ganze Domain, bleibt er ungenutzt (höchstens eine Seite je Tag).
 - **Drosselung je Host grob.** Als Host gilt die Domain ohne Unterdomain (letzte zwei Teile). Mehrere Firmen bei einem
   gemeinsamen Anbieter mit eigenen Domains werden nicht gemeinsam gedrosselt. Die Pause gilt innerhalb eines laufenden Programms,
   auch über Organisationen hinweg; getrennte Installationen wissen nichts voneinander. Andere Abrufe (Einzelrecherche, Website-

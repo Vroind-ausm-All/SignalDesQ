@@ -11,6 +11,7 @@ import json
 import secrets
 import os
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import threading
@@ -74,7 +75,7 @@ class Base(unittest.TestCase):
         self.tmp.cleanup()
 
     def truncate_audit(self):
-        with sqlite3.connect(self.root / 'organisationen.sqlite3') as c:
+        with closing(sqlite3.connect(self.root / 'organisationen.sqlite3')) as c, c:
             c.execute('DELETE FROM audit_events WHERE id=(SELECT MAX(id) FROM audit_events)')
 
     def healthy(self):
@@ -130,7 +131,7 @@ class CollectTests(Base):
         self.assertIn('gekürzt', r['probleme'][0]['info'])
 
     def test_no_organisation_names_in_result(self):
-        with sqlite3.connect(self.dir.path_for('nord')) as c:
+        with closing(sqlite3.connect(self.dir.path_for('nord'))) as c, c:
             c.execute('PRAGMA user_version=9999')
         r = ueberwachung.collect(self.dir, str(self.sets), self.anchors)
         self.assertIn('organisationen', [p['name'] for p in r['probleme']])

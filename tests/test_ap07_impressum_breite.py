@@ -196,6 +196,24 @@ class WideRunTests(Base):
         homes = [h for h, p in self.web.calls if p == '/']
         self.assertEqual(len(homes), len(set(homes)), 'nach jeder Pause geht es beim nächsten Eintrag weiter – nichts doppelt')
 
+    def test_daily_limit_never_splits_a_domain(self):
+        """Die Tagesgrenze fällt nie zwischen Startseite und Impressum: Die Seiten einer Domain werden vorab verbucht, sonst würde
+        die Startseite am nächsten Tag ein zweites Mal abgerufen. Ein Arbeiter und eine ungerade Grenze machen den Fall sicher."""
+        run = self.start(domains='\n'.join(domain(i) for i in range(6)), parallel=1)
+        today, days = dt.date(2026, 12, 11), 0
+        with mock.patch.object(budget, 'TODAY', lambda: (today + dt.timedelta(days=days)).isoformat()), \
+                mock.patch.object(budget, '_daily_limit', lambda key: 5):  # Einstellung erlaubt nur 200/1000/5000
+            self.go(run['id'])
+            while self.run_row(run['id'])['status'] != 'done':
+                days += 1
+                self.assertLess(days, 10, 'Lauf endet nicht')
+                self.assertEqual(ib.resume_waiting(self.db), 1)
+                ib.wait_for(run['id'], timeout=300, db_path=self.db)
+        self.assertEqual(self.counts(run['id']), {'done': 5, 'kein_impressum': 1})  # Domain 3 hat kein Impressum
+        homes = [h for h, p in self.web.calls if p == '/']
+        self.assertEqual(sorted(homes), sorted(set(homes)), 'keine Startseite doppelt abgerufen')
+        self.assertEqual(days, 2, 'je Tag zwei vollständige Domains (4 von 5 Seiten), die fünfte Seite bleibt frei')
+
     def test_resume_after_restart(self):
         run = self.start()
         with self.conn() as conn:  # Zustand wie nach einem Absturz: Lauf aktiv, fünf Einträge mitten in der Bearbeitung
