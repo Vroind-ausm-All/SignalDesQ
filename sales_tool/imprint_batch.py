@@ -18,6 +18,7 @@ import datetime as dt
 import io
 import json
 import re
+import sqlite3
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -610,14 +611,40 @@ def _run(db_path, run_id):
         with tenancy.use(db_path):
             worker()
 
-    with ThreadPoolExecutor(max_workers=parallel) as pool:
-        for _ in range(parallel):
-            pool.submit(tenant_worker)
+    errors = []
+    for _ in range(WORKER_ROUNDS):
+        with ThreadPoolExecutor(max_workers=parallel) as pool:
+            futures = [pool.submit(tenant_worker) for _ in range(parallel)]
+        errors = [f.exception() for f in futures if f.exception() is not None]
+        if not errors:
+            break
+        # Ein Arbeiter ist mit einem Fehler ausgestiegen (unter Windows z. B. kurz „database is locked“). Alle Arbeiter dieses
+        # Laufs sind beendet: seine angefangenen Einträge zurück in die Warteschlange und eine neue Runde starten.
+        _requeue_running(db_path, run_id)
+        WAIT(1)
     with connect(db_path) as conn:
         left = conn.execute("SELECT COUNT(*) FROM batch_items WHERE run_id=? AND status IN ('pending','running')", (run_id,)).fetchone()[0]
         if not left:
             conn.execute("UPDATE batch_runs SET status='done', finished_at=datetime('now') WHERE id=? AND status IN ('running','paused')", (run_id,))
-            conn.commit()
+        elif errors:  # Fehler bleibt: pausieren statt endlos „läuft“ anzeigen; Fortsetzen per Klick
+            conn.execute("UPDATE batch_items SET status='pending', started_at='' WHERE run_id=? AND status='running'", (run_id,))
+            conn.execute("UPDATE batch_runs SET status='paused', paused_reason='fehler' WHERE id=? AND status='running'", (run_id,))
+            _audit(conn, 'batch_run', run_id, 'lauf_fehler', f'{type(errors[0]).__name__}: {errors[0]}'[:300])
+        conn.commit()
+
+
+WORKER_ROUNDS = 3  # so oft startet ein Lauf seine Arbeiter nach einem Fehler neu, bevor er mit Grund „fehler“ pausiert
+
+
+def _requeue_running(db_path, run_id):
+    for _ in range(5):
+        try:
+            with connect(db_path) as conn:
+                conn.execute("UPDATE batch_items SET status='pending', started_at='' WHERE run_id=? AND status='running'", (run_id,))
+                conn.commit()
+            return
+        except sqlite3.OperationalError:
+            WAIT(1)
 
 
 def control_run(conn, run_id, action, db_path):

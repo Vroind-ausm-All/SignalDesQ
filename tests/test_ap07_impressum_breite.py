@@ -215,6 +215,41 @@ class WideRunTests(Base):
         self.assertNotIn(domain(100), homes, 'erledigte nicht')
 
 
+class WorkerFailureTests(Base):
+    """Unter Windows meldet SQLite bei vielen gleichzeitigen Schreibern gelegentlich „database is locked“ (CI-Lauf vom 13.12.2026,
+    test_resume_after_restart: Lauf blieb auf „running“). Ein Arbeiter darf daran nicht still sterben und den Lauf hängen lassen."""
+
+    def flaky_next_item(self, fail_calls):
+        real, calls, lock = ib._next_item, [0], threading.Lock()
+
+        def wrapped(*args, **kwargs):
+            with lock:
+                calls[0] += 1
+                n = calls[0]
+            item = real(*args, **kwargs)
+            if n in fail_calls:  # Eintrag ist schon auf „running“ gesetzt – wie ein Fehler direkt danach
+                raise sqlite3.OperationalError('database is locked')
+            return item
+        return mock.patch.object(ib, '_next_item', wrapped)
+
+    def test_locked_database_does_not_leave_run_hanging(self):
+        run = self.start()
+        with self.flaky_next_item({10, 11, 12}):
+            self.go(run['id'])
+        row = self.run_row(run['id'])
+        self.assertEqual(row['status'], 'done', 'kurzer Sperrfehler: Eintrag wird erneut bearbeitet, Lauf endet')
+        self.assertEqual(self.counts(run['id']).get('running', 0), 0)
+        self.assertEqual(self.counts(run['id']).get('pending', 0), 0)
+
+    def test_persistent_error_pauses_instead_of_running_forever(self):
+        run = self.start()
+        with self.flaky_next_item(set(range(1, 10_000))):
+            self.go(run['id'])
+        row = self.run_row(run['id'])
+        self.assertEqual((row['status'], row['paused_reason']), ('paused', 'fehler'))
+        self.assertEqual(self.counts(run['id']).get('running', 0), 0, 'kein Eintrag bleibt als „läuft“ hängen')
+
+
 class LockAndCandidateTests(Base):
     def setUp(self):
         super().setUp()

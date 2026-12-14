@@ -131,10 +131,14 @@ class SweepBase(unittest.TestCase):
         gm._STATE['rows'] = []  # v1.14: Netzwerk-Suchgebiet testen; das Offline-Verzeichnis prüft test_v114_livetest
 
     def tearDown(self):
-        lf.FETCH, lf.SLEEP, sw.GLEIF_DELAY, sw.AUTO_WEB_START = self._orig
-        gm._STATE['rows'] = None
+        # Erst Worker beenden und aufräumen, dann die Attrappen zurücksetzen: Ein noch laufender Schritt darf weder echt abrufen
+        # noch echt warten (RETRY_DELAYS) und dabei die Datenbank offen halten (Windows: Datei gesperrt).
         self.conn.close()
-        cleanup_tmp(self.tmp)
+        try:
+            cleanup_tmp(self.tmp)
+        finally:
+            lf.FETCH, lf.SLEEP, sw.GLEIF_DELAY, sw.AUTO_WEB_START = self._orig
+            gm._STATE['rows'] = None
 
     def run_sweep(self, **params):
         p = {'place': '70173', 'radius_km': 30, 'osm_online': True, **params}  # diese Tests prüfen den Online-Abruf (seit dev7 nur auf Wunsch)
