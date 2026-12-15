@@ -27,7 +27,7 @@ from sales_tool.server import make_handler
 
 VIEWS = ('dashboard', 'tasks', 'workspace', 'sichten', 'finder', 'datacheck', 'center', 'research', 'scoring', 'signals', 'report',
          'leads', 'contacts', 'pipeline', 'compare', 'quality', 'quotes', 'orders', 'insights', 'accounting', 'expenses', 'revenue', 'tax', 'settings', 'studio',
-         'playbook')
+         'playbook', 'workbench', 'signalmonitor', 'geo', 'watchlists', 'kpis')  # dev102 (U4): fünf Arbeitsansichten
 PW = 'Fiktiv-Passwort-2026!x'
 
 # Prüft die sichtbare Ansicht: seitliches Scrollen, Schrift unter 11 px, Kontrast (AA: 4,5:1, große Schrift 3:1). Ausgenommen sind

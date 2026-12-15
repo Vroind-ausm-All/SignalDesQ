@@ -138,7 +138,7 @@ class UiAngeboteBrowserTests(unittest.TestCase):
 
                         # ---- Reiter des Bereichs mit Adressen
                         tabs = page.locator('#areaBar .area-tabs[data-area="angebote"] [data-area-view]')
-                        self.assertEqual(tabs.all_inner_texts(), ['Angebote', 'Aufträge & Betreuung', 'Auswertung'])
+                        self.assertEqual(tabs.all_inner_texts(), ['Angebote', 'Aufträge & Betreuung', 'Auswertung', 'Kennzahlen'])  # dev102 (U4)
                         page.locator('#areaBar [data-area-view="orders"]').click()
                         page.wait_for_function('() => location.hash === "#/angebote/auftraege"')
                         self.assertEqual(visible_view(page), 'viewOrders')

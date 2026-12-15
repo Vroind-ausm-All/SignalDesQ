@@ -1,181 +1,308 @@
 {
  "format": "signaldesk-betriebsuebung-1",
- "datum": "2026-12-08",
- "version": "2.0.0-dev88",
+ "datum": "2026-12-15",
+ "version": "2.0.0-dev102",
  "python": "3.13.18",
  "system": "Linux x86_64",
  "ok": true,
- "schritte": 24,
- "bestanden": 24,
- "dauer_s": 4.6,
+ "schritte": 42,
+ "bestanden": 42,
+ "dauer_s": 11.2,
+ "vorversion": "2.0.0-dev101",
  "protokoll": [
   {
    "fall": "A",
    "schritt": "Protokoll-Anker extern ablegen (vor der Sicherung)",
    "ok": true,
-   "detail": "protokoll-anker-20261208-214307.json",
-   "s": 0.57
+   "detail": "protokoll-anker-20261215-221602.json",
+   "s": 0.82
   },
   {
    "fall": "A",
    "schritt": "Sicherung verschlüsselt anlegen und Wiederherstellungstest",
    "ok": true,
-   "detail": "Satz 20261208-214307",
-   "s": 1.11
+   "detail": "Satz 20261215-221602",
+   "s": 1.47
   },
   {
    "fall": "A",
    "schritt": "Satz an zweiten Ort kopieren, Prüfsummen nachgerechnet",
    "ok": true,
-   "detail": "20261208-214307 → zweiter Ort",
-   "s": 1.11
+   "detail": "20261215-221602 → zweiter Ort",
+   "s": 1.48
   },
   {
    "fall": "A",
    "schritt": "Ausfall simuliert: Datenordner, Schlüsselordner und lokale Sicherungen gelöscht",
    "ok": true,
    "detail": "",
-   "s": 1.12
+   "s": 1.49
   },
   {
    "fall": "A",
    "schritt": "gesamt-wiederherstellen in leeren Ordner (Signatur, Prüfsummen, Zeilenzahlen, Migration)",
    "ok": true,
-   "detail": "0.23 s",
-   "s": 1.35
+   "detail": "0.34 s",
+   "s": 1.83
   },
   {
    "fall": "A",
    "schritt": "Zeilenzahlen der Firmen gleich dem Manifest",
    "ok": true,
    "detail": "{\"nord\": 2, \"sued\": 1}",
-   "s": 1.35
+   "s": 1.83
   },
   {
    "fall": "A",
-   "schritt": "Dienst auf neuem Ordner: /readyz, Anmeldung, Firmenliste",
+   "schritt": "Nord: Anmeldung und eigene Firmenliste nach Restore",
    "ok": true,
    "detail": "/readyz 200, 2 Firmen sichtbar",
-   "s": 2.07
+   "s": 2.62
+  },
+  {
+   "fall": "A",
+   "schritt": "Nord: Gleiche Suche findet nur eigene Firmen",
+   "ok": true,
+   "detail": "",
+   "s": 2.62
+  },
+  {
+   "fall": "A",
+   "schritt": "Nord: Aus Treffern geöffnete Firmenakten zeigen den eigenen Bestand",
+   "ok": true,
+   "detail": "",
+   "s": 2.62
+  },
+  {
+   "fall": "A",
+   "schritt": "Nord: Rechercheexport enthält ausschließlich die eigenen Firmen",
+   "ok": true,
+   "detail": "2 Firmen im CSV",
+   "s": 2.62
+  },
+  {
+   "fall": "A",
+   "schritt": "Süd: Anmeldung und eigene Firmenliste nach Restore",
+   "ok": true,
+   "detail": "/readyz 200, 1 Firmen sichtbar",
+   "s": 3.37
+  },
+  {
+   "fall": "A",
+   "schritt": "Süd: Gleiche Suche findet nur eigene Firmen",
+   "ok": true,
+   "detail": "",
+   "s": 3.37
+  },
+  {
+   "fall": "A",
+   "schritt": "Süd: Aus Treffern geöffnete Firmenakten zeigen den eigenen Bestand",
+   "ok": true,
+   "detail": "",
+   "s": 3.37
+  },
+  {
+   "fall": "A",
+   "schritt": "Süd: Rechercheexport enthält ausschließlich die eigenen Firmen",
+   "ok": true,
+   "detail": "1 Firmen im CSV",
+   "s": 3.37
   },
   {
    "fall": "A",
    "schritt": "Wiederhergestelltes Verwaltungsprotokoll gegen den externen Anker von vor der Sicherung geprüft",
    "ok": true,
-   "detail": "7 Einträge",
-   "s": 2.08
+   "detail": "11 Einträge",
+   "s": 3.38
   },
   {
    "fall": "B",
    "schritt": "Ohne Sicherung und Anker: Alarm, Rückgabewert 1",
    "ok": true,
    "detail": "anker, sicherung",
-   "s": 2.64
+   "s": 4.12
   },
   {
    "fall": "B",
    "schritt": "Webhook hat den Alarm erhalten",
    "ok": true,
    "detail": "",
-   "s": 2.64
+   "s": 4.12
   },
   {
    "fall": "B",
    "schritt": "Gleicher Alarm 15 min später: nicht erneut gemeldet (erst nach 24 h)",
    "ok": true,
    "detail": "",
-   "s": 2.65
+   "s": 4.13
   },
   {
    "fall": "B",
    "schritt": "Nach Sicherung und Anker: Entwarnung gemeldet, Rückgabewert 0",
    "ok": true,
    "detail": "",
-   "s": 2.75
+   "s": 4.19
   },
   {
    "fall": "B",
    "schritt": "Gekürztes Protokoll: Alarm „anker“ gemeldet",
    "ok": true,
    "detail": "",
-   "s": 2.77
+   "s": 4.2
   },
   {
    "fall": "B",
    "schritt": "Neuer Anker über gekürztes Protokoll verweigert",
    "ok": true,
    "detail": "",
-   "s": 2.78
+   "s": 4.21
   },
   {
    "fall": "B",
    "schritt": "alarm-test: Probemeldung angekommen",
    "ok": true,
    "detail": "",
-   "s": 2.79
+   "s": 4.22
   },
   {
    "fall": "B",
    "schritt": "Alarmprotokoll ohne Webhook-Token und ohne Kennungen der Organisationen",
    "ok": true,
    "detail": "4 Zeilen",
-   "s": 2.79
+   "s": 4.22
   },
   {
    "fall": "B",
    "schritt": "Meldungen ohne Kennungen der Organisationen und ohne Personendaten",
    "ok": true,
    "detail": "",
-   "s": 2.79
+   "s": 4.22
   },
   {
    "fall": "C",
    "schritt": "Vor dem Update: Sicherung mit Wiederherstellungstest",
    "ok": true,
-   "detail": "20261208-214310",
-   "s": 3.96
+   "detail": "20261215-221607",
+   "s": 5.6
   },
   {
    "fall": "C",
    "schritt": "Missglücktes Update: Zustand „nicht_bereit“",
    "ok": true,
    "detail": "",
-   "s": 3.98
+   "s": 5.62
   },
   {
    "fall": "C",
    "schritt": "Alarm „organisationen“ beim Webhook",
    "ok": true,
    "detail": "",
-   "s": 3.99
+   "s": 5.64
   },
   {
    "fall": "C",
    "schritt": "Rollback: Organisation aus dem Satz vor dem Update zurückgespielt (aktueller Stand vorher gesichert)",
    "ok": true,
    "detail": "zurückgespielt",
-   "s": 4.02
+   "s": 5.67
   },
   {
    "fall": "C",
    "schritt": "Stand vor dem Update wieder da",
    "ok": true,
    "detail": "Gamma Demo AG",
-   "s": 4.03
+   "s": 5.67
   },
   {
    "fall": "C",
    "schritt": "Zustand wieder „bereit“",
    "ok": true,
    "detail": "",
-   "s": 4.03
+   "s": 5.68
   },
   {
    "fall": "C",
    "schritt": "Entwarnung beim Webhook",
    "ok": true,
    "detail": "",
-   "s": 4.04
+   "s": 5.69
+  },
+  {
+   "fall": "D",
+   "schritt": "Code der Vorversion 2.0.0-dev101 aus git bereitgestellt (eigener Ordner, eigener Prozess)",
+   "ok": true,
+   "detail": "6059453d1f → aktueller Code 2.0.0-dev102",
+   "s": 6.27
+  },
+  {
+   "fall": "D",
+   "schritt": "Vorversion 2.0.0-dev101: Installation eingerichtet (zwei erfundene Organisationen)",
+   "ok": true,
+   "detail": "Schema 58",
+   "s": 7.92
+  },
+  {
+   "fall": "D",
+   "schritt": "Vor dem Update: Sicherung mit der Vorversion, Wiederherstellungstest",
+   "ok": true,
+   "detail": "20261215-221610",
+   "s": 8.4
+  },
+  {
+   "fall": "D",
+   "schritt": "Update auf 2.0.0-dev102: Dienst gestartet, Organisationen migriert, neue Daten geschrieben",
+   "ok": true,
+   "detail": "Schema 58 → 59",
+   "s": 8.43
+  },
+  {
+   "fall": "D",
+   "schritt": "5a: Vorversion VOR dem Start – Zustand „nicht_bereit“, neueres Schema erkannt",
+   "ok": true,
+   "detail": "Schema 59 statt 58",
+   "s": 8.75
+  },
+  {
+   "fall": "D",
+   "schritt": "Kopie geprüft: Start der Vorversion VOR dem Zurückspielen",
+   "ok": true,
+   "detail": "Vorversion kennzeichnet die neuere Datenbank still als Schema 58 – darum 5b vor dem Start (seit dev102 verweigert)",
+   "s": 9.11
+  },
+  {
+   "fall": "D",
+   "schritt": "5b: nord mit der Vorversion aus dem Satz vor dem Update zurückgespielt, Stand nach dem Update vorher gesichert",
+   "ok": true,
+   "detail": "signaldesk-20261215-221611-beschaedigt.sqlite3",
+   "s": 9.5
+  },
+  {
+   "fall": "D",
+   "schritt": "5b: sued mit der Vorversion aus dem Satz vor dem Update zurückgespielt, Stand nach dem Update vorher gesichert",
+   "ok": true,
+   "detail": "signaldesk-20261215-221611-beschaedigt.sqlite3",
+   "s": 9.83
+  },
+  {
+   "fall": "D",
+   "schritt": "Vorversion: Zustand „bereit“",
+   "ok": true,
+   "detail": "",
+   "s": 10.12
+  },
+  {
+   "fall": "D",
+   "schritt": "Vorversion 2.0.0-dev101 läuft: /readyz 200, Anmeldung und eigene Firmenliste",
+   "ok": true,
+   "detail": "2 Firmen sichtbar",
+   "s": 11.16
+  },
+  {
+   "fall": "D",
+   "schritt": "Daten nach dem Update fehlen nach dem Rollback (Organisationen informieren); im vorher gesicherten Stand erhalten",
+   "ok": true,
+   "detail": "",
+   "s": 11.16
   }
  ]
 }

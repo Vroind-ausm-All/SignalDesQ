@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev101**, Schema **58** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 14.12.2026.
+Code-Stand: **2.0.0-dev102**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 14.12.2026.
 
 ## Inhalt
 
@@ -56,7 +56,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 3 teilweise · 7 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 9 teilweise · 36 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 1 offen · 20 erledigt.
+Alle 56 R-Pakete: 1 offen · 9 teilweise · 36 erledigt · 10 blockiert. UX-Programm: 2 teilweise · 8 erledigt. Arbeitspakete: 1 offen · 20 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -96,12 +96,11 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R6.4** | Staging hinter TLS-Proxy (F08) | teilweise | Betrieb | Lastprobe im echten Staging hinter echtem TLS-Proxy (E6) | AP14 |
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
 | **R6.12** | Geschlossene Beta | blockiert | Eigentümer | Freigabe dokumentiert | – |
-| **R7.1** | Support, Incident- und Rollbackplan | teilweise | Betrieb | Rollback eines Releases auf den Code der Vorversion und Übung mit echten Rollen auf Staging (E6) | AP15 |
+| **R7.1** | Support, Incident- und Rollbackplan | teilweise | Betrieb | Übung mit echten Rollen, echtem Alarmdienst und signiertem Paket der Vorversion auf Staging (E6) | AP15 |
 | **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | – |
 | **R7.3** | Rechtliche Freigabe | blockiert | Recht | Schriftliche Freigabe | – |
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | echter Alarmdienst, Kapazitätsmessung auf Staging (E6) | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
-| **U4** | Arbeitsansichten (13) als Reiter in den sechs Bereichen | teilweise | Engineering | Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter) | AP17 |
 | **U6** | Sales Intelligence: vier erklärte Dimensionen | teilweise | Engineering | Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Seit 2.0.0-dev90 (AP11) Signalrelevanz aus eigener Prüfung: Relevanz und Belegqualität je Signal getrennt, Stärke nie über dem Beleg (tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence). Offen: konfigurierbare Zielprofile über das eine Profil hinaus | AP10, AP11, AP21 |
 | **U7** | Source Intelligence: Metadaten je Feld | teilweise | Engineering | Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz.; 2.0.0-dev87 (AP21): je Feld Nutzungsrechte aus der Source Registry, „Lizenz unklar“ sichtbar markiert (Abnahme erfüllt, tests/test_ap21_ux_standards.py::FieldMetaTests), Widersprüche zwischen Belegen, Handänderungen (ab dev87 protokolliert), Ereignisdatum laut Quelle. Offen: Konfidenz je Feld (bewusst nicht geschätzt) und die Entscheidung zu „ohne Beleg“ | AP09, AP21 |
 

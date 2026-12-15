@@ -104,7 +104,7 @@ class FindenBrowserTests(unittest.TestCase):
                         self.assertEqual(visible_view(page), 'viewSichten')
                         page.wait_for_function('() => location.hash === "#/finden/sichten"')
                         tabs = page.evaluate('() => [...document.querySelectorAll(\'#areaBar .area-tabs[data-area="finden"] [data-area-view]\')].map(b => b.firstChild.textContent.trim())')
-                        self.assertEqual(tabs, ['Sichten', 'Neue Suche', 'Import', 'Analysen'])
+                        self.assertEqual(tabs, ['Sichten', 'Neue Suche', 'Import', 'Analysen', 'Karte'])  # dev102 (U4): + Karte
 
                         # ---- alle bisherigen und neuen Adressen
                         for hash_, view in ADDRESSES.items():
@@ -116,7 +116,7 @@ class FindenBrowserTests(unittest.TestCase):
                             if view in ANALYSEN:  # Reiterzeile „Analysen“ steht in der sichtbaren Ansicht, der richtige Reiter ist aktiv
                                 self.assertEqual(page.evaluate('() => document.getElementById("fdAnBar").closest(".content").id'), view)
                                 self.assertEqual(page.get_attribute('#fdAnBar .ui-tab.is-active', 'data-area-view'), ANALYSEN[view])
-                                self.assertEqual(page.locator('#fdAnBar [data-area-view]').count(), 4)
+                                self.assertEqual(page.locator('#fdAnBar [data-area-view]').count(), 6)  # dev102 (U4): + Arbeitsplatz, Signalverlauf
                         page.locator('#fdAnBar [data-area-view="signals"]').click()
                         page.wait_for_function('() => location.hash === "#/finden/kaufsignale"')
                         self.assertEqual(visible_view(page), 'viewSignals')

@@ -59,7 +59,7 @@ def table():
 class UxScoreTests(unittest.TestCase):
     def test_every_view_is_rated_and_sums_add_up(self):
         views, rows = nav_views(), table()
-        self.assertEqual(len(views), 26)
+        self.assertEqual(len(views), 31)  # dev102 (U4): + Arbeitsplatz, Signalverlauf, Karte, Listen, Kennzahlen
         self.assertEqual(set(rows), set(views), 'jede Ansicht aus nav.js genau einmal bewertet')
         for v, r in rows.items():
             with self.subTest(view=v):

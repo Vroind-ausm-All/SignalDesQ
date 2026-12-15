@@ -9,10 +9,16 @@ B. Alarmkette: Webhook-Empfänger auf 127.0.0.1; ausbleibende Sicherung → Alar
    gekürztes Protokoll → Alarm „anker“, Probemeldung ``alarm-test``.
 C. Rollback nach missglücktem Update: Sicherung vor dem Update, eine Organisation danach auf unbekanntem Schema → ``/readyz``
    nicht bereit und Alarm; Organisation aus dem Satz vor dem Update zurückspielen → bereit und Entwarnung.
+D. Release-Rollback auf den Code der Vorversion (2.0.0-dev102, R7.1, nur mit ``--vorversion``): Der Code der Vorversion kommt
+   aus git (``git archive``) in einen eigenen Ordner und läuft in eigenen Prozessen (``python -I``). Vorversion richtet ein und
+   sichert, der aktuelle Code startet wie nach dem Update (Migration, neue Daten), dann zurück auf den alten Code: ``zustand``
+   VOR dem Start zeigt das neuere Schema, die Organisationen werden mit dem alten Code aus dem Satz vor dem Update
+   zurückgespielt, danach sind Anmeldung und Firmenliste mit dem alten Code wieder da. Zusätzlich geprüft (an einer Kopie):
+   ob die Vorversion eine neuere Datenbank beim Start still umetikettiert – seit dev102 verweigert SignalDesk das.
 
 Alle Befehle laufen über ``sales_tool.betreiber`` wie auf dem Server. Keine Abrufe nach außen, keine echten Daten.
 
-    python tools/betrieb_uebung.py --md docs/uebungen/AP15_BETRIEBSUEBUNG.md --json docs/bench/ap15-uebung.json
+    python tools/betrieb_uebung.py --md docs/uebungen/AP15_BETRIEBSUEBUNG.md --json docs/bench/ap15-uebung.json --vorversion auto
 """
 from __future__ import annotations
 
@@ -22,10 +28,13 @@ import io
 import json
 import os
 import platform
+import re
 import secrets
 import shutil
 import sqlite3
+import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -275,6 +284,137 @@ def case_c(base, p):
         rec.close()
 
 
+# ---------------------------------------------------------------- D: Release-Rollback auf den Code der Vorversion
+
+def _version_of(text):
+    m = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', text)
+    return m.group(1) if m else ''
+
+
+def previous_release(ref='auto'):
+    """Commit der Vorversion: ``auto`` = jüngster Commit, dessen ``sales_tool/__init__.py`` eine andere Version nennt als der
+    Arbeitsstand. Gibt (commit, version) oder (None, Grund) zurück – z. B. bei einer flachen Kopie ohne Historie."""
+    git = ['git', '-C', str(ROOT)]
+    try:
+        if ref != 'auto':
+            commit = subprocess.run(git + ['rev-parse', '--verify', ref + '^{commit}'], capture_output=True, text=True, check=True).stdout.strip()
+            text = subprocess.run(git + ['show', f'{commit}:sales_tool/__init__.py'], capture_output=True, text=True, check=True).stdout
+            return commit, _version_of(text)
+        log = subprocess.run(git + ['log', '--format=%H', '-n', '200', '--', 'sales_tool/__init__.py'], capture_output=True, text=True, check=True).stdout.split()
+        for commit in log:
+            text = subprocess.run(git + ['show', f'{commit}:sales_tool/__init__.py'], capture_output=True, text=True, check=True).stdout
+            if _version_of(text) and _version_of(text) != __version__:
+                return commit, _version_of(text)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return None, f'git nicht verfügbar oder Ref unbekannt ({exc.__class__.__name__})'
+    return None, 'keine Vorversion in der Historie (flache Kopie?)'
+
+
+def checkout_old(base, commit):
+    """Code der Vorversion (sales_tool, tools) als eigener Ordner – kein Wechsel im Arbeitsstand."""
+    dst = base / 'vorversion'
+    dst.mkdir()
+    raw = subprocess.run(['git', '-C', str(ROOT), 'archive', '--format=tar', commit, 'sales_tool', 'tools'], capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+        tar.extractall(dst, filter='data')
+    return dst
+
+
+def run_old(old, code, env=None):
+    """Python mit dem Programm der Vorversion in eigenem Prozess (-I: nur ihr Ordner auf dem Suchpfad, kein PYTHONPATH)."""
+    script = f'import sys, json\nsys.path[:0] = [{str(old)!r}, {str(old / "tools")!r}]\n' + code
+    r = subprocess.run([sys.executable, '-I', '-c', script], capture_output=True, text=True, cwd=str(old), timeout=600,
+                       env={**os.environ, **(env or {})})
+    out = r.stdout.strip().splitlines()
+    try:
+        return r.returncode, json.loads(out[-1]) if out else None, r.stderr[-400:]
+    except json.JSONDecodeError:
+        return r.returncode, out[-1], r.stderr[-400:]
+
+
+def old_cli(old, root, *args):
+    code = (f'import contextlib, io\nfrom sales_tool import betreiber\nbuf = io.StringIO()\n'
+            f'with contextlib.redirect_stdout(buf):\n    rc = betreiber.main({["--root", str(root), *args]!r})\n'
+            f'print(json.dumps({{"rc": rc, "out": buf.getvalue()}}))')
+    rc, res, err = run_old(old, code)
+    if not isinstance(res, dict):
+        return rc or 1, err
+    try:
+        return res['rc'], json.loads(res['out'])
+    except json.JSONDecodeError:
+        return res['rc'], res['out'].strip()
+
+
+def case_d(base, p, ref):
+    commit, version = previous_release(ref)
+    if not commit:
+        p.step('D', 'Code der Vorversion aus git bereitstellen', False, version)
+        return
+    old = checkout_old(base, commit)
+    root, sets = base / 'd' / 'signaldesk', base / 'd-sicherungen'
+    p.step('D', f'Code der Vorversion {version} aus git bereitgestellt (eigener Ordner, eigener Prozess)', (old / 'sales_tool').exists(),
+           f'{commit[:10]} → aktueller Code {__version__}')
+    rc, res, err = run_old(old, 'from pathlib import Path\nimport betrieb_uebung as b\n'
+                                f'b.build_installation(Path({str(root)!r}))\nfrom sales_tool.server import SCHEMA_VERSION\n'
+                                'print(json.dumps({"schema": SCHEMA_VERSION}))')
+    old_schema = res.get('schema') if isinstance(res, dict) else None
+    p.step('D', f'Vorversion {version}: Installation eingerichtet (zwei erfundene Organisationen)', rc == 0 and old_schema, err if rc else f'Schema {old_schema}')
+    if rc:
+        return
+    rc, out = old_cli(old, root, 'sichern', '--pruefen', '--ziel', str(sets))
+    before = out.get('name') if isinstance(out, dict) else None
+    p.step('D', 'Vor dem Update: Sicherung mit der Vorversion, Wiederherstellungstest', rc == 0 and out['pruefung']['ok'], before or out)
+    if not before:
+        return
+    from sales_tool.multi_server import prepare_all
+    from sales_tool.server import SCHEMA_VERSION
+    d = tenancy.Directory(root)
+    prepare_all(d)  # Update: der Dienst startet mit dem neuen Code und migriert jede Organisation
+    with connect(d.path_for('nord')) as conn:
+        conn.execute("INSERT INTO leads(company, stage) VALUES ('Nach Update Fiktiv GmbH', 'recherche')")
+        conn.commit()
+        new_schema = conn.execute('PRAGMA user_version').fetchone()[0]
+    code, out = betreiber_cli(root, 'zustand', '--ziel', str(sets))
+    p.step('D', f'Update auf {__version__}: Dienst gestartet, Organisationen migriert, neue Daten geschrieben', code == 0 and out['status'] == 'bereit'
+           and new_schema == SCHEMA_VERSION, f'Schema {old_schema} → {new_schema}')
+    # Störung: zurück auf den Code der Vorversion (5a). Erst prüfen, DANN starten.
+    rc, out = old_cli(old, root, 'zustand', '--ziel', str(sets))
+    if new_schema > old_schema:
+        text = json.dumps(out, ensure_ascii=False)
+        p.step('D', '5a: Vorversion VOR dem Start – Zustand „nicht_bereit“, neueres Schema erkannt', rc == 1 and f'Schema {new_schema} statt {old_schema}' in text,
+               f'Schema {new_schema} statt {old_schema}')
+        probe = base / 'd-probe'
+        shutil.copytree(root, probe)
+        rc2, res, err = run_old(old, 'from pathlib import Path\nfrom sales_tool import tenancy\nfrom sales_tool.multi_server import prepare_all\n'
+                                     f'd = tenancy.Directory(Path({str(probe)!r}))\ntry:\n    prepare_all(d)\n'
+                                     '    from sales_tool import multi_server\n    refused = getattr(multi_server, "SCHEMA_BLOCKED", {}).get("nord", "")\n'
+                                     'except Exception as exc:\n    refused = str(exc)[:160]\n'
+                                     'import sqlite3\nv = sqlite3.connect(d.path_for("nord")).execute("PRAGMA user_version").fetchone()[0]\n'
+                                     'print(json.dumps({"version": v, "refused": refused}))')
+        relabeled = isinstance(res, dict) and res['version'] == old_schema and not res['refused']
+        p.step('D', 'Kopie geprüft: Start der Vorversion VOR dem Zurückspielen', isinstance(res, dict),
+               ('Vorversion kennzeichnet die neuere Datenbank still als Schema ' f'{old_schema} – darum 5b vor dem Start (seit dev102 verweigert)')
+               if relabeled else f"Vorversion verweigert: {res.get('refused') if isinstance(res, dict) else err}")
+        for slug in ('nord', 'sued'):
+            rc, out = old_cli(old, root, 'zurueckspielen', before, slug, '--ziel', str(sets), '--ja')
+            ok = rc == 0 and isinstance(out, dict) and out.get('safety_backup') and Path(out['safety_backup']).exists()
+            p.step('D', f'5b: {slug} mit der Vorversion aus dem Satz vor dem Update zurückgespielt, Stand nach dem Update vorher gesichert', ok,
+                   Path(out['safety_backup']).name if ok else str(out)[:160])
+    else:
+        p.step('D', '5a: Vorversion mit gleichem Schema – Zustand „bereit“, kein Zurückspielen nötig', rc == 0, f'Schema {old_schema}')
+    rc, out = old_cli(old, root, 'zustand', '--ziel', str(sets))
+    p.step('D', 'Vorversion: Zustand „bereit“', rc == 0 and isinstance(out, dict) and out['status'] == 'bereit')
+    rc, res, err = run_old(old, 'from pathlib import Path\nimport betrieb_uebung as b\n'
+                                f'print(json.dumps(b.check_restored_workspace(Path({str(root)!r}), "erika")))')
+    ok = rc == 0 and isinstance(res, dict) and res['ready'] == 200
+    p.step('D', f'Vorversion {version} läuft: /readyz 200, Anmeldung und eigene Firmenliste', ok and res['firms'] == ['Alpha Fiktiv GmbH', 'Beta Beispiel KG'],
+           f"{len(res['firms'])} Firmen sichtbar" if ok else err)
+    if new_schema > old_schema:
+        p.step('D', 'Daten nach dem Update fehlen nach dem Rollback (Organisationen informieren); im vorher gesicherten Stand erhalten',
+               ok and 'Nach Update Fiktiv GmbH' not in res['firms'])
+    return version
+
+
 def markdown(result):
     lines = [f"# Betriebsübung AP15 – Protokoll ({result['datum']})", '',
              'Erzeugt von `python tools/betrieb_uebung.py`. Erfundene Installation in einem temporären Ordner, keine echten Daten, '
@@ -283,11 +423,13 @@ def markdown(result):
              f"- Ergebnis: **{'bestanden' if result['ok'] else 'NICHT bestanden'}** ({result['bestanden']} von {result['schritte']} Schritten)",
              f"- Dauer gesamt: {result['dauer_s']} s", '',
              '| Fall | Schritt | Ergebnis | Angabe | nach s |', '|---|---|---|---|---|']
-    names = {'A': 'A Restore auf leerem System', 'B': 'B Alarmkette', 'C': 'C Rollback nach Update'}
+    names = {'A': 'A Restore auf leerem System', 'B': 'B Alarmkette', 'C': 'C Rollback nach Update', 'D': 'D Release-Rollback auf Vorversion'}
     for s in result['protokoll']:
         lines.append(f"| {names[s['fall']]} | {s['schritt']} | {'ok' if s['ok'] else '**fehlgeschlagen**'} | {s['detail'].replace('|', '/')} | {s['s']} |")
+    if result.get('vorversion'):
+        lines += ['', f"Fall D lief mit dem Code von {result['vorversion']} aus git (`git archive`, eigener Ordner, eigene Prozesse mit `python -I`)."]
     lines += ['', '**Nicht Teil dieser Übung:** echter Server, echter Speicher am zweiten Ort, echter Alarmdienst hinter dem Webhook, '
-              'Rollback eines Releases auf den Code der Vorversion. Die Übung auf dem Staging-Server steht in '
+              'echte Rollen und Erreichbarkeit. Die Übung auf dem Staging-Server steht in '
               '`docs/INCIDENT_UND_ROLLBACK.md` (Abschnitt Übungen) und ist offen (E6).', '']
     return '\n'.join(lines)
 
@@ -296,6 +438,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--md', help='Protokoll als Markdown schreiben')
     ap.add_argument('--json', help='Protokoll als JSON schreiben')
+    ap.add_argument('--vorversion', help='Fall D: Release-Rollback auf den Code dieses git-Refs („auto“: jüngste andere Version)')
+    ap.add_argument('--nur', choices=('A', 'B', 'C', 'D'), action='append', help='nur diese Fälle')
     args = ap.parse_args(argv)
     if not backup_crypto.available():
         print('Die Übung braucht das Paket cryptography (Variante „team“, wie auf dem Server).', file=sys.stderr)
@@ -303,13 +447,18 @@ def main(argv=None):
     p = Protocol()
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
-        case_a(base, p)
-        case_b(base, p)
-        case_c(base, p)
+        want = set(args.nur or ('A', 'B', 'C', 'D'))
+        if 'A' in want:
+            case_a(base, p)
+        if 'B' in want:
+            case_b(base, p)
+        if 'C' in want:
+            case_c(base, p)
+        old_version = case_d(base, p, args.vorversion) if args.vorversion and 'D' in want else None
     result = {'format': 'signaldesk-betriebsuebung-1', 'datum': time.strftime('%Y-%m-%d'), 'version': __version__,
               'python': platform.python_version(), 'system': f'{platform.system()} {platform.machine()}',
               'ok': all(s['ok'] for s in p.steps), 'schritte': len(p.steps), 'bestanden': sum(s['ok'] for s in p.steps),
-              'dauer_s': round(time.monotonic() - p.t0, 1), 'protokoll': p.steps}
+              'dauer_s': round(time.monotonic() - p.t0, 1), 'vorversion': old_version, 'protokoll': p.steps}
     if args.md:
         Path(args.md).parent.mkdir(parents=True, exist_ok=True)
         Path(args.md).write_text(markdown(result), encoding='utf-8')

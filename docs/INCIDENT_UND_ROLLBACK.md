@@ -78,7 +78,12 @@ betreiber sichern --verschluesselt --pruefen --ziel $SIGNALDESK_SICHERUNG_ZIEL  
 1. Dienst anhalten: `systemctl stop signaldesk-mandanten`.
 2. Vorige Release-Version prüfen (Signatur und Prüfsumme, `docs/BETRIEB_SERVER.md` Abschnitt 2a) und nach `/opt/signaldesk`
    entpacken, `.venv` wie beim Einrichten.
-3. Hat das neue Release das Schema erhöht, startet die alte Version nicht sauber (`/readyz`: „Schema N statt M“). Dann 5b.
+3. **Vor dem Start** mit der alten Version `betreiber zustand --ziel …` aufrufen. Nennt er „Schema N statt M“, hat das neue
+   Release das Schema erhöht: **erst 5b, dann starten.** (R7.1, 2.0.0-dev102: Bis einschließlich 2.0.0-dev101 kennzeichnete
+   eine ältere Version beim Start eine neuere Datenbank still mit ihrem eigenen Schema; danach meldete `/readyz` „bereit“,
+   obwohl die Datei von der neueren Version stammte. Ab 2.0.0-dev102 verweigert jede Version den Start auf einer neueren
+   Datenbank – der Einzelplatz bricht ab, der Server überspringt die Organisation und sperrt sie mit 503, die übrigen
+   arbeiten weiter. Bei einem Rollback auf 2.0.0-dev101 oder älter schützt nur diese Reihenfolge.)
 4. Dienst starten, `betreiber ueberwachen`, Entwarnung abwarten.
 
 ### 5b. Migration zurücknehmen (Daten)
@@ -101,8 +106,10 @@ anlegen. Rollback = Programmordner der Vorversion und Wiederherstellen der Siche
 | Datum | Umgebung | Fälle | Ergebnis | Protokoll |
 |---|---|---|---|---|
 | 08.12.2026 | Entwicklungsumgebung, erfundene Installation, Webhook-Empfänger auf 127.0.0.1 (`tools/betrieb_uebung.py`) | A Restore auf leerem System, B Alarmkette, C Rollback nach missglücktem Update | bestanden | [`docs/uebungen/AP15_BETRIEBSUEBUNG.md`](uebungen/AP15_BETRIEBSUEBUNG.md) |
-| offen | Staging-Server (E6) mit echtem zweiten Ort, echtem Alarmdienst und Release-Rollback auf die Vorversion | A, B, C, 5a | – | – |
+| 15.12.2026 | Entwicklungsumgebung wie oben, dazu der Code der Vorversion aus git (`--vorversion auto`: `git archive` in eigenen Ordner, eigene Prozesse mit `python -I`) | D Release-Rollback auf die Vorversion: Sicherung mit alter Version, Update mit neuer, 5a-Prüfung vor dem Start, 5b mit alter Version, alte Version bereit | bestanden | [`docs/uebungen/AP15_BETRIEBSUEBUNG.md`](uebungen/AP15_BETRIEBSUEBUNG.md) |
+| offen | Staging-Server (E6) mit echtem zweiten Ort, echtem Alarmdienst, echten Rollen und Release-Rollback auf die Vorversion | A, B, C, D | – | – |
 
-Die Übung im Repository läuft in jeder Testrunde mit (`tests/test_ap15_betrieb.py`). Sie ersetzt nicht die Übung auf dem
-Staging-Server mit echtem Speicher, echtem Alarmdienst und dem Code der Vorversion. Diese bleibt offen, bis es den Server gibt
+Die Übung im Repository läuft in jeder Testrunde mit (`tests/test_ap15_betrieb.py`, Fall D in `tests/test_r71_rollback.py`,
+sofern die git-Historie eine Vorversion enthält). Sie ersetzt nicht die Übung auf dem Staging-Server mit echtem Speicher,
+echtem Alarmdienst, echten Rollen und einem signierten Release-Paket der Vorversion. Diese bleibt offen, bis es den Server gibt
 (E6). Danach mindestens einmal im Jahr und nach jeder Änderung an Sicherung oder Alarm wiederholen.

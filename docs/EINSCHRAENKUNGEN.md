@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev101)
+# Bekannte Einschränkungen (Stand 2.0.0-dev102)
 
 Eigene Lizenzen und HVD-Adapter (AP18, dev100): Es ist noch kein Lizenzanbieter eingetragen. Ein Anbieter braucht die Prüfung seiner Bedingungen und die Freigabe des Eigentümers (E2). Bis dahin ruft der Lizenz-Anschluss nichts ab. Auf einem Server ohne Passwortspeicher gilt ein Schlüssel nur bis zum Neustart. Die HVD-Schnittstelle des Registerportals ist nicht live. Der Adapter ist aus, und seine Feldzuordnung folgt den Attributnamen der Durchführungsverordnung (EU) 2023/138. Sie ist eine Annahme, bis die Spezifikation vorliegt. [Anleitung](LIZENZ_ANSCHLUSS.md)
 
@@ -684,12 +684,24 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   ganze Organisation. Freigeben oder Löschen darf jedes Konto mit Schreibrecht. Eine Freigabe für einzelne Personen gibt es nicht.
 - **Einstellungen gelöschter Konten bleiben gespeichert** (Schlüssel `…@user:<id>` in `app_settings`), bis sie überschrieben werden.
   Sie enthalten keine Personendaten.
-- **Bewertung je Ansicht (U10) misst Testabdeckung, keine Gestaltungsqualität.** Siehe `docs/UX_BEWERTUNG.md`. Durchschnitt 60 von
-  100, Höchstwert 90. Es gibt keine visuelle Regression (Bildvergleich). Tastaturbedienung ist nur für 5 von 26 Ansichten einzeln
-  belegt. Alle sieben Zustände sind nur in der Firmenliste durchgespielt. Zehn Ansichten liegen bei 50 Punkten. Es gibt keine
+- **Bewertung je Ansicht (U10) misst Testabdeckung, keine Gestaltungsqualität.** Siehe `docs/UX_BEWERTUNG.md`. Durchschnitt 59 von
+  100, Höchstwert 90. Es gibt keine visuelle Regression (Bildvergleich). Tastaturbedienung ist nur für 6 von 31 Ansichten einzeln
+  belegt. Alle sieben Zustände sind nur in der Firmenliste durchgespielt. 13 Ansichten liegen bei 50 Punkten. Es gibt keine
   Nutzerstudie, und eine Marktreife wird nicht behauptet.
-- **Zielbild U4 nicht vollständig.** Von 13 Arbeitsansichten sind Contact Explorer und Company Compare neu. Research Workspace,
-  Signal Intelligence, Watchlists, Geo Explorer und Analytics bleiben Teilansichten der bestehenden Reiter.
+- **U4: Arbeitsansichten (2.0.0-dev102).** Arbeitsplatz, Signalverlauf, Karte, Listen und Kennzahlen sind eigene Reiter. Smart
+  Search versteht weiter nur feste Wörter (siehe unten), Outreach- und Call-Workspace bleiben „Kontakt & Termine“, Data & Source
+  Intelligence und Administration bleiben Abschnitte der Einstellungen.
+- **Karte ohne Kartenbild.** Die Karte zeigt Punkte auf einem Gradnetz, keine Straßen und keine Grenzen – Kartenkacheln wären
+  Abrufe nach außen. Lage ist die Ortsmitte der PLZ (oder des Ortsnamens) aus dem mitgelieferten Gemeindeverzeichnis, nicht die
+  Adresse. Das Verzeichnis kennt nur deutsche Orte; Firmen im Ausland und Firmen ohne PLZ und Ort erscheinen nicht, sie werden
+  gezählt. Ein Ort, der nur über den Namen gefunden wird, hat kein Bundesland.
+- **Listen ohne Reihenfolge und ohne Massenaktionen.** Eine Liste hält höchstens 500 Firmen, sortiert nach Aufnahme. Geteilte
+  Listen gibt es nur mit Login; ohne Login sind alle Listen gemeinsam. Eine Liste ändert keine Firmendaten und erlaubt keinen
+  Kontakt.
+- **Arbeitsplatz zeigt 14 Tage.** Laufende Aufträge und die der letzten 14 Tage, höchstens 5.000 Schritte. Ältere Läufe stehen
+  weiter unter „Recherche & Berichte“.
+- **Kennzahlen ohne Zeitraum.** Recherche- und Vertriebsquoten beziehen sich auf den ganzen Bestand, die Abrechnung auf das
+  laufende Jahr. Unter 30 Fällen steht der Hinweis „kleine Basis“; ohne Nenner steht „keine Basis“ statt 0 %.
 
 ## Suche als Filter, vier Dimensionen, Angaben je Feld (2.0.0-dev87, AP21)
 
@@ -780,8 +792,10 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Nur mit erfundenen Daten geübt.** Restore auf leerem System, Alarmkette und Rollback liefen in der Entwicklungsumgebung
   mit einer erfundenen Installation und einem Webhook-Empfänger auf 127.0.0.1 (`docs/uebungen/AP15_BETRIEBSUEBUNG.md`). Auf
   einem echten Server mit echtem zweiten Ort, echtem Alarmdienst und echten Rollen ist nichts davon geübt (E6).
-- **Release-Rollback nicht geübt.** Geübt ist das Zurückspielen der Daten nach einem missglückten Update (`zurueckspielen`).
-  Das Zurückgehen auf den Code der Vorversion ist nur beschrieben (`docs/INCIDENT_UND_ROLLBACK.md`, Abschnitt 5a).
+- **Release-Rollback nur aus git geübt (2.0.0-dev102).** Fall D der Übung holt den Code der Vorversion per `git archive`, nicht
+  aus einem signierten Release-Paket, und läuft nur, wenn die git-Historie eine Vorversion enthält. Versionen bis einschließlich
+  2.0.0-dev101 etikettieren eine neuere Datenbank beim Start still um; bei einem Rollback auf sie schützt nur die Reihenfolge in
+  `docs/INCIDENT_UND_ROLLBACK.md` 5a (erst `zustand`, dann 5b, dann starten).
 - **Anker-Ablage ist ein Ordner.** Ob er wirklich getrennt und nicht löschbar ist (eigene Platte, Netzlaufwerk, WORM-Speicher),
   entscheidet der Betreiber. Wer Schreibrechte auf Datenordner und Anker-Ordner hat, kann beide anpassen.
 - **Überwachung läuft auf demselben Rechner.** Fällt der Rechner aus, kommt kein Alarm. Dagegen hilft nur eine Abfrage von

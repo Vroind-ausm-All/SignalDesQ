@@ -1265,7 +1265,7 @@
       "abnahme": [
         "Übung mit Protokoll"
       ],
-      "nachweis": "2.0.0-dev88 (AP15): docs/INCIDENT_UND_ROLLBACK.md (Rollen, Einstufung, Ablauf, Rollback von Release und Migration); Rollback einer Migration per zurueckspielen geübt (docs/uebungen/AP15_BETRIEBSUEBUNG.md, Fall C). Offen: Rollback eines Releases auf den Code der Vorversion und Übung mit echten Rollen auf Staging (E6)"
+      "nachweis": "2.0.0-dev88 (AP15): docs/INCIDENT_UND_ROLLBACK.md (Rollen, Einstufung, Ablauf, Rollback von Release und Migration); Rollback einer Migration per zurueckspielen geübt (docs/uebungen/AP15_BETRIEBSUEBUNG.md, Fall C); 2.0.0-dev102: Release-Rollback auf den Code der Vorversion geübt (tools/betrieb_uebung.py --vorversion auto, Fall D: Sicherung mit alter Version, Update, 5a-Prüfung vor dem Start, 5b mit alter Version, alte Version bereit; docs/uebungen/AP15_BETRIEBSUEBUNG.md, tests/test_r71_rollback.py). Dabei gefunden und behoben: die Vorversion etikettierte eine neuere Datenbank beim Start still um; ab dev102 verweigert jede Version den Start auf einer neueren Datenbank (Einzelplatz bricht ab, Server sperrt nur die betroffene Organisation mit 503). Offen: Übung mit echten Rollen, echtem Alarmdienst und signiertem Paket der Vorversion auf Staging (E6)"
     },
     {
       "id": "R7.2",
@@ -1407,7 +1407,7 @@
       {
         "id": "U4",
         "titel": "Arbeitsansichten (13) als Reiter in den sechs Bereichen",
-        "status": "teilweise",
+        "status": "erledigt",
         "inhalt": "Company und Contact Explorer, Research Workspace, Signal Intelligence, Smart Search, Watchlists, Outreach- und Call Workspace, Geo Explorer, Company Compare, Data & Source Intelligence, Analytics, Administration. Tabelle als zentrale Fläche; Kanban nur für Vertriebsphasen, Karte nur für Geo (Kacheln erst nach Quellen-Freigabe), Diagramme nur für echte Auswertungen.",
         "basis": [
           "sales_tool/public/leadlist.js",
@@ -1423,7 +1423,7 @@
           "Contact Explorer und Company Compare vorhanden",
           "Jede Ansicht hat Lade-, Leer-, Teil-, Fehler-, Offline-, Rechte- und Veraltet-Zustand"
         ],
-        "nachweis": "11 von 13 Ansichten teilweise vorhanden, Contact Explorer und Company Compare fehlen (Bestandsaufnahme Abschnitt 2); 2.0.0-dev86 (AP17): Contact Explorer (Firmen · Kontakte) und Company Compare (Firmen · Vergleich) vorhanden, mit Browser-Tests (tests/e2e/test_ap17_explorer_browser.py); Zustände über zustand.js in allen 26 Ansichten, vollständig durchgespielt in der Firmenliste, Fehler und Rechte zusätzlich im Contact Explorer. Offen: Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter)"
+        "nachweis": "11 von 13 Ansichten teilweise vorhanden, Contact Explorer und Company Compare fehlen (Bestandsaufnahme Abschnitt 2); 2.0.0-dev86 (AP17): Contact Explorer (Firmen · Kontakte) und Company Compare (Firmen · Vergleich) vorhanden, mit Browser-Tests (tests/e2e/test_ap17_explorer_browser.py); Zustände über zustand.js in allen 26 Ansichten, vollständig durchgespielt in der Firmenliste, Fehler und Rechte zusätzlich im Contact Explorer. Offen: Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics als eigene Arbeitsansichten (heute Teilansichten bestehender Reiter); 2.0.0-dev102: die fünf offenen Arbeitsansichten als eigene Reiter mit Adresse – Arbeitsplatz (Finden · Analysen, Recherche-Schritte je Firma, Teilfehler, Fortsetzen/Abbrechen/erneut an einer Stelle), Signalverlauf (Finden · Analysen, 12 Monate, Trend, Relevanz und Beleg getrennt), Karte (Finden, Ortsmitte der PLZ aus dem mitgelieferten Gemeindeverzeichnis, eigenes SVG ohne Kartenkacheln, per Tastatur bedienbar), Listen (Firmen, persönlich und geteilt, „Zur Liste“ aus jeder Ansicht, Schema 58 → 59) und Kennzahlen (Angebote, Recherche/Vertrieb/Abrechnung mit Zähler und Nenner); Zustände über zustand.js, Leer-Zustand je Ansicht; Tests: tests/test_u4_arbeitsansichten.py, tests/e2e/test_u4_ansichten_browser.py (1280 und 390 px), a11y- und XSS-Prüfung aller 31 Ansichten (tests/e2e/test_ap16_ux_browser.py, test_ap20_shell_browser.py). Smart Search, Outreach-, Call-Workspace, Data & Source Intelligence und Administration bleiben funktional wie in der Bestandsaufnahme beschrieben"
       },
       {
         "id": "U5",
