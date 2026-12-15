@@ -1,4 +1,6 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev99)
+# Bekannte Einschränkungen (Stand 2.0.0-dev100)
+
+Eigene Lizenzen und HVD-Adapter (AP18, dev100): Es ist noch kein Lizenzanbieter eingetragen. Ein Anbieter braucht die Prüfung seiner Bedingungen und die Freigabe des Eigentümers (E2). Bis dahin ruft der Lizenz-Anschluss nichts ab. Auf einem Server ohne Passwortspeicher gilt ein Schlüssel nur bis zum Neustart. Die HVD-Schnittstelle des Registerportals ist nicht live. Der Adapter ist aus, und seine Feldzuordnung folgt den Attributnamen der Durchführungsverordnung (EU) 2023/138. Sie ist eine Annahme, bis die Spezifikation vorliegt. [Anleitung](LIZENZ_ANSCHLUSS.md)
 
 Der Vergleich der Firmenrecherche verwendet veröffentlichte Firmen- und Branchenwebsites. Eine passende Verzeichnisdomain und Textbelege für Name und Funktion sind technische Prüfkriterien. Die unabhängige Bestätigung des Rechtsträgers und der aktuellen Rolle steht aus. [Messaufbau und Ergebnisse](bench/research/TREFFERQUALITAET_DEV98.md)
 

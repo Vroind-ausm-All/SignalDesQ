@@ -47,7 +47,7 @@ class SourceRegistryBrowserTests(unittest.TestCase):
                         linkedin = page.locator('[data-src-row="linkedin_xing"]')
                         self.assertIn('nur manuell', linkedin.inner_text())
                         self.assertEqual(linkedin.locator('[data-src-toggle]').count(), 0, 'gesperrte Quelle ohne Schalter')
-                        self.assertIn('6 von 10 Quellen an', page.locator('#srcSummary').inner_text())
+                        self.assertIn("6 von 11 Quellen an", page.locator('#srcSummary').inner_text())
                         gleif.locator('[data-src-toggle]').click()
                         page.wait_for_function('() => (document.querySelector(\'[data-src-row="gleif"] [data-src-toggle]\')?.textContent || "") === "Einschalten"')
                         self.assertIn('aus', gleif.inner_text())

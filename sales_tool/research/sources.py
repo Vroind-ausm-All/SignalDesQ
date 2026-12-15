@@ -14,6 +14,12 @@ Durchsetzung serverseitig an den beiden Abrufwegen:
 - Firmen-Websites über ``research.fetchers.fetch`` und den Browser-Abruf (``check_url``).
 Je Organisation kann die Verwaltung eine erlaubte Quelle ausschalten und wieder einschalten (Einstellung ``source_policies``,
 mit Audit-Eintrag). Einschalten geht nur bei ``freigegeben`` oder ``vorlaeufig``.
+
+AP18 (2.0.0-dev100): Quellen mit ``key='organisation'`` (Lizenzanbieter) ruft SignalDesk nur mit dem eigenen Schlüssel der
+Organisation ab (``research/lizenz.py``); ohne Schlüssel kein Abruf. ``store_mode`` ist das Speicherrecht: ``felder`` – die
+erlaubten Felder dürfen gespeichert werden; ``nur_id`` – gespeichert wird nur die ID beim Anbieter, Werte werden bei Bedarf
+abgerufen und nur im Arbeitsspeicher gehalten. Der Adapter für die HVD-Schnittstelle des Registerportals (``research/hvd.py``)
+steht als ``ungeprueft`` hier und bleibt aus, bis ein amtlicher Endpunkt live ist und der Eigentümer ihn freigibt.
 """
 from __future__ import annotations
 
@@ -29,6 +35,9 @@ SETTING = 'source_policies'
 REVIEWS = ('freigegeben', 'vorlaeufig', 'ungeprueft', 'gesperrt')
 ALLOWED_REVIEWS = ('freigegeben', 'vorlaeufig')
 WEBSITE = 'firmenwebsite'
+STORE_MODES = ('felder', 'nur_id')
+KEY_MODES = ('', 'organisation')
+HVD = 'registerportal_hvd'
 
 
 @dataclass(frozen=True)
@@ -52,6 +61,8 @@ class Source:
     legal_basis: str            # Rechtsgrundlage
     owner: str                  # verantwortlich für die Pflege des Eintrags
     personal_data: str = 'keine'
+    key: str = ''               # AP18: '' ohne Schlüssel; 'organisation' = nur mit eigenem Schlüssel der Organisation
+    store_mode: str = 'felder'  # AP18: Speicherrecht maschinenlesbar – 'felder' oder 'nur_id' (nur die Anbieter-ID)
 
     def view(self):
         d = asdict(self)
@@ -99,6 +110,17 @@ REGISTRY: dict[str, Source] = {s.id: s for s in (
            'nur übernommene Werte mit Fundstelle', 'Firmendaten ja; Kandidaten nie ohne menschliche Prüfung',
            'Art. 6 Abs. 1 lit. f DSGVO; Personen nur als Kandidaten bis zur Prüfung (CLAUDE.md, Regel 5)', _PRUEFUNG,
            'Kandidaten bleiben außerhalb der CRM-Kontakte'),
+    Source(HVD, 'Registerportal – HVD-Schnittstelle (Handelsregister)', 'Länderjustiz (gemeinsames Registerportal)',
+           'amtliche Grunddaten einer Firma nach Registergericht und Nummer prüfen', 'api',
+           # Platzhalter (.invalid löst nie auf): der amtliche Endpunkt ist noch nicht veröffentlicht. Erst mit Spezifikation,
+           # Prüfung und Freigabe (E2) kommt der echte Host hierher (research/hvd.py, ENDPOINT).
+           ('hvd.registerportal.invalid',),
+           ('name', 'rechtsform', 'anschrift', 'registergericht', 'registernummer', 'status', 'eintragungsdatum', 'euid'),
+           'laut Durchführungsverordnung (EU) 2023/138: CC BY 4.0 oder freier – am Endpunkt prüfen',
+           'https://eur-lex.europa.eu/eli/reg_impl/2023/138/oj', '2026-12', 'ungeprueft', '',
+           'noch offen: Grenzen des Anbieters stehen erst mit dem Endpunkt fest; eigene Bremse wie GLEIF (10 s, 40 je Tag)', 24,
+           'erlaubt (offene Lizenz), mit Quellenangabe', 'mit Quellenangabe', 'keine Personendaten (nur Firmengrunddaten)',
+           _PRUEFUNG, 'Vertretungsberechtigte und Gesellschafter werden nicht übernommen'),
     # Nur manuell: SignalDesk ruft diese Hosts nie ab (Begründungen in docs/LEADQUELLEN_V11.md)
     Source('linkedin_xing', 'LinkedIn / XING', 'LinkedIn Corp. / New Work SE', 'nur manuell im eigenen Browser', 'manuell',
            ('linkedin.com', 'xing.com'), (), 'Nutzungsbedingungen untersagen automatisches Auslesen', 'https://www.linkedin.com/legal/user-agreement',
@@ -174,6 +196,19 @@ def enabled(source_id, key=None):
     return _disabled(key).get(source_id, True) is not False
 
 
+def _db_path(key):
+    if key and not str(key).startswith(':memory:'):
+        return key
+    return None
+
+
+def key_stored(source_id, key=None):
+    """AP18: Hat die Organisation (Datenbank ``key``) für diese Quelle ihren eigenen Schlüssel hinterlegt?"""
+    from .. import credentials, tenancy
+    db = _db_path(key or tenancy.current())
+    return bool(db) and credentials.get(db, credentials.license_kind(source_id)) is not None
+
+
 def _reason(src):
     if src is None:
         return 'Quelle steht nicht in der Source Registry – kein Abruf.'
@@ -188,6 +223,9 @@ def assert_allowed(source_id, key=None):
     src = REGISTRY.get(source_id)
     if not enabled(source_id, key):
         raise SourceBlocked(_reason(src), source_id)
+    if src.key == 'organisation' and not key_stored(source_id, key):
+        raise SourceBlocked(f'{src.title}: Für diese Organisation ist kein eigener Schlüssel hinterlegt – ohne Schlüssel kein Abruf '
+                            '(Einstellungen → Datenquellen → Lizenzen).', source_id)
     return src
 
 
@@ -265,9 +303,12 @@ def view(conn=None, key=None):
                 measured[r['source']] = {'last_success': r['last_ok'] or '', 'last_failure': r['last_failed'] or ''}
         except Exception:  # noqa: BLE001 – Tabelle fehlt in sehr alten Datenbanken
             pass
+    from . import hvd
     rows = []
     for src in REGISTRY.values():
         rows.append({**src.view(), 'enabled': enabled(src.id, key), 'switchable': src.review in ALLOWED_REVIEWS,
+                     'live': hvd.live() if src.id == HVD else True,
+                     'key_stored': key_stored(src.id, key) if src.key else None,
                      'measured': measured.get(src.id, {'last_success': '', 'last_failure': ''})})
     open_e2 = [s.id for s in REGISTRY.values() if s.review == 'vorlaeufig']
     return {'sources': rows, 'pending_approval': open_e2,

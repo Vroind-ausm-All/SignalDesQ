@@ -478,6 +478,11 @@
 /* v1.14 — Quellen-Check, Organisationsart */
 .sw-check{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.sw-check>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
 .sw-check-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0}.sw-check-rows .sw-src small{overflow-wrap:anywhere}
+/* AP18: Lizenzen der Organisation (Datenquellen) und Lizenzdaten in der Firmenakte */
+.sw-lic-form{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sw-lic-form input[type=password]{min-width:16rem;max-width:100%}
+.lf-lics{list-style:none;padding:0;margin:0;display:grid;gap:10px}.lf-lic{display:grid;gap:4px}.lf-lic input[type=text]{max-width:16rem}
+.lf-lic-vals{list-style:none;padding:0;margin:4px 0;display:grid;gap:4px}.lf-lic-vals li{display:grid;grid-template-columns:9rem minmax(0,1fr) auto;gap:8px;align-items:baseline}.lf-lic-vals b{overflow-wrap:anywhere}
+@media(max-width:600px){.lf-lic-vals li{grid-template-columns:1fr}}
 .sw-src.retry{background:var(--surface-2)}
 .sw-opts label.sw-sub{padding-left:22px;font-size:12px;color:var(--muted)}
 /* v1.15 — Website-Vorschläge (Empfehlung A) */

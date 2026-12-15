@@ -181,16 +181,26 @@ def _user_agent(conn):
     return f'SignalDesk/{__version__} (lokales B2B-Recherchetool{"; " + contact if contact else ""})'
 
 
-def _http(url, user_agent, data=None, content_type=None, accept='application/json', timeout=None):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """AP18: Mit Schlüssel keiner Weiterleitung folgen – urllib nähme die Schlüssel-Kopfzeile sonst zu jedem Ziel mit."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise SourceError(f'Quelle leitet weiter (HTTP {code}) – mit Schlüssel wird keiner Weiterleitung gefolgt.', retryable=False)
+
+
+def _http(url, user_agent, data=None, content_type=None, accept='application/json', timeout=None, auth=None):
     from . import netpolicy
     if netpolicy.offline():
         raise SourceError(netpolicy.MESSAGE.format(what='die Abfrage offener Quellen'))
     headers = {'User-Agent': user_agent, 'Accept': accept}
     if content_type:
         headers['Content-Type'] = content_type
+    if auth:  # AP18: Schlüssel eines Lizenzanbieters – nur als Kopfzeile, nie in der Adresse, nie in Meldungen
+        headers.update(auth)
     req = urllib.request.Request(url, data=data, headers=headers, method='POST' if data is not None else 'GET')
     try:
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as resp:
+        opener = urllib.request.build_opener(_NoRedirect) if auth else None
+        with (opener.open if opener else urllib.request.urlopen)(req, timeout=timeout or TIMEOUT) as resp:
             raw = resp.read(8_000_001)
             if len(raw) > 8_000_000:
                 raise SourceError('Antwort zu groß – Suche bitte eingrenzen.')
@@ -219,7 +229,11 @@ def fetch_source(url, user_agent, **kw):
     """R1.1: jeder Abruf einer offenen Schnittstelle geht hier durch – erst die Source Registry, dann FETCH."""
     from .research import sources
     try:
-        sources.check_api_url(url)
+        src = sources.check_api_url(url)
+        if src.key and not kw.get('auth'):  # AP18: Lizenzquelle ohne Schlüssel – nie anfragen
+            raise sources.SourceBlocked(f'{src.title}: ohne Schlüssel kein Abruf.', src.id)
+        if not src.key and kw.get('auth'):  # Schlüssel nur an die Quelle, für die er hinterlegt ist
+            raise sources.SourceBlocked(f'{src.title}: nimmt keinen Schlüssel an.', src.id)
     except sources.SourceBlocked as exc:
         err = SourceError(str(exc), retryable=False)
         err.blocked = True

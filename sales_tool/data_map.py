@@ -112,6 +112,7 @@ osm_imports           | installation | Firmenfindung          | nein | kurz
 bestand_links         | organisation | Firmenfindung          | nein | kurz
 bestand_runs          | organisation | Firmenfindung          | nein | kurz
 bestand_statistik     | organisation | Firmenfindung          | nein | fachlich
+license_links         | organisation | Firmenfindung          | nein | fachlich
 search_areas          | installation | Firmenfindung          | nein | kurz
 geo_cache             | installation | Firmenfindung          | nein | kurz
 studies               | organisation | Nutzerstudien          | nein | fachlich

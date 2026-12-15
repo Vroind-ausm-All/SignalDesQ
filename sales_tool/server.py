@@ -500,6 +500,9 @@ def make_handler(db_path, allowed_hosts=None):
                     return
                 if research_sources.route_sources(self, conn, method, route, self.user):  # R1.1 Source Registry
                     return
+                from .research import lizenz as research_lizenz
+                if research_lizenz.route(self, conn, method, route, self.user):  # AP18: Lizenz-Anschluss je Organisation
+                    return
                 if route_restore(self, conn, method, route, query, db_path):
                     return
                 if route_report(self, conn, method, route, query, db_path):
@@ -1033,7 +1036,7 @@ def make_handler(db_path, allowed_hosts=None):
     return Handler
 
 
-SCHEMA_VERSION = 57  # Verkäuferkennungen, manuelle Postaufgaben und Abrufzeit der Übernahmequelle
+SCHEMA_VERSION = 58  # AP18: Anbieter-ID je Firma bei Lizenzanbietern (license_links)
 
 
 def backup_before_migration(db):

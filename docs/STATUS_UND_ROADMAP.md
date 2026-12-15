@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev99**, Schema **57** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 13.12.2026.
+Code-Stand: **2.0.0-dev100**, Schema **58** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 14.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP18 D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl.
+**Jetzt startbereit:** – (alles wartet auf Eingaben).
 
 ## Status quo
 
@@ -38,6 +38,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Seit 2.0.0-dev92 (AP07) prüft SignalDesk Impressen in der Breite: Warteschlange in der Datenbank für bis zu 500.000 Domains aus CRM, OSM-Bestand oder CSV, höchstens 2 Seiten je Domain, 10 s Abstand je Host, Tagesbudget je Organisation mit Fortsetzen am nächsten Tag und nach Neustart; Sperre vor und nach jedem Abruf; Personen nur als Kandidaten mit Löschfrist. Gemessen nur mit Attrappen (1.000 Domains); echte Leistung und Rollenpräzision misst AP08.
 - Seit 2.0.0-dev93 (AP08) ist der Kernindikator „Zeit und Kosten je geprüftem Ansprechpartner“ messbar: Stichprobe der Impressum-Funde mit Präzision, Kennzahl mit Zähler und Nenner in der Oberfläche und im Leistungsbericht, Hochrechnung für 300.000 Domains (mit 5.000 Seiten am Tag 120 Tage statt der geplanten 4 Wochen). Der Breitenlauf braucht bei gleichem Ergebnis etwa ein Fünftel der CPU (R5.5). Gemessen nur an erfundenen Domains; echte Werte brauchen die Referenzliste (E3).
 - Seit 2.0.0-dev99 (Recherchequalität) erkennt die Impressumsprüfung deutlich mehr Rollenschreibweisen (erfundene Entwicklungsmenge 29/55 → 54/55, keine Fehlfunde) und scheitert seltener am Abruf: nächste geprüfte Adresse bei nicht erreichbarer erster (z. B. IPv6), Name mit „www.“ bei fehlendem DNS-Eintrag, Verbindungs- oder Zertifikatsfehler, fehlende Zwischenzertifikate wie im Browser über AIA (volle Kettenprüfung), robots.txt genauer nach RFC 9309, weitere Impressumspfade. Die Wirkung auf echte Firmen misst die Wiedergabe der 100 Firmen beim Eigentümer (Rollen) bzw. ein neuer Live-Lauf (Abruf).
+- Seit 2.0.0-dev100 (AP18) kann jede Organisation eigene Datenlizenzen mit ihrem eigenen Schlüssel anbinden: Abruf nur mit Schlüssel und nur bei geprüftem, freigegebenem Anbieter; gespeichert wird je Firma die ID beim Anbieter, Werte nur nach dem Speicherrecht der Registry. Noch ist kein Anbieter eingetragen (Freigabe E2). Der Adapter für die HVD-Schnittstelle des Registerportals ist vorbereitet und aus, solange kein amtlicher Endpunkt live ist.
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Die Installationsprüfung prüft Ed25519-Signatur und Prüfsumme vor dem Entpacken. Seit dev95 verwenden Testläufe ausschließlich Einmalschlüssel. Die Produktionssignatur aus dem Betreibertresor und die Gegenprüfung stehen aus.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
@@ -55,7 +56,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 4 teilweise · 6 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 2 teilweise · 3 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 10 teilweise · 35 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 1 offen · 1 teilweise · 19 erledigt.
+Alle 56 R-Pakete: 1 offen · 10 teilweise · 35 erledigt · 10 blockiert. UX-Programm: 3 teilweise · 7 erledigt. Arbeitspakete: 1 offen · 20 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -151,7 +152,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP15** | Betrieb: Recovery, Alarm, Incident- und Rollbackplan | erledigt | 1 | R6.8, R7.1, R7.4, F12 | AP14 | – |
 | **AP16** | UX I: Designsystem bereinigen, Zustände, Barrierefreiheit | erledigt | 1 | U2, U3, U9 | AP01 | – |
 | **AP17** | UX II: Contact Explorer, Company Compare, Ansichten je Nutzer | erledigt | 1 | U4, U5, U10 | AP16 | – |
-| **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | teilweise | 1 | D4, R1.1 | AP06, E2 | ja |
+| **AP18** | D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl | erledigt | 1 | D4, R1.1 | AP06, E2 | – |
 | **AP19** | R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung | offen | 2 | R5.1, R5.2, R5.3, R1.5, R2.1, R2.5, R4.3 | AP04, AP08, E3, E4 | – |
 | **AP20** | UX III: Application Shell und Zustände vervollständigen | erledigt | 2 | U3, U9 | AP16 | – |
 | **AP21** | UX IV: übrige UX-Standards abgleichen (Suche als Filter, vier Dimensionen, Angaben je Feld) | erledigt | 2 | U6, U7, U8 | AP17 | – |
@@ -507,7 +508,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP18 – D4 Anschlüsse: eigene Lizenz, HVD-Adapter, Common Crawl
 
-**Status:** teilweise · **Fenster:** 1 · **Bezug:** D4, R1.1 · **Hängt ab von:** AP06, E2 · **Skills:** research-source-policy, dependency-security
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** D4, R1.1 · **Hängt ab von:** AP06, E2 · **Skills:** research-source-policy, dependency-security
 
 **Ziel.** Organisationen können eigene Datenlizenzen anbinden, und das Registerportal ist vorbereitet, sobald seine Schnittstelle live ist.
 
@@ -523,7 +524,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Registry sperrt nicht freigegebene Anbieter (Test)
 - Messergebnis Common Crawl dokumentiert
 
-**Stand:** Dev97: Technische Probe im Common-Crawl-Index CC-MAIN-2026-47 an drei exakten öffentlichen Institutions-Startadressen. Zwei Adressen mit Archivnachweis (ein historisches HTTP 200, eine Weiterleitung), eine ohne Treffer. Nur Indexmetadaten abgefragt, kein Rückschluss auf Firmenabdeckung oder Rechte an Seiteninhalten. Einzelmessungen: docs/bench/ap18-archivprobe.json. Für eine operative Registeranbindung fehlen ein bestätigter amtlicher HVD-Leseendpunkt samt Spezifikation und die Freigabe. Ein Anschluss für eigene Anbieterlizenzen ist offen.
+**Stand:** 2.0.0-dev100: sales_tool/research/lizenz.py – Lizenz-Anschluss je Organisation: Anbieter nur als Quelle der Source Registry mit key=organisation und passender Feldzuordnung (lizenz.check_spec: https, Host der Quelle, nur Felder der Registry, keine Personenfelder); Schlüssel je Organisation über credentials (Art lizenz:<quelle>, nie in Datenbank, Sicherung, Export, Adresse, Protokoll oder Meldung), ohne Schlüssel kein Abruf in sources.assert_allowed und lead_finder.fetch_source, mit Schlüssel keine Weiterleitung (lead_finder._NoRedirect); Anbieter-ID je Firma in license_links (Schema 57 → 58), Speicherrecht store_mode der Registry (nur_id: Werte nur im Arbeitsspeicher; felder: erlaubte Felder mit JSON-Pfad, Abrufzeit, SHA-256); Tageslimit und Mindestabstand; gesperrte Firma wird weder verknüpft noch abgerufen (workday.contact_lock, HTTP 409); Oberfläche Einstellungen → Datenquellen → Lizenzen und Firmenakte → Lizenzdaten. sales_tool/research/hvd.py – Adapter für die HVD-Schnittstelle des Registerportals nach DVO (EU) 2023/138, aus (ENDPOINT leer), Registry-Eintrag registerportal_hvd ungeprueft mit Platzhalter-Host .invalid. Tests: tests/test_ap18_anschluesse.py::WithoutKeyTests::test_without_key_no_fetch, tests/test_ap18_anschluesse.py::RegistryBlocksTests::test_unchecked_provider_is_blocked_even_with_key, tests/test_ap18_anschluesse.py::HvdTests::test_registry_blocks_unapproved_endpoint_even_when_live, tests/e2e/test_ap18_lizenzen_browser.py. Common Crawl (dev97): technische Probe im Index CC-MAIN-2026-47 an drei öffentlichen Institutions-Startadressen, zwei mit Archivnachweis, eine ohne Treffer; nur Indexmetadaten, kein Rückschluss auf Firmenabdeckung (docs/bench/ap18-archivprobe.json). Offen und außerhalb der Entwicklung: noch kein Lizenzanbieter eingetragen (Bedingungen und Freigabe E2), kein amtlicher HVD-Endpunkt live; Anleitung docs/LIZENZ_ANSCHLUSS.md.
 
 ### AP19 – R5 Pilot: Referenzmessung, UX-Test und Fehlerbehebung
 
