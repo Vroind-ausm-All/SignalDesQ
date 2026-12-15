@@ -278,7 +278,14 @@ def dossier(conn, lead_id):
 
 
 def _md(s):
-    return re.sub(r'[\r\n]+', ' ', str(s or '')).strip()
+    """R6.9 (dev101): fremder Text ohne HTML und Link-Syntax (mdsafe.text)."""
+    from .mdsafe import text
+    return text(s or '')
+
+
+def _mdurl(u):
+    from .mdsafe import url
+    return url(u)
 
 
 def _dossier_md(d):
@@ -308,7 +315,7 @@ def _dossier_md(d):
     if not d['hypotheses']:
         L.append('- Noch keine verknüpften Hypothesen.')
     L += ['', '## Ansprechpartner (Recherche, keine bestätigte Entscheidungsbefugnis)']
-    L += [f"- {_md(c['full_name'])}, {_md(c['job_title'])} – {c['verification_status']} (Quelle: {_md(c['source_url']) or '–'})" for c in d['decision_makers']] or ['- Noch keine.']
+    L += [f"- {_md(c['full_name'])}, {_md(c['job_title'])} – {c['verification_status']} (Quelle: {_mdurl(c['source_url']) or '–'})" for c in d['decision_makers']] or ['- Noch keine.']
     if d['discovery']:
         L += ['', '## Bereits im Gespräch bestätigt']
         L += [f"- {k}: {_md(v)}" for k, v in d['discovery'].items() if v and v != 'offen'] or ['- Noch nichts bestätigt.']
@@ -321,7 +328,7 @@ def _dossier_md(d):
              'luecke': 'Lücke'}
     for st in d.get('strategy', []):
         ev = st['evidence'][0] if st['evidence'] else None
-        src = f" – Beleg: {_md(ev['source_url'])}{(' „' + _md(ev.get('quote', ''))[:160] + '“') if ev.get('quote') else ''}" if ev else ''
+        src = f" – Beleg: {_mdurl(ev['source_url'])}{(' „' + _md(ev.get('quote', ''))[:160] + '“') if ev.get('quote') else ''}" if ev else ''
         L.append(f"- **{names.get(st['kind'], st['kind'])}** [{st['label']}]: {_md(st['text'])}{src}")
     L += ['', '## Fragen fürs Erstgespräch'] + [f"{i}. {_md(q)}" for i, q in enumerate(d['questions'], 1)]
     L += ['', '## Mögliche Pakete (unverbindlich bis zur Bedarfsklärung)'] + ([f"- {_md(o['title'])}" for o in d['offers']] or ['- Noch keine Zuordnung.'])

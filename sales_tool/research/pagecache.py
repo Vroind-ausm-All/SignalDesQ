@@ -4,7 +4,8 @@ Hat eine Seite beim letzten Abruf ``ETag`` oder ``Last-Modified`` gesendet, frag
 ``If-Modified-Since`` nach. Antwortet der Server mit 304 („unverändert“), wird die zuletzt gelesene Fassung wiederverwendet:
 weniger Bytes, gleicher Inhalt, gleicher Inhalts-Hash für Belege.
 
-- Nur im Speicher und je Organisation getrennt (``tenancy.current()``), nie in der Datenbank oder im Export.
+- Nur im Speicher und je Organisation getrennt (``tenancy.current()``), nie in der Datenbank oder im Export. Im Server für
+  mehrere Organisationen gibt es ohne Organisation keinen gemeinsamen Bereich (R6.9).
 - Gespeichert werden nur öffentlich abgerufene Seiten mit HTTP 200 ohne Weiterleitung, die ein Prüfmerkmal tragen.
 - Höchstalter MAX_AGE: danach wird ohne Bedingung neu abgerufen. Grenzen je Organisation: MAX_ENTRIES Seiten, MAX_BYTES.
 - Die Zwischenablage ersetzt keine Prüfung: Offline-Schalter, Source Registry, robots.txt, IP-Pinning und Budgets gelten
@@ -26,14 +27,22 @@ _STORE: dict = {}  # Organisation → OrderedDict(url → (zeit, FetchResult))
 
 
 def _key(key=None):
-    from .. import tenancy
-    return key or tenancy.current() or ''
+    """Bereich der Zwischenablage. Ohne Organisation gibt es im Server für mehrere Organisationen keinen gemeinsamen
+    Bereich (R6.9, 2.0.0-dev101): dann None – nichts wird gemerkt oder wiederverwendet."""
+    from .. import hosting, tenancy
+    k = key or tenancy.current()
+    if k:
+        return k
+    return None if hosting._HOSTED else ''
 
 
 def lookup(url, key=None):
     """Frühere Fassung (FetchResult) oder None; abgelaufene Einträge werden entfernt."""
+    k = _key(key)
+    if k is None:
+        return None
     with _LOCK:
-        store = _STORE.get(_key(key))
+        store = _STORE.get(k)
         if not store or url not in store:
             return None
         at, res = store[url]
@@ -56,8 +65,11 @@ def remember(res, key=None):
         return
     if len(res.body or b'') > MAX_BYTES // 4:
         return
+    k = _key(key)
+    if k is None:
+        return
     with _LOCK:
-        store = _STORE.setdefault(_key(key), collections.OrderedDict())
+        store = _STORE.setdefault(k, collections.OrderedDict())
         store[res.source_url] = (CLOCK(), res)
         store.move_to_end(res.source_url)
         total = sum(len(r.body or b'') for _, r in store.values())
@@ -83,5 +95,6 @@ def clear(key=None):
 
 def stats(key=None):
     with _LOCK:
-        store = _STORE.get(_key(key)) or {}
+        k = _key(key)
+        store = (_STORE.get(k) if k is not None else None) or {}
         return {'pages': len(store), 'bytes': sum(len(r.body or b'') for _, r in store.values())}

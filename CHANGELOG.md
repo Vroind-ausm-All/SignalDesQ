@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-dev101 – R6.9 Angriffsflächen: Markdown, Personen, Modelle, Zwischenablage
+
+- Markdown-Dokumente ohne fremdes HTML und fremde Verweise: Dossier, Kurzbericht, Angebot, Abnahmeprotokoll und der Recherche-Export der Oberfläche maskieren Fremdtext (Firmennamen aus OSM, GLEIF oder Import, Websitezitate, Freitext) einheitlich über `sales_tool/mdsafe.py`. Zeilenumbrüche, `<`, `>`, `[` und `]` werden entschärft, sodass Fremdtext weder HTML noch Link-, Bild- oder Referenzsyntax erzeugt. Verweise erscheinen nur mit http(s), Klammern werden kodiert. Eine Fundstelle mit `javascript:` oder `data:` fällt weg, statt als Link zu erscheinen. Die Oberfläche (`app.js`) nutzt dieselben Regeln, im Test per Node gegen die Python-Fassung geprüft.
+- Keine stille Verschmelzung gleichnamiger Personen: Personen werden im Organisationsgraph über den Namen erkannt. Nach dem Zusammenführen zweier Firmen konnte die Kante des Geschäftsführers auf einen gleichnamigen Auszubildenden der anderen Akte übergehen, samt Rolle, Beleg und Prüfstatus. `org_graph.add_claim` lehnt das Umhängen auf einen anderen CRM-Kontakt jetzt ab. Die Ableitung überspringt den Fall mit dem Hinweis „gleichnamige Person – bitte prüfen“. Ein Kandidat darf weiter auf seinen CRM-Kontakt umgehängt werden.
+- Kein Sprachmodell im Server für mehrere Organisationen: KI-Analyse, Testanalyse und Verfügbarkeitsanzeige verweigern dort Ollama, die Regel-Auswertung bleibt. Lokal gehen weiterhin nur Website-Auszüge an das Modell auf 127.0.0.1, keine CRM-Felder.
+- Seiten-Zwischenablage je Organisation ohne gemeinsamen Bereich: Läuft im Mehrmandanten-Prozess ein Abruf ohne Organisation, wird nichts gemerkt und nichts wiederverwendet. Im Einzelplatz bleibt alles wie bisher.
+- Tests: `tests/test_r69_attack_surfaces.py` (14 Negativ- und Kontrolltests). Gegenprobe: Ohne die Änderungen werden 8 davon rot. R6.9 ist damit erledigt.
+
 ## 2.0.0-dev100 – AP18 Anschlüsse: eigene Lizenz je Organisation, HVD-Adapter (aus)
 
 - Lizenz-Anschluss je Organisation: Ein Lizenzanbieter steht als Quelle mit `key='organisation'` in der Source Registry. Abgerufen wird nur mit dem eigenen Schlüssel der Organisation – ohne Schlüssel kein Abruf, geprüft in der Registry und am gemeinsamen Abrufweg (`lead_finder.fetch_source`), der einen Schlüssel auch nie an eine andere Quelle schickt und mit Schlüssel keiner Weiterleitung folgt (urllib nähme die Kopfzeile sonst zu jedem Ziel mit). Der Schlüssel liegt wie die Postfach-Passwörter nur im Passwortspeicher des Betriebssystems oder bis zum Neustart im Arbeitsspeicher, je Organisation getrennt; nie in Datenbank, Sicherung, Export, Adresse, Prüfprotokoll oder Fehlermeldung. Hinterlegen und entfernen darf nur die Verwaltung.

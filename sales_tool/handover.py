@@ -255,22 +255,23 @@ def protocol(conn, pid):
     fmt = lambda iso: dt.date.fromisoformat(iso).strftime('%d.%m.%Y') if iso else '…………'
     sign = {'offen': '☐', 'erledigt': '☑', 'entfaellt': '–'}
     done = s['status'] in ('abgenommen', 'vorbehalt')
+    from .mdsafe import text as md  # R6.9 (dev101): Firmenname (z. B. aus OSM/GLEIF) und Freitext ohne HTML und Link-Syntax
     lines = [f"# Abnahmeprotokoll{'' if done else ' (Entwurf zur Abnahme)'}", '',
-             f"**Projekt:** {s['project_label'] or 'Auftrag'}  ", f"**Grundlage:** Angebot {s['number']}  ",
-             f"**Auftraggeber:** {row['company']}  "]
+             f"**Projekt:** {md(s['project_label']) or 'Auftrag'}  ", f"**Grundlage:** Angebot {md(s['number'])}  ",
+             f"**Auftraggeber:** {md(row['company'])}  "]
     if me:
-        lines.append(f"**Auftragnehmer:** {me}  ")
+        lines.append(f"**Auftragnehmer:** {md(me)}  ")
     lines.append(f"**Übergabe:** {fmt(s['handed_at']) if s['handed_at'] else 'noch nicht erfolgt'}")
     for kind, title in (('liefer', 'Liefergegenstände'), ('kriterium', 'Abnahmekriterien'), ('nachbesserung', 'Nachbesserungen')):
         its = [i for i in s['items'] if i['kind'] == kind]
         if its:
-            lines += ['', f'## {title}'] + [f"- {sign[i['state']]} {i['label']}" + (f" (entfällt: {i['note']})" if i['state'] == 'entfaellt' else '') for i in its]
+            lines += ['', f'## {title}'] + [f"- {sign[i['state']]} {md(i['label'])}" + (f" (entfällt: {md(i['note'])})" if i['state'] == 'entfaellt' else '') for i in its]
     rest = [i for i in s['items'] if i['kind'] == 'restpunkt']
     lines += ['', '## Ergebnis']
     if done:
-        lines.append(f"{s['result_label']} am {fmt(s['accepted_at'])}" + (f" durch {s['accepted_person']}" if s['accepted_person'] else '') + '.')
+        lines.append(f"{s['result_label']} am {fmt(s['accepted_at'])}" + (f" durch {md(s['accepted_person'])}" if s['accepted_person'] else '') + '.')
         if rest:
-            lines += ['', 'Restpunkte, die nach der Abnahme erledigt werden:'] + [f"- {sign[i['state']]} {i['label']} – bis {fmt(i['due_date'])}" for i in rest]
+            lines += ['', 'Restpunkte, die nach der Abnahme erledigt werden:'] + [f"- {sign[i['state']]} {md(i['label'])} – bis {fmt(i['due_date'])}" for i in rest]
     else:
         lines += ['☐ Abgenommen', '☐ Abgenommen mit folgenden Restpunkten:', '', '……………………………………………………', '', '☐ Nicht abgenommen – Nachbesserung nötig:', '', '……………………………………………………']
     lines += ['', 'Mit der Abnahme bestätigt der Auftraggeber, dass die Liefergegenstände im Wesentlichen vertragsgemäß erbracht sind. '

@@ -1163,14 +1163,15 @@
       "id": "R6.9",
       "titel": "Angriffsflächen der Intelligence Engine",
       "prio": "P0",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Tests für SSRF/DNS-Rebinding, HTML-/Markdown-XSS, Prompt Injection, XML-XXE, PDF-/ZIP-Bomben, Pfadmanipulation, falsche Personen-Merges, Datenabfluss über Modelle, mandantenübergreifende Caches.",
       "basis": [
         "tests/test_sdq033_pruefbericht.py"
       ],
       "neu": [
-        "tests/test_intelligence_attacks.py"
+        "tests/test_intelligence_attacks.py",
+        "tests/test_r69_attack_surfaces.py"
       ],
       "abhaengig_von": [
         "R3.1",
@@ -1179,7 +1180,7 @@
       "abnahme": [
         "Ein Negativtest je Angriffsfläche"
       ],
-      "nachweis": "2.0.0-dev82: tests/test_intelligence_attacks.py (12) – Anweisungen in Webseiten und Dokumenten (Regel 6 bleibt, keine Kontaktdaten aus der Modellantwort), übergroße Sitemaps und Feeds sowie DTD in UTF-16 (neu abgewiesen), Weiterleitungsketten und SSRF über Weiterleitung, Unicode-Tricks in Belegen und Domains (unsichtbare Zeichen entfernt, Homoglyphen verworfen). Schon vorher: SSRF/DNS-Rebinding (tests/test_sprintS1_fetch.py), XXE, Bomben, ZIP-Pfade (tests/test_r1_discovery.py, tests/test_r3_documents.py). Offen: HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest"
+      "nachweis": "2.0.0-dev82: tests/test_intelligence_attacks.py (12) – Anweisungen in Webseiten und Dokumenten (Regel 6 bleibt, keine Kontaktdaten aus der Modellantwort), übergroße Sitemaps und Feeds sowie DTD in UTF-16 (neu abgewiesen), Weiterleitungsketten und SSRF über Weiterleitung, Unicode-Tricks in Belegen und Domains (unsichtbare Zeichen entfernt, Homoglyphen verworfen). Schon vorher: SSRF/DNS-Rebinding (tests/test_sprintS1_fetch.py), XXE, Bomben, ZIP-Pfade (tests/test_r1_discovery.py, tests/test_r3_documents.py).; 2.0.0-dev101: tests/test_r69_attack_surfaces.py (14) – HTML-/Markdown-XSS: Fremdtext in Dossier, Kurzbericht, Angebot, Abnahmeprotokoll und Recherche-Export ohne rohes HTML, Link-, Bild- oder Referenzsyntax und ohne javascript:-Ziel (sales_tool/mdsafe.py, gleiche Regeln in app.js, per Node gegengeprüft); falsche Personen-Merges: nach dem Zusammenführen zweier Firmen hängt eine Kante nie still auf einen gleichnamigen anderen CRM-Kontakt um (org_graph.add_claim, derive überspringt mit Hinweis); Datenabfluss über Modelle: im Server für mehrere Organisationen kein Sprachmodell (ai_provider.analyze, ai_lab), lokal gehen nur Website-Auszüge an 127.0.0.1; mandantenübergreifende Caches: Seiten-Zwischenablage je Organisation, im Mehrmandanten-Prozess ohne Organisation kein gemeinsamer Bereich (research/pagecache._key). Gegenprobe: ohne die Änderungen 8 der 14 Tests rot"
     },
     {
       "id": "R6.10",

@@ -41,6 +41,9 @@ class FakeServer:
 
 class ConditionalTests(unittest.TestCase):
     def setUp(self):
+        # Einzelplatz ohne Mandant: Ein früherer Test kann Organisationen des Mehrmandanten-Servers registriert haben – dort gibt es
+        # ohne Organisation bewusst keine Zwischenablage (R6.9, tests/test_r69_attack_surfaces.py).
+        hosting.unregister_all()
         pagecache.clear()
         self.server = FakeServer()
         self.p = mock.patch.object(http_fetcher, 'fetch', self.server.fetch)

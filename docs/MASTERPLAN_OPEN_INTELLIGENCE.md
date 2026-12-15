@@ -9,7 +9,7 @@
 
 **Wirtschaftlicher Kernindikator.** Kosten und Zeit je korrekt identifiziertem, relevantem und überprüftem Ansprechpartner. **Priorisierung:** Zuerst richtig finden, dann richtig zuordnen, erst danach visualisieren.
 
-**Stand aller 56 Arbeitspakete:** 1 offen · 10 teilweise · 35 erledigt · 10 blockiert.
+**Stand aller 56 Arbeitspakete:** 1 offen · 9 teilweise · 36 erledigt · 10 blockiert.
 
 ## Inhalt
 
@@ -71,7 +71,7 @@ flowchart LR
 | **R3** | Dokumente & Konzernbeziehungen | 2–3 Wochen | R1 | PDF/XML/CSV sicher und isoliert auswerten; GLEIF-Level-2-Beziehungen als belegte Konzernkanten. Läuft parallel nach R1; nicht auf dem kritischen Pfad. | Dokumentgrenzen (Größe, Zeit, Seiten) erzwungen<br>Jeder Wert mit Seiten- bzw. Feldbeleg<br>Parser ohne Netz- und Dateisystemzugriff außerhalb seines Arbeitsordners | 5 erledigt |
 | **R4** | Organisationsgraph, Buying Center & Dossier | 2–3 Wochen | R2 | Belegte Rollen-, Abteilungs- und Konzernbeziehungen in der Firmenakte; Buying Center und Sales-Dossier mit getrennten Bewertungen. | Null unbelegte bestätigte Kanten<br>UX-Test der Graph-Ansicht<br>Fit, Quellenqualität, Rollenrelevanz und bestätigter Bedarf getrennt | 6 erledigt · 1 blockiert |
 | **R5** | Lokaler Pilot (M21) | 2–3 Wochen | R4 | Messung an mindestens 100 Firmen und mit echten Pilotaufgaben; Fehler beheben; Kernabläufe regressionsgeprüft. | Referenzmessung an ≥ 100 Firmen gegen die Zielwerte<br>≥ 80 % der Pilotaufgaben ohne Hilfe, keine Datenverluste<br>Restore und fachliche Exporte (Angebot, Rechnung) regressionsgeprüft | 1 offen · 2 erledigt · 3 blockiert |
-| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 4 teilweise · 6 erledigt · 2 blockiert |
+| **R6** | Staging & Sicherheit | 2–4 Wochen | R0 | Isoliertes Staging, Betriebs- und Sicherheitsmaßnahmen F05–F12, unabhängige Nachprüfung, geschlossene Beta. Betriebsmaßnahmen beginnen früh parallel; die Freigabe (Gate) liegt vor R7. | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden<br>Restore auf leerem System geübt<br>Geschlossene Beta nur nach Freigabe | 3 teilweise · 7 erledigt · 2 blockiert |
 | **R7** | Öffentlicher Start | nach Freigabe | R5, R6 | Support, Betrieb, Tarif und Onboarding; öffentlicher Start nur bei erfüllten Gates. | Alle Gates erfüllt<br>Incident- und Rollbackplan geübt | 2 teilweise · 3 blockiert |
 
 \* Grobe Schätzung des Plans für einen Entwickler mit Claude-Unterstützung, ohne Garantie; R0–R6 seriell etwa 13–21 Wochen. Abhängigkeiten und Freigaben gehen vor Kalenderdaten.
@@ -317,7 +317,7 @@ flowchart LR
 | **R6.6** | Kontingente und Lasttests (F10) | P1 | erledigt | Engineering | R1.4 | Überschreitung wird je Mandant abgewiesen (Test)<br>Lastprofil dokumentiert |
 | **R6.7** | Exportsicherheit (F11) | P1 | erledigt | Engineering | – | Formeltest für jeden CSV-/Tabellen-Export |
 | **R6.8** | Audit und Recovery (F12) | P1 | erledigt | Betrieb | – | Geübter Restore mit Protokoll |
-| **R6.9** | Angriffsflächen der Intelligence Engine | P0 | teilweise | Engineering | R3.1, R2.4 | Ein Negativtest je Angriffsfläche |
+| **R6.9** | Angriffsflächen der Intelligence Engine | P0 | erledigt | Engineering | R3.1, R2.4 | Ein Negativtest je Angriffsfläche |
 | **R6.10** | Unabhängige Security-Nachprüfung | P0 | blockiert | Extern | R6.1, R6.2, R6.3, R6.4, R6.5, R6.9 | Keine offenen hohen/kritischen Befunde |
 | **R6.11** | Skill saas-operations | P1 | erledigt | Engineering | R0.4 | Prüfpunkte mit Restore- und Mandantentest |
 | **R6.12** | Geschlossene Beta | P1 | blockiert | Eigentümer | R6.10, R5.2 | Freigabe dokumentiert |
@@ -352,8 +352,8 @@ flowchart LR
   Stand: 2.0.0-dev88 (AP15): Protokoll-Anker extern (betreiber anker-ablegen, vor jeder Sicherung, nie überschrieben, verweigert bei gekürzter Kette), Alarm bei ausbleibender Sicherung und fehlendem/altem/unpassendem Anker (betreiber ueberwachen), Restore auf leerem System mit Ankerprüfung geübt: docs/uebungen/AP15_BETRIEBSUEBUNG.md, tests/test_ap15_betrieb.py. Übung auf echtem Staging-Server offen (E6).
 - **R6.9 Angriffsflächen der Intelligence Engine.** Tests für SSRF/DNS-Rebinding, HTML-/Markdown-XSS, Prompt Injection, XML-XXE, PDF-/ZIP-Bomben, Pfadmanipulation, falsche Personen-Merges, Datenabfluss über Modelle, mandantenübergreifende Caches.
   Baut auf: `tests/test_sdq033_pruefbericht.py`.
-  Neu: `tests/test_intelligence_attacks.py`.
-  Stand: 2.0.0-dev82: tests/test_intelligence_attacks.py (12) – Anweisungen in Webseiten und Dokumenten (Regel 6 bleibt, keine Kontaktdaten aus der Modellantwort), übergroße Sitemaps und Feeds sowie DTD in UTF-16 (neu abgewiesen), Weiterleitungsketten und SSRF über Weiterleitung, Unicode-Tricks in Belegen und Domains (unsichtbare Zeichen entfernt, Homoglyphen verworfen). Schon vorher: SSRF/DNS-Rebinding (tests/test_sprintS1_fetch.py), XXE, Bomben, ZIP-Pfade (tests/test_r1_discovery.py, tests/test_r3_documents.py). Offen: HTML-/Markdown-XSS, falsche Personen-Merges, Datenabfluss über Modelle und mandantenübergreifende Caches ohne eigens zugeordneten Negativtest.
+  Neu: `tests/test_intelligence_attacks.py`, `tests/test_r69_attack_surfaces.py`.
+  Stand: 2.0.0-dev82: tests/test_intelligence_attacks.py (12) – Anweisungen in Webseiten und Dokumenten (Regel 6 bleibt, keine Kontaktdaten aus der Modellantwort), übergroße Sitemaps und Feeds sowie DTD in UTF-16 (neu abgewiesen), Weiterleitungsketten und SSRF über Weiterleitung, Unicode-Tricks in Belegen und Domains (unsichtbare Zeichen entfernt, Homoglyphen verworfen). Schon vorher: SSRF/DNS-Rebinding (tests/test_sprintS1_fetch.py), XXE, Bomben, ZIP-Pfade (tests/test_r1_discovery.py, tests/test_r3_documents.py).; 2.0.0-dev101: tests/test_r69_attack_surfaces.py (14) – HTML-/Markdown-XSS: Fremdtext in Dossier, Kurzbericht, Angebot, Abnahmeprotokoll und Recherche-Export ohne rohes HTML, Link-, Bild- oder Referenzsyntax und ohne javascript:-Ziel (sales_tool/mdsafe.py, gleiche Regeln in app.js, per Node gegengeprüft); falsche Personen-Merges: nach dem Zusammenführen zweier Firmen hängt eine Kante nie still auf einen gleichnamigen anderen CRM-Kontakt um (org_graph.add_claim, derive überspringt mit Hinweis); Datenabfluss über Modelle: im Server für mehrere Organisationen kein Sprachmodell (ai_provider.analyze, ai_lab), lokal gehen nur Website-Auszüge an 127.0.0.1; mandantenübergreifende Caches: Seiten-Zwischenablage je Organisation, im Mehrmandanten-Prozess ohne Organisation kein gemeinsamer Bereich (research/pagecache._key). Gegenprobe: ohne die Änderungen 8 der 14 Tests rot.
 - **R6.10 Unabhängige Security-Nachprüfung.** F01–F12 und neue Angriffsflächen je Commit/Artefaktdigest gegenprüfen lassen.
   Baut auf: `docs/SICHERHEITSPRUEFUNG_2026-11-24.md`.
   Neu: Prüfbericht der Nachprüfung.

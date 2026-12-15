@@ -13,6 +13,9 @@ DEMO_SOURCE = 'urn:signaldesk:manual-input'
 
 def ollama_health(timeout: float = 1.5):
     """Return a truthful, non-throwing snapshot. No cloud service is contacted."""
+    from . import hosting
+    if hosting.hosted():  # R6.9: im Server für mehrere Organisationen gibt es kein Sprachmodell
+        return {'online': False, 'models': [], 'message': 'Im Server für mehrere Organisationen ist kein Sprachmodell eingeschaltet. Regelmodus aktiv.'}
     try:
         with urlopen(Request(OLLAMA_TAGS, headers={'Accept':'application/json'}), timeout=timeout) as response:
             payload = json.loads(response.read(250_000))

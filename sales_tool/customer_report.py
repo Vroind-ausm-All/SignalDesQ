@@ -83,23 +83,24 @@ def build(conn, lead_id, data):
     from .accounting import get_settings
     s = get_settings(conn)
     de = lambda iso: dt.date.fromisoformat(iso).strftime('%d.%m.%Y') if iso else ''
-    lines = [f'# {title}', '', f"**Für:** {lead['company']} · **Stand:** {dt.date.today().strftime('%d.%m.%Y')}", '']
+    from .mdsafe import text as md, url as mdurl  # R6.9 (dev101): Websitezitate ohne HTML und Link-Syntax
+    lines = [f'# {md(title)}', '', f"**Für:** {md(lead['company'])} · **Stand:** {dt.date.today().strftime('%d.%m.%Y')}", '']
     if intro:
-        lines += [intro, '']
+        lines += [md(intro), '']
     lines += ['## Was mir aufgefallen ist', '']
     for n, i in enumerate(chosen, 1):
-        lines.append(f"### {n}. {i['title']}" + (f" ({i['area']})" if i['area'] else ''))
+        lines.append(f"### {n}. {md(i['title'])}" + (f" ({md(i['area'])})" if i['area'] else ''))
         if i['observation']:
-            lines.append(i['observation'])
-        if i['source_url']:
-            lines.append(f"*Fundstelle: {i['source_url']}{' · Stand ' + de(i['as_of']) if i['as_of'] else ''}*")
+            lines.append(md(i['observation']))
+        if mdurl(i['source_url']):
+            lines.append(f"*Fundstelle: {mdurl(i['source_url'])}{' · Stand ' + de(i['as_of']) if i['as_of'] else ''}*")
         if i['question']:
-            lines.append(f"**Frage an Sie:** {i['question']}")
+            lines.append(f"**Frage an Sie:** {md(i['question'])}")
         lines.append('')
     lines += ['## Einordnung',
               'Die Beobachtungen sind eine Momentaufnahme der öffentlich sichtbaren Website zum genannten Stand. Sie sind keine vollständige '
               'Prüfung, keine Rechtsberatung und keine Bewertung Ihres Unternehmens. Ob und was davon für Sie wichtig ist, klären wir gern im Gespräch.', '']
-    who = ', '.join(x for x in (s.get('owner_name'), s.get('company_name')) if x)
+    who = md(', '.join(x for x in (s.get('owner_name'), s.get('company_name')) if x))
     if who:
         lines.append(who)
     md = '\n'.join(lines).rstrip() + '\n'
