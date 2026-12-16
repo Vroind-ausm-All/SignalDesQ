@@ -278,7 +278,9 @@ def dossier(conn, lead_id):
 
 
 def _md(s):
-    return re.sub(r'[\r\n]+', ' ', str(s or '')).strip()
+    """AP22: fremder Text entschärft – eine Zeile, kein HTML, kein Link (``mdsafe.text``)."""
+    from .mdsafe import text
+    return text(s)
 
 
 def _dossier_md(d):

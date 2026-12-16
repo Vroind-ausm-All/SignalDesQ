@@ -36,6 +36,7 @@ HOST_INTERVAL = 10.0        # AP07: Sekunden zwischen zwei Domains desselben Hos
 RECHECK_DAYS = 180          # AP07: Bestand – geprüfte Domains erst nach so vielen Tagen erneut
 CLOCK = time.monotonic      # in Tests ersetzbar
 WAIT = time.sleep           # in Tests ersetzbar
+PAUSE = time.sleep          # Erholungspause nach einem Arbeiterfehler – getrennt von WAIT (Drosselung je Host), in Tests ersetzbar
 _RUNNERS: dict[tuple[str, int], threading.Thread] = {}
 _LOCK = threading.Lock()
 APPLY_FIELDS = ('legal_name', 'legal_form', 'street', 'zip', 'city', 'register_court', 'register_number', 'vat_id',
@@ -625,7 +626,7 @@ def _run(db_path, run_id):
         # Ein Arbeiter ist mit einem Fehler ausgestiegen (unter Windows z. B. kurz „database is locked“). Alle Arbeiter dieses
         # Laufs sind beendet: seine angefangenen Einträge zurück in die Warteschlange und eine neue Runde starten.
         _requeue_running(db_path, run_id)
-        WAIT(1)
+        PAUSE(1)
     with connect(db_path) as conn:
         left = conn.execute("SELECT COUNT(*) FROM batch_items WHERE run_id=? AND status IN ('pending','running')", (run_id,)).fetchone()[0]
         if not left:
@@ -648,7 +649,7 @@ def _requeue_running(db_path, run_id):
                 conn.commit()
             return
         except sqlite3.OperationalError:
-            WAIT(1)
+            PAUSE(1)
 
 
 def control_run(conn, run_id, action, db_path):

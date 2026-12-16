@@ -2,7 +2,9 @@
 
 Ergebnis je Quelle: ok / überlastet (mit Wartezeit) / blockiert (Firewall/Proxy) / Feldänderung (Antwortformat passt nicht
 mehr zum Adapter). Nichts wird gespeichert außer dem letzten Ergebnis im Speicher; keine Firmendaten, keine Kontaktaufnahme.
+AP22 (2.0.0-dev101): Das letzte Ergebnis gilt je Organisation – es hängt an ihren Quellenschaltern und geht nie an eine andere.
 """
+import contextvars
 import json
 import re
 import threading
@@ -14,7 +16,7 @@ from . import lead_finder as lf
 
 MIN_INTERVAL = 60  # Sekunden zwischen zwei Prüfungen (Fair Use)
 TIMEOUT = 20
-_LAST = {'at': 0.0, 'result': None}
+_LAST: dict = {}  # Datenbankschlüssel der Organisation → (Zeitpunkt, Ergebnis)
 _LOCK = threading.Lock()
 
 
@@ -90,9 +92,12 @@ def run_check(conn):
 
 
 def _run_check(conn):
+    from . import tenancy
+    org = tenancy.conn_key(conn)
     with _LOCK:
-        if _LAST['result'] and time.time() - _LAST['at'] < MIN_INTERVAL:
-            return {**_LAST['result'], 'cached': True}
+        hit = _LAST.get(org)
+        if hit and time.time() - hit[0] < MIN_INTERVAL:
+            return {**hit[1], 'cached': True}
     ua = lf._user_agent(conn)
 
     def one(entry):
@@ -106,8 +111,11 @@ def _run_check(conn):
             status, detail, hint = _classify(exc)
         return {'key': key, 'label': label, 'status': status, 'ms': int((time.time() - t) * 1000), 'detail': str(detail)[:400], 'hint': hint}
 
+    # AP22: Threads erben den Mandanten nicht von selbst – ohne Kontext lasen die Prüfungen Offline- und Quellenschalter
+    # einer anderen Organisation (globale Vorgabe). Jede Prüfung läuft deshalb in einer Kopie des aufrufenden Kontexts.
     with ThreadPoolExecutor(max_workers=len(CHECKS)) as pool:
-        rows = list(pool.map(one, CHECKS))
+        futures = [pool.submit(contextvars.copy_context().run, one, entry) for entry in CHECKS]
+        rows = [f.result() for f in futures]
     osm = [r for r in rows if r['key'].startswith('osm')]
     summary = {
         'ok': sum(r['status'] == 'ok' for r in rows), 'total': len(rows),
@@ -117,8 +125,14 @@ def _run_check(conn):
     }
     result = {'rows': rows, **summary, 'cached': False}
     with _LOCK:
-        _LAST.update(at=time.time(), result=result)
+        _LAST[org] = (time.time(), result)
     return result
+
+
+def reset():
+    """Zwischenstände aller Organisationen verwerfen (Tests)."""
+    with _LOCK:
+        _LAST.clear()
 
 
 def route_source_check(h, conn, method, route, query):

@@ -87,9 +87,10 @@ class Base(unittest.TestCase):
         rsettings.reset()
         pagecache.clear()
         self.web = FakeWeb()
-        self.waits = []
+        self.waits, self.pauses = [], []  # Wartezeiten der Drosselung je Host / Erholungspausen nach einem Arbeiterfehler
         self.patches = [mock.patch.object(http_fetcher, 'fetch', self.web.fetch), mock.patch.object(imprint, 'SLEEP', lambda s: None),
-                        mock.patch.object(ib, 'WAIT', self.waits.append), mock.patch.object(ib, 'GATE', ib.HostGate())]
+                        mock.patch.object(ib, 'WAIT', self.waits.append), mock.patch.object(ib, 'PAUSE', self.pauses.append),
+                        mock.patch.object(ib, 'GATE', ib.HostGate())]
         for p in self.patches:
             p.start()
 
@@ -258,6 +259,20 @@ class WorkerFailureTests(Base):
         self.assertEqual(row['status'], 'done', 'kurzer Sperrfehler: Eintrag wird erneut bearbeitet, Lauf endet')
         self.assertEqual(self.counts(run['id']).get('running', 0), 0)
         self.assertEqual(self.counts(run['id']).get('pending', 0), 0)
+
+    def test_restart_pause_is_not_counted_as_host_throttle(self):
+        """CI-Lauf vom 15.12.2026 (Windows, Python 3.14): Ein kurzer Sperrfehler startete die Arbeiter neu, und die Pause davor
+        stand zwischen den Wartezeiten der Drosselung (… 90.0, 1). Neustart und Drosselung sind getrennt messbar."""
+        frozen = mock.patch.object(ib, 'CLOCK', lambda: 1000.0)
+        frozen.start()
+        self.addCleanup(frozen.stop)
+        run = self.start()
+        with self.flaky_next_item({10}):
+            self.go(run['id'])
+        self.assertEqual(self.run_row(run['id'])['status'], 'done')
+        self.assertEqual(sorted(round(w) for w in self.waits), [round(ib.HOST_INTERVAL * k) for k in range(1, N // 100)],
+                         'nur die Drosselung je Host')
+        self.assertEqual(self.pauses, [1], 'eine Erholungspause für einen Neustart')
 
     def test_persistent_error_pauses_instead_of_running_forever(self):
         run = self.start()

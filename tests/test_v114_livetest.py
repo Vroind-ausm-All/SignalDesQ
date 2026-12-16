@@ -329,7 +329,7 @@ class OverpassSkipTests(unittest.TestCase):
 class SourceCheckTests(unittest.TestCase):
     def setUp(self):
         lf.wikidata_reset()
-        sc._LAST.update(at=0.0, result=None)
+        sc.reset()
         self.tmp = tempfile.TemporaryDirectory()
         self.conn = connect(Path(self.tmp.name) / 'c.sqlite3')
         init_db(self.conn)
@@ -337,7 +337,7 @@ class SourceCheckTests(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
         cleanup_tmp(self.tmp)
-        sc._LAST.update(at=0.0, result=None)
+        sc.reset()
         lf.wikidata_reset()
 
     def test_statuses(self):
@@ -373,7 +373,7 @@ class SourceCheckTests(unittest.TestCase):
 
 class V114HttpTests(tb.SweepHttpTests):
     def test_endpoints(self):
-        sc._LAST.update(at=0.0, result=None)
+        sc.reset()
         with mock.patch.object(sc, 'run_check', lambda conn: {'rows': [], 'ok': 0, 'total': 0, 'cached': False}):
             status, r = self.call('/api/sources/check', 'POST', {'run': True})
             self.assertEqual(self.call('/api/sources/check', 'POST', {})[0], 400, 'ohne ausdrücklichen Auftrag keine Netzabfrage')

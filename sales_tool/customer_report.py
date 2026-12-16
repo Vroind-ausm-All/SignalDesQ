@@ -78,23 +78,24 @@ def build(conn, lead_id, data):
     if bad:
         raise ValueError('Nur geprüfte Befunde dieser Firma sind wählbar (nicht wählbar: ' + ', '.join(bad[:5]) + ').')
     chosen = [by_id[i] for i in dict.fromkeys(ids)]
-    title = _clean(data.get('title'))[:120] or f"Beobachtungen zur Website von {lead['company']}"
-    intro = _clean(data.get('intro'))[:800]
+    from .mdsafe import text as mdt  # AP22: fremder Text entschärft – eine Zeile, kein HTML, kein Link
+    title = mdt(_clean(data.get('title'))[:120]) or f"Beobachtungen zur Website von {mdt(lead['company'])}"
+    intro = mdt(_clean(data.get('intro'))[:800])
     from .accounting import get_settings
     s = get_settings(conn)
     de = lambda iso: dt.date.fromisoformat(iso).strftime('%d.%m.%Y') if iso else ''
-    lines = [f'# {title}', '', f"**Für:** {lead['company']} · **Stand:** {dt.date.today().strftime('%d.%m.%Y')}", '']
+    lines = [f'# {title}', '', f"**Für:** {mdt(lead['company'])} · **Stand:** {dt.date.today().strftime('%d.%m.%Y')}", '']
     if intro:
         lines += [intro, '']
     lines += ['## Was mir aufgefallen ist', '']
     for n, i in enumerate(chosen, 1):
-        lines.append(f"### {n}. {i['title']}" + (f" ({i['area']})" if i['area'] else ''))
+        lines.append(f"### {n}. {mdt(i['title'])}" + (f" ({mdt(i['area'])})" if i['area'] else ''))
         if i['observation']:
-            lines.append(i['observation'])
+            lines.append(mdt(i['observation']))
         if i['source_url']:
-            lines.append(f"*Fundstelle: {i['source_url']}{' · Stand ' + de(i['as_of']) if i['as_of'] else ''}*")
+            lines.append(f"*Fundstelle: {mdt(i['source_url'])}{' · Stand ' + de(i['as_of']) if i['as_of'] else ''}*")
         if i['question']:
-            lines.append(f"**Frage an Sie:** {i['question']}")
+            lines.append(f"**Frage an Sie:** {mdt(i['question'])}")
         lines.append('')
     lines += ['## Einordnung',
               'Die Beobachtungen sind eine Momentaufnahme der öffentlich sichtbaren Website zum genannten Stand. Sie sind keine vollständige '

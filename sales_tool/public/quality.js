@@ -216,7 +216,9 @@
     $('#qDupsReload').addEventListener('click', () => loadDups().then(n => toast(`${n} mögliche Dublette(n)`)).catch(e => toast(e.message, true)));
     $('#qDetect').addEventListener('click', () => act(() => api('/quality/changes/detect', 'POST', {}), r => `${r.impressum + r.website + r.register} neue Änderung(en) erkannt`));
     $('#qRestoreFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) doRestore('', /\.sdenc$/i.test(f.name), f); });
-    $('#qOffline').addEventListener('change', e => act(() => api('/system/offline', 'PUT', {enabled: e.target.checked}), r => r.offline ? 'Offline-Modus an – keine Abrufe aus dem Internet' : 'Wieder online – wartende Aufträge laufen weiter'));
+    // Abzeichen folgt der Antwort sofort, nicht erst nach dem Neuladen des ganzen Abschnitts (zehn Abfragen)
+    $('#qOffline').addEventListener('change', e => act(async () => { const r = await api('/system/offline', 'PUT', {enabled: e.target.checked}); window.setOfflineBadge?.(r); return r; },
+      r => r.offline ? 'Offline-Modus an – keine Abrufe aus dem Internet' : 'Wieder online – wartende Aufträge laufen weiter'));
     $('#qAutoImprint').addEventListener('change', e => act(() => api('/settings/auto-imprint', 'PUT', {enabled: e.target.checked}), r => r.enabled ? 'Firmendaten werden automatisch übertragen' : 'Automatische Übertragung aus'));
     $('#qBackup').addEventListener('click', () => act(() => api('/backup', 'POST', {}), r => 'Gesichert: ' + r.path));
     $('#qEncForm').addEventListener('submit', e => { e.preventDefault(); const pw = e.target.elements.password.value; e.target.reset(); act(() => api('/backup/encrypted', 'POST', {password: pw}), r => r.notice); });
