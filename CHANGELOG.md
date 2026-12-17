@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0-dev103 – Abschluss-Sheet: Zielprofile, Zielwerte, Rechnungsprüfung, NLP gestrichen
+
+Umsetzung der Entscheidungen des Eigentümers aus dem Abschluss-Sheet vom 17.12.2026.
+
+- **Mehrere Zielprofile (U6):** Einstellungen → Zielkunden hat jetzt die Auswahl „Aktives Zielprofil“ mit „Neues Profil“ und „Profil löschen“. Höchstens fünf Profile, etwa eines je Angebot. Das aktive Profil bewertet alle Firmen; die Firmenakte zeigt unter „Passung je Zielprofil“ die Note zu jedem Profil. Ein Wechsel ändert keine Firmendaten, und die Kontaktsperre schlägt die Passung in jedem Profil. Gespeichert in `app_settings` (`target_profiles_v1`), kein Schemawechsel; Datenbanken mit einem Profil laufen unverändert weiter. Neue Routen `GET /api/profile/targets`, `POST /api/profile/targets/aktivieren` und `…/loeschen`.
+- **„Ohne Beleg“ bleibt sichtbar (U7):** Felder ohne Fundstelle bleiben in der Akte als „ohne Beleg“ stehen. Eine Konfidenz wird nicht geschätzt; stattdessen nennt jede Zeile Prüfstatus und Zahl der Quellen, die denselben Wert nennen. U7 ist damit erledigt.
+- **Zielwerte als Gates (E4):** Der Messbericht (`research_benchmark.py measure`) hat jetzt den Abschnitt „Zielwerte (E4)“: Company Match Precision und Rollenpräzision ≥ 95 %, Rollen-Recall ≥ 70 %, Evidenzabdeckung 100 %, je mit „ja“, „nein“ oder „keine Daten“. Dazu der Kernindikator „höchstens 3 Minuten je geprüftem Kontakt“, gemessen im Pilot.
+- **NLP-Profil gestrichen (R2.5, E8):** `extractors/nlp.py`, der Schalter „nlp“, `requirements-nlp*.txt`, `requirements-lock-nlp.txt`, der Test und die Einträge in SBOM und CI sind entfernt. Ein gespeicherter Schalter in alten Datenbanken wird ignoriert.
+- **XRechnung erneut geprüft (R5.6, E9):** Der KoSIT-Validator mit XRechnung 3.0.2 akzeptierte fünf von fünf Mustern und lehnte beide Negativkontrollen ab (BR-CO-26, BR-DE-15). Protokoll in `docs/bench/r56-kosit-2026-12-17.json`. Der DATEV-Probeimport lief laut Eigentümer ohne Fehler. R5.6 ist damit erledigt.
+- **Recht (E8):** Den Art.-14-Wortlaut hat der Eigentümer freigegeben. Der Vermerk im Briefentwurf nennt jetzt, dass die schriftliche Rechtsfreigabe (R7.3) noch aussteht. Neu: Entwurf für die Auftragsverarbeitung `docs/AVV_ENTWURF.md` mit Fragen für den gebündelten Rechtstermin.
+- **Release-Schlüssel (R6.3):** Schritt-für-Schritt-Anleitung `docs/RELEASE_SCHLUESSEL.md` – Schlüssel offline erzeugen, Tresor, Kontrolle auf einem zweiten Rechner, Prüfung mit OpenSSL.
+- Plan: Entscheidungen E1, E2, E4, E8 und E9 eingetragen. E1 legt den Tarif nach dem Pilot fest, die Arbeitsannahme steht im Entscheidungsfeld. E2: vorerst kein Lizenzanbieter. E6: Staging später, mit dem Fetch-Gateway. U6, U7, R2.5 und R5.6 erledigt, R7.3 teilweise.
+- Rollback-Übung Fall D (`tools/betrieb_uebung.py`): Hat die Vorversion dasselbe Schema, wird nichts zurückgespielt. Die nach dem Update geschriebene Firma bleibt also sichtbar, und die Übung prüft das jetzt so. Bisher erwartete sie immer zwei Firmen.
+- Tests: `tests/test_u6_zielprofile.py` (9) und `tests/e2e/test_u6_zielprofile_browser.py` (1280 und 390 px). Erweitert wurden `test_ap09_belegte_akte` (Zahl der Quellen), `test_ap04_reference_measurement` (Gates) und `test_ap10_kanal_ampel` (Vermerk).
+
 ## 2.0.0-dev102 – U4 Arbeitsansichten, R7.1 Release-Rollback auf die Vorversion
 
 - Fünf Arbeitsansichten als eigene Reiter mit Adresse (`ansichten.js`, `arbeitsansichten.py`):

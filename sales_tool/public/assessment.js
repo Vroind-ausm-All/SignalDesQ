@@ -20,6 +20,10 @@
       <small>${esc(c.detail)}</small>${c.action ? `<button type="button" class="text-button" ${['quality', 'settings'].includes(c.action.view) ? 'data-as-profile' : `data-lf-go='${esc(JSON.stringify(c.action))}'`}>${esc(c.action.label)}</button>` : ''}</li>`).join('')}</ul>`;
   }
 
+  // U6 (2.0.0-dev103): Passung derselben Firma zu jedem gespeicherten Zielprofil
+  const profileFits = list => list && list.length > 1 ? `<div class="as-q"><b>Passung je Zielprofil</b><ul class="as-profiles" aria-label="Passung je Zielprofil">${list.map(p =>
+    `<li>${gradeChip(p.grade)}<span>${esc(p.name)}${p.active ? ' <small class="muted">(aktiv)</small>' : ''}</span></li>`).join('')}</ul></div>` : '';
+
   const kos = list => list.map(k => `<div class="as-ko" role="alert">⛔ <b>${esc(k.label)}</b> – ${esc(k.detail)}</div>`).join('');
 
   // Block für die Firmenakte
@@ -30,7 +34,7 @@
       <div class="as-cols">
         <section><h4>${gradeChip(f.grade)} Passung <small>vor dem Gespräch${f.score !== null ? ` · ${f.score} von 100` : ''} · ${f.coverage_pct} % bekannt</small></h4>
           <p>${esc(f.verdict)}</p>${kos(f.knockouts)}${f.warnings.map(w => `<div class="as-warn">⚠ ${esc(w)}</div>`).join('')}
-          ${criteria(f.criteria)}<small class="muted">Profil „${esc(f.profile_name)}“. ${esc(f.notice)}</small></section>
+          ${criteria(f.criteria)}<small class="muted">Profil „${esc(f.profile_name)}“. ${esc(f.notice)}</small>${profileFits(a.profiles)}</section>
         <section><h4><span class="sw-web ${QUAL[q.status]}">${esc(q.status_label)}</span> Qualifizierung <small>nach dem Gespräch</small></h4>
           <p>${esc(q.verdict)}</p>${kos(q.knockouts)}${q.criteria.length ? criteria(q.criteria) : ''}
           ${q.questions.length ? `<div class="as-q"><b>Fragen fürs nächste Gespräch</b><ul>${q.questions.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
@@ -111,12 +115,39 @@
     const form = $('#targetProfileForm');
     if (!form) return;
     const r = await api('/profile/target'), p = r.profile;
+    renderSwitch(r);
     for (const k of ['name', 'home', 'employees_min', 'employees_max', 'radius_km', 'min_order_eur', 'weekly_hours', 'max_attempts', 'retry_days', 'park_days']) form.elements[k].value = p[k];
     form.elements.prefer_owner_led.checked = p.prefer_owner_led;
     $('#targetIndustries').innerHTML = r.industries.map(g => `<fieldset class="tp-group"><legend>${esc(g.group)}</legend>${g.items.map(i => `<div class="tp-row"><span>${esc(i.label)}</span>
       <select data-tp="${esc(i.key)}" aria-label="${esc(i.label)}"><option value="">–</option><option value="ziel" ${p.industries.includes(i.key) ? 'selected' : ''}>Zielbranche</option><option value="aus" ${p.excluded_industries.includes(i.key) ? 'selected' : ''}>nicht bedienen</option></select></div>`).join('')}</fieldset>`).join('');
     const lost = $('#lostForm [name=lost_reason]');
     if (lost && !lost.options.length) lost.innerHTML = Object.entries(r.lost_reasons).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  }
+
+  function renderSwitch(r) {
+    const sel = $('#tpActive');
+    if (!sel) return;
+    sel.innerHTML = r.profiles.map(x => `<option value="${esc(x.name)}" ${x.active ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    $('#tpDelete').hidden = r.profiles.length < 2;
+    $('#tpNew').disabled = r.profiles.length >= r.max;
+    $('#tpNew').title = r.profiles.length >= r.max ? `Höchstens ${r.max} Profile` : '';
+  }
+
+  async function switchProfile(path, name, msg) {
+    try {
+      await api(path, 'POST', {name});
+      await loadProfile();
+      toast(msg);
+      await loadGrades();
+      if (typeof renderLeads === 'function') renderLeads();
+    } catch (err) { toast(err.message, true); }
+  }
+
+  function newProfile() {
+    const f = $('#targetProfileForm');
+    f.elements.name.value = '';
+    f.elements.name.focus();
+    toast('Neuen Namen eingeben und speichern – die übrigen Angaben dienen als Vorlage.');
   }
 
   async function saveProfile(e) {
@@ -127,7 +158,7 @@
       industries: sel.filter(s => s.value === 'ziel').map(s => s.dataset.tp), excluded_industries: sel.filter(s => s.value === 'aus').map(s => s.dataset.tp)};
     for (const k of ['employees_min', 'employees_max', 'radius_km', 'min_order_eur', 'weekly_hours', 'max_attempts', 'retry_days', 'park_days']) body[k] = num(k);
     try {
-      await api('/profile/target', 'POST', body);
+      renderSwitch(await api('/profile/target', 'POST', body));  // U6: ein neuer Name legt ein weiteres Profil an
       toast('Zielkundenprofil gespeichert – die Bewertung aller Firmen ist neu berechnet');
       await loadGrades();
       if (typeof renderLeads === 'function') renderLeads();
@@ -143,6 +174,20 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     $('#targetProfileForm')?.addEventListener('submit', saveProfile);
+    $('#tpActive')?.addEventListener('change', e => switchProfile('/profile/targets/aktivieren', e.target.value, `Zielprofil „${e.target.value}“ aktiv – die Bewertung aller Firmen ist neu berechnet`));
+    $('#tpNew')?.addEventListener('click', newProfile);
+    $('#tpDelete')?.addEventListener('click', () => {
+      const others = [...$('#tpActive').options].filter(o => !o.selected);
+      if (!others.length) return;
+      const dlg = $('#tpDeleteDialog');
+      dlg.querySelector('select').innerHTML = others.map(o => `<option value="${esc(o.value)}">${esc(o.value)}</option>`).join('');
+      dlg.returnValue = '';
+      dlg.showModal();
+    });
+    $('#tpDeleteDialog')?.addEventListener('close', e => {
+      const dlg = e.target;
+      if (dlg.returnValue === 'ja') switchProfile('/profile/targets/loeschen', dlg.querySelector('select').value, 'Zielprofil gelöscht');
+    });
     $('#lostCancel')?.addEventListener('click', () => $('#lostDialog').close());
     document.body.addEventListener('click', e => { if (e.target.closest('[data-as-profile]')) openProfile(); });
     const orig = window.reload;

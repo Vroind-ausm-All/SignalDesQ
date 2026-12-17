@@ -251,6 +251,10 @@ class MeasureTests(unittest.TestCase):
         self.assertEqual((m['recall']['k'], m['recall']['n']), (7, 10))
         self.assertEqual((pub['counts']['false_pos_known'], pub['counts']['duplicates']), (1, 1))
         self.assertIn('| Company Match Precision | 66,7 % (4/6; 95 %:', md)
+        # E4 (17.12.2026): Zielwerte als Gates – 4/6 verfehlt 95 %, ohne Daten nie „erreicht“
+        self.assertEqual(pub['gates']['company_match_precision'], {'ziel': 0.95, 'wert': m['company_match_precision']['value'], 'erreicht': False})
+        self.assertEqual(bm.gates({})['role_recall']['erreicht'], None)
+        self.assertIn('| Company Match Precision | ≥ 95 % | nein |', md)
         local = (self.dir / 'lokal' / 'fehlklassifikationen-alle.csv').read_text(encoding='utf-8')
         for line in ('website_falsch', 'falsch_geschlossen', 'dublette', 'person_falsch;jonas beispiel (vertrieb)',
                      'person_fehlt;ida muster (finanzen_leitung)', 'ohne_beleg;Tim Erfunden'):

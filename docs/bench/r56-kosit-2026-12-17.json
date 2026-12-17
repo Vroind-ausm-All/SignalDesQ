@@ -1,0 +1,70 @@
+{
+  "paket": "R5.6",
+  "datum": "2026-12-17",
+  "version": "2.0.0-dev103",
+  "werkzeug": {
+    "validator": "KoSIT validationtool 1.5.0 (Maven Central de.kosit:validationtool, standalone.jar, SHA-1 dfe0b8534a9cf533e85025d65e8f22fa1dab7eb1 gegen Maven-Central-Prüfsumme bestätigt, SHA-256 70fbc198a921120dd91866ac765509225443cafc2a457e35b5582c7d0ae5aa7e)",
+    "konfiguration": "validator-configuration-xrechnung bd160dc (04.09.2026), XRechnung 3.0.2; nur die UBL-Szenarien (SignalDesk erzeugt UBL)",
+    "regeln": {
+      "en16931": "ConnectingEurope/eInvoicing-EN16931 validation-1.3.16, EN16931-UBL-validation.xslt (SHA-256 39f9d282867f1a49e7708d9e29a53da89643e1ee56f10cec1ebcf1277595fcbd)",
+      "xrechnung": "itplr-kosit/xrechnung-schematron v2.6.0 (217c6cb) mit Peppol-Regeln 2026-Q2-QA2, mit SchXslt 1.10.1 übersetzt (SHA-256 af577810e139a667b91e6b12f0a3eef84502adb3acd550855d938e67e170519b)",
+      "ubl_schema": "UBL 2.1 aus phax/ph-ubl c1723b7, Hilfsschemata (CCTS, xmldsig, XAdES) aus phax/ph-xsds cc8d57b; fehlende schemaLocation-Angaben lokal ergänzt"
+    },
+    "hinweis": "Die Release-Pakete auf github.com waren aus der Entwicklungsumgebung nicht abrufbar; die Konfiguration wurde aus den Quellen derselben Versionen zusammengesetzt. Ergebnis gleichwertig zum Lauf vom 12.12.2026 (Validator 1.6.3 mit Konfigurationspaket)."
+  },
+  "muster_quelle": "leere Testdatenbank, erfundene Stammdaten aus tests/test_accounting.py",
+  "ergebnis": [
+    {
+      "datei": "1_gemischte_steuersaetze.xml",
+      "sha256": "b02fb21e89bd512eb66266cb69af86953ec3a869ace2ce9d38bd1de58384ef1c",
+      "schema": true,
+      "schematron": true,
+      "urteil": "ACCEPTABLE"
+    },
+    {
+      "datei": "2_storno.xml",
+      "sha256": "dfde107c9235f2441e633d589cbf40499eb2f3c2862805a015982ff7f5c0c9e4",
+      "schema": true,
+      "schematron": true,
+      "urteil": "ACCEPTABLE"
+    },
+    {
+      "datei": "3_reverse_charge.xml",
+      "sha256": "d4f02a9eb65f77d5135148aa93845cbc9a13a2b09f0af0ee7edea5c2958ceb97",
+      "schema": true,
+      "schematron": true,
+      "urteil": "ACCEPTABLE"
+    },
+    {
+      "datei": "4_kleinunternehmer_registerkennung.xml",
+      "sha256": "5ba6eb02e53243583f749c5b4e9aa9a7d3165c71db3582fb9cddc90c21cebb23",
+      "schema": true,
+      "schematron": true,
+      "urteil": "ACCEPTABLE"
+    },
+    {
+      "datei": "5_kleinunternehmer_lieferantennummer.xml",
+      "sha256": "690b6c707c881081c20c75921d904d5fa3124910be2a3a18b2c7b81c75b407ce",
+      "schema": true,
+      "schematron": true,
+      "urteil": "ACCEPTABLE"
+    }
+  ],
+  "negativkontrollen": [
+    {
+      "datei": "N_kleinunternehmer_ohne_anbieterkennung.xml",
+      "sha256": "c09222c0e9007c0a06ce7295ee09519d8912aa4252c162a779ed05ed3d7d35e8",
+      "urteil": "REJECT",
+      "regel": "BR-CO-26"
+    },
+    {
+      "datei": "N2_ohne_leitweg_id.xml (Muster 1 ohne BuyerReference)",
+      "urteil": "REJECT",
+      "regel": "BR-DE-15"
+    }
+  ],
+  "zusammenfassung": "5 von 5 Mustern akzeptiert, 2 von 2 Negativkontrollen abgelehnt",
+  "datev": {
+    "stand": "DATEV-Probeimport durch die Steuerberatung ohne Fehler (Bestätigung des Eigentümers am 17.12.2026, Abschluss-Sheet E9); das Importprotokoll liegt beim Eigentümer, nicht im Repository"
+  }
+}

@@ -580,7 +580,7 @@
       "id": "R2.5",
       "titel": "Optionale lokale NLP (spaCy/GLiNER) im Vergleich",
       "prio": "P1",
-      "status": "teilweise",
+      "status": "erledigt",
       "verantwortlich": "Engineering",
       "inhalt": "Nur nach Benchmark gegen die Regeln; Modelllizenz getrennt prüfen; Ausgabe nie automatisch als Person oder Arbeitgeber bestätigt.",
       "basis": [
@@ -596,7 +596,7 @@
       "abnahme": [
         "Messbarer Gewinn gegenüber Regeln auf der Testmenge, sonst nicht einbauen"
       ],
-      "nachweis": "2.0.0-dev70: Entscheidung des Eigentümers 26.11.2026: jetzt mit synthetischer Messung. sales_tool/research/extractors/nlp.py – optionales Profil „nlp“ (spaCy 3.8, de_core_news_sm 3.8.0), Schalter „nlp“ Standard aus, im Server für mehrere Organisationen gesperrt; schlägt nur PER-Namen neben einer bekannten Funktion vor, mit Beleg v2, nie bestätigt. requirements-nlp.txt, requirements-lock-nlp.txt (Python 3.10–3.13, spaCy ohne 3.14-Pakete), requirements-nlp-model.txt (Modell mit SHA-256). Messung docs/bench/r2-persons.json (erfundene Testmenge): Recall 12/12 statt 9/12, Präzision 12/12 wie 9/9, rund 200-fache Laufzeit; Vertrauensbereiche überlappen – Gewinn nicht belegt. GLiNER nicht geprüft (braucht PyTorch). tests/test_r2_nlp.py. Offen: Messung auf der Referenzliste (R1.6); Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen Einsatz (E8)."
+      "nachweis": "2.0.0-dev70: Entscheidung des Eigentümers 26.11.2026: jetzt mit synthetischer Messung. sales_tool/research/extractors/nlp.py – optionales Profil „nlp“ (spaCy 3.8, de_core_news_sm 3.8.0), Schalter „nlp“ Standard aus, im Server für mehrere Organisationen gesperrt; schlägt nur PER-Namen neben einer bekannten Funktion vor, mit Beleg v2, nie bestätigt. requirements-nlp.txt, requirements-lock-nlp.txt (Python 3.10–3.13, spaCy ohne 3.14-Pakete), requirements-nlp-model.txt (Modell mit SHA-256). Messung docs/bench/r2-persons.json (erfundene Testmenge): Recall 12/12 statt 9/12, Präzision 12/12 wie 9/9, rund 200-fache Laufzeit; Vertrauensbereiche überlappen – Gewinn nicht belegt. GLiNER nicht geprüft (braucht PyTorch). tests/test_r2_nlp.py. Offen: Messung auf der Referenzliste (R1.6); Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen Einsatz (E8). 2.0.0-dev103 (Abschluss-Sheet 17.12.2026, E8): gestrichen. Die Messung auf erfundenen Seiten zeigte keinen belegten Gewinn (Abnahme: „sonst nicht einbauen“), die Rechte an den Trainingsdaten wären zu prüfen gewesen. Entfernt: sales_tool/research/extractors/nlp.py, Schalter „nlp“, requirements-nlp*.txt, requirements-lock-nlp.txt, tests/test_r2_nlp.py, Eintrag in SBOM und CI. Ein gespeicherter Schalter „nlp“ in alten Datenbanken wird ignoriert (research/settings.get_setting_safe)."
     },
     {
       "id": "R2.6",
@@ -979,7 +979,7 @@
       "id": "R5.6",
       "titel": "Fachprüfung Abrechnung",
       "prio": "P1",
-      "status": "blockiert",
+      "status": "erledigt",
       "verantwortlich": "Steuerberatung",
       "inhalt": "Offizieller XRechnung-Validator (KoSIT) und DATEV-Probeimport mit der Steuerberatung; keine GoBD-Zertifizierung behaupten.",
       "basis": [
@@ -991,7 +991,7 @@
       "abnahme": [
         "Validator- und Importprotokoll abgelegt"
       ],
-      "nachweis": "Am 12.12.2026 mit dev97 erneut geprüft. Der KoSIT-Validator 1.6.3 mit der Konfiguration XRechnung 3.0.2 vom 02.09.2026 akzeptierte fünf Muster aus einer leeren Testdatenbank (Registerkennung, gemischte Steuersätze, Storno, Reverse Charge, Kleinunternehmer). Die Negativkontrolle ohne Anbieterkennung wurde mit BR-CO-26 abgelehnt. Das DATEV-Prüfpaket enthält fünf Buchungen und drei Musterbelege. Die fünf Exportzeilen stimmen mit dem Kontrollsatz überein. Der Import im DATEV-Testbestand und der dokumentierte Belegabgleich durch die Steuerberatung sind offen."
+      "nachweis": "Am 12.12.2026 mit dev97 erneut geprüft. Der KoSIT-Validator 1.6.3 mit der Konfiguration XRechnung 3.0.2 vom 02.09.2026 akzeptierte fünf Muster aus einer leeren Testdatenbank (Registerkennung, gemischte Steuersätze, Storno, Reverse Charge, Kleinunternehmer). Die Negativkontrolle ohne Anbieterkennung wurde mit BR-CO-26 abgelehnt. Das DATEV-Prüfpaket enthält fünf Buchungen und drei Musterbelege. Die fünf Exportzeilen stimmen mit dem Kontrollsatz überein. Der Import im DATEV-Testbestand und der dokumentierte Belegabgleich durch die Steuerberatung sind offen. 2.0.0-dev103 (17.12.2026): KoSIT validationtool 1.5.0 mit XRechnung 3.0.2 (Regeln EN 16931 1.3.16, XRechnung-Schematron 2.6.0) erneut: 5 von 5 Mustern aus einer leeren Testdatenbank akzeptiert, Negativkontrollen BR-CO-26 und BR-DE-15 abgelehnt; Protokoll docs/bench/r56-kosit-2026-12-17.json. DATEV-Probeimport laut Eigentümer (Abschluss-Sheet 17.12.2026) ohne Fehler; das Importprotokoll der Steuerberatung liegt beim Eigentümer. Keine GoBD-Zertifizierung behauptet."
     },
     {
       "id": "R6.1",
@@ -1016,7 +1016,7 @@
       "abnahme": [
         "Staging-Test: Abruf interner Ziele scheitert auf Netzebene"
       ],
-      "nachweis": "SDQ-037: Legacy-Abruf, Browser und lokale Ziele im Mehrmandanten-Server gesperrt. 2.0.0-dev83 (AP14): Egress Default-Deny als Deploy-Konfiguration – deploy/egress/egress.nft (nftables: für den Dienst nur öffentliche Ziele auf TCP 80/443/993 und DNS an einen Resolver; 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, 100.64/10, ::1, fc00::/7, fe80::/10 u. a. abgewiesen), deploy/signaldesk-egress.service (Dienst startet nur mit Regeln), IPAddressDeny im Dienst, Egress-Gateway deploy/egress/Dockerfile und deploy/docker-compose.staging.yml. Containertest tools/egress_container_test.py (CI-Job egress) in der Entwicklungsumgebung gelaufen: ohne Regeln alle Ziele erreichbar, mit Regeln jedes interne Ziel und jeder Sonderport auf Netzebene abgewiesen (EHOSTUNREACH), öffentlich:443 und DNS erreichbar (docs/bench/ap14-egress-container.json); im CI-Job egress mit IPv6 bestanden, fc00::/7 und ::1 abgewiesen (EACCES, Zähler der IPv6-Regel; docs/bench/ap14-egress-container-ci.json); statische Prüfung tests/test_ap14_lieferkette.py::EgressConfigTests. Offen: Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt"
+      "nachweis": "SDQ-037: Legacy-Abruf, Browser und lokale Ziele im Mehrmandanten-Server gesperrt. 2.0.0-dev83 (AP14): Egress Default-Deny als Deploy-Konfiguration – deploy/egress/egress.nft (nftables: für den Dienst nur öffentliche Ziele auf TCP 80/443/993 und DNS an einen Resolver; 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, 100.64/10, ::1, fc00::/7, fe80::/10 u. a. abgewiesen), deploy/signaldesk-egress.service (Dienst startet nur mit Regeln), IPAddressDeny im Dienst, Egress-Gateway deploy/egress/Dockerfile und deploy/docker-compose.staging.yml. Containertest tools/egress_container_test.py (CI-Job egress) in der Entwicklungsumgebung gelaufen: ohne Regeln alle Ziele erreichbar, mit Regeln jedes interne Ziel und jeder Sonderport auf Netzebene abgewiesen (EHOSTUNREACH), öffentlich:443 und DNS erreichbar (docs/bench/ap14-egress-container.json); im CI-Job egress mit IPv6 bestanden, fc00::/7 und ::1 abgewiesen (EACCES, Zähler der IPv6-Regel; docs/bench/ap14-egress-container-ci.json); statische Prüfung tests/test_ap14_lieferkette.py::EgressConfigTests. Offen: Test auf dem echten Staging-Server (E6), kein eigener Abrufprozess (Fetch-Gateway als Prozess), DNS-Rebinding für CalDAV/IMAP nur über die Netzregeln abgedeckt Abschluss-Sheet 17.12.2026: Fetch-Gateway als eigener Prozess wird zusammen mit dem Staging-Server gebaut (E6)."
     },
     {
       "id": "R6.2",
@@ -1057,7 +1057,7 @@
       "abnahme": [
         "Signatur in CI erzeugt und bei der Installation geprüft"
       ],
-      "nachweis": "SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. 2.0.0-dev83 (AP14): Release-Signatur Ed25519 über die Bytes des ZIPs (tools/release_signatur.py, Hilfen in sales_tool/schluessel.py geteilt mit den Sicherungen); seit dev95 verwenden install und release ausschließlich ausdrücklich angeforderte Probesignaturen; tools/install_check.py prüft Prüfsumme und Signatur vor dem Entpacken und lehnt eine Kopie mit verändertem Byte ab; offline auch mit openssl pkeyutl -verify -rawin. tests/test_ap14_lieferkette.py (Signatur, Manipulation, falscher Schlüssel, Prüfsumme, Probesignatur, Schlüssel nie im Repository). Offen: unabhängig bestätigter öffentlicher Schlüssel, Signatur aus dem Betreibertresor und Prüfung auf einem zweiten Rechner"
+      "nachweis": "SDQ-038: Lock-Pflicht und gepinnte Actions. 2.0.0-dev75 (AP02, E5): Python 3.10 gestrichen – Mindestversion 3.11 (python_support.require, Starter, start.sh/.bat), Abbruch mit klarer Meldung unter echtem 3.10.20 geprüft (tests/test_dev68_schluessel.py::PythonNoticeTests), CI-Matrix 3.11/3.13/3.14, Lockdateien für 3.11–3.14 neu aufgelöst, pip-audit ohne Fund. 2.0.0-dev83 (AP14): Release-Signatur Ed25519 über die Bytes des ZIPs (tools/release_signatur.py, Hilfen in sales_tool/schluessel.py geteilt mit den Sicherungen); seit dev95 verwenden install und release ausschließlich ausdrücklich angeforderte Probesignaturen; tools/install_check.py prüft Prüfsumme und Signatur vor dem Entpacken und lehnt eine Kopie mit verändertem Byte ab; offline auch mit openssl pkeyutl -verify -rawin. tests/test_ap14_lieferkette.py (Signatur, Manipulation, falscher Schlüssel, Prüfsumme, Probesignatur, Schlüssel nie im Repository). Offen: unabhängig bestätigter öffentlicher Schlüssel, Signatur aus dem Betreibertresor und Prüfung auf einem zweiten Rechner 2.0.0-dev103: Schritt-für-Schritt-Anleitung für Schlüssel, Tresor, Kontrolle auf einem zweiten Rechner und Prüfung mit OpenSSL in docs/RELEASE_SCHLUESSEL.md (Abschluss-Sheet 17.12.2026)."
     },
     {
       "id": "R6.4",
@@ -1284,13 +1284,14 @@
       ],
       "abnahme": [
         "Entscheidung dokumentiert und umgesetzt"
-      ]
+      ],
+      "nachweis": "Abschluss-Sheet 17.12.2026: Tarif nach dem Pilot (E1); vorläufige Arbeitsannahme im Entscheidungsfeld E1."
     },
     {
       "id": "R7.3",
       "titel": "Rechtliche Freigabe",
       "prio": "P0",
-      "status": "blockiert",
+      "status": "teilweise",
       "verantwortlich": "Recht",
       "inhalt": "Zweck, Rechtsgrundlage, Art. 14/21 DSGVO, § 7 UWG, Quellen- und Exportrechte, AVV.",
       "basis": [
@@ -1302,7 +1303,8 @@
       ],
       "abnahme": [
         "Schriftliche Freigabe"
-      ]
+      ],
+      "nachweis": "2.0.0-dev103 (Abschluss-Sheet 17.12.2026, E8): Art.-14-Wortlaut vom Eigentümer freigegeben, Hinweis im Briefentwurf nennt jetzt „schriftliche Rechtsfreigabe steht aus (R7.3)“ (sales_tool/kanal_ampel.py, tests/test_ap10_kanal_ampel.py::LetterTests::test_first_letter_has_hint_with_source_followups_do_not); Telefonregel wie umgesetzt; AVV-Entwurf docs/AVV_ENTWURF.md. Offen: schriftliche Freigabe, Quellen- und Exportrechte, Prüfung des AVV-Entwurfs."
     },
     {
       "id": "R7.4",
@@ -1447,7 +1449,7 @@
       {
         "id": "U6",
         "titel": "Sales Intelligence: vier erklärte Dimensionen",
-        "status": "teilweise",
+        "status": "erledigt",
         "inhalt": "Zielkunden-Fit, Signalrelevanz, Datenqualität und Kontaktierbarkeit getrennt und erklärt; Fakt, beobachtete Änderung, technische Analyse, Schätzung, KI-Hypothese, Empfehlung und im Gespräch bestätigter Bedarf getrennt; fehlende Daten nie negativ; Zielprofile konfigurierbar.",
         "basis": [
           "sales_tool/qualification.py",
@@ -1460,12 +1462,12 @@
           "Jede Dimension mit Begründung und Lücken",
           "Kontaktierbarkeit hebt nie die Kontaktsperre auf"
         ],
-        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Seit 2.0.0-dev90 (AP11) Signalrelevanz aus eigener Prüfung: Relevanz und Belegqualität je Signal getrennt, Stärke nie über dem Beleg (tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence). Offen: konfigurierbare Zielprofile über das eine Profil hinaus"
+        "nachweis": "vorhanden: Passung A/B/C mit Begründung, Trennung Fakt/Hypothese/bestätigter Bedarf im Bericht und in der Akte; seit 2.0.0-dev79 (AP10) Kontaktierbarkeit als Kanal-Ampel je Firma und Person mit Begründung je Weg; Sperre schlägt jede Ampel (Abnahme „Kontaktierbarkeit hebt nie die Kontaktsperre auf“ mit tests/test_ap10_kanal_ampel.py::AmpelTests::test_lock_beats_every_light belegt). Offen: Signalrelevanz aus eigener Prüfung (AP11) und je Dimension Begründung und Lücken in einer Ansicht; 2.0.0-dev87 (AP21): vier Dimensionen je Firma mit Begründung und Lücken in einer Ansicht (Akte, Klappzeile „Einordnung“, dimensionen.py; tests/test_ap21_ux_standards.py::DimensionTests); fehlende Daten „unbekannt“, nie „schwach“. Seit 2.0.0-dev90 (AP11) Signalrelevanz aus eigener Prüfung: Relevanz und Belegqualität je Signal getrennt, Stärke nie über dem Beleg (tests/test_ap11_signale.py::AcceptanceTests::test_high_relevance_does_not_make_up_for_weak_evidence). Offen: konfigurierbare Zielprofile über das eine Profil hinaus; 2.0.0-dev103 (Abschluss-Sheet 17.12.2026): bis zu fünf Zielprofile in den Einstellungen (Auswahl „Aktives Zielprofil“, „Neues Profil“, „Profil löschen“), das aktive bewertet alle Firmen, die Firmenakte zeigt die Passung zu jedem Profil; die Sperre schlägt die Passung in jedem Profil (tests/test_u6_zielprofile.py::FitPerProfileTests::test_lock_beats_fit_in_every_profile, Browser tests/e2e/test_u6_zielprofile_browser.py)"
       },
       {
         "id": "U7",
         "titel": "Source Intelligence: Metadaten je Feld",
-        "status": "teilweise",
+        "status": "erledigt",
         "inhalt": "Je Feld Quelle, Abrufdatum, Ereignisdatum, Lizenz, Prüfstatus, Aktualität, Methode, Widersprüche, manuelle Änderungen und Konfidenz sichtbar; unklare Nutzungsrechte gekennzeichnet; nichts erfunden.",
         "basis": [
           "sales_tool/research/evidence.py",
@@ -1476,10 +1478,11 @@
           "R2.3"
         ],
         "abnahme": [
-          "Feld ohne Fundstelle wird nicht angezeigt",
-          "Lizenz „unklar“ ist sichtbar markiert"
+          "Feld ohne Fundstelle ist sichtbar als „ohne Beleg“ markiert (Entscheidung 17.12.2026, statt ausgeblendet)",
+          "Lizenz „unklar“ ist sichtbar markiert",
+          "Keine geschätzte Konfidenz; je Feld Prüfstatus und Zahl der Quellen"
         ],
-        "nachweis": "vorhanden: Evidence-Vertrag v2 und Source Registry; seit 2.0.0-dev78 (AP09) in der Firmenakte je Firmenangabe Quelle, Fundstelle, Abruf-/Prüfdatum, Prüfstatus, Verfahren und Prüfsumme (Klappzeile „Firmendaten mit Fundstelle“). Abweichung: Felder ohne Fundstelle werden nach Vorgabe von AP09 sichtbar als „ohne Beleg“ gezeigt statt ausgeblendet – die Abnahme „wird nicht angezeigt“ ist damit bewusst nicht erfüllt (Entscheidung offen). Offen: Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz.; 2.0.0-dev87 (AP21): je Feld Nutzungsrechte aus der Source Registry, „Lizenz unklar“ sichtbar markiert (Abnahme erfüllt, tests/test_ap21_ux_standards.py::FieldMetaTests), Widersprüche zwischen Belegen, Handänderungen (ab dev87 protokolliert), Ereignisdatum laut Quelle. Offen: Konfidenz je Feld (bewusst nicht geschätzt) und die Entscheidung zu „ohne Beleg“"
+        "nachweis": "vorhanden: Evidence-Vertrag v2 und Source Registry; seit 2.0.0-dev78 (AP09) in der Firmenakte je Firmenangabe Quelle, Fundstelle, Abruf-/Prüfdatum, Prüfstatus, Verfahren und Prüfsumme (Klappzeile „Firmendaten mit Fundstelle“). Abweichung: Felder ohne Fundstelle werden nach Vorgabe von AP09 sichtbar als „ohne Beleg“ gezeigt statt ausgeblendet – die Abnahme „wird nicht angezeigt“ ist damit bewusst nicht erfüllt (Entscheidung offen). Offen: Lizenz „unklar“ je Feld, Ereignisdatum, Widersprüche, manuelle Änderungen und Konfidenz.; 2.0.0-dev87 (AP21): je Feld Nutzungsrechte aus der Source Registry, „Lizenz unklar“ sichtbar markiert (Abnahme erfüllt, tests/test_ap21_ux_standards.py::FieldMetaTests), Widersprüche zwischen Belegen, Handänderungen (ab dev87 protokolliert), Ereignisdatum laut Quelle. Offen: Konfidenz je Feld (bewusst nicht geschätzt) und die Entscheidung zu „ohne Beleg“; 2.0.0-dev103 (Abschluss-Sheet 17.12.2026): Entscheidung – Felder ohne Fundstelle bleiben sichtbar als „ohne Beleg“, Konfidenz wird nicht geschätzt; stattdessen je Feld Prüfstatus und Zahl der Quellen, die denselben Wert nennen (akte_belege.field_evidence „sources“, tests/test_ap09_belegte_akte.py::FieldEvidenceTests::test_imprint_fields_carry_source_date_excerpt_and_hash_of_original)"
       },
       {
         "id": "U8",
@@ -1539,25 +1542,29 @@
       "id": "E1",
       "verantwortlich": "Eigentümer",
       "thema": "Zielgruppen, Tarif und Zahlungsweg",
-      "benoetigt_fuer": "R7.2"
+      "benoetigt_fuer": "R7.2",
+      "entschieden": "17.12.2026 (Abschluss-Sheet 17.12.2026): Tarif erst nach dem Pilot festlegen. Vorläufige Arbeitsannahme des Eigentümers: Kleinunternehmen, 69 € je Organisation und Monat, 30 Tage Testphase, SEPA-Lastschrift über einen Zahlungsdienstleister – nicht umgesetzt, bis der Pilot die Zeitersparnis je geprüftem Kontakt belegt"
     },
     {
       "id": "E2",
       "verantwortlich": "Eigentümer",
       "thema": "Zulässige Quellen (Freigaben in der Source Registry) – entschieden 26.11.2026: Wikidata, OpenStreetMap/Overpass, Nominatim, GLEIF, TED und öffentliche Firmen-Websites freigegeben",
-      "benoetigt_fuer": "R1.1"
+      "benoetigt_fuer": "R1.1",
+      "entschieden": "17.12.2026 (Abschluss-Sheet 17.12.2026): vorerst kein Datenlizenz-Anbieter; der Lizenz-Anschluss (AP18) bleibt ungenutzt"
     },
     {
       "id": "E3",
       "verantwortlich": "Eigentümer",
       "thema": "Referenz- und Pilotliste (≥ 100 Firmen, ≥ 5 Pilotnutzer)",
-      "benoetigt_fuer": "R1.6"
+      "benoetigt_fuer": "R1.6",
+      "stand": "17.12.2026 (Abschluss-Sheet 17.12.2026): Eigentümer stellt die Referenzliste selbst zusammen (Anleitung docs/REFERENZLISTE_ANLEITUNG.md, Zielgröße ≥ 100 Firmen); Pilot nach der Referenzmessung"
     },
     {
       "id": "E4",
       "verantwortlich": "Eigentümer",
       "thema": "Nutzen-Gates: Zielwerte der Kennzahlen bestätigen",
-      "benoetigt_fuer": "R5.1"
+      "benoetigt_fuer": "R5.1",
+      "entschieden": "17.12.2026 (Abschluss-Sheet 17.12.2026): Zielwerte des Plans bestätigt – Company Match Precision ≥ 95 %, Rollenpräzision ≥ 95 %, Recall ≥ 70 %, Evidenzabdeckung 100 %, Pilotaufgaben ohne Hilfe ≥ 80 %; dazu Kernindikator höchstens 3 Minuten je geprüftem Kontakt. Als Gates in sales_tool/research/benchmark.py (ZIELWERTE) und im Messbericht"
     },
     {
       "id": "E5",
@@ -1571,25 +1578,28 @@
       "verantwortlich": "Betrieb",
       "thema": "Hosting, Egress, TLS-Proxy, Quotas, Schlüsselverwahrung, Backup, Log-Anker",
       "benoetigt_fuer": "R6.1",
-      "entschieden": "26.11.2026 (Teil Schlüssel): TOTP-Seeds mit Server-Schlüssel in eigener Datei, Sicherungen mit Ed25519 signiert; Verwahrung der Kopie beim Betreiber"
+      "entschieden": "26.11.2026 (Teil Schlüssel): TOTP-Seeds mit Server-Schlüssel in eigener Datei, Sicherungen mit Ed25519 signiert; Verwahrung der Kopie beim Betreiber; 17.12.2026 (Abschluss-Sheet 17.12.2026): Staging später, Standort Deutschland gewünscht; der Fetch-Gateway als eigener Prozess wird mit dem Staging-Server gebaut (R6.1)"
     },
     {
       "id": "E7",
       "verantwortlich": "Extern",
       "thema": "Unabhängige Security-Nachprüfung F01–F12 je Artefaktdigest",
-      "benoetigt_fuer": "R6.10"
+      "benoetigt_fuer": "R6.10",
+      "stand": "17.12.2026 (Abschluss-Sheet 17.12.2026): externe Prüfstelle wird beauftragt, sobald Staging steht"
     },
     {
       "id": "E8",
       "verantwortlich": "Recht",
       "thema": "Datenschutz und Wettbewerbsrecht (Art. 14/21 DSGVO, § 7 UWG, AVV, Quellen-/Exportrechte) – dazu Rechte an den Trainingsdaten des NLP-Modells de_core_news_sm (TIGER, WikiNER) vor gewerblichem Einsatz (R2.5)",
-      "benoetigt_fuer": "R7.3"
+      "benoetigt_fuer": "R7.3",
+      "entschieden": "17.12.2026 (Abschluss-Sheet 17.12.2026): Art.-14-Wortlaut im Briefentwurf vom Eigentümer freigegeben; Telefon B2B wie umgesetzt (nur mit dokumentierter mutmaßlicher Einwilligung); AVV-Entwurf vorbereitet (docs/AVV_ENTWURF.md, Prüfung offen); NLP-Profil (R2.5) gestrichen, die Frage nach den Trainingsdaten entfällt. Offene Punkte (schriftliche Freigabe, Quellen- und Exportrechte, AVV) werden in einem Termin gebündelt"
     },
     {
       "id": "E9",
       "verantwortlich": "Steuerberatung",
       "thema": "DATEV-Probeimport, offizieller XRechnung-Validator",
-      "benoetigt_fuer": "R5.6"
+      "benoetigt_fuer": "R5.6",
+      "entschieden": "17.12.2026 (Abschluss-Sheet 17.12.2026): DATEV-Probeimport durch die Steuerberatung ohne Fehler (Bestätigung des Eigentümers); offizieller XRechnung-Validator am selben Tag erneut gelaufen (docs/bench/r56-kosit-2026-12-17.json)"
     }
   ],
   "sicherheitsbefunde": [
@@ -1827,7 +1837,7 @@
     },
     {
       "name": "Effizienz",
-      "ziel": "Baseline → Verbesserung",
+      "ziel": "Baseline → Verbesserung; höchstens 3 Minuten je geprüftem Kontakt (E4, 17.12.2026)",
       "methode": "p50/p95 Zeit, Requests, CPU/RAM, Kosten je geprüftem Kontakt",
       "gate": "R5"
     }

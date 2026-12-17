@@ -164,9 +164,12 @@ def field_evidence(conn, lead, facts=None):
         conflicts = [] if key == 'website' else [
             {'value': f['value'], 'source': SOURCE_LABELS.get(f['source_type'], f['source_type']), 'found_at': f['found_at'], 'status': f['status']}
             for f in facts if f['field'] == key and _norm(key, f['value']) != _norm(key, value)]
+        # U7 (2.0.0-dev103, Entscheidung 17.12.2026): statt einer geschätzten Konfidenz die Zahl der Quellen, die denselben Wert nennen
+        same = [match] if key in ('website', 'lei') else [f for f in facts if f['field'] == key and _norm(key, f['value']) == _norm(key, value)]
+        sources = len({(f['source_type'], normalize_domain(f['source_url'] or '') or f['source_url'] or f['id']) for f in same if f})
         out.append({'field': key, 'label': label, 'value': value, 'state': 'belegt' if ev and ev['complete'] else ('ungeprueft' if ev else 'ohne_beleg'),
                     'evidence': ev, 'license': license_of(match['source_type'] if match else ''), 'conflicts': conflicts[:3],
-                    'manual': manual.get(key)})
+                    'manual': manual.get(key), 'sources': sources})
     return out
 
 

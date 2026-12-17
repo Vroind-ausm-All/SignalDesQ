@@ -488,12 +488,26 @@ def select_split(pooled, run, keys):
 
 # ---------------------------------------------------------------- Bericht für das Repository (nur Zahlen)
 
+# E4 (bestätigt vom Eigentümer am 17.12.2026): Zielwerte des Plans; bewertet wird der Punktwert, der Wilson-Bereich steht daneben.
+ZIELWERTE = {'company_match_precision': 0.95, 'role_precision': 0.95, 'role_recall': 0.70, 'evidence_coverage': 1.0}
+ZIEL_MINUTEN_JE_KONTAKT = 3  # E4: Kernindikator, höchstens 3 Minuten je geprüftem Ansprechpartner (Messung im Pilot, R5.2)
+
+
+def gates(metrics):
+    """Ziel erreicht ja/nein je Kennzahl; ohne Nenner „keine Daten“ (None), nie „erreicht“."""
+    out = {}
+    for key, ziel in ZIELWERTE.items():
+        value = (metrics.get(key) or {}).get('value')
+        out[key] = {'ziel': ziel, 'wert': value, 'erreicht': None if value is None else value >= ziel}
+    return out
+
+
 def public_summary(res, split='', seed=None, strata=None):
     """Nur Zahlen und feste Begriffe – keine Firmen-, Personen- oder Ortsnamen, keine Beschreibungen, keine Einzelzeilen."""
     return {'format': 'signaldesk-research-measurement/1', 'synthetic': res['synthetic'], 'system': res['system'],
             'match_engine': res['match_engine'], 'evaluated_on': res['evaluated_on'], 'split': split, 'seed': seed,
             'strata': dict(sorted((strata or {}).items())), 'reviewer_coverage': res['reviewer_coverage'],
-            'counts': res['total']['counts'], 'metrics': res['total']['metrics']}
+            'counts': res['total']['counts'], 'metrics': res['total']['metrics'], 'gates': gates(res['total']['metrics'])}
 
 
 def summary_markdown(pub):
@@ -523,6 +537,13 @@ def summary_markdown(pub):
               f"Gefunden {t['found']} · Treffer {t['true_pos']} · sicher falsch {t['false_pos_known']} · Dubletten {t['duplicates']} · "
               f"nur „möglich“ {t['possible_only']} · nicht zugeordnet {t['unmatched']}", '',
               'Definitionen: docs/RECHERCHE_BENCHMARK.md. Fehlklassifikationen stehen nur in der lokalen Liste, nicht hier.', '']
+    names = {'company_match_precision': 'Company Match Precision', 'role_precision': 'Rollenpräzision', 'role_recall': 'Rollen-Recall',
+             'evidence_coverage': 'Evidenzabdeckung'}
+    lines += ['## Zielwerte (E4)', '', '| Messgröße | Ziel | erreicht |', '|---|---|---|']
+    for key, g in pub.get('gates', {}).items():
+        state = 'keine Daten' if g['erreicht'] is None else ('ja' if g['erreicht'] else 'nein')
+        lines.append(f"| {names[key]} | ≥ {g['ziel'] * 100:.0f} % | {state} |")
+    lines += ['', f'Kernindikator: höchstens {ZIEL_MINUTEN_JE_KONTAKT} Minuten je geprüftem Kontakt – gemessen im Pilot (R5.2).', '']
     return '\n'.join(lines)
 
 

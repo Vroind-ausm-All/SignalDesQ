@@ -42,7 +42,7 @@ Durchschnitt: **59** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 | `workbench` | Finden · Arbeitsplatz | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `signalmonitor` | Finden · Signalverlauf | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `geo` | Finden · Karte | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_u4_ansichten_browser::test_workbench_signals_map_kpis` |
-| `leads` | Firmen · Liste | 30 | 20 | 10 | 20 | 10 | 0 | **90** | 29 | `test_ap16_ux_browser::test_quick_view_beside_list_and_keyboard_only_to_file` |
+| `leads` | Firmen · Liste | 30 | 20 | 10 | 20 | 10 | 0 | **90** | 30 | `test_ap16_ux_browser::test_quick_view_beside_list_and_keyboard_only_to_file` |
 | `contacts` | Firmen · Kontakte | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_ap17_explorer_browser::test_contact_explorer` |
 | `pipeline` | Firmen · Pipeline | 30 | 20 | 10 | 20 | 0 | 0 | **80** | 4 | `test_ap20_shell_browser::test_quick_view_beside_pipeline` |
 | `compare` | Firmen · Vergleich | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_ap17_explorer_browser::test_company_compare` |
@@ -56,7 +56,7 @@ Durchschnitt: **59** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 | `expenses` | Abrechnen · Ausgaben | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `revenue` | Abrechnen · Auswertung | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `tax` | Abrechnen · Steuer & Export | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
-| `settings` | Einstellungen | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 16 | – |
+| `settings` | Einstellungen | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 17 | – |
 | `studio` | Einstellungen · KI-Studio | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `playbook` | Einstellungen · Hilfe | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 

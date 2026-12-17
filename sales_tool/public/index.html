@@ -821,6 +821,9 @@
    <section class="es-sec hidden" id="zielkunden" data-es="zielkunden" aria-label="Zielkunden" data-es-words="Zielkundenprofil Passung Standort Einzugsgebiet Mitarbeiter Mindestauftrag Branchen Anrufversuche Parken Recherchepriorität Gewichte Fristen veraltet">
     <section class="panel sales-section" id="targetProfile"><span class="eyebrow">KUNDENBEWERTUNG</span><h2>Dein Zielkundenprofil</h2>
    <p class="muted">Danach bewertet SignalDesk jede Firma: Passung vor dem Gespräch (A, B, C) und Qualifizierung danach. Fehlende Angaben zählen als „unbekannt“, nicht als schlecht. Die Bewertung ist keine Kaufwahrscheinlichkeit und keine Kontakterlaubnis.</p>
+   <div class="tp-switch sales-form" id="tpSwitch"><label>Aktives Zielprofil<select id="tpActive" aria-describedby="tpHint"></select></label>
+    <button type="button" class="btn btn-ghost" id="tpNew">Neues Profil</button><button type="button" class="text-button" id="tpDelete">Profil löschen</button>
+    <small class="muted" id="tpHint">Bis zu fünf Profile, etwa eines je Angebot. Das aktive Profil bewertet alle Firmen; die Firmenakte zeigt die Passung zu jedem Profil.</small></div>
    <form id="targetProfileForm" class="sales-form"><div class="tp-grid">
     <label>Profilname<input name="name" maxlength="80" required></label>
     <label>Dein Standort (PLZ oder Ort)<input name="home" maxlength="80" placeholder="z. B. 70173"></label>
@@ -931,7 +934,6 @@
     <label>Haupttext<select name="content"><option value="stdlib">Eingebaut (empfohlen)</option><option value="trafilatura">Trafilatura, wenn installiert</option></select></label>
     <label>Recherchemodus (je Firma)<select name="mode"><option value="quick">Quick – bis 10 Seiten</option><option value="deep">Deep – bis 30 Seiten (empfohlen)</option><option value="org">Org – bis 50 Seiten</option></select></label>
     <label>Tagesbudget der Organisation<select name="daily_pages"><option value="0">Keine Grenze (nur Einzelplatz)</option><option value="200">200 Seiten je Tag</option><option value="1000">1000 Seiten je Tag</option><option value="5000">5000 Seiten je Tag</option></select><small class="muted" id="rtDaily"></small></label>
-    <label>Personennamen per NLP (spaCy)<select name="nlp"><option value="false">Aus (empfohlen)</option><option value="true">An, wenn installiert – nur Vorschläge mit Beleg</option></select></label>
     <label>Browser-Rückfall<select name="browser_fallback"><option value="true">An – nur bei Seiten ohne Text</option><option value="false">Aus</option></select></label>
    </div><button type="submit" class="btn btn-primary">Speichern</button> <span class="muted" id="rtStatus"></span></form></section>
    </section>
@@ -1163,6 +1165,10 @@
 <script src="/einstellungen.js" defer></script>
 <script src="/ansichten.js" defer></script>
 <script src="/nav.js" defer></script>
+<dialog id="tpDeleteDialog" class="lost-dialog" aria-labelledby="tpDeleteTitle"><form method="dialog" class="sales-form"><h3 id="tpDeleteTitle">Zielprofil löschen</h3>
+ <p class="muted">Das aktive Profil bleibt; gelöscht wird nur das gewählte. Firmendaten ändern sich nicht.</p>
+ <label>Profil<select name="tp_delete"></select></label>
+ <div class="sales-row"><button type="submit" value="ja" class="btn btn-primary">Löschen</button><button type="submit" value="nein" class="btn btn-ghost">Abbrechen</button></div></form></dialog>
 <dialog id="lostDialog" class="lost-dialog"><form id="lostForm" class="sales-form"><h3>Warum verloren?</h3><p class="muted">Firma: <b id="lostCompany"></b>. Der Grund hilft dir später zu sehen, woran Chancen scheitern.</p>
  <label>Grund<select name="lost_reason" required><option value="kein_bedarf">Kein Bedarf</option><option value="kein_budget">Kein Budget</option><option value="zeitpunkt">Falscher Zeitpunkt – später wieder</option><option value="wettbewerber">Anderer Anbieter gewählt</option><option value="inhouse">Wird intern gelöst</option><option value="preis">Preis zu hoch</option><option value="nicht_erreicht">Niemanden erreicht</option><option value="passt_nicht">Passt nicht zu meinem Angebot</option><option value="sonstiges">Sonstiges</option></select></label>
  <label>Notiz (bei „Sonstiges“ nötig)<textarea name="lost_note" rows="2" maxlength="500"></textarea></label>

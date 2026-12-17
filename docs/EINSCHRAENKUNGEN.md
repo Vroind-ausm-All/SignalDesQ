@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev102)
+# Bekannte Einschränkungen (Stand 2.0.0-dev103)
 
 Eigene Lizenzen und HVD-Adapter (AP18, dev100): Es ist noch kein Lizenzanbieter eingetragen. Ein Anbieter braucht die Prüfung seiner Bedingungen und die Freigabe des Eigentümers (E2). Bis dahin ruft der Lizenz-Anschluss nichts ab. Auf einem Server ohne Passwortspeicher gilt ein Schlüssel nur bis zum Neustart. Die HVD-Schnittstelle des Registerportals ist nicht live. Der Adapter ist aus, und seine Feldzuordnung folgt den Attributnamen der Durchführungsverordnung (EU) 2023/138. Sie ist eine Annahme, bis die Spezifikation vorliegt. [Anleitung](LIZENZ_ANSCHLUSS.md)
 
@@ -475,9 +475,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   den Kandidaten „widersprüchlich“; ähnliche Schreibweisen (Marke statt Rechtsträger) können das auslösen.
 - Kandidaten aus Recherchen vor 2.0.0-dev70 haben keinen Beleg mit Fundstelle und lassen sich nicht übernehmen – Firma neu recherchieren.
 - Kandidaten werden nach 180 Tagen gelöscht (einstellbar 30–730 Tage); die Frist ist nur über die Schnittstelle einstellbar.
-- Optionales NLP-Profil (spaCy): nur Python 3.11–3.13, rund 200-mal langsamer als die Regeln; der Mehrwert ist auf erfundenen Seiten
-  nicht belegt (Vertrauensbereiche überlappen). Die Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen
-  Einsatz sind ungeklärt (E8). Im Server für mehrere Organisationen ist das Profil gesperrt. GLiNER wurde nicht geprüft.
+- Das optionale NLP-Profil (spaCy) ist seit 2.0.0-dev103 gestrichen (Entscheidung E8 vom 17.12.2026): Personen kommen nur noch aus
+  Regeln und strukturierten Daten. Fehlende Personen in Fließtext ohne Funktionsangabe bleiben ungefunden.
 - Ein separat erwähnter „person_jsonld“-Prototyp lag nicht vor; die JSON-LD-Auswertung ist eine eigene Implementierung.
 
 ## Tagesbudget und bedingte Abrufe (2.0.0-dev71, Plan R1.4)
@@ -536,8 +535,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   oder übernommener Kontakt) und das neue Impressum Namen nennt.
 - Prüfsummen der Originalbytes gibt es für Impressen ab 2.0.0-dev78 und für Registerdokumente; ältere Impressum-Belege zeigen
   die Prüfsumme des gelesenen Textes oder „nicht gespeichert“, Belege aus der Website-Suche und dem GLEIF-Katalog keine.
-- Felder ohne Fundstelle werden als „ohne Beleg“ angezeigt, nicht ausgeblendet (Abweichung von der U7-Abnahme, Entscheidung
-  offen). Lizenz je Feld, Widersprüche zwischen Quellen und Konfidenz zeigt die Akte noch nicht.
+- Felder ohne Fundstelle werden als „ohne Beleg“ angezeigt, nicht ausgeblendet (seit 17.12.2026 so entschieden, U7). Eine
+  Konfidenz je Feld wird bewusst nicht geschätzt; die Akte nennt Prüfstatus und Zahl der Quellen.
 
 ## Kanal-Ampel und Art.-14-Hinweis (2.0.0-dev79, AP10)
 
@@ -566,7 +565,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Kein WebAuthn/Passkey; der zweite Faktor ist TOTP mit Wiederherstellungscodes. Wer Telefon und Codes verliert, braucht den
   Betreiber (`zwei-faktor-zuruecksetzen`); danach beginnt keine neue Frist.
 - Der Formelschutz setzt ein Apostroph vor die Zelle. Excel und LibreOffice zeigen es je nach Einstellung mit an. Eine
-  Sichtprüfung in beiden Programmen und der DATEV-Probeimport bei der Steuerberatung stehen aus (R5.6).
+  Sichtprüfung in beiden Programmen steht aus. Der DATEV-Probeimport bei der Steuerberatung lief laut Eigentümer am 17.12.2026 ohne
+  Fehler (R5.6); das Importprotokoll liegt nicht im Repository.
 
 ## OpenStreetMap ganz Deutschland zählen und einlesen (2.0.0-dev81, AP05)
 
@@ -703,6 +703,20 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Kennzahlen ohne Zeitraum.** Recherche- und Vertriebsquoten beziehen sich auf den ganzen Bestand, die Abrechnung auf das
   laufende Jahr. Unter 30 Fällen steht der Hinweis „kleine Basis“; ohne Nenner steht „keine Basis“ statt 0 %.
 
+## Abschluss-Sheet: Zielprofile, Zielwerte, Rechnungsprüfung (2.0.0-dev103)
+
+- **Zielprofile (U6).** Höchstens fünf. Das aktive Profil bewertet alle Firmen in Listen und Übersichten; die Passung zu den
+  übrigen Profilen steht nur in der Firmenakte. Ein neuer Name beim Speichern legt ein weiteres Profil an – Umbenennen gibt es nicht.
+  Das aktive Profil lässt sich nicht löschen.
+- **Zielwerte (E4).** Der Messbericht bewertet den Punktwert gegen das Ziel, nicht die untere Grenze des Vertrauensbereichs. Bei
+  kleinen Mengen kann ein „ja“ zufällig sein; der Wilson-Bereich steht deshalb daneben. Die drei Minuten je geprüftem Kontakt misst
+  erst der Pilot.
+- **XRechnung-Prüfung (R5.6).** Am 17.12.2026 mit dem KoSIT-Validator 1.5.0 und aus den Quellen zusammengesetzter Konfiguration
+  XRechnung 3.0.2 geprüft (nur UBL-Szenarien), weil die Release-Pakete aus der Entwicklungsumgebung nicht abrufbar waren.
+  Fünf Muster aus Testdaten; echte Rechnungen eines Kunden sind damit nicht geprüft.
+- **AVV und Release-Schlüssel sind Vorlagen.** `docs/AVV_ENTWURF.md` ist ein Entwurf ohne Rechtsprüfung; `docs/RELEASE_SCHLUESSEL.md`
+  beschreibt die Schritte, ausgeführt sind sie noch nicht (R6.3).
+
 ## Suche als Filter, vier Dimensionen, Angaben je Feld (2.0.0-dev87, AP21)
 
 - **Die Suche kennt nur feste Wörter.** Erkannt werden Passung (A/B/C, „A-Firmen“), Fälligkeit (überfällig, heute fällig, diese
@@ -716,7 +730,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Registerdokumente und Angaben ohne Beleg gelten als „unklar“. Eine rechtliche Prüfung je Feld ist das nicht.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
-- **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+- **„Ohne Beleg“ bleibt sichtbar** (Entscheidung 17.12.2026, U7). Die Zahl der Quellen zählt Belege mit demselben Wert je
+  Quelle und Domain; zwei Seiten derselben Website sind eine Quelle. Sie sagt nichts über die Richtigkeit des Werts.
 
 ## Stichprobe und Kosten je geprüftem Kontakt (2.0.0-dev93, AP08)
 

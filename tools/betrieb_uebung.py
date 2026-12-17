@@ -407,11 +407,16 @@ def case_d(base, p, ref):
     rc, res, err = run_old(old, 'from pathlib import Path\nimport betrieb_uebung as b\n'
                                 f'print(json.dumps(b.check_restored_workspace(Path({str(root)!r}), "erika")))')
     ok = rc == 0 and isinstance(res, dict) and res['ready'] == 200
-    p.step('D', f'Vorversion {version} läuft: /readyz 200, Anmeldung und eigene Firmenliste', ok and res['firms'] == ['Alpha Fiktiv GmbH', 'Beta Beispiel KG'],
+    # Gleiches Schema: nichts wird zurückgespielt, die nach dem Update geschriebene Firma bleibt sichtbar.
+    expected = {'Alpha Fiktiv GmbH', 'Beta Beispiel KG'} | (set() if new_schema > old_schema else {'Nach Update Fiktiv GmbH'})
+    p.step('D', f'Vorversion {version} läuft: /readyz 200, Anmeldung und eigene Firmenliste', ok and set(res['firms']) == expected,
            f"{len(res['firms'])} Firmen sichtbar" if ok else err)
     if new_schema > old_schema:
         p.step('D', 'Daten nach dem Update fehlen nach dem Rollback (Organisationen informieren); im vorher gesicherten Stand erhalten',
                ok and 'Nach Update Fiktiv GmbH' not in res['firms'])
+    else:
+        p.step('D', 'Gleiches Schema: nach dem Update geschriebene Daten bleiben nach dem Rollback erhalten',
+               ok and 'Nach Update Fiktiv GmbH' in res['firms'])
     return version
 
 

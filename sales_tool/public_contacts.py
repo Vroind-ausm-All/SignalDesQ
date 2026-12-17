@@ -173,18 +173,6 @@ def extract_public_contacts(crawl: dict, offer='pilot') -> dict:
                            'employer':'','method':'regel','source_url':src,'evidence':line[:350],'evidence_refs':refs,
                            'locator_group':{'kind':'text','basis':'raw_text','start':a,'end':b},
                            'status':'kandidat'}, offer))
-    from .research.extractors import nlp
-    if nlp.enabled():  # R2.5: optional, Standard aus – nur zusätzliche Vorschläge mit Beleg, nie bestätigt
-        for page in crawl.get('pages', [])[:5]:
-            src = page.get('url', '')
-            if urlsplit(src).scheme != 'https':
-                continue
-            raw = page.get('raw_text') or page.get('text') or ''
-            for sp in nlp.persons(raw, src, page.get('content_hash') or ev.content_hash(raw)):
-                if sp['full_name'].casefold() in seen_people:
-                    continue
-                seen_people.add(sp['full_name'].casefold())
-                people.append(_with_role({**sp, 'phone_type': '', 'source_url': src, 'status': 'kandidat'}, offer))
     people.sort(key=lambda x:-x['priority'])
     notes = ['Personen sind unbestätigte Recherchekandidaten; eine genannte Rolle belegt keine Budgethoheit.',
              'Zentrale Telefonnummern sind keine persönlichen Durchwahlen.',

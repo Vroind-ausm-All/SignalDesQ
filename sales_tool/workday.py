@@ -531,7 +531,7 @@ def lead_file(conn, lead_id):
     return {'privacy': privacy, 'company_data': company_data_status(conn, lead_id),
             'lead': {k: lv[k] for k in ('id', 'company', 'stage', 'permission', 'contact_route', 'website', 'location', 'next_step', 'next_date', 'score')},
             'score_reasons': lv['score_reasons'], 'lock': lock, 'steps': steps, 'next': nxt, 'need': need_status(conn, lead_id),
-            'assessment': assessment(conn, lead), 'coverage': evidence_coverage(conn, lead), 'open_tasks': open_tasks, 'timeline': timeline(conn, lead_id),
+            'assessment': assessment(conn, lead, all_profiles=True), 'coverage': evidence_coverage(conn, lead), 'open_tasks': open_tasks, 'timeline': timeline(conn, lead_id),
             'proof': proof_view(conn, lead),  # AP09: Prüfsiegel, Quelle je Feld, Frische
             'channels': ampel(conn, lead, lock),  # AP10: Kanal-Ampel je Firma und Person – eine Sperre schlägt jede Ampel
             'dimensions': dimensions_for(conn, lead),  # AP21 (U6): vier erklärte Dimensionen mit Begründung und Lücken

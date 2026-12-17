@@ -91,7 +91,7 @@ class KanalAmpelBrowserTests(unittest.TestCase):
                                 for part in ('Hinweis nach Art. 14 DSGVO', 'beispiel-metall.example/impressum', 'abgerufen am 03.11.2026',
                                              'Verantwortlich: Agentur Erfunden', 'widersprechen (Art. 21 DSGVO)'):
                                     self.assertIn(part, text)
-                                self.assertIn('E8', page.locator('#lfLetter .lf-letter-prov').inner_text())
+                                self.assertIn('R7.3', page.locator('#lfLetter .lf-letter-prov').inner_text())
                                 if os.environ.get('AP10_SCREENSHOT_HINWEIS'):
                                     page.locator('#lfLetter').scroll_into_view_if_needed()
                                     page.screenshot(path=os.environ['AP10_SCREENSHOT_HINWEIS'], full_page=False)
