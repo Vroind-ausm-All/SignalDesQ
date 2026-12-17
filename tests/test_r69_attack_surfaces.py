@@ -125,8 +125,10 @@ class MarkdownXssTests(Base):
         self.assertIn('mdText(', js[js.index('function exportResearchBrief'):][:4000])
         samples = [EVIL, 'Müller & Söhne [GmbH]', '', None]
         urls = [EVIL_URL, 'https://fiktiv.example/a(b)<c>[d]', ' https://fiktiv.example/x ', 'data:text/html,x', '//evil.example', '']
-        script = '\n'.join(helpers) + f'\nconsole.log(JSON.stringify([{json.dumps(samples)}.map(mdText), {json.dumps(urls)}.map(mdUrl)]))'
-        out = json.loads(subprocess.run(['node', '-e', script], capture_output=True, text=True, check=True, timeout=30).stdout)
+        # Nur ASCII ausgeben: Windows liest die Ausgabe von Node sonst in der Codepage des Systems („M�ller“).
+        script = '\n'.join(helpers) + (f'\nconsole.log(JSON.stringify([{json.dumps(samples)}.map(mdText), {json.dumps(urls)}.map(mdUrl)])'
+                                         ".replace(/[\\u007f-\\uffff]/g, c => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')))")
+        out = json.loads(subprocess.run(['node', '-e', script], capture_output=True, text=True, encoding='utf-8', check=True, timeout=30).stdout)
         self.assertEqual(out[0], [mdsafe.text(s) for s in samples])
         self.assertEqual(out[1], [mdsafe.url(u) for u in urls])
 

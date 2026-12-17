@@ -13,6 +13,7 @@ Umsetzung der Entscheidungen des Eigentümers aus dem Abschluss-Sheet vom 17.12.
 - **Release-Schlüssel (R6.3):** Schritt-für-Schritt-Anleitung `docs/RELEASE_SCHLUESSEL.md` – Schlüssel offline erzeugen, Tresor, Kontrolle auf einem zweiten Rechner, Prüfung mit OpenSSL.
 - Plan: Entscheidungen E1, E2, E4, E8 und E9 eingetragen. E1 legt den Tarif nach dem Pilot fest, die Arbeitsannahme steht im Entscheidungsfeld. E2: vorerst kein Lizenzanbieter. E6: Staging später, mit dem Fetch-Gateway. U6, U7, R2.5 und R5.6 erledigt, R7.3 teilweise.
 - Rollback-Übung Fall D (`tools/betrieb_uebung.py`): Hat die Vorversion dasselbe Schema, wird nichts zurückgespielt. Die nach dem Update geschriebene Firma bleibt also sichtbar, und die Übung prüft das jetzt so. Bisher erwartete sie immer zwei Firmen.
+- CI unter Windows: `test_r69_attack_surfaces` liest die Ausgabe von Node jetzt unabhängig von der Codepage (Node gibt nur ASCII aus, gelesen als UTF-8). Bisher schlug der Test auf Windows mit „M�ller“ fehl.
 - Tests: `tests/test_u6_zielprofile.py` (9) und `tests/e2e/test_u6_zielprofile_browser.py` (1280 und 390 px). Erweitert wurden `test_ap09_belegte_akte` (Zahl der Quellen), `test_ap04_reference_measurement` (Gates) und `test_ap10_kanal_ampel` (Vermerk).
 
 ## 2.0.0-dev102 – U4 Arbeitsansichten, R7.1 Release-Rollback auf die Vorversion
