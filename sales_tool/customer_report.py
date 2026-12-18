@@ -78,29 +78,29 @@ def build(conn, lead_id, data):
     if bad:
         raise ValueError('Nur geprüfte Befunde dieser Firma sind wählbar (nicht wählbar: ' + ', '.join(bad[:5]) + ').')
     chosen = [by_id[i] for i in dict.fromkeys(ids)]
-    title = _clean(data.get('title'))[:120] or f"Beobachtungen zur Website von {lead['company']}"
-    intro = _clean(data.get('intro'))[:800]
+    from .mdsafe import text as mdt  # AP22: fremder Text entschärft – eine Zeile, kein HTML, kein Link
+    title = mdt(_clean(data.get('title'))[:120]) or f"Beobachtungen zur Website von {mdt(lead['company'])}"
+    intro = mdt(_clean(data.get('intro'))[:800])
     from .accounting import get_settings
     s = get_settings(conn)
     de = lambda iso: dt.date.fromisoformat(iso).strftime('%d.%m.%Y') if iso else ''
-    from .mdsafe import text as md, url as mdurl  # R6.9 (dev101): Websitezitate ohne HTML und Link-Syntax
-    lines = [f'# {md(title)}', '', f"**Für:** {md(lead['company'])} · **Stand:** {dt.date.today().strftime('%d.%m.%Y')}", '']
+    lines = [f'# {title}', '', f"**Für:** {mdt(lead['company'])} · **Stand:** {dt.date.today().strftime('%d.%m.%Y')}", '']
     if intro:
-        lines += [md(intro), '']
+        lines += [intro, '']
     lines += ['## Was mir aufgefallen ist', '']
     for n, i in enumerate(chosen, 1):
-        lines.append(f"### {n}. {md(i['title'])}" + (f" ({md(i['area'])})" if i['area'] else ''))
+        lines.append(f"### {n}. {mdt(i['title'])}" + (f" ({mdt(i['area'])})" if i['area'] else ''))
         if i['observation']:
-            lines.append(md(i['observation']))
-        if mdurl(i['source_url']):
-            lines.append(f"*Fundstelle: {mdurl(i['source_url'])}{' · Stand ' + de(i['as_of']) if i['as_of'] else ''}*")
+            lines.append(mdt(i['observation']))
+        if i['source_url']:
+            lines.append(f"*Fundstelle: {mdt(i['source_url'])}{' · Stand ' + de(i['as_of']) if i['as_of'] else ''}*")
         if i['question']:
-            lines.append(f"**Frage an Sie:** {md(i['question'])}")
+            lines.append(f"**Frage an Sie:** {mdt(i['question'])}")
         lines.append('')
     lines += ['## Einordnung',
               'Die Beobachtungen sind eine Momentaufnahme der öffentlich sichtbaren Website zum genannten Stand. Sie sind keine vollständige '
               'Prüfung, keine Rechtsberatung und keine Bewertung Ihres Unternehmens. Ob und was davon für Sie wichtig ist, klären wir gern im Gespräch.', '']
-    who = md(', '.join(x for x in (s.get('owner_name'), s.get('company_name')) if x))
+    who = mdt(', '.join(x for x in (s.get('owner_name'), s.get('company_name')) if x))
     if who:
         lines.append(who)
     md = '\n'.join(lines).rstrip() + '\n'

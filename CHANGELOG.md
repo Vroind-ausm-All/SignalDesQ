@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0-dev104 – Zusammenführung mit main (AP22)
+
+R6.9 wurde zweimal parallel umgesetzt: auf `main` als AP22 (2.0.0-dev101) und in diesem Zweig (ebenfalls als 2.0.0-dev101). Beide Fassungen sind jetzt zusammengeführt.
+
+- Markdown-Entschärfung: Es gilt die AP22-Fassung von `sales_tool/mdsafe.py` und `mdText` in `app.js`. Sie maskiert zusätzlich `|` und `\`, sodass keine eigene Spalte in der Preistabelle des Angebots entsteht. Links bleiben als entschärfter Text stehen und werden nicht mehr weggefiltert. Das frühere `mdsafe.url` und `mdUrl` dieses Zweigs entfallen. Den Gleichlauf von Browser und Server prüft `tests/e2e/test_ap22_markdown_browser.py`; der Node-Vergleich in `tests/test_r69_attack_surfaces.py` entfällt.
+- Aus AP22 kommen dazu: Die Sperre bleibt beim Zusammenführen von Firmen erhalten, der Quellen-Check wird je Organisation zwischengespeichert, der Impressum-Breitenlauf hat eine eigene Erholungspause, und das Offline-Abzeichen folgt dem Schalter sofort.
+- Aus diesem Zweig bleiben: Gleichnamige Personen werden im Organisationsgraph nicht verschmolzen, im Server für mehrere Organisationen gibt es kein Sprachmodell, und die Seiten-Zwischenablage gilt je Organisation.
+- Tests angepasst: `test_r69_attack_surfaces` erwartet bei einer `javascript:`-Fundstelle jetzt reinen Text statt Wegfall; einen Link prüft weiterhin `assert_markdown_safe`. Die Quelltextprüfung aus AP22 (`test_every_module_cache_is_classified`) ordnet `multi_server.SCHEMA_BLOCKED` aus R7.1 als Speicher je Organisation ein.
+- Kein Schemawechsel.
+
 ## 2.0.0-dev103 – Abschluss-Sheet: Zielprofile, Zielwerte, Rechnungsprüfung, NLP gestrichen
 
 Umsetzung der Entscheidungen des Eigentümers aus dem Abschluss-Sheet vom 17.12.2026.
@@ -29,7 +39,19 @@ Umsetzung der Entscheidungen des Eigentümers aus dem Abschluss-Sheet vom 17.12.
 - Dabei gefunden und behoben: Eine ältere Version setzte beim Start `user_version` einer neueren Datenbank auf ihr eigenes Schema, und `/readyz` meldete danach „bereit“. Jetzt verweigert `prepare_database` eine neuere Datenbank und ändert nichts daran. Der Einzelplatz bricht mit Meldung ab. Der Server für mehrere Organisationen überspringt nur die betroffene Organisation, sperrt sie mit 503 und lässt die übrigen weiterarbeiten. `docs/INCIDENT_UND_ROLLBACK.md` 5a nennt die Reihenfolge: erst `zustand`, dann 5b, dann starten.
 - Tests: `tests/test_u4_arbeitsansichten.py` (13), `tests/test_r71_rollback.py` (5, Fall D nur mit git-Historie) und `tests/e2e/test_u4_ansichten_browser.py` (1280 und 390 px, Tastatur auf der Karte, Listenablauf, feindlicher Firmenname, keine Abrufe nach außen). Die Prüfung von Barrierefreiheit und XSS in allen Ansichten umfasst jetzt 31 Ansichten.
 
-## 2.0.0-dev101 – R6.9 Angriffsflächen: Markdown, Personen, Modelle, Zwischenablage
+## 2.0.0-dev101 – AP22 Sicherheit III: restliche Angriffsflächen (R6.9)
+
+- HTML-/Markdown-XSS: Dossier, Briefing, Kurzbericht, Kundenangebot und Abnahmeprotokoll setzten Text aus Websites, Importen und Dokumenten roh in die Markdown-Datei ein. Ein Programm, das HTML in Markdown darstellt, hätte ein eingeschleustes `<img onerror=…>` oder einen `javascript:`-Link ausgeführt – dort gilt die CSP von SignalDesk nicht. Jetzt entschärft `sales_tool/mdsafe.py` jeden Wert (eine Zeile; `<` vor Buchstaben als `&lt;`; `[`, `]`, `\` und `|` maskiert, damit auch keine eigene Spalte in der Preistabelle des Angebots entsteht). Der Recherchebericht entsteht im Browser und nutzt das gleichwertige `mdText` in `app.js`; ein Browser-Test vergleicht beide.
+- Falsche Personen-Merges: Beim Zusammenführen zweier Firmen ging die Sperre der entfernten Firma verloren (Widerspruch oder Eintrag in der Sperrliste). Jetzt gewinnt die Sperre: Die behaltene Firma wird gesperrt und in die Sperrliste eingetragen, das Protokoll nennt den Grund. Gleicher Name bei zwei Firmen bleibt zwei Personen (bestand schon).
+- Mandantenübergreifende Caches: Das Ergebnis des Quellen-Checks lag in einem globalen Zwischenspeicher – eine Organisation sah bis zu 60 Sekunden das Ergebnis einer anderen. Jetzt je Datenbank. Die Prüf-Threads liefen zudem ohne Mandant und lasen deshalb die globalen statt der eigenen Offline- und Quellenschalter; jetzt laufen sie im kopierten Kontext.
+- Datenabfluss über Modelle: Das Modell läuft nur auf 127.0.0.1 und sieht nur öffentlichen Seitentext (bestand schon, jetzt mit eigenem Test).
+- Impressum-Breitenlauf: Die Erholungspause vor einem Neustart der Arbeiter (nach einem kurzen Sperrfehler, unter Windows „database is locked“) läuft über einen eigenen Haken `PAUSE` statt über `WAIT` der Drosselung je Host. Der Test der Drosselung zählte sie sonst als Wartezeit (CI-Lauf Windows/Python 3.14 vom 15.12.2026: „… 90.0, 1“); neuer Test stellt den Fall mit einem eingeschleusten Sperrfehler nach, vorher rot, jetzt grün.
+- Offline-Modus: Das Abzeichen „Offline-Modus“ folgt der Antwort des Schalters sofort und wartet nicht mehr auf das Neuladen des ganzen Abschnitts „Sicherung & Zugang“ (zehn Abfragen). Der Browser-Test wartet auf den Zustand statt fest 800 ms (CI-Lauf vom 15.12.2026: Abzeichen noch leer); nachgestellt mit verzögerter Liste der Sicherungen, vorher leer, jetzt da.
+- Tests: `tests/test_ap22_angriffsflaechen.py` (17; 11 gegen den alten Code rot, 6 belegen bestehende Abwehr), darunter eine Quelltextprüfung, dass jeder Speicher auf Modulebene und jeder Thread-Start eingeordnet ist; `tests/e2e/test_ap22_markdown_browser.py` (1280 und 390 px). Gegenprobe: Jede der sieben Korrekturen einzeln zurückgenommen macht ihren Test rot. Kein Schemawechsel (Schema 58). R6.9 ist damit erledigt; die unabhängige Nachprüfung (R6.10) steht aus.
+
+## 2.0.0-dev101 (Parallelzweig) – R6.9 Angriffsflächen: Markdown, Personen, Modelle, Zwischenablage
+
+Entstand parallel zu AP22 auf `main` mit derselben Versionsnummer. Die Markdown-Entschärfung wurde bei der Zusammenführung in 2.0.0-dev104 durch die AP22-Fassung ersetzt; die übrigen Punkte gelten.
 
 - Markdown-Dokumente ohne fremdes HTML und fremde Verweise: Dossier, Kurzbericht, Angebot, Abnahmeprotokoll und der Recherche-Export der Oberfläche maskieren Fremdtext (Firmennamen aus OSM, GLEIF oder Import, Websitezitate, Freitext) einheitlich über `sales_tool/mdsafe.py`. Zeilenumbrüche, `<`, `>`, `[` und `]` werden entschärft, sodass Fremdtext weder HTML noch Link-, Bild- oder Referenzsyntax erzeugt. Verweise erscheinen nur mit http(s), Klammern werden kodiert. Eine Fundstelle mit `javascript:` oder `data:` fällt weg, statt als Link zu erscheinen. Die Oberfläche (`app.js`) nutzt dieselben Regeln, im Test per Node gegen die Python-Fassung geprüft.
 - Keine stille Verschmelzung gleichnamiger Personen: Personen werden im Organisationsgraph über den Namen erkannt. Nach dem Zusammenführen zweier Firmen konnte die Kante des Geschäftsführers auf einen gleichnamigen Auszubildenden der anderen Akte übergehen, samt Rolle, Beleg und Prüfstatus. `org_graph.add_claim` lehnt das Umhängen auf einen anderen CRM-Kontakt jetzt ab. Die Ableitung überspringt den Fall mit dem Hinweis „gleichnamige Person – bitte prüfen“. Ein Kandidat darf weiter auf seinen CRM-Kontakt umgehängt werden.

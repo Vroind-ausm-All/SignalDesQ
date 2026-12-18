@@ -439,17 +439,16 @@ async function importResearch(id){
  if(!confirm('Recherche als Firma übernehmen? Personen und Website-Befunde bleiben ungeprüft. Bestehende Kontaktberechtigungen und bestätigte Signale der Firma werden nicht überschrieben.'))return;
  try{const r=await api('/research/'+id+'/import','POST',{confirm:true});toast(r.already_imported?'Recherche ist bereits im CRM.':'Recherche ins CRM übernommen: prüfe '+r.findings_pending_review+' Befunde und '+r.contacts_pending_review+' Kontakte.');await reload();await pollResearch(id)}catch(e){toast(e.message,true)}
 }
-// R6.9 (dev101): Text von Websites ohne HTML und Link-Syntax ins Markdown (wie sales_tool/mdsafe.py)
-const mdText=s=>String(s==null?'':s).replace(/[\r\n\u2028\u2029]+/g,' ').trim().replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\[/g,'\\[').replace(/\]/g,'\\]');
-const mdUrl=u=>{const s=String(u||'').replace(/\s+/g,'');return /^https?:\/\/[^/?#]/i.test(s)?s.replace(/[<>\[\]()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()):''};
+// AP22 (R6.9): fremder Text in Markdown-Dateien – eine Zeile, kein HTML, kein Link (wie sales_tool/mdsafe.py)
+function mdText(v){const s=String(v??'').replace(/[\r\n\u2028\u2029\v\f\x85]+/g,' ').trim();return s.replace(/([\\[\]|])/g,'\\$1').replace(/<(?=[A-Za-z\/!?])/g,'&lt;')}
 async function exportResearchBrief(){
  if(activeResearchId===null)return;
  try{const r=await api(activeResearchId===0?'/research/demo':'/research/'+activeResearchId);if(r.status!=='done')return;const d=r.result;
- const lines=['# SignalDesk – Recherchebericht', '',mdText(d.site.company_label),mdUrl(d.site.url),'','## Beobachtungen (ungeprüft)'];
- d.audit.findings.forEach(f=>lines.push('',`- ${mdText(f.observation)}`,`  - Hypothese: ${mdText(f.hypothesis)}`,`  - Beleg: ${mdText(f.evidence)}`,`  - Quelle: ${mdUrl(f.source_url)}`,`  - Frage: ${mdText(f.question)}`));
- lines.push('','## Recherchekandidaten');d.decision_makers.people.forEach(p=>lines.push(`- ${mdText(p.full_name)} – ${mdText(p.job_title)} (${mdUrl(p.source_url)})`));
- lines.push('','## Öffentliche Kontaktwege');d.contact_channels.forEach(c=>lines.push(`- ${mdText(c.type)}: ${mdText(c.value)} (${mdUrl(c.source_url)})`));
- lines.push('','## Erstgesprächsfragen');d.questions.forEach(q=>lines.push('- '+mdText(q)));
+ const lines=['# SignalDesk – Recherchebericht', '',mdText(d.site.company_label),mdText(d.site.url),'','## Beobachtungen (ungeprüft)'];
+ d.audit.findings.forEach(f=>lines.push('',`- ${mdText(f.observation)}`,`  - Hypothese: ${mdText(f.hypothesis)}`,`  - Beleg: ${mdText(f.evidence)}`,`  - Quelle: ${mdText(f.source_url)}`,`  - Frage: ${mdText(f.question)}`));
+ lines.push('','## Recherchekandidaten');d.decision_makers.people.forEach(p=>lines.push(`- ${mdText(p.full_name)} – ${mdText(p.job_title)} (${mdText(p.source_url)})`));
+ lines.push('','## Öffentliche Kontaktwege');d.contact_channels.forEach(c=>lines.push(`- ${mdText(c.type)}: ${mdText(c.value)} (${mdText(c.source_url)})`));
+ lines.push('','## Erstgesprächsfragen');d.questions.forEach(q=>lines.push(`- ${mdText(q)}`));
  lines.push('','## Einschränkungen','Keine automatisch bestätigten Kaufabsichten, Entscheiderbefugnisse oder Kontaktberechtigungen.');
  const blob=new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='signaldesk-recherche-'+r.id+'.md';a.click();URL.revokeObjectURL(u);toast('Bericht exportiert');
  }catch(e){toast(e.message,true)}

@@ -279,7 +279,7 @@ def proposal_detail(conn,ident,customer_only=False):
 
 def customer_markdown(customer,release=None):
     """Kundendokument. Ohne Freigabe (2.0.0-dev17, M35) trägt es sichtbar „Entwurf“; die Versandfassung nennt ihren Stand."""
-    from .mdsafe import text as safe  # R6.9 (dev101): Kundentext und Firmennamen aus Fremdquellen ohne HTML und Link-Syntax
+    from .mdsafe import text as safe  # AP22: fremder Text entschärft – eine Zeile, kein HTML, kein Link
     lines=[f"# {'Zusatzauftrag' if customer.get('addendum') else 'Angebot'}: {safe(customer['project_label'])}"]
     if release and not release.get('changed'):
         lines.append(f"*Versandfassung · Stand {safe(release['stand'])} · freigegeben am {safe(release['released_at'])}*")

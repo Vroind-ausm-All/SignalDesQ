@@ -1,31 +1,26 @@
-"""Text und Links sicher in Markdown-Dokumente setzen (R6.9, 2.0.0-dev101).
+"""Fremder Text in Markdown-Dateien (AP22, 2.0.0-dev101, R6.9).
 
-Markdown-Dateien aus SignalDesk (Gesprächsdossier, Kurzbericht, Angebot, Abnahmeprotokoll) enthalten Text aus fremden Quellen:
-Firmennamen aus OpenStreetMap oder GLEIF, Zitate von Websites, Fundstellen. Viele Markdown-Betrachter zeigen rohes HTML und
-Links an. Ohne Schutz würde aus einem Websitezitat wie ``<img src=x onerror=…>`` oder ``[Hier](javascript:…)`` beim Kunden ein
-aktives Element.
+Markdown-Exporte (Dossier, Briefing, Kurzbericht, Abnahmeprotokoll, Kundenangebot, Recherchebericht) übernehmen Text aus Websites,
+Importen und Dokumenten. Öffnet jemand die Datei in einem Programm, das HTML in Markdown darstellt, gilt dort die CSP von SignalDesk
+nicht. Deshalb wird jeder eingesetzte Wert entschärft:
 
-- ``text``: eine Zeile ohne Zeilenumbruch; ``<`` und ``>`` als HTML-Entität (kein Tag, keine spitze Klammer als Autolink),
-  ``[`` und ``]`` mit Backslash (kein Link, kein Bild, keine Referenzdefinition am Zeilenanfang). Der Text bleibt lesbar.
-- ``url``: nur http(s)-Adressen mit Host, sonst leer; Leerzeichen, spitze und eckige Klammern werden kodiert.
+- eine Zeile – ein Zeilenumbruch kann keinen Absatz, keine Überschrift und keine Linkdefinition einschleusen;
+- kein HTML – ``<`` vor einem Buchstaben, ``/``, ``!`` oder ``?`` wird ``&lt;`` (auch ``<javascript:…>`` ist damit kein Autolink);
+- keine Links und Bilder – ``[``, ``]`` und ``\\`` bekommen einen Backslash;
+- keine zusätzliche Tabellenspalte – ``|`` bekommt einen Backslash (Preistabelle im Kundenangebot).
+
+Der Text bleibt lesbar; nur seine Wirkung als Markup fällt weg. Gegenstück im Browser: ``mdText`` in ``public/app.js``.
 """
-from __future__ import annotations
-
 import re
-from urllib.parse import urlsplit
+
+_LINES = re.compile(r'[\r\n\u2028\u2029\x0b\x0c\x85]+')
+_TAG = re.compile(r'<(?=[A-Za-z/!?])')
+_MARK = re.compile(r'([\\\[\]|])')
 
 
-def text(value) -> str:
-    s = re.sub(r'[\r\n  ]+', ' ', str(value if value is not None else '')).strip()
-    return s.replace('<', '&lt;').replace('>', '&gt;').replace('[', '\\[').replace(']', '\\]')
-
-
-def url(value) -> str:
-    s = re.sub(r'\s+', '', str(value or ''))
-    try:
-        parts = urlsplit(s)
-    except ValueError:
-        return ''
-    if parts.scheme.lower() not in ('http', 'https') or not parts.hostname:
-        return ''
-    return s.replace('<', '%3C').replace('>', '%3E').replace('[', '%5B').replace(']', '%5D').replace('(', '%28').replace(')', '%29')
+def text(value, default=''):
+    """Ein fremder Wert für eine Markdown-Datei: eine Zeile, ohne HTML-Tag, ohne Link."""
+    s = _LINES.sub(' ', '' if value is None else str(value)).strip()
+    if not s:
+        return default
+    return _TAG.sub('&lt;', _MARK.sub(r'\\\1', s))

@@ -1,4 +1,6 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev103)
+# Bekannte Einschränkungen (Stand 2.0.0-dev104)
+
+Angriffsflächen (AP22, dev101): Markdown-Exporte entschärfen fremden Text (eine Zeile; `<`, `[`, `]`, `\` und `|` maskiert). Andere Markdown-Zeichen wie `*`, `_` oder Backticks bleiben wirksam und können die Darstellung eines Werts verändern, aber keinen Link, kein HTML und keine neue Zeile erzeugen. Adressen im Text (etwa die Quelle eines Belegs) können Markdown-Programme weiterhin als Link anzeigen. Beim Zusammenführen zweier Firmen gewinnt jetzt die Sperre: Ist eine der beiden gesperrt, ist es danach auch die behaltene; eine bewusst andere Entscheidung geht nur über die Sperrliste. Speicher auf Modulebene und Thread-Starts sind per Quelltextprüfung eingeordnet; Speicher in Klassen oder Funktionen erfasst diese Prüfung nicht. Die unabhängige Nachprüfung (R6.10, E7) steht aus.
 
 Eigene Lizenzen und HVD-Adapter (AP18, dev100): Es ist noch kein Lizenzanbieter eingetragen. Ein Anbieter braucht die Prüfung seiner Bedingungen und die Freigabe des Eigentümers (E2). Bis dahin ruft der Lizenz-Anschluss nichts ab. Auf einem Server ohne Passwortspeicher gilt ein Schlüssel nur bis zum Neustart. Die HVD-Schnittstelle des Registerportals ist nicht live. Der Adapter ist aus, und seine Feldzuordnung folgt den Attributnamen der Durchführungsverordnung (EU) 2023/138. Sie ist eine Annahme, bis die Spezifikation vorliegt. [Anleitung](LIZENZ_ANSCHLUSS.md)
 
@@ -607,11 +609,10 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   (Linux-VM, 4 Kerne, Python 3.13) liegt der Median bei 12 gleichzeitigen Nutzern um 1 s, obwohl eine einzelne Anfrage
   10–17 ms braucht: Gleichzeitige Threads eines Prozesses bremsen sich gegenseitig. Eine Messung im Staging fehlt (R6.4).
 - **Angriffsflächen (R6.9):** Je Angriffsfläche gibt es einen Negativtest (`tests/test_intelligence_attacks.py`,
-  seit dev101 `tests/test_r69_attack_surfaces.py`). Grenzen: Markdown-Dokumente maskieren `<`, `>`, `[` und `]` in Fremdtext –
-  ein Firmenname wie „Müller [Holding]“ erscheint deshalb mit Rückstrichen in der Rohfassung; Verweise werden nur mit http(s)
-  ausgegeben. Gleichnamige Personen derselben Akte werden nicht automatisch zusammengeführt: Nach einer Firmenzusammenführung
-  meldet die Ableitung „gleichnamige Person – bitte prüfen“, bereinigt wird von Hand. Im Server für mehrere Organisationen
-  gibt es kein Sprachmodell (nur Regel-Auswertung).
+  seit dev101 `tests/test_ap22_angriffsflaechen.py` und `tests/test_r69_attack_surfaces.py`, zusammengeführt in dev104).
+  Grenzen der Markdown-Entschärfung siehe oben (AP22). Gleichnamige Personen derselben Akte werden nicht automatisch
+  zusammengeführt: Nach einer Firmenzusammenführung meldet die Ableitung „gleichnamige Person – bitte prüfen“, bereinigt
+  wird von Hand. Im Server für mehrere Organisationen gibt es kein Sprachmodell (nur Regel-Auswertung).
 
 ## Lieferkette und Staging-Bausteine (2.0.0-dev83, AP14)
 

@@ -63,15 +63,14 @@ class Base(unittest.TestCase):
 
 
 class MarkdownXssTests(Base):
-    def test_mdsafe_text_and_url(self):
+    def test_mdsafe_text(self):
+        # mdsafe stammt aus AP22 (main); Links werden dort als Text entschärft statt gefiltert.
         out = mdsafe.text(EVIL)
         self.assertNotIn('\n', out, 'kein Zeilenumbruch: Fremdtext kann keine eigene Markdown-Zeile beginnen')
         self.assertNotIn('<img', out)
         self.assertNotIn('](', out.replace('\\](', ''))
-        for bad in ('javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'java\nscript:alert(1)', 'data:text/html,<b>', 'vbscript:x', '//evil.example/x', 'https://', ''):
-            self.assertEqual(mdsafe.url(bad), '', bad)
-        self.assertEqual(mdsafe.url('https://fiktiv.example/a(b)<c>[d]'), 'https://fiktiv.example/a%28b%29%3Cc%3E%5Bd%5D')
-        self.assertEqual(mdsafe.url(' https://fiktiv.example/x '), 'https://fiktiv.example/x')
+        self.assertEqual(mdsafe.text('[Hier](javascript:alert(1))'), '\\[Hier\\](javascript:alert(1))')
+        self.assertEqual(mdsafe.text('<javascript:alert(1)>'), '&lt;javascript:alert(1)>', 'kein Autolink')
 
     def test_dossier_escapes_foreign_text(self):
         c = self.conn
@@ -83,7 +82,7 @@ class MarkdownXssTests(Base):
         md = dossier(c, lid)['markdown']
         assert_markdown_safe(self, md)
         self.assertIn('&lt;img', md, 'Inhalt bleibt lesbar, nur unschädlich')
-        self.assertIn('(Quelle: –)', md, 'javascript:-Quelle wird nicht als Link ausgegeben')
+        self.assertIn('(Quelle: javascript:alert(1))', md, 'javascript:-Quelle steht nur als Text da (AP22), nie als Link')
 
     def test_customer_report_escapes_website_quotes(self):
         c = self.conn
@@ -95,7 +94,7 @@ class MarkdownXssTests(Base):
         c.commit()
         md = cr.build(c, lid, {'items': [f'r{fid}'], 'intro': EVIL, 'title': EVIL})['markdown']
         assert_markdown_safe(self, md)
-        self.assertNotIn('Fundstelle', md, 'javascript:-Fundstelle entfällt statt als Link zu erscheinen')
+        self.assertIn('*Fundstelle: javascript:alert(1) ', md, 'javascript:-Fundstelle steht nur als Text da (AP22), nie als Link')
 
     def test_offer_and_protocol_escape_company_and_labels(self):
         c = self.conn
@@ -117,20 +116,7 @@ class MarkdownXssTests(Base):
         assert_markdown_safe(self, md)
         self.assertIn('&lt;img', md)
 
-    @unittest.skipUnless(shutil.which('node'), 'Node.js fehlt')
-    def test_client_export_helpers_match_server(self):
-        js = (ROOT / 'sales_tool' / 'public' / 'app.js').read_text(encoding='utf-8')
-        helpers = [line for line in js.splitlines() if line.startswith(('const mdText=', 'const mdUrl='))]
-        self.assertEqual(len(helpers), 2, 'mdText und mdUrl stehen vor exportResearchBrief')
-        self.assertIn('mdText(', js[js.index('function exportResearchBrief'):][:4000])
-        samples = [EVIL, 'Müller & Söhne [GmbH]', '', None]
-        urls = [EVIL_URL, 'https://fiktiv.example/a(b)<c>[d]', ' https://fiktiv.example/x ', 'data:text/html,x', '//evil.example', '']
-        # Nur ASCII ausgeben: Windows liest die Ausgabe von Node sonst in der Codepage des Systems („M�ller“).
-        script = '\n'.join(helpers) + (f'\nconsole.log(JSON.stringify([{json.dumps(samples)}.map(mdText), {json.dumps(urls)}.map(mdUrl)])'
-                                         ".replace(/[\\u007f-\\uffff]/g, c => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')))")
-        out = json.loads(subprocess.run(['node', '-e', script], capture_output=True, text=True, encoding='utf-8', check=True, timeout=30).stdout)
-        self.assertEqual(out[0], [mdsafe.text(s) for s in samples])
-        self.assertEqual(out[1], [mdsafe.url(u) for u in urls])
+    # Gleichlauf von mdText (app.js) und mdsafe.text prüft tests/e2e/test_ap22_markdown_browser.py im echten Browser.
 
     def test_print_views_escape_html(self):
         import html as h
