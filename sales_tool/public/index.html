@@ -24,9 +24,9 @@
     <header class="topbar"><button type="button" class="btn btn-ghost nav-menu" id="navMenuBtn" aria-controls="sideNav" aria-expanded="false">☰ Menü</button><div class="breadcrumb"><span id="areaCrumb">Heute</span> <span>/</span> <span id="sectionBreadcrumb">Übersicht</span></div>
     <div class="area-bar" id="areaBar">
       <nav class="area-tabs" data-area="heute" aria-label="Heute"><button type="button" class="area-tab" data-area-view="dashboard">Übersicht</button><button type="button" class="area-tab" data-area-view="tasks">Aufgaben <small id="dueBadge"></small></button><button type="button" class="area-tab" data-area-view="workspace">Kontakt &amp; Termine</button></nav>
-      <nav class="area-tabs hidden" data-area="finden" aria-label="Finden"><button type="button" class="area-tab" data-area-view="sichten">Sichten</button><button type="button" class="area-tab" data-area-view="finder">Neue Suche</button><button type="button" class="area-tab" data-area-view="datacheck">Import</button><button type="button" class="area-tab" data-area-view="center" data-area-group="analysen">Analysen <small class="nav-new" id="rcNavBadge"></small></button></nav>
-      <nav class="area-tabs hidden" data-area="firmen" aria-label="Firmen"><button type="button" class="area-tab" data-area-view="leads">Firmenliste</button><button type="button" class="area-tab" data-area-view="contacts">Kontakte</button><button type="button" class="area-tab" data-area-view="pipeline">Pipeline</button><button type="button" class="area-tab" data-area-view="compare">Vergleich</button><button type="button" class="area-tab" data-area-view="quality">Datenpflege <small class="nav-new" id="qNavBadge"></small></button></nav>
-      <nav class="area-tabs hidden" data-area="angebote" aria-label="Angebote"><button type="button" class="area-tab" data-area-view="quotes">Angebote</button><button type="button" class="area-tab" data-area-view="orders">Aufträge &amp; Betreuung</button><button type="button" class="area-tab" data-area-view="insights">Auswertung</button></nav>
+      <nav class="area-tabs hidden" data-area="finden" aria-label="Finden"><button type="button" class="area-tab" data-area-view="sichten">Sichten</button><button type="button" class="area-tab" data-area-view="finder">Neue Suche</button><button type="button" class="area-tab" data-area-view="datacheck">Import</button><button type="button" class="area-tab" data-area-view="center" data-area-group="analysen">Analysen <small class="nav-new" id="rcNavBadge"></small></button><button type="button" class="area-tab" data-area-view="geo">Karte</button></nav>
+      <nav class="area-tabs hidden" data-area="firmen" aria-label="Firmen"><button type="button" class="area-tab" data-area-view="leads">Firmenliste</button><button type="button" class="area-tab" data-area-view="contacts">Kontakte</button><button type="button" class="area-tab" data-area-view="pipeline">Pipeline</button><button type="button" class="area-tab" data-area-view="compare">Vergleich</button><button type="button" class="area-tab" data-area-view="watchlists">Listen</button><button type="button" class="area-tab" data-area-view="quality">Datenpflege <small class="nav-new" id="qNavBadge"></small></button></nav>
+      <nav class="area-tabs hidden" data-area="angebote" aria-label="Angebote"><button type="button" class="area-tab" data-area-view="quotes">Angebote</button><button type="button" class="area-tab" data-area-view="orders">Aufträge &amp; Betreuung</button><button type="button" class="area-tab" data-area-view="insights">Auswertung</button><button type="button" class="area-tab" data-area-view="kpis">Kennzahlen</button></nav>
       <nav class="area-tabs hidden" data-area="abrechnen" aria-label="Abrechnen"><button type="button" class="area-tab" data-area-view="accounting">Rechnungen</button><button type="button" class="area-tab" data-area-view="expenses">Ausgaben</button><button type="button" class="area-tab" data-area-view="revenue">Auswertung</button><button type="button" class="area-tab" data-area-view="tax">Steuer &amp; Export</button></nav>
       <!-- 2.0.0-dev53: Einstellungen ohne Reiter – die Abschnittsliste (einstellungen.js) führt auch zu KI-Werkzeuge und Hilfe & Playbook -->
     </div>
@@ -523,7 +523,7 @@
  </div>
 </div>
 <div class="content hidden" id="viewCenter">
- <div class="ui-tool fd-an" id="fdAnBar"><nav class="ui-tabs" aria-label="Analysen"><button type="button" class="ui-tab" data-area-view="center">Recherche &amp; Berichte</button><button type="button" class="ui-tab" data-area-view="research">URL-Recherche</button><button type="button" class="ui-tab" data-area-view="scoring">Website-Scoring</button><button type="button" class="ui-tab" data-area-view="signals">Kaufsignale <small class="nav-new" id="sgNavBadge"></small></button></nav></div>
+ <div class="ui-tool fd-an" id="fdAnBar"><nav class="ui-tabs" aria-label="Analysen"><button type="button" class="ui-tab" data-area-view="center">Recherche &amp; Berichte</button><button type="button" class="ui-tab" data-area-view="workbench">Arbeitsplatz</button><button type="button" class="ui-tab" data-area-view="research">URL-Recherche</button><button type="button" class="ui-tab" data-area-view="scoring">Website-Scoring</button><button type="button" class="ui-tab" data-area-view="signals">Kaufsignale <small class="nav-new" id="sgNavBadge"></small></button><button type="button" class="ui-tab" data-area-view="signalmonitor">Signalverlauf</button></nav></div>
  <div class="eyebrow">2 · RECHERCHIEREN</div>
  <div class="page-title"><div><h1>Ein Klick, ein Firmen-Bericht.</h1><p>Impressum, Website-Bewertung, Website-Inhalte mit Ansprechpartnern, Karriereseite und Kaufsignale – in einem Auftrag, zusammengefasst in einem Bericht. Danach bewusst an CRM und Angebot übergeben.</p></div><span class="pill">Fund ≠ Kontakterlaubnis</span></div>
  <form class="panel rp-start" id="rpUrlForm"><label>Website einer Firma<input name="url" type="url" required maxlength="300" placeholder="https://firma.de" inputmode="url"></label><button type="submit" class="btn btn-primary">Bericht erstellen ▶</button><span class="muted">Ist die Firma noch nicht in deiner Firmenliste, wird sie angelegt (Phase Recherche, Rechtsstatus „unbekannt“). Für viele Firmen: unten auswählen → „Berichte erstellen“.</span></form>
@@ -707,6 +707,38 @@
   </div>
   <div id="cmpBody"></div>
 </div>
+<!-- 2.0.0-dev102 (U4): fünf Arbeitsansichten (ansichten.js) – Arbeitsplatz, Signalverlauf, Karte, Listen, Kennzahlen -->
+<div class="content ui-page hidden" id="viewWorkbench">
+  <div class="ui-head"><h1 title="Recherche-Schritte je Firma">Arbeitsplatz</h1><span class="ui-meta" id="wbInfo" role="status" aria-live="polite"></span></div>
+  <div class="ui-tool wb-tool"><input id="wbSearch" class="ui-search" type="search" placeholder="⌕ Firma suchen …" aria-label="Arbeitsplatz nach Firma durchsuchen" autocomplete="off">
+    <div class="ui-tabs" id="wbTabs" role="group" aria-label="Nach Zustand filtern"></div><span class="ui-sp"></span><button type="button" class="btn btn-ghost" id="wbRetryAll" disabled>Alle Fehler erneut versuchen</button></div>
+  <div id="wbBody"></div>
+</div>
+<div class="content ui-page hidden" id="viewSignalmonitor">
+  <div class="ui-head"><h1 title="Kaufsignale je Firma über zwölf Monate">Signalverlauf</h1><span class="ui-meta" id="smInfo" role="status" aria-live="polite"></span></div>
+  <div class="ui-tool"><div class="ui-tabs" id="smTabs" role="group" aria-label="Nach Trend filtern"></div></div>
+  <div id="smBody"></div>
+</div>
+<div class="content ui-page hidden" id="viewGeo">
+  <div class="ui-head"><h1 title="Firmen an der Ortsmitte ihrer Postleitzahl">Karte</h1><span class="ui-meta" id="geoInfo" role="status" aria-live="polite"></span></div>
+  <div class="ui-tool geo-tool"><label>Bundesland <select id="geoLand"><option value="">Alle Bundesländer</option></select></label>
+    <label>Phase <select id="geoStage"><option value="">Alle Phasen</option><option value="recherche">Recherche</option><option value="qualifiziert">Qualifiziert</option><option value="kontakt">Kontakt geprüft</option><option value="antwort">Rückmeldung</option><option value="termin">Termin</option><option value="angebot">Angebot</option><option value="gewonnen">Gewonnen</option><option value="verloren">Verloren</option><option value="gesperrt">Gesperrt</option></select></label></div>
+  <div id="geoBody"></div>
+</div>
+<div class="content ui-page hidden" id="viewWatchlists">
+  <div class="ui-head"><h1 title="Persönliche und geteilte Firmenlisten">Listen</h1><span class="ui-meta" id="wlInfo" role="status" aria-live="polite"></span></div>
+  <div class="wl-grid" id="wlBody">
+    <aside class="wl-side" aria-label="Listen"><nav class="wl-nav" id="wlNav" aria-label="Listen wählen"></nav>
+      <form class="wl-new" id="wlNewForm"><label>Neue Liste<input name="name" maxlength="80" required placeholder="z. B. Messe März" autocomplete="off"></label>
+        <label class="ct-check"><input type="checkbox" id="wlShared"> mit dem Team teilen</label><button type="submit" class="btn btn-ghost">Liste anlegen</button></form></aside>
+    <section class="wl-detail" id="wlDetail" aria-live="polite"></section>
+  </div>
+  <datalist id="wlOptions"></datalist>
+</div>
+<div class="content ui-page hidden" id="viewKpis">
+  <div class="ui-head"><h1 title="Recherche, Vertrieb und Abrechnung mit Zähler und Nenner">Kennzahlen</h1><span class="ui-meta" id="kzInfo" role="status" aria-live="polite"></span></div>
+  <div id="kzBody"></div>
+</div>
 <div class="content hidden" id="viewQuality">
  <div class="eyebrow">FIRMEN · DATENPFLEGE</div>
  <div class="page-title"><div><h1>Daten aktuell halten.</h1><p>Veraltete Daten erkennen, Änderungen prüfen, Dubletten zusammenführen und abgelaufene Löschfristen abarbeiten. Wiederkehrende Recherchen stehen unter „Finden → Analysen“, Datenquellen unter „Einstellungen“. Unten: Messung der Firmensuche per Stichprobe. Nichts wird ohne deine Bestätigung überschrieben oder gelöscht.</p></div><span class="pill">Prüfen statt überschreiben</span></div>
@@ -789,6 +821,9 @@
    <section class="es-sec hidden" id="zielkunden" data-es="zielkunden" aria-label="Zielkunden" data-es-words="Zielkundenprofil Passung Standort Einzugsgebiet Mitarbeiter Mindestauftrag Branchen Anrufversuche Parken Recherchepriorität Gewichte Fristen veraltet">
     <section class="panel sales-section" id="targetProfile"><span class="eyebrow">KUNDENBEWERTUNG</span><h2>Dein Zielkundenprofil</h2>
    <p class="muted">Danach bewertet SignalDesk jede Firma: Passung vor dem Gespräch (A, B, C) und Qualifizierung danach. Fehlende Angaben zählen als „unbekannt“, nicht als schlecht. Die Bewertung ist keine Kaufwahrscheinlichkeit und keine Kontakterlaubnis.</p>
+   <div class="tp-switch sales-form" id="tpSwitch"><label>Aktives Zielprofil<select id="tpActive" aria-describedby="tpHint"></select></label>
+    <button type="button" class="btn btn-ghost" id="tpNew">Neues Profil</button><button type="button" class="text-button" id="tpDelete">Profil löschen</button>
+    <small class="muted" id="tpHint">Bis zu fünf Profile, etwa eines je Angebot. Das aktive Profil bewertet alle Firmen; die Firmenakte zeigt die Passung zu jedem Profil.</small></div>
    <form id="targetProfileForm" class="sales-form"><div class="tp-grid">
     <label>Profilname<input name="name" maxlength="80" required></label>
     <label>Dein Standort (PLZ oder Ort)<input name="home" maxlength="80" placeholder="z. B. 70173"></label>
@@ -899,7 +934,6 @@
     <label>Haupttext<select name="content"><option value="stdlib">Eingebaut (empfohlen)</option><option value="trafilatura">Trafilatura, wenn installiert</option></select></label>
     <label>Recherchemodus (je Firma)<select name="mode"><option value="quick">Quick – bis 10 Seiten</option><option value="deep">Deep – bis 30 Seiten (empfohlen)</option><option value="org">Org – bis 50 Seiten</option></select></label>
     <label>Tagesbudget der Organisation<select name="daily_pages"><option value="0">Keine Grenze (nur Einzelplatz)</option><option value="200">200 Seiten je Tag</option><option value="1000">1000 Seiten je Tag</option><option value="5000">5000 Seiten je Tag</option></select><small class="muted" id="rtDaily"></small></label>
-    <label>Personennamen per NLP (spaCy)<select name="nlp"><option value="false">Aus (empfohlen)</option><option value="true">An, wenn installiert – nur Vorschläge mit Beleg</option></select></label>
     <label>Browser-Rückfall<select name="browser_fallback"><option value="true">An – nur bei Seiten ohne Text</option><option value="false">Aus</option></select></label>
    </div><button type="submit" class="btn btn-primary">Speichern</button> <span class="muted" id="rtStatus"></span></form></section>
    </section>
@@ -1129,7 +1163,12 @@
 <script src="/sources.js" defer></script>
 <script src="/orggraph.js" defer></script>
 <script src="/einstellungen.js" defer></script>
+<script src="/ansichten.js" defer></script>
 <script src="/nav.js" defer></script>
+<dialog id="tpDeleteDialog" class="lost-dialog" aria-labelledby="tpDeleteTitle"><form method="dialog" class="sales-form"><h3 id="tpDeleteTitle">Zielprofil löschen</h3>
+ <p class="muted">Das aktive Profil bleibt; gelöscht wird nur das gewählte. Firmendaten ändern sich nicht.</p>
+ <label>Profil<select name="tp_delete"></select></label>
+ <div class="sales-row"><button type="submit" value="ja" class="btn btn-primary">Löschen</button><button type="submit" value="nein" class="btn btn-ghost">Abbrechen</button></div></form></dialog>
 <dialog id="lostDialog" class="lost-dialog"><form id="lostForm" class="sales-form"><h3>Warum verloren?</h3><p class="muted">Firma: <b id="lostCompany"></b>. Der Grund hilft dir später zu sehen, woran Chancen scheitern.</p>
  <label>Grund<select name="lost_reason" required><option value="kein_bedarf">Kein Bedarf</option><option value="kein_budget">Kein Budget</option><option value="zeitpunkt">Falscher Zeitpunkt – später wieder</option><option value="wettbewerber">Anderer Anbieter gewählt</option><option value="inhouse">Wird intern gelöst</option><option value="preis">Preis zu hoch</option><option value="nicht_erreicht">Niemanden erreicht</option><option value="passt_nicht">Passt nicht zu meinem Angebot</option><option value="sonstiges">Sonstiges</option></select></label>
  <label>Notiz (bei „Sonstiges“ nötig)<textarea name="lost_note" rows="2" maxlength="500"></textarea></label>

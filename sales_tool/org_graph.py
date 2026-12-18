@@ -391,6 +391,14 @@ def add_claim(conn, lead_id, kind, src, dst, *, evidence=None, origin='manuell',
     existing = conn.execute('SELECT * FROM relation_claims WHERE claim_key=?', (key,)).fetchone()
     ev = json.dumps(refs, ensure_ascii=False, sort_keys=True)
     if existing:
+        # R6.9 (dev101): Personen werden über den Namen erkannt. Ein Kandidat darf auf seinen CRM-Kontakt umgehängt werden, eine
+        # Kante eines CRM-Kontakts aber nie auf einen anderen gleichnamigen CRM-Kontakt (z. B. nach dem Zusammenführen zweier Firmen):
+        # sonst verschmelzen zwei Personen – Rolle, Beleg und Prüfstatus der einen gingen auf die andere über.
+        for side, node in (('src', src), ('dst', dst)):
+            had = existing[f'{side}_contact_id']
+            if had and node[0] == 'contact' and node[1] != had:
+                raise GraphError('Gleichnamige Personen in dieser Akte: Die Kante gehört schon zu einem anderen CRM-Kontakt. '
+                                 'Bitte prüfen, ob es dieselbe Person ist, und die Dublette von Hand bereinigen.')
         # Kandidat → CRM-Kontakt: Endpunkt umhängen, Status und Prüfhistorie bleiben. Belege werden nur ergänzt.
         sets = {f'src_{COLUMN[k]}': None for k in SRC_KINDS} | {f'dst_{COLUMN[k]}': None for k in DST_KINDS} | cols
         old = json.loads(existing['evidence_json'] or '{}')
@@ -550,17 +558,25 @@ def derive(conn, lead_id):
                         set_period(conn, c['id'], 'historisch', 'recherche')
                     except GraphError:
                         conn.execute('DELETE FROM relation_claims WHERE id=?', (c['id'],))  # historische Fassung gibt es schon
-        cid, created = add_claim(conn, lead_id, 'works_for', src, ('lead', lead_id), evidence={'full_name': refs['full_name'],
-                                 'job_title': refs['job_title']}, origin='recherche', period=period, role_key=role.get('role', ''),
-                                 title=r['job_title'] or '', level=role.get('level', ''), note=note)
+        try:
+            cid, created = add_claim(conn, lead_id, 'works_for', src, ('lead', lead_id), evidence={'full_name': refs['full_name'],
+                                     'job_title': refs['job_title']}, origin='recherche', period=period, role_key=role.get('role', ''),
+                                     title=r['job_title'] or '', level=role.get('level', ''), note=note)
+        except GraphError:
+            skip('gleichnamige Person – bitte prüfen')  # R6.9: keine Kante von einem CRM-Kontakt auf einen anderen umhängen
+            continue
         out['created' if created else 'updated'] += 1
         dept = role.get('department', '')
         unit = ensure_unit(conn, lead_id, dept) if dept else None
         if unit:
             dref = dict(refs['job_title'], field='department', normalized=dept)
-            _cid, created = add_claim(conn, lead_id, 'member_of', src, ('unit', unit), evidence={'department': dref}, origin='recherche',
-                                      period=period, role_key=role.get('role', ''), title=r['job_title'] or '', level=role.get('level', ''),
-                                      note='Abteilung aus dem Titel abgeleitet – im Gespräch bestätigen.')
+            try:
+                _cid, created = add_claim(conn, lead_id, 'member_of', src, ('unit', unit), evidence={'department': dref}, origin='recherche',
+                                          period=period, role_key=role.get('role', ''), title=r['job_title'] or '', level=role.get('level', ''),
+                                          note='Abteilung aus dem Titel abgeleitet – im Gespräch bestätigen.')
+            except GraphError:
+                skip('gleichnamige Person – bitte prüfen')
+                continue
             out['created' if created else 'updated'] += 1
     _audit(conn, lead_id, 'graph_abgeleitet', f"{out['created']} neu, {out['updated']} aktualisiert")
     return out

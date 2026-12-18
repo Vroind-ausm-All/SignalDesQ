@@ -195,7 +195,7 @@ class LetterTests(Base):
                      'widersprechen (Art. 21 DSGVO)', 'Verantwortlich: Agentur Erfunden, Musterweg 1, 10115 Berlin', 'Werkstraße 7', 'Max Muster'):
             self.assertIn(part, body)
         self.assertNotIn('[FEHLT', body)
-        self.assertIn('E8', r['provisional'])
+        self.assertIn('R7.3', r['provisional'])  # dev103: Wortlaut freigegeben (E8), schriftliche Rechtsfreigabe offen
         unsent = ka.create_letter(self.conn, lid, {})
         self.assertTrue(unsent['art14'])
         self.assertIsNone(ka.first_contact_rate(self.conn)['pct'])

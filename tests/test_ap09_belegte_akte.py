@@ -171,6 +171,10 @@ class FieldEvidenceTests(Base):
         self.conn.execute("UPDATE leads SET business_phone='+49 711 9999999' WHERE id=?", (lead['id'],))  # von Hand geändert
         fields = {f['field']: f for f in ab.field_evidence(self.conn, self.row(lead['id']))}
         self.assertEqual(fields['business_phone']['state'], 'ohne_beleg', 'Handeintrag ohne Beleg wird nicht als belegt gezeigt')
+        # U7 (2.0.0-dev103): „ohne Beleg“ bleibt sichtbar; statt Konfidenz die Zahl der Quellen für denselben Wert
+        self.assertEqual(fields['business_phone']['value'], '+49 711 9999999')
+        self.assertEqual((fields['business_phone']['sources'], fields['register_number']['sources']), (0, 1))
+        self.assertNotIn('confidence', fields['register_number'])
 
     def test_register_document_gives_page_and_file_hash(self):
         lid = self.lead('Fiktiv Kind GmbH', 'https://kind.example')

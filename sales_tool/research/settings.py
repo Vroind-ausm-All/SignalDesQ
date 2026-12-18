@@ -5,18 +5,16 @@
 - browser_fallback: Seiten ohne statischen Text zusätzlich mit dem Browser (Playwright, JavaScript aus) lesen – nur wenn installiert
 - content: Haupttext-Leser 'stdlib' (Standard) oder 'trafilatura' (optional, requirements-research.txt)
 - mode: Recherchemodus der Organisation (R1.4): 'quick', 'deep' (Standard) oder 'org' – Budget je Auftragsschritt
-- nlp: Personennamen zusätzlich mit spaCy vorschlagen (R2.5, Standard aus, requirements-nlp.txt) – nie bestätigt, immer mit Beleg
 - daily_pages: Tagesbudget der Organisation für Website-Abrufe (R1.4, Mandantenbudget); 0 = keine Grenze (nur Einzelplatz)
 """
 from __future__ import annotations
 
 import threading
 
-DEFAULTS = {'fetcher': 'http', 'parser': 'stdlib', 'browser_fallback': True, 'content': 'stdlib', 'mode': 'deep', 'nlp': False,
+DEFAULTS = {'fetcher': 'http', 'parser': 'stdlib', 'browser_fallback': True, 'content': 'stdlib', 'mode': 'deep',
             'daily_pages': 0}  # Messung S1: Scrapling ohne Vorteil, 2,4× langsamer
 CHOICES = {'fetcher': ('http', 'legacy'), 'parser': ('auto', 'lxml', 'stdlib'), 'browser_fallback': (True, False),
            'content': ('stdlib', 'trafilatura'), 'mode': ('quick', 'deep', 'org'),  # mode: R1.4, Budget je Auftragsschritt
-           'nlp': (False, True),  # R2.5: optionales Profil „nlp“ (spaCy), Standard aus
            'daily_pages': (0, 200, 1000, 5000)}  # R1.4: Tagesbudget (Seiten je Tag und Organisation), 0 = keine Grenze
 KEY = 'research_settings'
 _LOCK = threading.Lock()
@@ -122,12 +120,10 @@ def status():
         import lxml
         version = lxml.__version__
     from .budget import daily_usage, modes
-    from .extractors import nlp
     from .pagecache import stats as cache_stats
     return {'settings': get(), 'modes': modes(), 'daily': daily_usage(), 'daily_choices': list(CHOICES['daily_pages']),
             'page_cache': cache_stats(), 'parser_in_use': engine(), 'lxml': {'installed': bool(version), 'version': version},
             'browser': {'installed': browser.available()}, 'trafilatura': {'installed': trafilatura_available()},
-            'nlp': {'installed': nlp.available(), 'model': nlp.MODEL},
             'notice': 'Der Website-Abruf beachtet robots.txt und begrenzt Seitengröße und Zieladressen. '
                       'Der HTML-Parser wertet die bereits abgerufene Seite lokal aus.'}
 

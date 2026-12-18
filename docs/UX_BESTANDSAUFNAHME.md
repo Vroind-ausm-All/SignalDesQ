@@ -44,6 +44,12 @@ Der im Auftrag genannte **separate Explorer-Designprompt liegt nicht vor** – v
 Zeile 1 hat Sortierung per Spaltenkopf und Seiten. Spaltenbreite, Fixierung und Gruppierung fehlen weiter. Bewertung je Ansicht:
 [`UX_BEWERTUNG.md`](UX_BEWERTUNG.md). Die Tabelle oben bleibt als Stand der Bestandsaufnahme unverändert.
 
+**Nachtrag 2.0.0-dev102 (U4):** Zeile 3, 4, 6, 9 und 12 haben eigene Reiter: Arbeitsplatz (Finden · Analysen, Schritte und
+Teilfehler je Firma, Fortsetzen/Abbrechen/erneut an einer Stelle), Signalverlauf (Finden · Analysen, zwölf Monate, Trend),
+Listen (Firmen, persönlich und geteilt, „Zur Liste“ aus Schnellansicht, Karte, Arbeitsplatz und Signalverlauf), Karte (Finden,
+Ortsmitte der PLZ, eigenes SVG ohne Kacheln) und Kennzahlen (Angebote, Zähler und Nenner). Datei: `ansichten.js`,
+`arbeitsansichten.py`, `watchlists.py`.
+
 **Application Shell (Phase 3):** globale Suche + Strg+K **vorhanden**; Aufträge-Übersicht **vorhanden** (`jobs.js`), Benachrichtigungen **fehlen**;
 einklappbare Hauptnavigation auf dem Desktop **fehlt**; Filter-Seitenleiste **fehlt**; rechtes Detailpanel **fehlt**.
 

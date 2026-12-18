@@ -1,6 +1,6 @@
-# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev91)
+# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev102)
 
-Diese Datei bewertet jede der 26 Ansichten aus `sales_tool/public/nav.js` mit 0–100 Punkten. Bewertet wird nur, was ein Test in
+Diese Datei bewertet jede der 31 Ansichten aus `sales_tool/public/nav.js` mit 0–100 Punkten. Bewertet wird nur, was ein Test in
 diesem Repository belegt. Ein Eindruck oder eine Absicht zählt nicht. `tests/test_ap17_ux_score.py` rechnet die Tabelle nach:
 Die Testdateien werden gezählt, die genannten Testmethoden müssen existieren und die Ansicht wirklich prüfen. Wird ein Test entfernt
 oder fehlt ein Nachweis, schlägt dieser Test fehl.
@@ -24,7 +24,7 @@ Ansicht über `switchView`, ihre Adresse oder ihren Namen aufruft. Wie tief sie 
 
 ## Bewertung
 
-Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansicht erfüllt ist.
+Durchschnitt: **59** von 100. Höchstwert heute: 90, weil F noch für keine Ansicht erfüllt ist.
 
 | Ansicht | Bezeichnung | A | B | C | D | E | F | Summe | Dateien | Tastatur |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -39,19 +39,24 @@ Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 | `scoring` | Finden · Website-Scoring | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `signals` | Finden · Kaufsignale | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 | `report` | Finden · Bericht | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
-| `leads` | Firmen · Liste | 30 | 20 | 10 | 20 | 10 | 0 | **90** | 28 | `test_ap16_ux_browser::test_quick_view_beside_list_and_keyboard_only_to_file` |
+| `workbench` | Finden · Arbeitsplatz | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
+| `signalmonitor` | Finden · Signalverlauf | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
+| `geo` | Finden · Karte | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_u4_ansichten_browser::test_workbench_signals_map_kpis` |
+| `leads` | Firmen · Liste | 30 | 20 | 10 | 20 | 10 | 0 | **90** | 30 | `test_ap16_ux_browser::test_quick_view_beside_list_and_keyboard_only_to_file` |
 | `contacts` | Firmen · Kontakte | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_ap17_explorer_browser::test_contact_explorer` |
 | `pipeline` | Firmen · Pipeline | 30 | 20 | 10 | 20 | 0 | 0 | **80** | 4 | `test_ap20_shell_browser::test_quick_view_beside_pipeline` |
 | `compare` | Firmen · Vergleich | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_ap17_explorer_browser::test_company_compare` |
+| `watchlists` | Firmen · Listen | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `quality` | Firmen · Datenpflege | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
-| `quotes` | Angebote | 30 | 20 | 10 | 20 | 0 | 0 | **80** | 26 | `test_ui_angebote_browser::test_list_editor_workplace_and_tabs` |
+| `quotes` | Angebote | 30 | 20 | 10 | 20 | 0 | 0 | **80** | 27 | `test_ui_angebote_browser::test_list_editor_workplace_and_tabs` |
 | `orders` | Angebote · Aufträge | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 | `insights` | Angebote · Auswertung | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
+| `kpis` | Angebote · Kennzahlen | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `accounting` | Abrechnen · Rechnungen | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 7 | – |
 | `expenses` | Abrechnen · Ausgaben | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `revenue` | Abrechnen · Auswertung | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `tax` | Abrechnen · Steuer & Export | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
-| `settings` | Einstellungen | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 16 | – |
+| `settings` | Einstellungen | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 17 | – |
 | `studio` | Einstellungen · KI-Studio | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `playbook` | Einstellungen · Hilfe | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 
@@ -59,7 +64,7 @@ Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 
 - **Keine visuelle Regression (F).** Es gibt keine Bildvergleiche. Verschobene Abstände oder Farben fallen nur auf, wenn sie Kontrast,
   Schriftgröße oder Breite verletzen.
-- **Tastaturbedienung ist nur für 5 von 26 Ansichten einzeln belegt** (Firmenliste, Kontakte, Pipeline, Vergleich, Angebote).
+- **Tastaturbedienung ist nur für 6 von 31 Ansichten einzeln belegt** (Firmenliste, Kontakte, Pipeline, Vergleich, Angebote, Karte).
   In Finden, Abrechnen, Einstellungen und den Unteransichten von Heute und Angebote prüft ein Test nur die gemeinsamen Punkte aus A,
   aber keinen Tastaturweg durch die Fachfunktion.
 - **Alle sieben Zustände sind nur in der Firmenliste vollständig durchgespielt** (Laden, Leer, Teil, Fehler, Offline, Rechte,
@@ -68,11 +73,12 @@ Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 - **Massendaten nur in der Firmenliste.** Kontakte, Pipeline, Vergleich und Rechnungen sind nicht mit großen Beständen gemessen.
   Der Contact Explorer liefert höchstens 2.000 Personen je Liste und weist darauf hin.
 - **Dünn abgesichert** (50 Punkte, ein bis zwei eigene Testdateien, kein Tastaturnachweis): Heute · Aufgaben, Sichten,
-  Recherche, URL-Recherche, Kaufsignale, Bericht, Ausgaben, Abrechnen · Auswertung, Steuer & Export, KI-Studio.
-- **Neue Ansichten haben je nur eine eigene Testdatei.** Kontakte und Vergleich haben deshalb C nicht erfüllt.
-- **Zielbild U4 nicht erreicht.** Die Bestandsaufnahme nennt 13 Arbeitsansichten. Neu sind nur Contact Explorer und Company Compare.
-  Research Workspace, Signal Intelligence, Watchlists, Geo Explorer und Analytics bleiben Teilansichten bestehender Reiter
-  (siehe `docs/UX_BESTANDSAUFNAHME.md`, Abschnitt 2).
+  Recherche, URL-Recherche, Kaufsignale, Bericht, Ausgaben, Abrechnen · Auswertung, Steuer & Export, KI-Studio, Arbeitsplatz,
+  Signalverlauf, Listen, Kennzahlen.
+- **Neue Ansichten haben je nur eine eigene Testdatei.** Kontakte, Vergleich und die fünf Arbeitsansichten aus 2.0.0-dev102
+  (Arbeitsplatz, Signalverlauf, Karte, Listen, Kennzahlen) haben deshalb C nicht erfüllt. Den Tastaturweg (D) belegt von den fünf
+  nur die Karte (Ort per Tab und Enter wählen, Fokus bleibt am Punkt). Der Listenablauf prüft Escape und Fokus im Auswahlfeld
+  „Zur Liste“, das aber in der Firmenliste geöffnet wird – darum ohne D für „Listen“.
 
 ## Aktualisieren
 

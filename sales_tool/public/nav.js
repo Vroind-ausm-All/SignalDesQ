@@ -9,11 +9,11 @@
     {key: 'heute', label: 'Heute', views: ['dashboard', 'tasks', 'workspace']},
     // 2.0.0-dev51 (UX Schritt 3): Finden hat vier Reiter – Sichten · Neue Suche · Import · Analysen (Recherche, URL-Recherche,
     // Website-Scoring, Kaufsignale, Bericht als Unteransichten). Alle bisherigen Adressen gelten weiter.
-    {key: 'finden', label: 'Finden', views: ['sichten', 'finder', 'datacheck', 'center', 'research', 'scoring', 'signals', 'report']},
+    {key: 'finden', label: 'Finden', views: ['sichten', 'finder', 'datacheck', 'center', 'workbench', 'research', 'scoring', 'signals', 'signalmonitor', 'report', 'geo']},
     // 2.0.0-dev86 (AP17, U4): Kontakte (Contact Explorer) und Vergleich (Company Compare)
-    {key: 'firmen', label: 'Firmen', views: ['leads', 'contacts', 'pipeline', 'compare', 'quality']},
+    {key: 'firmen', label: 'Firmen', views: ['leads', 'contacts', 'pipeline', 'compare', 'watchlists', 'quality']},
     // 2.0.0-dev52 (UX Schritt 4): Angebote hat drei Reiter – Angebote · Aufträge & Betreuung · Auswertung
-    {key: 'angebote', label: 'Angebote', views: ['quotes', 'orders', 'insights']},
+    {key: 'angebote', label: 'Angebote', views: ['quotes', 'orders', 'insights', 'kpis']},
     // 2.0.0-dev53 (UX Schritt 5): Abrechnen hat vier Reiter – Rechnungen · Ausgaben · Auswertung · Steuer & Export
     {key: 'abrechnen', label: 'Abrechnen', views: ['accounting', 'expenses', 'revenue', 'tax']},
     // 2.0.0-dev53: Einstellungen ohne Reiter – Abschnittsliste mit Kurzstand (einstellungen.js); KI-Studio und Hilfe sind Abschnitte daraus
@@ -22,13 +22,14 @@
   const SLUG = {dashboard: 'heute', tasks: 'heute/aufgaben', workspace: 'heute/kontakt-termine',
     sichten: 'finden/sichten', finder: 'finden/neue-suche', datacheck: 'finden/import', center: 'finden/recherche', research: 'finden/url-recherche',
     scoring: 'finden/website-scoring', signals: 'finden/kaufsignale', report: 'finden/bericht',
-    leads: 'firmen', contacts: 'firmen/kontakte', pipeline: 'firmen/pipeline', compare: 'firmen/vergleich', quality: 'firmen/datenpflege',
-    quotes: 'angebote', orders: 'angebote/auftraege', insights: 'angebote/auswertung',
+    workbench: 'finden/arbeitsplatz', signalmonitor: 'finden/signalverlauf', geo: 'finden/karte',  // 2.0.0-dev102 (U4)
+    leads: 'firmen', contacts: 'firmen/kontakte', pipeline: 'firmen/pipeline', compare: 'firmen/vergleich', watchlists: 'firmen/listen', quality: 'firmen/datenpflege',
+    quotes: 'angebote', orders: 'angebote/auftraege', insights: 'angebote/auswertung', kpis: 'angebote/kennzahlen',
     accounting: 'abrechnen', expenses: 'abrechnen/ausgaben', revenue: 'abrechnen/auswertung', tax: 'abrechnen/steuer',
     settings: 'einstellungen', studio: 'einstellungen/ki-studio', playbook: 'einstellungen/hilfe'};
   const BY_SLUG = Object.fromEntries(Object.entries(SLUG).map(([v, s]) => [s, v]));
   const AREA_OF = Object.fromEntries(AREAS.flatMap(a => a.views.map(v => [v, a.key])));
-  const ANALYSEN = ['center', 'research', 'scoring', 'signals', 'report'];  // 2.0.0-dev51: Unteransichten des Reiters „Analysen“
+  const ANALYSEN = ['center', 'workbench', 'research', 'scoring', 'signals', 'signalmonitor', 'report'];  // 2.0.0-dev51: Unteransichten des Reiters „Analysen“ (dev102: + Arbeitsplatz, Signalverlauf)
   const scrollOf = {};
   let fromHistory = false, pushedLead = false, restoringOffer = null;
   let navSeq = 0;  // zählt Adresswechsel durch den Browser (Zurück/Vor, Link, eingegebene Adresse)

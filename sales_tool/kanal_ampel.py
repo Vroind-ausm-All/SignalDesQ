@@ -10,7 +10,8 @@
 - **Art.-14-Hinweis im ersten Brief:** Jeder Briefentwurf bis zur bestätigten Postaufgabe mit Hinweis oder dokumentierten Information bekommt den
   Hinweis mit konkreter Quelle (Fundstelle und Abrufdatum aus den Belegen), Zweck, Rechtsgrundlage, Speicherdauer,
   Widerspruchsrecht und Verantwortlichem (eigene Firmendaten aus den Einstellungen). Die Bestätigung gilt für den jeweiligen Empfänger.
-  Fehlt etwas, steht [FEHLT: …] im Text. Der Wortlaut ist vorläufig, bis die Rechtsprüfung (Entscheidung E8) vorliegt.
+  Fehlt etwas, steht [FEHLT: …] im Text. Den Wortlaut hat der Eigentümer am 17.12.2026 freigegeben (E8); die schriftliche
+  Rechtsfreigabe (R7.3) steht aus.
 - **Kein Versand:** Briefentwürfe sind Text zum Ausdrucken; sie gehen auch nicht per IMAP in den Entwürfe-Ordner.
 """
 from __future__ import annotations
@@ -23,8 +24,9 @@ from .company_data import ART14_RIGHTS, RETENTION_DAYS_PERSON, check_suppressed
 
 DRAFT_TYPE = 'brief'
 ART14_MARKER = 'Hinweis nach Art. 14 DSGVO'
-# Vorläufig bis zur Rechtsprüfung (Entscheidung E8, Plan R7.3). Erst danach darf dieser Vermerk entfallen.
-ART14_VORLAEUFIG = 'Wortlaut vorläufig – die rechtliche Prüfung steht aus (Entscheidung E8). Vor dem Versand selbst prüfen.'
+# Wortlaut vom Eigentümer freigegeben (E8, 17.12.2026). Der Vermerk entfällt erst mit der schriftlichen Rechtsfreigabe (R7.3).
+ART14_VORLAEUFIG = ('Wortlaut vom Eigentümer freigegeben (17.12.2026); die schriftliche Rechtsfreigabe steht aus (R7.3). '
+                    'Vor dem Versand selbst prüfen.')
 ART14_TEXT = (
     ART14_MARKER + ': {daten} haben wir {quelle} entnommen. '
     'Zweck: Anbahnung einer möglichen Geschäftsbeziehung mit Ihrem Unternehmen; wir verwenden die Angaben für dieses Schreiben '
@@ -33,7 +35,8 @@ ART14_TEXT = (
     + ART14_RIGHTS)
 COLORS = {'gruen': 'zulässig', 'gelb': 'nur mit dokumentiertem Grund', 'rot': 'nicht zulässig'}
 NOTICE = ('Einschätzung aus dem dokumentierten Kontaktstatus – keine Rechtsberatung und keine Erlaubnis. Gefunden heißt nicht '
-          'erlaubt; vor jedem Kontakt selbst prüfen. Regeln und Wortlaut vorläufig bis zur Rechtsprüfung (E8).')
+          'erlaubt; vor jedem Kontakt selbst prüfen. Regeln und Wortlaut vom Eigentümer freigegeben (17.12.2026); die schriftliche '
+          'Rechtsfreigabe steht aus (R7.3).')
 
 
 def _de(ts):

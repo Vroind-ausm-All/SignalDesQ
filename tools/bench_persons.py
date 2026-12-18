@@ -1,4 +1,4 @@
-"""R2-Messung: Personen und Rollen – Regeln (vorher) gegen R2.1-Extraktion und optional das NLP-Profil (R2.5).
+"""R2-Messung: Personen und Rollen – Regeln (vorher) gegen R2.1-Extraktion.
 
 python tools/bench_persons.py [--split test|abstimmung|alle] [--out docs/bench/r2-persons.json]
 
@@ -10,7 +10,8 @@ Rolle gleich), Soll. Präzision = richtig / gefunden, Recall = richtig / Soll, j
 Varianten:
 - ``regeln``: Zeilenregeln wie vor R2 (keine strukturierten Personen, kein NLP).
 - ``r2``: strukturierte Personen (JSON-LD, Microdata, Tabellen, Karten) + Zeilenregeln.
-- ``r2_nlp``: wie ``r2`` plus spaCy-Vorschläge – nur, wenn spaCy und de_core_news_sm installiert sind.
+
+Das optionale NLP-Profil (R2.5, spaCy) wurde in 2.0.0-dev103 auf Entscheidung des Eigentümers gestrichen.
 """
 from __future__ import annotations
 
@@ -19,7 +20,6 @@ import json
 import sys
 import time
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -28,7 +28,7 @@ from sales_tool import __version__  # noqa: E402
 from sales_tool.public_contacts import extract_public_contacts  # noqa: E402
 from sales_tool.research.benchmark import wilson  # noqa: E402
 from sales_tool.research.evidence import content_hash  # noqa: E402
-from sales_tool.research.extractors import nlp, persons  # noqa: E402
+from sales_tool.research.extractors import persons  # noqa: E402
 from sales_tool.research.parse import parse_html  # noqa: E402
 
 FIXTURE = ROOT / 'tests' / 'fixtures' / 'persons_bench' / 'pages.json'
@@ -41,18 +41,16 @@ def _crawl(p, structured):
 
 
 def _run(pages, variant):
-    use_nlp = variant == 'r2_nlp'
     rows, t0 = [], time.perf_counter()
-    with mock.patch.object(nlp, 'enabled', lambda: use_nlp):
-        for p in pages:
-            found = extract_public_contacts(_crawl(p, variant != 'regeln'))['people']
-            gold = {n.casefold(): r for n, r in p['gold']}
-            got = {x['full_name'].casefold(): x['role_key'] for x in found}
-            correct = sum(1 for n, r in got.items() if gold.get(n) == r)
-            wrong = sorted(f'{n} ({r})' for n, r in got.items() if gold.get(n) != r)
-            missed = sorted(n for n in gold if got.get(n) != gold[n])
-            rows.append({'page': p['id'], 'found': len(got), 'correct': correct, 'gold': len(gold), 'false': wrong, 'missed': missed,
-                         'methods': sorted({x['method'] for x in found})})
+    for p in pages:
+        found = extract_public_contacts(_crawl(p, variant != 'regeln'))['people']
+        gold = {n.casefold(): r for n, r in p['gold']}
+        got = {x['full_name'].casefold(): x['role_key'] for x in found}
+        correct = sum(1 for n, r in got.items() if gold.get(n) == r)
+        wrong = sorted(f'{n} ({r})' for n, r in got.items() if gold.get(n) != r)
+        missed = sorted(n for n in gold if got.get(n) != gold[n])
+        rows.append({'page': p['id'], 'found': len(got), 'correct': correct, 'gold': len(gold), 'false': wrong, 'missed': missed,
+                     'methods': sorted({x['method'] for x in found})})
     found, correct, gold = (sum(r[k] for r in rows) for k in ('found', 'correct', 'gold'))
     return {'found': found, 'correct': correct, 'gold': gold,
             'precision': round(correct / found, 3) if found else None, 'precision_ci95': wilson(correct, found),
@@ -64,14 +62,8 @@ def run(split='test'):
     pages = [p for p in json.loads(FIXTURE.read_text(encoding='utf-8')) if split == 'alle' or p['split'] == split]
     out = {'version': __version__, 'note': 'erfundene Seiten, keine Messung an echten Firmen (Referenzliste R1.6 fehlt)',
            'split': split, 'pages': len(pages), 'variants': {}}
-    for v in ('regeln', 'r2', 'r2_nlp'):
-        if v == 'r2_nlp' and not nlp.available():
-            out['variants'][v] = {'skipped': 'spaCy/de_core_news_sm nicht installiert (requirements-nlp.txt)'}
-            continue
+    for v in ('regeln', 'r2'):
         out['variants'][v] = _run(pages, v)
-    if nlp.available():
-        import spacy
-        out['nlp_model'] = {'spacy': spacy.__version__, 'model': nlp.MODEL, 'model_version': nlp._model().meta.get('version')}
     return out
 
 

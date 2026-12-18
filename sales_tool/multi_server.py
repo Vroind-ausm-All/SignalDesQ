@@ -225,6 +225,9 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
                 return self._unauthorized(route, method)
             slug, db_path = org
             self._sd_org = slug
+            if slug in SCHEMA_BLOCKED:  # R7.1: neuere Datenbank – diese Version arbeitet nicht darauf
+                return self._send(503, {'error': 'Diese Organisation ist nach einem Versionswechsel gesperrt, bis der Betrieb die passende '
+                                                 'Version startet oder die Sicherung vor dem Update zurückspielt.'})
             blocked = abrechnung.blocks(directory, slug, method, route)
             if blocked:  # SDQ-028: Testphase/Tarif abgelaufen – nur lesen und exportieren
                 return self._send(402, {'error': blocked['notice'], 'subscription': blocked})
@@ -467,14 +470,27 @@ def make_multi_handler(directory: tenancy.Directory, allowed_hosts=None, schedul
     return FrontHandler
 
 
+SCHEMA_BLOCKED = {}  # R7.1: Kennung → Hinweis; Organisationen mit neuerer Datenbank bleiben bis zum Neustart gesperrt
+
+
 def prepare_all(directory):
-    """Beim Start: jede aktive Organisation migrieren und offene Aufträge fortsetzen."""
+    """Beim Start: jede aktive Organisation migrieren und offene Aufträge fortsetzen.
+
+    R7.1: Eine Organisation, deren Datenbank von einer neueren Version stammt, wird übersprungen und gesperrt (503) – die übrigen
+    arbeiten weiter, /readyz nennt sie mit „Schema N statt M“. So bleibt ein halber Rollback sichtbar, statt still umetikettiert zu werden."""
     from .research import jobs as research_jobs
+    from .server import SchemaTooNew
     out = []
     from .backup_restore import mark_organization
+    SCHEMA_BLOCKED.clear()
     for org in directory.list():
         db = Path(org['db_path'])
-        prepare_database(db)
+        try:
+            prepare_database(db)
+        except SchemaTooNew as exc:
+            SCHEMA_BLOCKED[org['slug']] = str(exc)
+            print(f"Organisation {org['slug']} übersprungen: {exc}")
+            continue
         mark_organization(db, org['slug'])  # AP12 (F06): auch Organisationen aus älteren Versionen tragen ihre Kennung
         with connect(db) as conn:
             if research_jobs.pending(conn)[0]:
@@ -525,6 +541,8 @@ def main(argv=None):
 
     signal.signal(signal.SIGTERM, stop)
     logger.info('start', extra={'fields': {'port': port, 'organizations': len(orgs), 'version': ops.__version__}})
+    for slug in SCHEMA_BLOCKED:  # R7.1: übersprungene Organisationen auch im Betriebsprotokoll
+        logger.warning('schema_neuer', extra={'fields': {'org': slug}})
     print(f'SignalDesk (Mehrmandanten) läuft: http://127.0.0.1:{port}/anmelden  |  {len(orgs)} Organisationen in {directory.root}')
     from .python_support import notice as python_notice
     if python_notice():  # dev68: künftige Streichung einer Python-Version ankündigen

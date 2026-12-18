@@ -138,6 +138,7 @@
   const VIEW_NAMES = {dashboard: 'Heute · Übersicht', tasks: 'Heute · Aufgaben', workspace: 'Heute · Kontakt & Termine',
     sichten: 'Finden · Sichten', finder: 'Finden · Neue Suche', datacheck: 'Finden · Import', center: 'Finden · Recherche & Berichte',
     research: 'Finden · URL-Recherche', scoring: 'Finden · Website-Scoring', signals: 'Finden · Kaufsignale', report: 'Finden · Firmen-Bericht',
+    workbench: 'Finden · Recherche-Arbeitsplatz', signalmonitor: 'Finden · Signalverlauf', geo: 'Finden · Karte', watchlists: 'Firmen · Listen', kpis: 'Angebote · Kennzahlen',
     leads: 'Firmen · Firmenliste', contacts: 'Firmen · Kontakte', pipeline: 'Firmen · Pipeline', compare: 'Firmen · Vergleich', quality: 'Firmen · Datenpflege',
     quotes: 'Angebote · Angebote', orders: 'Angebote · Aufträge & Betreuung', insights: 'Angebote · Auswertung',
     accounting: 'Abrechnen · Rechnungen', expenses: 'Abrechnen · Ausgaben', revenue: 'Abrechnen · Auswertung', tax: 'Abrechnen · Steuer & Export',

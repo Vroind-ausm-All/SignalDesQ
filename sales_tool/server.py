@@ -240,7 +240,7 @@ STATIC_FILES = {"/": ("index.html", "text/html"),
     "/fonts/geist-400.woff2": ("fonts/geist-400.woff2", "font/woff2"), "/fonts/geist-500.woff2": ("fonts/geist-500.woff2", "font/woff2"), "/fonts/geist-600.woff2": ("fonts/geist-600.woff2", "font/woff2"), "/fonts/jetbrains-mono-400.woff2": ("fonts/jetbrains-mono-400.woff2", "font/woff2"), "/fonts/jetbrains-mono-500.woff2": ("fonts/jetbrains-mono-500.woff2", "font/woff2"), 
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"), "/theme.js": ("theme.js", "text/javascript"), "/workspace.js": ("workspace.js", "text/javascript"), "/favicon.svg": ("favicon.svg", "image/svg+xml"),
-    "/accounting.js": ("accounting.js", "text/javascript"), "/assessment.js": ("assessment.js", "text/javascript"), "/reach.js": ("reach.js", "text/javascript"), "/postcalc.js": ("postcalc.js", "text/javascript"), "/care.js": ("care.js", "text/javascript"), "/messages.js": ("messages.js", "text/javascript"), "/kurzbericht.js": ("kurzbericht.js", "text/javascript"), "/search.js": ("search.js", "text/javascript"), "/aktepage.js": ("aktepage.js", "text/javascript"), "/calendar.js": ("calendar.js", "text/javascript"), "/pilot.js": ("pilot.js", "text/javascript"), "/stichprobe.js": ("stichprobe.js", "text/javascript"), "/fachreview.js": ("fachreview.js", "text/javascript"), "/studies.js": ("studies.js", "text/javascript"), "/osmlocal.js": ("osmlocal.js", "text/javascript"), "/finden.js": ("finden.js", "text/javascript"), "/angebote.js": ("angebote.js", "text/javascript"), "/leadfinder.js": ("leadfinder.js", "text/javascript"), "/datacheck.js": ("datacheck.js", "text/javascript"), "/scoring.js": ("scoring.js", "text/javascript"), "/signals.js": ("signals.js", "text/javascript"), "/bestand.js": ("bestand.js", "text/javascript"), "/center.js": ("center.js", "text/javascript"), "/salesint.js": ("salesint.js", "text/javascript"), "/quality.js": ("quality.js", "text/javascript"), "/today.js": ("today.js", "text/javascript"), "/sweep.js": ("sweep.js", "text/javascript"), "/report.js": ("report.js", "text/javascript"), "/quotes.js": ("quotes.js", "text/javascript"), "/offerflow.js": ("offerflow.js", "text/javascript"), "/chances.js": ("chances.js", "text/javascript"), "/tasks.js": ("tasks.js", "text/javascript"), "/pipeline.js": ("pipeline.js", "text/javascript"), "/jobs.js": ("jobs.js", "text/javascript"), "/catalog.js": ("catalog.js", "text/javascript"), "/akte.js": ("akte.js", "text/javascript"), "/formguard.js": ("formguard.js", "text/javascript"), "/nav.js": ("nav.js", "text/javascript"), "/einstellungen.js": ("einstellungen.js", "text/javascript"), "/leadlist.js": ("leadlist.js", "text/javascript"), "/uikit.js": ("uikit.js", "text/javascript"), "/zustand.js": ("zustand.js", "text/javascript"), "/shell.js": ("shell.js", "text/javascript"), "/kontakte.js": ("kontakte.js", "text/javascript"), "/vergleich.js": ("vergleich.js", "text/javascript"), "/workday.js": ("workday.js", "text/javascript"), "/invoice.css": ("invoice.css", "text/css"), "/offer.css": ("offer.css", "text/css"), "/print.js": ("print.js", "text/javascript"), "/sources.js": ("sources.js", "text/javascript"), "/orggraph.js": ("orggraph.js", "text/javascript"), "/vendor/cytoscape.min.js": ("vendor/cytoscape.min.js", "text/javascript")}
+    "/accounting.js": ("accounting.js", "text/javascript"), "/assessment.js": ("assessment.js", "text/javascript"), "/reach.js": ("reach.js", "text/javascript"), "/postcalc.js": ("postcalc.js", "text/javascript"), "/care.js": ("care.js", "text/javascript"), "/messages.js": ("messages.js", "text/javascript"), "/kurzbericht.js": ("kurzbericht.js", "text/javascript"), "/search.js": ("search.js", "text/javascript"), "/aktepage.js": ("aktepage.js", "text/javascript"), "/calendar.js": ("calendar.js", "text/javascript"), "/pilot.js": ("pilot.js", "text/javascript"), "/stichprobe.js": ("stichprobe.js", "text/javascript"), "/fachreview.js": ("fachreview.js", "text/javascript"), "/studies.js": ("studies.js", "text/javascript"), "/osmlocal.js": ("osmlocal.js", "text/javascript"), "/finden.js": ("finden.js", "text/javascript"), "/angebote.js": ("angebote.js", "text/javascript"), "/leadfinder.js": ("leadfinder.js", "text/javascript"), "/datacheck.js": ("datacheck.js", "text/javascript"), "/scoring.js": ("scoring.js", "text/javascript"), "/signals.js": ("signals.js", "text/javascript"), "/bestand.js": ("bestand.js", "text/javascript"), "/center.js": ("center.js", "text/javascript"), "/salesint.js": ("salesint.js", "text/javascript"), "/quality.js": ("quality.js", "text/javascript"), "/today.js": ("today.js", "text/javascript"), "/sweep.js": ("sweep.js", "text/javascript"), "/report.js": ("report.js", "text/javascript"), "/quotes.js": ("quotes.js", "text/javascript"), "/offerflow.js": ("offerflow.js", "text/javascript"), "/chances.js": ("chances.js", "text/javascript"), "/tasks.js": ("tasks.js", "text/javascript"), "/pipeline.js": ("pipeline.js", "text/javascript"), "/jobs.js": ("jobs.js", "text/javascript"), "/catalog.js": ("catalog.js", "text/javascript"), "/akte.js": ("akte.js", "text/javascript"), "/formguard.js": ("formguard.js", "text/javascript"), "/nav.js": ("nav.js", "text/javascript"), "/einstellungen.js": ("einstellungen.js", "text/javascript"), "/leadlist.js": ("leadlist.js", "text/javascript"), "/uikit.js": ("uikit.js", "text/javascript"), "/zustand.js": ("zustand.js", "text/javascript"), "/shell.js": ("shell.js", "text/javascript"), "/kontakte.js": ("kontakte.js", "text/javascript"), "/vergleich.js": ("vergleich.js", "text/javascript"), "/ansichten.js": ("ansichten.js", "text/javascript"), "/workday.js": ("workday.js", "text/javascript"), "/invoice.css": ("invoice.css", "text/css"), "/offer.css": ("offer.css", "text/css"), "/print.js": ("print.js", "text/javascript"), "/sources.js": ("sources.js", "text/javascript"), "/orggraph.js": ("orggraph.js", "text/javascript"), "/vendor/cytoscape.min.js": ("vendor/cytoscape.min.js", "text/javascript")}
 
 LOOPBACK_HOSTS = frozenset({'127.0.0.1', 'localhost', '::1'})
 CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
@@ -560,6 +560,12 @@ def make_handler(db_path, allowed_hosts=None):
                     return
                 from .messages import route_messages
                 if route_messages(self, conn, method, route):  # 2.0.0-dev29: Nachrichtenvorlagen
+                    return
+                from .watchlists import route_watchlists
+                if route_watchlists(self, conn, method, route):  # 2.0.0-dev102 (U4): Firmenlisten
+                    return
+                from .arbeitsansichten import route_arbeitsansichten
+                if route_arbeitsansichten(self, conn, method, route):  # 2.0.0-dev102 (U4): Arbeitsplatz, Signalverlauf, Karte, Kennzahlen
                     return
                 from .customer_report import route_customer_report
                 if route_customer_report(self, conn, method, route):  # 2.0.0-dev30: Kurzbericht für den Kunden
@@ -1036,7 +1042,7 @@ def make_handler(db_path, allowed_hosts=None):
     return Handler
 
 
-SCHEMA_VERSION = 58  # AP18: Anbieter-ID je Firma bei Lizenzanbietern (license_links)
+SCHEMA_VERSION = 59  # U4 (dev102): Firmenlisten (watchlists, watchlist_items)
 
 
 def backup_before_migration(db):
@@ -1051,8 +1057,33 @@ def backup_before_migration(db):
     return create_backup(db)["path"]
 
 
+class SchemaTooNew(RuntimeError):
+    """R7.1: Die Datenbank stammt von einer neueren Version – diese Version darf sie weder migrieren noch umetikettieren."""
+
+
+def schema_version_of(db):
+    """Schema-Stand einer vorhandenen Datenbank (0 für neu oder leer), nur lesend."""
+    if not Path(db).exists() or Path(db).stat().st_size == 0:
+        return 0
+    with contextlib.closing(sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=5)) as raw:
+        return raw.execute("PRAGMA user_version").fetchone()[0]
+
+
+def refuse_newer_schema(db):
+    """R7.1: Vor jedem Start prüfen. Ohne diese Prüfung setzte die Vorversion nach einem Rollback ``user_version`` auf ihr
+    eigenes Schema zurück – /readyz meldete „bereit“, obwohl Tabellen und Spalten der neueren Version in der Datei stecken."""
+    version = schema_version_of(db)
+    if version > SCHEMA_VERSION:
+        raise SchemaTooNew(
+            f"Die Datenbank {Path(db).name} hat Schema {version}, diese Version von SignalDesk kennt höchstens Schema {SCHEMA_VERSION}. "
+            "Sie wurde von einer neueren Version geschrieben. Entweder die neuere Version starten oder zuerst die Sicherung vor dem Update "
+            "zurückspielen (docs/INCIDENT_UND_ROLLBACK.md, Abschnitt 5). An der Datei wurde nichts geändert.")
+    return version
+
+
 def prepare_database(db):
     """Sicherung vor Schema-Update, Migration aller Module, Wiederaufnahme unterbrochener Aufträge. Gibt den Sicherungspfad zurück."""
+    refuse_newer_schema(db)  # R7.1: neuere Datenbank nie migrieren oder umetikettieren
     backup = backup_before_migration(db)
     with connect(db) as conn:
         old_version = conn.execute("PRAGMA user_version").fetchone()[0]
@@ -1162,7 +1193,10 @@ def main():
     args = parser.parse_args()
     if args.reset_login:
         db = Path(args.db).expanduser().resolve()
-        prepare_database(db)
+        try:
+            prepare_database(db)
+        except SchemaTooNew as exc:
+            raise SystemExit(f"Abbruch: {exc}") from None
         with connect(db) as conn:
             reset_login(conn)
         print("Login-Pflicht ausgeschaltet. SignalDesk normal starten und unter „Einstellungen → Sicherung & Zugang“ Passwörter neu setzen.")
@@ -1178,7 +1212,10 @@ def main():
     netpolicy.STATE['forced'] = bool(args.offline)
     lead_imprint.ENABLED = True  # v1.19: im laufenden Programm Firmendaten automatisch aus dem Impressum übertragen
     akte_belege.ENABLED = True  # AP09: beim Öffnen der Akte veraltete Impressen/Websites im Budget neu prüfen
-    backup = prepare_database(db)
+    try:
+        backup = prepare_database(db)
+    except SchemaTooNew as exc:  # R7.1: nicht starten – sonst arbeitete die Vorversion auf einer neueren Datenbank
+        raise SystemExit(f"Abbruch: {exc}") from None
     if backup:
         print(f"Datenbank-Update erkannt – Sicherung angelegt: {backup}")
     allowed_hosts = set(args.allowed_host)

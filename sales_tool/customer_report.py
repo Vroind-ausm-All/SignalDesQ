@@ -100,7 +100,7 @@ def build(conn, lead_id, data):
     lines += ['## Einordnung',
               'Die Beobachtungen sind eine Momentaufnahme der öffentlich sichtbaren Website zum genannten Stand. Sie sind keine vollständige '
               'Prüfung, keine Rechtsberatung und keine Bewertung Ihres Unternehmens. Ob und was davon für Sie wichtig ist, klären wir gern im Gespräch.', '']
-    who = ', '.join(x for x in (s.get('owner_name'), s.get('company_name')) if x)
+    who = mdt(', '.join(x for x in (s.get('owner_name'), s.get('company_name')) if x))
     if who:
         lines.append(who)
     md = '\n'.join(lines).rstrip() + '\n'

@@ -9,7 +9,7 @@
 (function () {
   const esc = v => escapeHTML(String(v ?? ''));
   const num = n => Number(n || 0).toLocaleString('de-DE');
-  const ANALYSEN = ['center', 'research', 'scoring', 'signals', 'report'];
+  const ANALYSEN = ['center', 'workbench', 'research', 'scoring', 'signals', 'signalmonitor', 'report'];  // dev102 (U4): + Arbeitsplatz, Signalverlauf
   const SRC = {gleif: 'GLEIF', wikidata: 'Wikidata', osm: 'OpenStreetMap', ted: 'TED'};
   const BUDGET = {max_companies: 300, max_websites: 100, max_minutes: 30};  // wie die bisherige Voreinstellung des Formulars
   // Jede Voreinstellung nennt nur die Felder, die sie setzt; alle übrigen bleiben, wie sie sind.

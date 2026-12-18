@@ -15,7 +15,7 @@
 
 `opt_in` bedeutet **nur**, dass ein Anwender im CRM eine Einwilligung markiert hat – die Software kann deren Qualität, Zeitpunkt und Umfang nicht prüfen. `bestandskunde_pruefen` und `telefon_einzelfall` markieren ausdrücklich eine **ausstehende Einzelfallprüfung**, keine automatische Freigabe. Das Tool hat absichtlich **keinen Send-Endpunkt**.
 
-## Kanal-Ampel und Art.-14-Hinweis im ersten Brief (2.0.0-dev79, vorläufig bis E8)
+## Kanal-Ampel und Art.-14-Hinweis im ersten Brief (2.0.0-dev79; Wortlaut am 17.12.2026 freigegeben)
 
 Die Firmenakte zeigt je Firma und Person eine Ampel: **Brief grün** (Werbung per Post an Firmen ohne Widerspruch), **Telefon gelb**
 (nur mit dokumentierter mutmaßlicher Einwilligung, § 7 Abs. 2 Nr. 1 UWG; grün erst mit dokumentiertem Opt-in), **E-Mail rot** ohne
@@ -25,7 +25,8 @@ Firma, Widerspruch der Person oder ihre E-Mail bzw. ihr Name auf der Sperrliste 
 Einwilligung. Die Ampel setzt keine Erlaubnis und versendet nichts.
 
 Der erste Briefentwurf an eine Firma bzw. Person enthält diesen Textbaustein (Platzhalter in geschweiften Klammern; Konstante
-`sales_tool/kanal_ampel.py::ART14_TEXT`). **Der Wortlaut ist vorläufig, bis die Rechtsprüfung vorliegt (Entscheidung E8).**
+`sales_tool/kanal_ampel.py::ART14_TEXT`). **Der Eigentümer hat den Wortlaut im Abschluss-Sheet vom 17.12.2026 freigegeben (E8).**
+Die schriftliche Gesamtfreigabe (R7.3) steht noch aus; sie folgt in einem gebündelten Termin.
 
 > Hinweis nach Art. 14 DSGVO: {Name und Anschrift Ihres Unternehmens | Ihren Namen und Ihre berufliche Funktion} haben wir {Quelle,
 > z. B. dem Impressum Ihrer Website (URL, abgerufen am TT.MM.JJJJ)} entnommen. Zweck: Anbahnung einer möglichen Geschäftsbeziehung
@@ -44,7 +45,12 @@ Information früher erforderlich sein. Eine ausdrücklich bestätigte Postaufgab
 passenden Datenschutzdatensatz mit derselben Quelle dokumentiert. Empfänger, ggf. Datenschutzbeauftragte,
 Drittlandbezüge, konkrete Aufbewahrungsregeln und den Einsatz im Einzelfall vor echter Ansprache fachlich prüfen.
 
-Für E8 zu klären: ob der Hinweis für juristische Personen ohne Personenbezug entfallen darf; ob Kategorien, Empfänger und
+Entscheidungen vom 17.12.2026 (E8, Abschluss-Sheet): Telefon bleibt wie umgesetzt – nur mit dokumentierter mutmaßlicher
+Einwilligung. Das optionale NLP-Profil (R2.5) ist gestrichen; die Frage nach den Rechten an seinen Trainingsdaten entfällt. Ein
+Entwurf für die Auftragsverarbeitung liegt in `docs/AVV_ENTWURF.md` und muss noch rechtlich geprüft werden. Die übrigen Fragen
+werden in einem Termin gebündelt geklärt.
+
+Für den gebündelten Termin bleiben offen: ob der Hinweis für juristische Personen ohne Personenbezug entfallen darf; ob Kategorien, Empfänger und
 Speicherdauer so genügen; ob ein Hinweis im ersten Brief „spätestens zum Zeitpunkt der ersten Mitteilung“ (Art. 14 Abs. 3 lit. b)
 erfüllt; ob die Ampel-Regeln für Telefon (mutmaßliche Einwilligung) und E-Mail (Bestandskunden-Ausnahme) so stehen bleiben.
 

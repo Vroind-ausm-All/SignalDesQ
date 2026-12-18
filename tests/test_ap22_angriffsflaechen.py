@@ -280,6 +280,7 @@ CACHES = {
     'kontingent.py::_SIZE': ('organisation', 'Speicherstand je Datenbankschlüssel'),
     'lead_finder.py::_WD': ('oeffentlich', 'Taktung gegenüber Wikidata – gemeinsame Rücksicht auf die Quelle, keine Inhalte'),
     'lead_finder.py::_OVERPASS_DOWN': ('oeffentlich', 'Störungsstand der OpenStreetMap-Server'),
+    'multi_server.py::SCHEMA_BLOCKED': ('organisation', 'R7.1: Sperrhinweis je Kennung einer Organisation mit neuerer Datenbank; keine Daten, nur der Grund der Sperre'),
     'netpolicy.py::STATE': ('technisch', 'erzwungener Offline-Schalter für Tests und den Betreiber'),
     'netpolicy.py::_BY_DB': ('organisation', 'Offline-Einstellung je Datenbank'),
     'qualification.py::_CENTERS': ('oeffentlich', 'Ortsmittelpunkte aus dem offenen Ortsverzeichnis'),

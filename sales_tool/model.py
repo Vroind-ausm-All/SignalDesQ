@@ -287,6 +287,8 @@ def init_db(conn: sqlite3.Connection):
     init_register_docs(conn)  # 2.0.0-dev73 (R3.4): hochgeladene Registerdokumente mit Belegen
     from .research.lizenz import init_lizenz
     init_lizenz(conn)  # 2.0.0-dev100 (AP18): Anbieter-ID je Firma bei Lizenzanbietern der Organisation
+    from .watchlists import init_watchlists
+    init_watchlists(conn)  # 2.0.0-dev102 (U4): persönliche und geteilte Firmenlisten
     conn.commit()
 
 

@@ -18,7 +18,9 @@ import re
 from . import gemeinden as gm
 from . import industries as ind
 
-KEY = 'target_profile_v1'
+KEY = 'target_profile_v1'  # das aktive Zielprofil (bewertet alle Firmen)
+PROFILES_KEY = 'target_profiles_v1'  # U6 (2.0.0-dev103): gespeicherte Zielprofile, eines je Angebot
+MAX_PROFILES = 5
 SLOTS = {'vormittag': 'vormittags (8–11 Uhr)', 'mittag': 'mittags (11–14 Uhr)', 'nachmittag': 'nachmittags (14–17 Uhr)', 'abend': 'am frühen Abend (17–19 Uhr)'}
 SLOT_ORDER = ('vormittag', 'nachmittag', 'mittag', 'abend')
 MISSED = ('nicht_erreicht', 'mailbox')
@@ -85,11 +87,91 @@ def load(conn):
 
 
 def save(conn, data):
+    """Speichert das aktive Profil. Ein neuer Name legt ein weiteres Profil an (höchstens MAX_PROFILES)."""
     from .quality import put_setting
     profile = validate(data)
+    stored = saved_profiles(conn)
+    names = [p['name'].casefold() for p in stored]
+    if profile['name'].casefold() in names:
+        stored[names.index(profile['name'].casefold())] = profile
+    elif len(stored) >= MAX_PROFILES:
+        raise ValueError(f'Höchstens {MAX_PROFILES} Zielprofile – bitte erst ein Profil löschen oder einen vorhandenen Namen verwenden.')
+    else:
+        stored.append(profile)
+    put_setting(conn, PROFILES_KEY, stored)
     put_setting(conn, KEY, profile)
     conn.commit()
     return profile
+
+
+def saved_profiles(conn):
+    """Alle gespeicherten Zielprofile; ein gespeichertes aktives Profil ist immer dabei (auch in Datenbanken von vor dev103).
+    Die Vorgabe „Mein Zielkundenprofil“ zählt erst, wenn sie gespeichert wurde."""
+    from .quality import get_setting
+    raw = get_setting(conn, PROFILES_KEY, [])
+    out = []
+    for item in raw if isinstance(raw, list) else []:
+        try:
+            p = validate(item)
+        except ValueError:
+            continue  # beschädigter Eintrag wird übergangen, nie geraten
+        if p['name'].casefold() not in {x['name'].casefold() for x in out}:
+            out.append(p)
+    if get_setting(conn, KEY, None) is not None:
+        active = load(conn)
+        if active['name'].casefold() not in {x['name'].casefold() for x in out}:
+            out.insert(0, active)
+    return out[:MAX_PROFILES]
+
+
+def _find(stored, name):
+    name = (name or '').strip().casefold() if isinstance(name, str) else ''
+    for p in stored:
+        if p['name'].casefold() == name:
+            return p
+    raise ValueError('Zielprofil nicht gefunden.')
+
+
+def activate(conn, name):
+    """Macht ein gespeichertes Profil zum aktiven; alle Firmen werden danach mit ihm bewertet."""
+    from .quality import put_setting
+    stored = saved_profiles(conn)
+    profile = _find(stored, name)
+    put_setting(conn, PROFILES_KEY, stored)
+    put_setting(conn, KEY, profile)
+    conn.commit()
+    return profile
+
+
+def delete_profile(conn, name):
+    from .quality import put_setting
+    stored = saved_profiles(conn)
+    profile = _find(stored, name)
+    if profile['name'].casefold() == load(conn)['name'].casefold():
+        raise ValueError('Das aktive Zielprofil lässt sich nicht löschen – erst ein anderes Profil aktiv schalten.')
+    put_setting(conn, PROFILES_KEY, [p for p in stored if p is not profile])
+    conn.commit()
+    return saved_profiles(conn)
+
+
+def profiles_view(conn):
+    active = load(conn)
+    return {'active': active['name'], 'max': MAX_PROFILES,
+            'profiles': [{**p, 'active': p['name'].casefold() == active['name'].casefold()} for p in saved_profiles(conn) or [active]]}
+
+
+def profile_fits(conn, lead, lock=None):
+    """Passung derselben Firma gegen jedes gespeicherte Profil (nur lesen). Leer, solange es nur ein Profil gibt."""
+    stored = saved_profiles(conn)
+    if len(stored) < 2:
+        return []
+    active = load(conn)['name'].casefold()
+    out = []
+    for p in stored:
+        f = fit(conn, lead, p, lock)
+        out.append({'name': p['name'], 'active': p['name'].casefold() == active, 'grade': f['grade'], 'score': f['score'],
+                    'coverage_pct': f['coverage_pct']})
+    return out
 
 
 _CENTERS = {}
@@ -577,7 +659,7 @@ def lost_stats(conn):
 
 # ---------------------------------------------------------------- Gesamtbild
 
-def assessment(conn, lead, profile=None, now=None):
+def assessment(conn, lead, profile=None, now=None, all_profiles=False):
     from .workday import contact_lock
     profile = profile or load(conn)
     lock = contact_lock(conn, lead)
@@ -592,7 +674,10 @@ def assessment(conn, lead, profile=None, now=None):
         headline = 'Erst recherchieren'
     else:
         headline = {'A': 'Vorrangig kontaktieren', 'B': 'Kontaktieren, wenn Zeit ist', 'C': 'Zurückstellen'}[f['grade']]
-    return {'lead_id': lead['id'], 'company': lead['company'], 'stage': lead['stage'], 'headline': headline, 'fit': f, 'qualification': q, 'reachability': r}
+    out = {'lead_id': lead['id'], 'company': lead['company'], 'stage': lead['stage'], 'headline': headline, 'fit': f, 'qualification': q, 'reachability': r}
+    if all_profiles:
+        out['profiles'] = profile_fits(conn, lead, lock)  # U6: Passung je gespeichertem Zielprofil
+    return out
 
 
 GRADE_ORDER = {'A': 0, 'B': 1, None: 2, 'C': 3, 'X': 4}
@@ -621,7 +706,18 @@ def route(h, conn, method, path):
             profile = save(conn, h._body())
         else:
             return False
-        h._send(200, {'profile': profile, 'industries': ind.catalog()['groups'], 'lost_reasons': LOST_REASONS, 'slots': SLOTS})
+        h._send(200, {'profile': profile, 'industries': ind.catalog()['groups'], 'lost_reasons': LOST_REASONS, 'slots': SLOTS, **profiles_view(conn)})
+        return True
+    if path == '/api/profile/targets' and method == 'GET':
+        h._send(200, profiles_view(conn))
+        return True
+    if path in ('/api/profile/targets/aktivieren', '/api/profile/targets/loeschen') and method == 'POST':
+        name = (h._body() or {}).get('name')
+        if path.endswith('aktivieren'):
+            activate(conn, name)
+        else:
+            delete_profile(conn, name)
+        h._send(200, profiles_view(conn))
         return True
     if path == '/api/assessment' and method == 'GET':
         h._send(200, overview(conn))
@@ -631,6 +727,6 @@ def route(h, conn, method, path):
         lead = conn.execute('SELECT * FROM leads WHERE id=?', (int(m.group(1)),)).fetchone()
         if not lead:
             raise ValueError('Firma existiert nicht.')
-        h._send(200, assessment(conn, lead))
+        h._send(200, assessment(conn, lead, all_profiles=True))
         return True
     return False

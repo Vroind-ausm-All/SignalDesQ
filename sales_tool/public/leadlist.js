@@ -209,7 +209,9 @@
       if (!cv) return '';
       const n = cv.ids.length, has = cv.ids.includes(l.id);
       return `<button type="button" class="btn btn-ghost" data-ll-compare="${l.id}" ${has || n >= 4 ? 'disabled' : ''}>${has ? 'Im Vergleich' : 'Vergleichen'}</button>`
-        + (n ? `<button type="button" class="btn btn-ghost" data-ll-compare-open>Vergleich öffnen (${n})</button>` : '');
+        + (n ? `<button type="button" class="btn btn-ghost" data-ll-compare-open>Vergleich öffnen (${n})</button>` : '')
+        // 2.0.0-dev102 (U4): auf eine Firmenliste setzen – das Auswahlfeld kommt aus ansichten.js
+        + `<button type="button" class="btn btn-ghost" data-wl-add="${l.id}" aria-haspopup="dialog">Zur Liste</button>`;
     }
 
     function show(id, focus = true, from) {

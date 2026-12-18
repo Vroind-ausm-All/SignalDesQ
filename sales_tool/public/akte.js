@@ -285,7 +285,7 @@
     const rows = p.fields.map(f => {
       const st = FIELD_STATE[f.state];
       return `<li class="lf-proof-row" data-lf-field="${esc(f.field)}"><span class="lf-proof-k">${esc(f.label)}</span><b class="lf-proof-v">${esc(f.value)}</b>
-        <span class="sw-web ${st[1]}">${st[0]}</span>${f.license && f.license.state === 'unklar' ? ` <span class="sw-web mid" data-lf-license title="${esc(f.license.text)}">Lizenz unklar</span>` : ''}${(f.conflicts || []).length ? ` <span class="sw-web bad" data-lf-conflict>Widerspruch</span>` : ''}
+        <span class="sw-web ${st[1]}">${st[0]}</span>${f.sources ? ` <small class="muted" data-lf-sources>${f.sources === 1 ? '1 Quelle' : esc(f.sources) + ' Quellen'}</small>` : ''}${f.license && f.license.state === 'unklar' ? ` <span class="sw-web mid" data-lf-license title="${esc(f.license.text)}">Lizenz unklar</span>` : ''}${(f.conflicts || []).length ? ` <span class="sw-web bad" data-lf-conflict>Widerspruch</span>` : ''}
         ${f.evidence ? `<details class="lf-fund"><summary class="ui-txt">Fundstelle</summary>${fundstelle(f.evidence)}</details>` : ''}
         ${(f.conflicts || []).length ? `<small class="lf-proof-note">Andere Quelle nennt: ${f.conflicts.map(c => `„${esc(c.value)}“ (${esc(c.source)}, ${day(c.found_at)})`).join('; ')}</small>` : ''}
         ${f.manual ? `<small class="lf-proof-note" data-lf-manual>Von Hand geändert am ${day(f.manual.at)}${f.manual.old ? `, vorher „${esc(f.manual.old)}“` : ''}</small>` : ''}
@@ -293,7 +293,7 @@
     }).join('');
     return `<details class="ui-fold" id="lfProof"><summary><b>Firmendaten mit Fundstelle</b><span>${p.fields.length ? `${n} von ${p.fields.length} Angaben belegt${without ? ` · ${without} ohne Beleg` : ''}` : 'noch keine Firmendaten'}</span></summary>
       <div class="ui-fold-body"><ul class="lf-proof">${rows || '<li class="ui-empty">Noch keine Firmendaten – Impressum lesen oder Registerdokument hochladen.</li>'}</ul>
-      <p class="ui-small">Nur Angaben mit bestätigtem Beleg und wörtlichem Auszug gelten als belegt. „Ohne Beleg“: Wert steht im Firmenprofil, aber keine Fundstelle bestätigt ihn.</p></div></details>`;
+      <p class="ui-small">Nur Angaben mit bestätigtem Beleg und wörtlichem Auszug gelten als belegt. „Ohne Beleg“: Wert steht im Firmenprofil, aber keine Fundstelle bestätigt ihn – er bleibt sichtbar, damit die Lücke auffällt. Statt einer geschätzten Sicherheit nennt jede Zeile Prüfstatus und Zahl der Quellen.</p></div></details>`;
   }
 
   // AP18: Lizenzdaten – nur die ID beim Anbieter ist gespeichert; Werte je nach Speicherrecht nur angezeigt oder mit Fundstelle gespeichert

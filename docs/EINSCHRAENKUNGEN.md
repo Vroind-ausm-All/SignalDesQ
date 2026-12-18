@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev101)
+# Bekannte Einschränkungen (Stand 2.0.0-dev104)
 
 Angriffsflächen (AP22, dev101): Markdown-Exporte entschärfen fremden Text (eine Zeile; `<`, `[`, `]`, `\` und `|` maskiert). Andere Markdown-Zeichen wie `*`, `_` oder Backticks bleiben wirksam und können die Darstellung eines Werts verändern, aber keinen Link, kein HTML und keine neue Zeile erzeugen. Adressen im Text (etwa die Quelle eines Belegs) können Markdown-Programme weiterhin als Link anzeigen. Beim Zusammenführen zweier Firmen gewinnt jetzt die Sperre: Ist eine der beiden gesperrt, ist es danach auch die behaltene; eine bewusst andere Entscheidung geht nur über die Sperrliste. Speicher auf Modulebene und Thread-Starts sind per Quelltextprüfung eingeordnet; Speicher in Klassen oder Funktionen erfasst diese Prüfung nicht. Die unabhängige Nachprüfung (R6.10, E7) steht aus.
 
@@ -477,9 +477,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   den Kandidaten „widersprüchlich“; ähnliche Schreibweisen (Marke statt Rechtsträger) können das auslösen.
 - Kandidaten aus Recherchen vor 2.0.0-dev70 haben keinen Beleg mit Fundstelle und lassen sich nicht übernehmen – Firma neu recherchieren.
 - Kandidaten werden nach 180 Tagen gelöscht (einstellbar 30–730 Tage); die Frist ist nur über die Schnittstelle einstellbar.
-- Optionales NLP-Profil (spaCy): nur Python 3.11–3.13, rund 200-mal langsamer als die Regeln; der Mehrwert ist auf erfundenen Seiten
-  nicht belegt (Vertrauensbereiche überlappen). Die Rechte an den Trainingsdaten des Modells (TIGER, WikiNER) für gewerblichen
-  Einsatz sind ungeklärt (E8). Im Server für mehrere Organisationen ist das Profil gesperrt. GLiNER wurde nicht geprüft.
+- Das optionale NLP-Profil (spaCy) ist seit 2.0.0-dev103 gestrichen (Entscheidung E8 vom 17.12.2026): Personen kommen nur noch aus
+  Regeln und strukturierten Daten. Fehlende Personen in Fließtext ohne Funktionsangabe bleiben ungefunden.
 - Ein separat erwähnter „person_jsonld“-Prototyp lag nicht vor; die JSON-LD-Auswertung ist eine eigene Implementierung.
 
 ## Tagesbudget und bedingte Abrufe (2.0.0-dev71, Plan R1.4)
@@ -538,8 +537,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   oder übernommener Kontakt) und das neue Impressum Namen nennt.
 - Prüfsummen der Originalbytes gibt es für Impressen ab 2.0.0-dev78 und für Registerdokumente; ältere Impressum-Belege zeigen
   die Prüfsumme des gelesenen Textes oder „nicht gespeichert“, Belege aus der Website-Suche und dem GLEIF-Katalog keine.
-- Felder ohne Fundstelle werden als „ohne Beleg“ angezeigt, nicht ausgeblendet (Abweichung von der U7-Abnahme, Entscheidung
-  offen). Lizenz je Feld, Widersprüche zwischen Quellen und Konfidenz zeigt die Akte noch nicht.
+- Felder ohne Fundstelle werden als „ohne Beleg“ angezeigt, nicht ausgeblendet (seit 17.12.2026 so entschieden, U7). Eine
+  Konfidenz je Feld wird bewusst nicht geschätzt; die Akte nennt Prüfstatus und Zahl der Quellen.
 
 ## Kanal-Ampel und Art.-14-Hinweis (2.0.0-dev79, AP10)
 
@@ -568,7 +567,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - Kein WebAuthn/Passkey; der zweite Faktor ist TOTP mit Wiederherstellungscodes. Wer Telefon und Codes verliert, braucht den
   Betreiber (`zwei-faktor-zuruecksetzen`); danach beginnt keine neue Frist.
 - Der Formelschutz setzt ein Apostroph vor die Zelle. Excel und LibreOffice zeigen es je nach Einstellung mit an. Eine
-  Sichtprüfung in beiden Programmen und der DATEV-Probeimport bei der Steuerberatung stehen aus (R5.6).
+  Sichtprüfung in beiden Programmen steht aus. Der DATEV-Probeimport bei der Steuerberatung lief laut Eigentümer am 17.12.2026 ohne
+  Fehler (R5.6); das Importprotokoll liegt nicht im Repository.
 
 ## OpenStreetMap ganz Deutschland zählen und einlesen (2.0.0-dev81, AP05)
 
@@ -608,9 +608,11 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Lasttest nur lokal.** `tools/load_test.py` misst Server und Last auf demselben Rechner ohne TLS-Proxy. In der Messumgebung
   (Linux-VM, 4 Kerne, Python 3.13) liegt der Median bei 12 gleichzeitigen Nutzern um 1 s, obwohl eine einzelne Anfrage
   10–17 ms braucht: Gleichzeitige Threads eines Prozesses bremsen sich gegenseitig. Eine Messung im Staging fehlt (R6.4).
-- **Angriffsflächen (R6.9):** Negativtests für Anweisungen in Webseiten und Dokumenten, übergroße Sitemaps und Feeds,
-  Weiterleitungsketten und Unicode-Tricks gibt es (`tests/test_intelligence_attacks.py`). Die übrigen Flächen sind seit
-  2.0.0-dev101 abgedeckt (AP22, siehe oben).
+- **Angriffsflächen (R6.9):** Je Angriffsfläche gibt es einen Negativtest (`tests/test_intelligence_attacks.py`,
+  seit dev101 `tests/test_ap22_angriffsflaechen.py` und `tests/test_r69_attack_surfaces.py`, zusammengeführt in dev104).
+  Grenzen der Markdown-Entschärfung siehe oben (AP22). Gleichnamige Personen derselben Akte werden nicht automatisch
+  zusammengeführt: Nach einer Firmenzusammenführung meldet die Ableitung „gleichnamige Person – bitte prüfen“, bereinigt
+  wird von Hand. Im Server für mehrere Organisationen gibt es kein Sprachmodell (nur Regel-Auswertung).
 
 ## Lieferkette und Staging-Bausteine (2.0.0-dev83, AP14)
 
@@ -683,12 +685,38 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   ganze Organisation. Freigeben oder Löschen darf jedes Konto mit Schreibrecht. Eine Freigabe für einzelne Personen gibt es nicht.
 - **Einstellungen gelöschter Konten bleiben gespeichert** (Schlüssel `…@user:<id>` in `app_settings`), bis sie überschrieben werden.
   Sie enthalten keine Personendaten.
-- **Bewertung je Ansicht (U10) misst Testabdeckung, keine Gestaltungsqualität.** Siehe `docs/UX_BEWERTUNG.md`. Durchschnitt 60 von
-  100, Höchstwert 90. Es gibt keine visuelle Regression (Bildvergleich). Tastaturbedienung ist nur für 5 von 26 Ansichten einzeln
-  belegt. Alle sieben Zustände sind nur in der Firmenliste durchgespielt. Zehn Ansichten liegen bei 50 Punkten. Es gibt keine
+- **Bewertung je Ansicht (U10) misst Testabdeckung, keine Gestaltungsqualität.** Siehe `docs/UX_BEWERTUNG.md`. Durchschnitt 59 von
+  100, Höchstwert 90. Es gibt keine visuelle Regression (Bildvergleich). Tastaturbedienung ist nur für 6 von 31 Ansichten einzeln
+  belegt. Alle sieben Zustände sind nur in der Firmenliste durchgespielt. 13 Ansichten liegen bei 50 Punkten. Es gibt keine
   Nutzerstudie, und eine Marktreife wird nicht behauptet.
-- **Zielbild U4 nicht vollständig.** Von 13 Arbeitsansichten sind Contact Explorer und Company Compare neu. Research Workspace,
-  Signal Intelligence, Watchlists, Geo Explorer und Analytics bleiben Teilansichten der bestehenden Reiter.
+- **U4: Arbeitsansichten (2.0.0-dev102).** Arbeitsplatz, Signalverlauf, Karte, Listen und Kennzahlen sind eigene Reiter. Smart
+  Search versteht weiter nur feste Wörter (siehe unten), Outreach- und Call-Workspace bleiben „Kontakt & Termine“, Data & Source
+  Intelligence und Administration bleiben Abschnitte der Einstellungen.
+- **Karte ohne Kartenbild.** Die Karte zeigt Punkte auf einem Gradnetz, keine Straßen und keine Grenzen – Kartenkacheln wären
+  Abrufe nach außen. Lage ist die Ortsmitte der PLZ (oder des Ortsnamens) aus dem mitgelieferten Gemeindeverzeichnis, nicht die
+  Adresse. Das Verzeichnis kennt nur deutsche Orte; Firmen im Ausland und Firmen ohne PLZ und Ort erscheinen nicht, sie werden
+  gezählt. Ein Ort, der nur über den Namen gefunden wird, hat kein Bundesland.
+- **Listen ohne Reihenfolge und ohne Massenaktionen.** Eine Liste hält höchstens 500 Firmen, sortiert nach Aufnahme. Geteilte
+  Listen gibt es nur mit Login; ohne Login sind alle Listen gemeinsam. Eine Liste ändert keine Firmendaten und erlaubt keinen
+  Kontakt.
+- **Arbeitsplatz zeigt 14 Tage.** Laufende Aufträge und die der letzten 14 Tage, höchstens 5.000 Schritte. Ältere Läufe stehen
+  weiter unter „Recherche & Berichte“.
+- **Kennzahlen ohne Zeitraum.** Recherche- und Vertriebsquoten beziehen sich auf den ganzen Bestand, die Abrechnung auf das
+  laufende Jahr. Unter 30 Fällen steht der Hinweis „kleine Basis“; ohne Nenner steht „keine Basis“ statt 0 %.
+
+## Abschluss-Sheet: Zielprofile, Zielwerte, Rechnungsprüfung (2.0.0-dev103)
+
+- **Zielprofile (U6).** Höchstens fünf. Das aktive Profil bewertet alle Firmen in Listen und Übersichten; die Passung zu den
+  übrigen Profilen steht nur in der Firmenakte. Ein neuer Name beim Speichern legt ein weiteres Profil an – Umbenennen gibt es nicht.
+  Das aktive Profil lässt sich nicht löschen.
+- **Zielwerte (E4).** Der Messbericht bewertet den Punktwert gegen das Ziel, nicht die untere Grenze des Vertrauensbereichs. Bei
+  kleinen Mengen kann ein „ja“ zufällig sein; der Wilson-Bereich steht deshalb daneben. Die drei Minuten je geprüftem Kontakt misst
+  erst der Pilot.
+- **XRechnung-Prüfung (R5.6).** Am 17.12.2026 mit dem KoSIT-Validator 1.5.0 und aus den Quellen zusammengesetzter Konfiguration
+  XRechnung 3.0.2 geprüft (nur UBL-Szenarien), weil die Release-Pakete aus der Entwicklungsumgebung nicht abrufbar waren.
+  Fünf Muster aus Testdaten; echte Rechnungen eines Kunden sind damit nicht geprüft.
+- **AVV und Release-Schlüssel sind Vorlagen.** `docs/AVV_ENTWURF.md` ist ein Entwurf ohne Rechtsprüfung; `docs/RELEASE_SCHLUESSEL.md`
+  beschreibt die Schritte, ausgeführt sind sie noch nicht (R6.3).
 
 ## Suche als Filter, vier Dimensionen, Angaben je Feld (2.0.0-dev87, AP21)
 
@@ -703,7 +731,8 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
   Registerdokumente und Angaben ohne Beleg gelten als „unklar“. Eine rechtliche Prüfung je Feld ist das nicht.
 - **Handänderungen erst ab dev87.** Ältere Änderungen sind nicht nachträglich erkennbar. Protokolliert werden eine geänderte
   Website und das Bestätigen oder Verwerfen von Belegen. Die übrigen Firmenangaben lassen sich nicht frei bearbeiten.
-- **„Ohne Beleg“ bleibt sichtbar.** Die Entscheidung, Felder ohne Fundstelle auszublenden (U7-Abnahme), ist weiter offen.
+- **„Ohne Beleg“ bleibt sichtbar** (Entscheidung 17.12.2026, U7). Die Zahl der Quellen zählt Belege mit demselben Wert je
+  Quelle und Domain; zwei Seiten derselben Website sind eine Quelle. Sie sagt nichts über die Richtigkeit des Werts.
 
 ## Stichprobe und Kosten je geprüftem Kontakt (2.0.0-dev93, AP08)
 
@@ -779,8 +808,10 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Nur mit erfundenen Daten geübt.** Restore auf leerem System, Alarmkette und Rollback liefen in der Entwicklungsumgebung
   mit einer erfundenen Installation und einem Webhook-Empfänger auf 127.0.0.1 (`docs/uebungen/AP15_BETRIEBSUEBUNG.md`). Auf
   einem echten Server mit echtem zweiten Ort, echtem Alarmdienst und echten Rollen ist nichts davon geübt (E6).
-- **Release-Rollback nicht geübt.** Geübt ist das Zurückspielen der Daten nach einem missglückten Update (`zurueckspielen`).
-  Das Zurückgehen auf den Code der Vorversion ist nur beschrieben (`docs/INCIDENT_UND_ROLLBACK.md`, Abschnitt 5a).
+- **Release-Rollback nur aus git geübt (2.0.0-dev102).** Fall D der Übung holt den Code der Vorversion per `git archive`, nicht
+  aus einem signierten Release-Paket, und läuft nur, wenn die git-Historie eine Vorversion enthält. Versionen bis einschließlich
+  2.0.0-dev101 etikettieren eine neuere Datenbank beim Start still um; bei einem Rollback auf sie schützt nur die Reihenfolge in
+  `docs/INCIDENT_UND_ROLLBACK.md` 5a (erst `zustand`, dann 5b, dann starten).
 - **Anker-Ablage ist ein Ordner.** Ob er wirklich getrennt und nicht löschbar ist (eigene Platte, Netzlaufwerk, WORM-Speicher),
   entscheidet der Betreiber. Wer Schreibrechte auf Datenordner und Anker-Ordner hat, kann beide anpassen.
 - **Überwachung läuft auf demselben Rechner.** Fällt der Rechner aus, kommt kein Alarm. Dagegen hilft nur eine Abfrage von

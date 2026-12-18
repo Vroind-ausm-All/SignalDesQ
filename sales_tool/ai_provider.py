@@ -196,6 +196,11 @@ def ollama_analysis(crawl: dict, model="qwen3:8b", timeout=180) -> dict:
 
 def analyze(crawl, provider="ollama", model="qwen3:8b", profile=None):
     if provider == "ollama":
+        from . import hosting
+        if hosting.hosted():
+            # R6.9 (2.0.0-dev101): kein gemeinsamer Sprachmodell-Dienst für mehrere Organisationen – sonst könnten Texte
+            # einer Organisation über Modellzustand, Protokolle oder Zwischenspeicher bei einer anderen ankommen.
+            raise AnalysisError("Im Server für mehrere Organisationen ist kein Sprachmodell eingeschaltet – bitte die Regel-Auswertung nutzen.")
         return ollama_analysis(crawl, model=model)
     if provider == "rules":
         return rules_analysis(crawl, profile=profile)
