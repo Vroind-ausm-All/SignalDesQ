@@ -37,10 +37,10 @@
       $('#tdCloseState').textContent = s.closed ? `abgeschlossen ${s.closed.closed_at.slice(11, 16)} Uhr (UTC)` : '';
       const done = Object.entries(s.done).filter(([, n]) => n).map(([k, n]) => `<span class="td-chip"><b>${n}</b> ${esc(DONE[k] || k)}</span>`).join('') || '<span class="muted">Heute noch nichts dokumentiert.</span>';
       box.innerHTML = `<div class="td-close-done">${done}</div>
-        <div class="td-close-cols"><div><b>Morgen</b><small>${s.open.morgen_faellig} Aufgabe(n) fällig · ${s.meetings_tomorrow.length} Termin(e)${s.open.ueberfaellig ? ` · <span class="late">${s.open.ueberfaellig} überfällig</span>` : ''} · ${s.open.angebotsentwuerfe} Angebotsentwurf/-entwürfe</small>
+        <div class="td-close-cols"><div><b>Morgen</b><small>${uiCount(s.open.morgen_faellig, 'Aufgabe', 'Aufgaben')} fällig · ${uiCount(s.meetings_tomorrow.length, 'Termin', 'Termine')}${s.open.ueberfaellig ? ` · <span class="late">${s.open.ueberfaellig} überfällig</span>` : ''} · ${s.open.angebotsentwuerfe} Angebotsentwurf/-entwürfe</small>
           ${s.meetings_tomorrow.map(m => `<small>◷ ${esc(m.starts_at.slice(11, 16))} ${esc(m.company)} – ${esc(m.title)}</small>`).join('')}</div>
           <div><b>Sicherung</b><small>${s.backup_today ? '✓ heute gesichert' : s.last_backup ? 'letzte Sicherung ' + esc(s.last_backup.replace('T', ' ').slice(0, 16)) : 'noch keine Sicherung'}</small></div></div>
-        ${s.dead_ends.length ? `<div class="td-dead"><b>⚠ ${s.dead_ends.length}${s.dead_ends_capped ? '+' : ''} Firma(en) ohne nächsten Schritt mit Datum</b><small>Sonst bleiben sie liegen – Wiedervorlage setzen:</small>
+        ${s.dead_ends.length ? `<div class="td-dead"><b>⚠ ${s.dead_ends_capped ? `${s.dead_ends.length}+ Firmen` : uiCount(s.dead_ends.length, 'Firma', 'Firmen')} ohne nächsten Schritt mit Datum</b><small>Sonst bleiben sie liegen – Wiedervorlage setzen:</small>
           ${s.dead_ends.map(d => `<div class="td-dead-row" data-dead="${d.lead_id}"><span><button type="button" class="text-button" data-lead="${d.lead_id}">${esc(d.company)}</button> <small>${esc(STAGE[d.stage] || d.stage)}</small></span>
             <input type="text" value="${esc(d.next_step || 'Wiedervorlage')}" maxlength="300" aria-label="Nächster Schritt für ${esc(d.company)}" data-dead-step>
             <input type="date" value="${addIsoDays(localIsoDate(), 1)}" aria-label="Datum für ${esc(d.company)}" data-dead-date></div>`).join('')}</div>` : '<div class="td-dead ok">✓ Jede Firma in einer Kontaktphase (Qualifiziert bis Angebot) hat einen nächsten Schritt mit Datum. Firmen in Recherche sind ausgenommen.</div>'}
@@ -96,7 +96,7 @@
           date: r.querySelector('[data-dead-date]').value})).filter(f => f.date);
         try {
           const r = await api('/today/close', 'POST', {note: $('#tdCloseNote').value.trim(), backup: $('#tdCloseBackup').checked, followups});
-          toast(`Tag abgeschlossen${followups.length ? ` · ${followups.length} Wiedervorlage(n) gesetzt` : ''}${r.backup_path ? ' · Sicherung erstellt' : ''}`);
+          toast(`Tag abgeschlossen${followups.length ? ` · ${uiCount(followups.length, 'Wiedervorlage', 'Wiedervorlagen')} gesetzt` : ''}${r.backup_path ? ' · Sicherung erstellt' : ''}`);
           if (typeof reload === 'function') reload();
           loadClose();
         } catch (err) { toast(err.message, true); }

@@ -187,17 +187,20 @@
     strip.innerHTML = parts.join(' · ');
     if (reachData && data) {
       const p = data.potential;
-      $('#tdPotState').textContent = `${CAP[reachData.capacity.level] || reachData.capacity.level} · ${p.offers.length} Angebot(e) offen${p.offers_sum ? ' über ' + euros(p.offers_sum) : ''}`;
+      $('#tdPotState').textContent = `${CAP[reachData.capacity.level] || reachData.capacity.level} · ${uiCount(p.offers.length, 'Angebot', 'Angebote')} offen${p.offers_sum ? ' über ' + euros(p.offers_sum) : ''}`;
     }
   }
 
   // 2.0.0-dev15 (Review M11): geführter Einstieg – jeder Schritt mit echter Prüfung
+  let onbOpened = false;
   function renderOnboarding(o) {
     onbData = o;
     const box = $('#tdOnboarding');
     box.classList.toggle('hidden', !o.show);
     renderStrip();
     if (!o.show) return;
+    // 2.0.0-dev105 (AP23): Solange keine Firma erfasst ist, sind die ersten Schritte der Inhalt der Seite – einmal je Aufruf aufklappen
+    if (!onbOpened && o.steps.some(s => s.key === 'erste_firma' && !s.done)) { box.open = true; onbOpened = true; }
     $('#tdOnbState').textContent = `${o.done} von ${o.total} erledigt`;
     $('#tdOnbList').innerHTML = o.steps.map((s, n) => `<li class="td-onb-step ${s.done ? 'done' : ''}"><span class="td-num">${s.done ? '✓' : n + 1}</span>
       <div><b>${esc(s.label)}</b><small>${esc(s.detail)}</small></div>
@@ -205,8 +208,8 @@
   }
 
   function renderPotential(p) {
-    $('#tdPotKpis').innerHTML = `<div><small>Offene Angebote</small><b>${euros(p.offers_sum)}</b><span>${p.offers.length} Angebot(e), davon ${euros(p.sent_sum)} beim Kunden</span></div>
-      <div><small>Angenommen, noch nicht abgerechnet</small><b>${euros(p.accepted_sum)}</b><span>${p.accepted.length} Angebot(e)</span></div>
+    $('#tdPotKpis').innerHTML = `<div><small>Offene Angebote</small><b>${euros(p.offers_sum)}</b><span>${uiCount(p.offers.length, 'Angebot', 'Angebote')}, davon ${euros(p.sent_sum)} beim Kunden</span></div>
+      <div><small>Angenommen, noch nicht abgerechnet</small><b>${euros(p.accepted_sum)}</b><span>${uiCount(p.accepted.length, 'Angebot', 'Angebote')}</span></div>
       <div><small>Nur geschätzt, ohne Angebot</small><b>${euros(p.estimates_sum)}</b><span>${p.estimates_count} ${p.estimates_count === 1 ? 'Firma' : 'Firmen'}</span></div>`;
     const offers = [...p.accepted.map(o => ({...o, accepted: true})), ...p.offers].slice(0, 8).map(o => `<div class="td-item">
       <span class="td-kind ${o.accepted ? 'won' : 'offer'}">${esc(o.accepted ? 'angenommen' : STATUS[o.status] || o.status)}</span>
@@ -232,7 +235,7 @@
     try {
       const c = await api('/system/capabilities');
       const bad = c.items.filter(i => i.ok === false);
-      $('#tdStatusSummary').textContent = bad.length ? `${bad.length} Funktion(en) eingeschränkt` : 'alles bereit';
+      $('#tdStatusSummary').textContent = bad.length ? `${uiCount(bad.length, 'Funktion', 'Funktionen')} eingeschränkt` : 'alles bereit';
       $('#tdStatus').innerHTML = c.items.map(i => `<div class="td-item"><span class="td-cap ${i.ok === true ? 'ok' : i.ok === false ? 'off' : 'unknown'}">${i.ok === true ? '✓' : i.ok === false ? '!' : '?'}</span>
         <div><b>${esc(i.label)}</b><small>${esc(i.detail)}</small></div></div>`).join('');
       $('#aiNavBadge').textContent = c.ai_online ? '' : 'ohne KI';

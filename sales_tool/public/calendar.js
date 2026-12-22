@@ -54,7 +54,7 @@
           <button class="btn btn-ghost" type="button" id="cdSync" ${v.configured ? '' : 'disabled'}>Jetzt abgleichen</button>
           ${v.password.stored ? '<button class="btn btn-ghost" type="button" id="cdForget">Passwort vergessen</button>' : ''}</div>
       </form>
-      <p class="muted" id="cdStatus">Passwort: ${esc(pw)} · Letzter Abgleich: <span data-cd-last>${esc(when(v.last_sync))}</span>${v.last_result ? ' · ' + esc(v.last_result) : ''} · ${v.busy_count} belegte Zeit(en) bekannt</p>
+      <p class="muted" id="cdStatus">Passwort: ${esc(pw)} · Letzter Abgleich: <span data-cd-last>${esc(when(v.last_sync))}</span>${v.last_result ? ' · ' + esc(v.last_result) : ''} · ${uiCount(v.busy_count, 'belegte Zeit', 'belegte Zeiten')} bekannt</p>
       ${v.stale ? '<div class="sales-banner sales-warning" data-cd-stale>Der letzte Abgleich ist älter als 24 Stunden – belegte Zeiten können veraltet sein.</div>' : ''}
       <p class="muted">${esc(v.notice)}</p>`;
     $('#cdForm').addEventListener('submit', async e => {

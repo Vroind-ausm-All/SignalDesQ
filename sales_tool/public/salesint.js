@@ -133,21 +133,35 @@
   // ------------------------------------------------------------ Sales-Tag: Freigaben
   function permissionItem(t) {
     const form = t.permission_status === 'zu_pruefen' ? `<form class="si-permform" data-si-perm="${t.id}">
-        <label>Kanal<select name="channel">${Object.entries(CHANNEL).map(([k, v]) => `<option value="${k}" ${t.channel === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-        <label>Rechtsgrundlage / Dokumentation<input name="basis" maxlength="500" required minlength="15" placeholder="z. B. Opt-in per Formular am 03.11.2026, Umfang: Projektinfos"></label>
+        <label>Kanal<select name="channel" data-si-field="kanal-${t.id}">${Object.entries(CHANNEL).map(([k, v]) => `<option value="${k}" ${t.channel === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>Rechtsgrundlage / Dokumentation<input name="basis" data-si-field="basis-${t.id}" maxlength="500" required minlength="15" placeholder="z. B. Opt-in per Formular am 03.11.2026, Umfang: Projektinfos"></label>
         <div class="acc-btn-group"><button type="submit" class="btn btn-primary">Freigeben</button><button type="button" class="btn btn-ghost" data-si-reject="${t.id}">Ablehnen</button></div>
       </form>` : `<small>${esc(t.permission_basis || '')}</small>`;
     return `<div class="sales-item si-permitem"><div><strong>${esc(t.title)} <span class="si-perm ${esc(t.permission_status)}">${esc(PERM[t.permission_status] || t.permission_status)}${t.channel ? ' · ' + esc(CHANNEL[t.channel] || t.channel) : ''}</span></strong>
       <small>${esc(t.company || 'Allgemein')} · fällig ${esc(fmtDate(t.due_date))}</small>${form}</div></div>`;
   }
 
+  // 2.0.0-dev105 (AP23): höchstens fünf auf einmal, offene Freigaben zuerst – sonst liegt das Gesprächsformular unter dreißig Vorschlägen
+  let daySugg = [], dayPerms = [];
+  function drawSuggestions() {
+    // /action-suggestions liefert höchstens 30 – „30+“, weil es mehr sein können
+    $('#siDayCount').textContent = daySugg.length >= 30 ? '30+' : daySugg.length ? String(daySugg.length) : 'keine';
+    $('#siDaySuggestions').innerHTML = daySugg.length ? uiMore.cut('vorschlaege', daySugg, 5, drawSuggestions).map(a => suggestionItem(a, true)).join('') + uiMore.foot('vorschlaege') : '<div class="empty">Keine offenen Vorschläge.</div>';
+  }
+  function drawPermissions() {
+    // uiKeep: eine angefangene Rechtsgrundlage überlebt das Neuzeichnen
+    uiKeep($('#siPermissions'), '[data-si-field]', () => { $('#siPermissions').innerHTML = dayPerms.length ? uiMore.cut('freigaben', dayPerms, 5, drawPermissions).map(permissionItem).join('') + uiMore.foot('freigaben') : '<div class="empty">Keine Kontaktaktionen geplant.</div>'; });
+  }
+
   window.refreshActionCenter = async function () {
     if (!$('#siDaySuggestions')) return;
     try {
       const [sugg, all] = await Promise.all([api('/action-suggestions'), api('/tasks')]);
-      $('#siDaySuggestions').innerHTML = sugg.length ? sugg.map(a => suggestionItem(a, true)).join('') : '<div class="empty">Keine offenen Vorschläge.</div>';
-      const perms = all.filter(t => !t.done && t.permission_status && t.permission_status !== 'nicht_erforderlich');
-      $('#siPermissions').innerHTML = perms.length ? perms.map(permissionItem).join('') : '<div class="empty">Keine Kontaktaktionen geplant.</div>';
+      daySugg = sugg;
+      drawSuggestions();
+      const open = t => (t.permission_status === 'zu_pruefen' ? 0 : 1);
+      dayPerms = all.filter(t => !t.done && t.permission_status && t.permission_status !== 'nicht_erforderlich').sort((a, b) => open(a) - open(b));
+      drawPermissions();
     } catch (e) { toast(e.message, true); }
   };
 

@@ -5,7 +5,7 @@
   const esc = v => escapeHTML(String(v ?? ''));
   const REPORT = {fertig: ['Bericht fertig', 'ok'], running: ['Bericht läuft …', 'wait'], queued: ['Bericht wartet …', 'wait'], fehler: ['Bericht mit Fehler', 'off'], '': ['noch kein Bericht', 'off']};
   const SHOW = 10;
-  let data = null, showAllFirms = false, timer = null;
+  let data = null, timer = null;
   const open = {};
   const store = {get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },
                  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privat */ } }};
@@ -31,15 +31,15 @@
   }
 
   function groupBody(g) {
-    if (g.key !== 'recherche') return g.items.map(itemLine).join('') || '<div class="empty">Nichts offen.</div>';
+    if (g.key !== 'recherche') return uiMore.cut('tk-' + g.key, g.items, SHOW, render).map(itemLine).join('') + uiMore.foot('tk-' + g.key) || '<div class="empty">Nichts offen.</div>';
     const firms = g.firms || [];
     const pending = firms.filter(f => f.website && !['fertig', 'queued', 'running'].includes(f.report));
-    const shown = showAllFirms ? firms : firms.slice(0, SHOW);
-    return `<div class="tk-bar"><button type="button" class="btn btn-primary" data-tk-bulk ${pending.length ? '' : 'disabled'}>▶ Firmen-Berichte für ${pending.length} Firma/Firmen mit Website erstellen</button>
+    const shown = uiMore.cut('tk-firmen', firms, SHOW, render);
+    return `<div class="tk-bar">${pending.length ? `<button type="button" class="btn btn-primary" data-tk-bulk>▶ ${pending.length === 1 ? 'Firmen-Bericht' : 'Firmen-Berichte'} für ${uiCount(pending.length, 'Firma', 'Firmen')} mit Website erstellen</button>` : ''}
         <button type="button" class="btn btn-ghost" data-tk-cleanup>Erledigte Recherche-Schritte bereinigen</button>
         <span class="muted">Ein Bericht erledigt Impressum, Website-Bewertung, Inhalte, Kaufsignale und Paketvorschlag – leere Felder werden automatisch aus dem Impressum gefüllt.</span></div>
       ${shown.map(firmLine).join('') || '<div class="empty">Keine Firma in der Recherche.</div>'}
-      ${firms.length > SHOW ? `<button type="button" class="text-button" data-tk-more>${showAllFirms ? 'weniger anzeigen' : `alle ${firms.length} Firmen anzeigen`}</button>` : ''}
+      ${uiMore.foot('tk-firmen')}
       ${g.items.length ? `<div class="sales-subhead">Weitere Recherche-Aufgaben</div>${g.items.map(itemLine).join('')}` : ''}`;
   }
 
@@ -70,7 +70,7 @@
       const r = await api('/reports', 'POST', {lead_ids: ids.slice(i, i + 50)});
       queued += r.queued.length; skipped += r.skipped.length;
     }
-    toast(`${queued} Firmen-Bericht(e) gestartet${skipped ? ` · ${skipped} übersprungen` : ''}`);
+    toast(`${uiCount(queued, 'Firmen-Bericht', 'Firmen-Berichte')} gestartet${skipped ? ` · ${skipped} übersprungen` : ''}`);
     await window.refreshTaskOverview();
   }
 
@@ -94,11 +94,10 @@
         return;
       }
       if (e.target.closest('[data-tk-cleanup]')) {
-        try { const r = await api('/tasks/research-cleanup', 'POST', {}); toast(`${r.updated} Recherche-Schritt(e) erledigt – nächster Schritt: Kontaktweg klären`); if (typeof reload === 'function') await reload(); else window.refreshTaskOverview(); }
+        try { const r = await api('/tasks/research-cleanup', 'POST', {}); toast(`${uiCount(r.updated, 'Recherche-Schritt', 'Recherche-Schritte')} erledigt – nächster Schritt: Kontaktweg klären`); if (typeof reload === 'function') await reload(); else window.refreshTaskOverview(); }
         catch (err) { toast(err.message, true); }
         return;
       }
-      if (e.target.closest('[data-tk-more]')) { showAllFirms = !showAllFirms; render(); return; }
       const j = e.target.closest('[data-tk-jump]');
       if (j) { const d = $(`#tk-${j.dataset.tkJump}`); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); } }
     });

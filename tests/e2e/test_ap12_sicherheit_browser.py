@@ -90,7 +90,7 @@ class Ap12BrowserTests(unittest.TestCase):
                             self.assertIn('Freigeben prüft jede Firma erneut', box.inner_text())
                             self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'kein Querscrollen')
                             box.locator('[data-q-qrelease^="auftrag/"]').click()
-                            page.locator('#toast', has_text='2 gesperrte Firma/Firmen übersprungen').wait_for()
+                            page.locator('#toast', has_text='2 gesperrte Firmen übersprungen').wait_for()
                             page.wait_for_function("() => document.querySelectorAll('#qQuarantine [data-q-qrelease]').length === 1")
                             page.once('dialog', lambda d: d.accept())
                             box.locator('[data-q-qdiscard^="sammelpruefung/"]').click()

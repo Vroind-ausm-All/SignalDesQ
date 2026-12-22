@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0-dev105 – Nutzbarkeit: Arbeit zuerst, kurze Listen, keine rohen Felder (AP23–AP26)
+
+Grundlage ist ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Der Plan mit sechs Paketen steht im Arbeitsplan (AP23–AP28).
+
+- **Kontakt & Termine:** Freigabe, Gespräch, E-Mail-Entwurf und Termin stehen jetzt vor den abgeleiteten Vorschlägen. Das Gesprächsformular begann bei 40 Firmen 5.346 px unter dem Seitenanfang, jetzt bei 590 px. Vorschläge und Freigaben erscheinen zu fünft, offene Freigaben zuerst; angefangene Eingaben bleiben beim Nachladen stehen. Regeln für Sperre und Freigabe sind unverändert.
+- **Lange Listen in Schritten:** Recherche, Dubletten, Aufgaben, Vorschläge und Freigaben zeigen die ersten Einträge und darunter „Weitere … anzeigen“ mit der Gesamtzahl. Mit 300 Firmen: Recherche & Berichte 43.002 → 6.485 px, Datenpflege 46.245 → 3.518 px. Suche und Filter gehen weiter über alle Firmen. „Alle auswählen“ in der Recherche wählt nur die angezeigten.
+- **Darstellungsfehler:** Die Reiter in „Kaufsignale“ und in den Recherche-Details waren seit dev53 ungestaltet, weil ihre Regeln entfernt wurden. In der Firmenliste lief „Datenlage unzureichend“ in die Spalte „Quelle“. Mehrere Eingabefelder hatten keine Gestaltung; jetzt gibt es eine Grundform für alle.
+- **Zähler:** „bis heute fällig“ in Kontakt & Termine blieb bei 100 Schritten und 80 Aufgaben stehen. Er zählt jetzt alles.
+- **Erster Start:** „Erste Schritte“ ist offen, solange noch keine Firma erfasst ist.
+- **Sprache:** richtige Mehrzahl statt „Angebot(e)“ oder „Firma/Firmen“ in der ganzen Oberfläche, deutsche statt englischer Überschriften. „Call-Arbeitsplatz“ heißt „Gespräch dokumentieren“, „Mail-Assistent“ heißt „E-Mail-Entwurf“. Aufgaben zeigt keinen Hauptknopf mehr für null Berichte. Texte vom Server folgen.
+- **Recherche-Stapel:** Bei mehr als 50 ausgewählten Firmen sagt die Meldung jetzt, dass nur die ersten 50 Berichte gestartet wurden. Bisher fehlte der Hinweis.
+- Tests: `tests/test_ap23_nutzbarkeit.py` (5) und `tests/e2e/test_ap23_nutzbarkeit_browser.py` (3). Kein Schemawechsel.
+
 ## 2.0.0-dev104 – Zusammenführung mit main (AP22)
 
 R6.9 wurde zweimal parallel umgesetzt: auf `main` als AP22 (2.0.0-dev101) und in diesem Zweig (ebenfalls als 2.0.0-dev101). Beide Fassungen sind jetzt zusammengeführt.

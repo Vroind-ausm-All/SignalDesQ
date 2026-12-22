@@ -76,10 +76,10 @@
     // Erledigt, sobald der Start übernommen ist (mindestens eine Startaufgabe; bewusst abgewählte bleiben weg) und nichts mehr nachgefasst wird
     const made = p.suggestions.filter(x => x.exists).length;
     if (!p.followups.length && (made || s.status !== 'angenommen')) {
-      return `<li class="of-step done"><b>4 · ${s.status === 'angenommen' ? 'Projektstart' : 'Abschluss'}</b><span>✓ ${s.status === 'angenommen' ? `${made} Startaufgabe(n) angelegt, ` : ''}keine offenen Nachfassaufgaben</span></li>`;
+      return `<li class="of-step done"><b>4 · ${s.status === 'angenommen' ? 'Projektstart' : 'Abschluss'}</b><span>✓ ${s.status === 'angenommen' ? `${uiCount(made, 'Startaufgabe', 'Startaufgaben')} angelegt, ` : ''}keine offenen Nachfassaufgaben</span></li>`;
     }
     return `<li class="of-step" id="ofStart"><b>4 · ${s.status === 'angenommen' ? 'Projektstart festlegen' : 'Nachfassen beenden'}</b>
-      ${p.suggestions.length ? `<div class="sales-subhead">Startaufgaben</div>${p.suggestions.map(x => `<label class="quote-addon"><input type="checkbox" data-of-create="${esc(x.key)}" ${x.exists ? 'disabled' : 'checked'}><span>${esc(x.title)}<small>${x.exists ? (x.done ? 'bereits erledigt' : 'bereits angelegt') : (x.days ? `fällig in ${x.days} Tag(en)` : 'fällig heute')}</small></span></label>`).join('')}` : ''}
+      ${p.suggestions.length ? `<div class="sales-subhead">Startaufgaben</div>${p.suggestions.map(x => `<label class="quote-addon"><input type="checkbox" data-of-create="${esc(x.key)}" ${x.exists ? 'disabled' : 'checked'}><span>${esc(x.title)}<small>${x.exists ? (x.done ? 'bereits erledigt' : 'bereits angelegt') : (x.days ? `fällig in ${uiCount(x.days, 'Tag', 'Tagen')}` : 'fällig heute')}</small></span></label>`).join('')}` : ''}
       ${p.followups.length ? `<div class="sales-subhead">Offene Nachfassaufgaben zu diesem Angebot – beenden?</div>${p.followups.map(f => `<label class="quote-addon"><input type="checkbox" data-of-close="${f.id}" checked><span>${esc(f.title)}<small>${f.due_date ? 'fällig ' + esc(fmtDate(f.due_date)) : ''}</small></span></label>`).join('')}` : ''}
       <button type="button" class="btn btn-ghost" data-of-start>${s.status === 'angenommen' ? 'Projektstart übernehmen' : 'Ausgewählte Aufgaben beenden'}</button></li>`;
   }
@@ -144,7 +144,7 @@
       <div class="sales-row"><label>Frist für die Punkte<input type="date" data-ho-pdue value="${esc(h.default_due)}" min="${localIsoDate()}"></label>
       <label>Notiz<input data-ho-anote maxlength="500"></label>
       <button type="button" class="btn btn-ghost" data-ho-accept>Abnahme dokumentieren</button></div>` : '';
-    const result = finished ? `<p><b>${esc(h.result_label)}</b> am ${esc(fmtDate(h.accepted_at))}${h.accepted_person ? ' durch ' + esc(h.accepted_person) : ''}${h.rest_open ? ` · <span class="pill bad">${h.rest_open} Restpunkt(e) offen</span>` : ''}</p>
+    const result = finished ? `<p><b>${esc(h.result_label)}</b> am ${esc(fmtDate(h.accepted_at))}${h.accepted_person ? ' durch ' + esc(h.accepted_person) : ''}${h.rest_open ? ` · <span class="pill bad">${uiCount(h.rest_open, 'Restpunkt', 'Restpunkte')} offen</span>` : ''}</p>
       ${h.final_invoice_due ? '<p class="qb-check warn">! Laut Zahlungsplan ist die Schlussrechnung fällig – unter „Abrechnen“ erstellen.</p>' : ''}` : '';
     return `<li class="of-step ${h.status === 'abgenommen' ? 'done' : ''}" id="ofHandover"><details class="of-fold" ${h.status === 'abgenommen' ? '' : 'open'}><summary><b>5 · Übergabe & Abnahme</b> <span class="pill ${finished ? 'ok' : ''}" data-ho-status>${esc(h.status_label)}</span></summary>
       ${result}${group(['liefer'], 'Liefergegenstände')}${group(['kriterium'], 'Abnahmekriterien')}${group(['nachbesserung'], 'Nachbesserungen')}${group(['restpunkt'], 'Restpunkte')}
@@ -310,7 +310,7 @@
         if (e.target.closest('[data-of-start]')) {
           const r = await api(`/workspace/proposals/${id}/start`, 'POST', {create: Array.from(panel.querySelectorAll('[data-of-create]:checked')).map(x => x.dataset.ofCreate),
             close: Array.from(panel.querySelectorAll('[data-of-close]:checked')).map(x => Number(x.dataset.ofClose))});
-          return after(`${r.created} Startaufgabe(n) angelegt, ${r.closed} Nachfassaufgabe(n) beendet`);
+          return after(`${uiCount(r.created, 'Startaufgabe', 'Startaufgaben')} angelegt, ${uiCount(r.closed, 'Nachfassaufgabe', 'Nachfassaufgaben')} beendet`);
         }
       } catch (err) { toast(err.message, true); }
     }, true);

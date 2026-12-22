@@ -19,7 +19,7 @@
     return `<details class="ch-item" data-ch="${c.id}" ${c.open ? 'open' : ''}>
       <summary><b>${esc(c.title)}</b> <span class="pill ${TONE[c.stage]}">${esc(c.stage_label)}</span>
         <small>${[c.offer_title, c.next_step && `nächster Schritt: ${c.next_step}${c.next_date ? ' (' + fmtDate(c.next_date) + ')' : ''}`, c.lost_label && `Grund: ${c.lost_label}`,
-          c.proposals.length && `${c.proposals.length} Angebot(e)`].filter(Boolean).map(esc).join(' · ')}</small></summary>
+          c.proposals.length && `${uiCount(c.proposals.length, 'Angebot', 'Angebote')}`].filter(Boolean).map(esc).join(' · ')}</small></summary>
       <div class="ch-body">
         <p class="muted">${need.length ? need.map(esc).join('<br>') : (c.is_first ? 'Bedarf: in der Bedarfsanalyse unten (gilt für die erste Chance).' : 'Noch kein Anliegen festgehalten.')}${need.length ? `<br><small>Quelle: ${esc(c.need_source)}</small>` : ''}</p>
         ${needBlock(c)}
@@ -175,7 +175,7 @@
         if (!r.text) return toast('Im Briefing dieser Chance ist noch nichts als geklärt oder offen markiert.', true);
         ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + r.text;
         ta.dispatchEvent(new Event('change', {bubbles: true}));
-        toast(`Übernommen: ${r.summary.geklaert} geklärte Angabe(n), ${r.summary.offen} offene Voraussetzung(en)`);
+        toast(`Übernommen: ${uiCount(r.summary.geklaert, 'geklärte Angabe', 'geklärte Angaben')}, ${uiCount(r.summary.offen, 'offene Voraussetzung', 'offene Voraussetzungen')}`);
       } catch (err) { toast(err.message, true); }
     });
     $('#discoveryChance')?.addEventListener('change', e => showNeed(e.target.value).catch(err => toast(err.message, true)));

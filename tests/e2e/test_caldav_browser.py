@@ -70,7 +70,7 @@ class CalDavBrowserTests(unittest.TestCase):
                         page.wait_for_function('() => document.querySelector("#cdStatus")?.textContent.includes("1 Termin(e) übertragen")')
                         self.assertTrue(any(k.startswith('/cal/signaldesk-meeting-') for k in FakeCalDAV.store))
                         self.assertEqual(FakeCalDAV.store['/cal/fremd-1.ics'], FOREIGN)
-                        self.assertIn('1 belegte Zeit(en) bekannt', page.inner_text('#cdStatus'))
+                        self.assertIn('1 belegte Zeit bekannt', page.inner_text('#cdStatus'))
                         self.assertEqual(page.locator('[data-cd-stale]').count(), 0)
                         day = f'{TOMORROW[:4]}-{TOMORROW[4:6]}-{TOMORROW[6:]}'
                         r = api('/workspace/meetings', 'POST', {'lead_id': lead['id'], 'title': 'Kollision', 'starts_at': f'{day}T10:15', 'duration_min': 30})

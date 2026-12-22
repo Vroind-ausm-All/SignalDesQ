@@ -1,4 +1,4 @@
-# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev102)
+# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev105)
 
 Diese Datei bewertet jede der 31 Ansichten aus `sales_tool/public/nav.js` mit 0–100 Punkten. Bewertet wird nur, was ein Test in
 diesem Repository belegt. Ein Eindruck oder eine Absicht zählt nicht. `tests/test_ap17_ux_score.py` rechnet die Tabelle nach:
@@ -28,8 +28,8 @@ Durchschnitt: **59** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 
 | Ansicht | Bezeichnung | A | B | C | D | E | F | Summe | Dateien | Tastatur |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `dashboard` | Heute | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 17 | – |
-| `tasks` | Heute · Aufgaben | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
+| `dashboard` | Heute | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 18 | – |
+| `tasks` | Heute · Aufgaben | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 | `workspace` | Heute · Kontakt & Termine | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `sichten` | Finden · Sichten | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `finder` | Finden · Neue Suche | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |

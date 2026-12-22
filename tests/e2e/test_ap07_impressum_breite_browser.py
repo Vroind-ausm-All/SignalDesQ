@@ -2,7 +2,7 @@
 
 - Breitenlauf aus dem eigenen Bestand starten: Ist das Tagesbudget aufgebraucht, steht der Lauf auf „wartet auf das
   Tagesbudget“ statt auf Fehler; mit neuem Budget läuft er nach „Fortsetzen“ zu Ende.
-- Zur CRM-Firma steht „als Kandidat(en) abgelegt“, zu Domains ohne CRM-Firma die Löschfrist der Personen; kein CRM-Kontakt
+- Zur CRM-Firma steht „als Kandidat abgelegt“, zu Domains ohne CRM-Firma die Löschfrist der Personen; kein CRM-Kontakt
   entsteht ohne Prüfung. Die gesperrte Firma wird nicht abgerufen.
 - Große Liste als CSV: Einträge seitenweise („Nächste 200“). 1280 und 390 px ohne seitliches Scrollen der Seite.
 Fiktive Firmen, Abrufe nur gegen eine Attrappe im selben Prozess, keine Abrufe nach außen."""
@@ -110,7 +110,7 @@ class Ap07BrowserTests(unittest.TestCase):
                         page.wait_for_function('() => document.querySelector("#dcProgress").textContent.includes("fertig")', timeout=30000)
                     self.assertIn('Breite', page.inner_text('#dcRuns'))
                     crm = page.locator('.dc-item', has_text=domain(5))
-                    self.assertIn('1 Person(en) als Kandidat(en) bei der Firma abgelegt', crm.inner_text())
+                    self.assertIn('1 Person als Kandidat bei der Firma abgelegt', crm.inner_text())
                     other = page.locator('.dc-item', has_text=domain(8))
                     self.assertIn(NAMES[8 % 7], other.inner_text())
                     self.assertIn('Wird ohne Übernahme gelöscht am', other.inner_text())

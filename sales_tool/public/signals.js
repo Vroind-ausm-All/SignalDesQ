@@ -33,7 +33,7 @@
       <p class="sg-evidence">„${esc(s.evidence)}“</p>${locator(s)}${rating(s)}
       ${opts.compact ? '' : `<div class="sg-two"><div><b>Mögliche Relevanz</b><ul>${s.pro.map(x => `<li>${esc(x)}</li>`).join('') || '<li>–</li>'}</ul></div><div><b>Gegenargumente</b><ul>${s.contra.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
       ${s.questions.length ? `<p><b>Gesprächsfrage:</b> ${esc(s.questions.join(' · '))}</p>` : ''}${s.uncertainties.length ? `<small class="muted">Unsicher: ${esc(s.uncertainties.join(' · '))}</small>` : ''}`}
-      <div class="acc-btn-group"><small class="muted">Quelle(n): ${src}</small><select data-sg-status="${s.id}" aria-label="Prüfstatus">${['ungeprueft', 'bestaetigt', 'verworfen'].map(x => `<option value="${x}" ${x === s.status ? 'selected' : ''}>${{ungeprueft: 'ungeprüft', bestaetigt: 'bestätigt', verworfen: 'verworfen'}[x]}</option>`).join('')}</select>${s.status === 'bestaetigt' && s.lead_id && s.polarity === 'pro' ? `<button type="button" class="btn btn-ghost" data-sg-promote="${s.id}">Als Projektanlass bei der Firma übernehmen</button>` : ''}${assign}</div></article>`;
+      <div class="acc-btn-group"><small class="muted">Quelle: ${src}</small><select data-sg-status="${s.id}" aria-label="Prüfstatus">${['ungeprueft', 'bestaetigt', 'verworfen'].map(x => `<option value="${x}" ${x === s.status ? 'selected' : ''}>${{ungeprueft: 'ungeprüft', bestaetigt: 'bestätigt', verworfen: 'verworfen'}[x]}</option>`).join('')}</select>${s.status === 'bestaetigt' && s.lead_id && s.polarity === 'pro' ? `<button type="button" class="btn btn-ghost" data-sg-promote="${s.id}">Als Projektanlass bei der Firma übernehmen</button>` : ''}${assign}</div></article>`;
   }
 
   function hypothesisCard(h, showContra = true) {
@@ -51,8 +51,8 @@
       $('#sgTotal').textContent = sum.total; $('#sgNew').textContent = sum.new; $('#sgUnassigned').textContent = sum.unassigned; $('#sgLeads').textContent = sum.leads.length;
       $('#sgNavBadge').textContent = sum.new ? String(sum.new) : '';
       $('#sgJobLead').innerHTML = '<option value="">– Firma laut Text/Feld –</option>' + leads.filter(l => l.stage !== 'gesperrt').map(l => `<option value="${l.id}">${esc(l.company)}</option>`).join('');
-      $('#sgLeadList').innerHTML = sum.leads.length ? sum.leads.map(l => `<div class="sales-item"><div><strong>${esc(l.company)}</strong><small>${l.signals} Signal(e)${l.new ? ` · ${l.new} neu` : ''} · ${l.hypotheses} Hypothese(n)</small></div><button type="button" class="btn btn-ghost" data-sg-corr="${l.id}">Verknüpfen</button></div>`).join('') : '<div class="empty">Noch keine zugeordneten Signale.</div>';
-      $('#sgScans').innerHTML = sum.scans.length ? sum.scans.slice(0, 8).map(s => `<div class="sales-item"><div><strong>${esc(s.company)}</strong><small>${esc({queued: 'wartet', running: 'läuft …', done: `${s.found} neue Stellen-Signal(e)`, failed: 'Fehler: ' + s.error}[s.status] || s.status)} · ${esc(s.created_at)}</small></div></div>`).join('') : '';
+      $('#sgLeadList').innerHTML = sum.leads.length ? sum.leads.map(l => `<div class="sales-item"><div><strong>${esc(l.company)}</strong><small>${uiCount(l.signals, 'Signal', 'Signale')}${l.new ? ` · ${l.new} neu` : ''} · ${uiCount(l.hypotheses, 'Hypothese', 'Hypothesen')}</small></div><button type="button" class="btn btn-ghost" data-sg-corr="${l.id}">Verknüpfen</button></div>`).join('') : '<div class="empty">Noch keine zugeordneten Signale.</div>';
+      $('#sgScans').innerHTML = sum.scans.length ? sum.scans.slice(0, 8).map(s => `<div class="sales-item"><div><strong>${esc(s.company)}</strong><small>${esc({queued: 'wartet', running: 'läuft …', done: `${uiCount(s.found, 'neues Stellen-Signal', 'neue Stellen-Signale')}`, failed: 'Fehler: ' + s.error}[s.status] || s.status)} · ${esc(s.created_at)}</small></div></div>`).join('') : '';
       renderCareerPicker();
       await loadFeed();
       clearTimeout(scanPoll);
@@ -77,7 +77,7 @@
   async function correlate(leadId, target) {
     try {
       const r = await api(`/leads/${leadId}/correlation`, 'POST', {});
-      const html = `${r.contradictions.length ? `<div class="sales-banner sales-warning">${esc(r.contradictions.join(' '))}</div>` : ''}${r.hypotheses.length ? r.hypotheses.map(h => hypothesisCard(h, false)).join('') : '<div class="empty">Keine Hypothese: zu wenige passende Signale.</div>'}<p class="muted">${esc(r.notice)} Berücksichtigt: ${r.signals_considered} Signal(e)${r.website_considered ? ' + letzte Website-Bewertung' : ''}.</p>`;
+      const html = `${r.contradictions.length ? `<div class="sales-banner sales-warning">${esc(r.contradictions.join(' '))}</div>` : ''}${r.hypotheses.length ? r.hypotheses.map(h => hypothesisCard(h, false)).join('') : '<div class="empty">Keine Hypothese: zu wenige passende Signale.</div>'}<p class="muted">${esc(r.notice)} Berücksichtigt: ${uiCount(r.signals_considered, 'Signal', 'Signale')}${r.website_considered ? ' + letzte Website-Bewertung' : ''}.</p>`;
       $(target).innerHTML = html;
       return r;
     } catch (e) { toast(e.message, true); }
@@ -106,7 +106,7 @@
       e.preventDefault();
       const body = {text: e.target.elements.text.value, source_url: e.target.elements.source_url.value};
       if (csv.reg) body.csv = csv.reg;
-      try { const r = await api('/signals/register-import', 'POST', body); csv.reg = ''; e.target.reset(); toast(`${r.imported} Ereignis(se) importiert · ${r.duplicates} Dublette(n) · ${r.unassigned} ohne Firma${r.suppressed ? ` · ${r.suppressed} auf Sperrliste` : ''}`); window.refreshSignals(); }
+      try { const r = await api('/signals/register-import', 'POST', body); csv.reg = ''; e.target.reset(); toast(`${uiCount(r.imported, 'Ereignis', 'Ereignisse')} importiert · ${uiCount(r.duplicates, 'Dublette', 'Dubletten')} · ${r.unassigned} ohne Firma${r.suppressed ? ` · ${r.suppressed} auf Sperrliste` : ''}`); window.refreshSignals(); }
       catch (err) { toast(err.message, true); }
     });
     $('#sgJobForm').addEventListener('submit', async e => {
@@ -114,25 +114,25 @@
       const f = e.target.elements, body = {};
       if (f.text.value.trim()) { body.text = f.text.value; body.source_url = f.source_url.value; if (f.published_at.value) body.published_at = f.published_at.value; if (f.lead_id.value) body.lead_id = Number(f.lead_id.value); }
       if (csv.job) body.csv = csv.job;
-      try { const r = await api('/signals/job-import', 'POST', body); csv.job = ''; e.target.reset(); toast(`${r.imported} Anzeige(n) erfasst · ${r.unclassified} ohne Agenturbezug · ${r.duplicates} Dublette(n)`); window.refreshSignals(); }
+      try { const r = await api('/signals/job-import', 'POST', body); csv.job = ''; e.target.reset(); toast(`${uiCount(r.imported, 'Anzeige', 'Anzeigen')} erfasst · ${r.unclassified} ohne Agenturbezug · ${uiCount(r.duplicates, 'Dublette', 'Dubletten')}`); window.refreshSignals(); }
       catch (err) { toast(err.message, true); }
     });
     $('#sgCareerSearch').addEventListener('input', renderCareerPicker);
     $('#sgCareerStart').addEventListener('click', async () => {
-      try { const r = await api('/signals/career-scan', 'POST', {lead_ids: [...careerSel]}); careerSel.clear(); toast(`${r.queued.length} Karriereseite(n) werden geprüft${r.skipped.length ? ` · ${r.skipped.length} übersprungen` : ''}`); window.refreshSignals(); }
+      try { const r = await api('/signals/career-scan', 'POST', {lead_ids: [...careerSel]}); careerSel.clear(); toast(`${uiCount(r.queued.length, 'Karriereseite wird geprüft', 'Karriereseiten werden geprüft')}${r.skipped.length ? ` · ${r.skipped.length} übersprungen` : ''}`); window.refreshSignals(); }
       catch (err) { toast(err.message, true); }
     });
     $('#sgFilter').addEventListener('change', loadFeed);
     $('#sgCheckAll').addEventListener('click', async e => {
       e.target.disabled = true;
-      try { const r = await api('/signals/pruefen', 'POST', {}); toast(`${r.geprueft} Firma/Firmen geprüft · ${r.neu} neue(s) Signal(e) · ${r.zusammengefuehrt} zusammengeführt${r.gesperrt ? ` · ${r.gesperrt} gesperrt, nicht geprüft` : ''}`); window.refreshSignals(); }
+      try { const r = await api('/signals/pruefen', 'POST', {}); toast(`${uiCount(r.geprueft, 'Firma', 'Firmen')} geprüft · ${uiCount(r.neu, 'neues Signal', 'neue Signale')} · ${r.zusammengefuehrt} zusammengeführt${r.gesperrt ? ` · ${r.gesperrt} gesperrt, nicht geprüft` : ''}`); window.refreshSignals(); }
       catch (err) { toast(err.message, true); } finally { e.target.disabled = false; }
     });
     $('#leadCheckSignalsBtn').addEventListener('click', async () => {
       if (!currentLeadId) return;
       try {
         const r = await api(`/leads/${currentLeadId}/signale-pruefen`, 'POST', {});
-        toast(r.gesperrt ? `Nicht geprüft: Firma ist ${r.grund}` : `${r.neu} neue(s) Signal(e) · ${r.zusammengefuehrt} zusammengeführt`, r.gesperrt);
+        toast(r.gesperrt ? `Nicht geprüft: Firma ist ${r.grund}` : `${uiCount(r.neu, 'neues Signal', 'neue Signale')} · ${r.zusammengefuehrt} zusammengeführt`, r.gesperrt);
         await window.loadLeadSignals(currentLeadId);
       } catch (err) { toast(err.message, true); }
     });

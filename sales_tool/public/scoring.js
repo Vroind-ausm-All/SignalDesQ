@@ -54,7 +54,7 @@
       const list = await api(`/leads/${leadId}/website-scores`);
       if (!list.length) { $('#leadScoreStatus').textContent = 'Noch keine Bewertung. „Website bewerten“ rendert die Seite und prüft alle Rubriken.'; $('#leadScoreResult').innerHTML = ''; return; }
       const latest = list[0];
-      $('#leadScoreStatus').textContent = `${list.length} Bewertung(en) · zuletzt ${latest.created_at}`;
+      $('#leadScoreStatus').textContent = `${uiCount(list.length, 'Bewertung', 'Bewertungen')} · zuletzt ${latest.created_at}`;
       const a = await api('/scoring/audits/' + latest.id);
       $('#leadScoreResult').innerHTML = renderAudit(a);
       if (['queued', 'running'].includes(a.status)) leadPoll = setTimeout(() => { if (currentLeadId === leadId && !$('#modal').classList.contains('hidden')) window.loadLeadScore(leadId); }, 3000);
@@ -82,7 +82,7 @@
     const list = leads.filter(l => l.website && l.stage !== 'gesperrt' && (!q || l.company.toLowerCase().includes(q))).slice(0, 60);
     $('#scLeadPicker').innerHTML = list.length ? list.map(l => `<label class="sc-pick"><input type="checkbox" data-sc-lead="${l.id}" ${selected.has(l.id) ? 'checked' : ''}> <span>${esc(l.company)}<small>${esc(l.website)}</small></span></label>`).join('') : '<div class="empty">Keine Firmen mit Website.</div>';
     $('#scStart').disabled = !selected.size;
-    $('#scStart').textContent = selected.size ? `${selected.size} Firma/Firmen bewerten ↗` : 'Ausgewählte bewerten ↗';
+    $('#scStart').textContent = selected.size ? `${uiCount(selected.size, 'Firma', 'Firmen')} bewerten ↗` : 'Ausgewählte bewerten ↗';
   }
 
   async function openAudit(id) {
@@ -131,7 +131,7 @@
     $('#scStart').addEventListener('click', async () => {
       try {
         const r = await api('/scoring/audits', 'POST', {lead_ids: [...selected]});
-        toast(`${r.queued.length} Bewertung(en) gestartet${r.skipped.length ? ` · ${r.skipped.length} übersprungen (${r.skipped.map(s => s.reason).join(', ')})` : ''}`);
+        toast(`${uiCount(r.queued.length, 'Bewertung', 'Bewertungen')} gestartet${r.skipped.length ? ` · ${r.skipped.length} übersprungen (${r.skipped.map(s => s.reason).join(', ')})` : ''}`);
         selected.clear(); window.refreshScoring();
       } catch (err) { toast(err.message, true); }
     });

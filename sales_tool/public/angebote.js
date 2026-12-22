@@ -184,7 +184,7 @@
     if (!box) return;
     const acc = rows.filter(r => r.status === 'angenommen' && !r.superseded);
     const label = (st, ok) => `<span class="ui-pill ${ok ? 'is-done' : st ? 'is-attention' : ''}">${esc(st || '–')}</span>`;
-    byId('odCount').textContent = acc.length ? `${acc.length} ${acc.length === 1 ? 'Auftrag' : 'Aufträge'}${facts.care.size ? ` · ${facts.care.size} Betreuung(en)` : ''}` : '';
+    byId('odCount').textContent = acc.length ? `${acc.length} ${acc.length === 1 ? 'Auftrag' : 'Aufträge'}${facts.care.size ? ` · ${uiCount(facts.care.size, 'Betreuung', 'Betreuungen')}` : ''}` : '';
     box.innerHTML = acc.length ? acc.map(r => {
       const i = info(r), pr = facts.project.get(r.id), care = facts.care.get(r.id);
       return `<div class="ui-row od-row" role="listitem" tabindex="0" data-quote-open="${r.id}" data-od="${r.id}" aria-label="${esc(`${r.project_label} · ${r.company} · ${r.number}`)}">

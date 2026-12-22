@@ -652,7 +652,7 @@
 .as-crit li.bad{border-color:var(--danger-strong)}
 .as-crit li.off{border-color:var(--line-2)}
 /* 2.0.0-dev13: Passung in der Lead-Liste; alter Lead-Fit eingeklappt */
-.fit-cell{white-space:nowrap}
+.fit-cell{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fit-cell b{font-size:12px}
 .fit-cell small{display:block;margin-top:3px}
 .legacy-score{margin:14px 0 4px;border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;background:var(--surface-2)}
@@ -1571,6 +1571,20 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
   .sm-table .ui-row>.sm-acts,.wl-table .ui-row>.wl-acts{grid-column:1/-1;justify-content:flex-start;padding-bottom:var(--s2)}
   .sm-col:not(:nth-child(3n+1)) small{visibility:hidden}
 }
+/* 2.0.0-dev105 (AP25): Grundform für jedes Eingabefeld in den Ansichten. :where() hat Gewicht 0 – jede eigene Regel gewinnt weiter.
+   Vorher sah ein Feld ohne eigene Regel aus wie ein rohes Browser-Element (Firma suchen, Vergleich, Listen, Grenzen je Lauf). */
+:where(.content,.modal,dialog) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden])){min-height:var(--ctl);padding:0 var(--s3);border:1px solid var(--line-2);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+:where(.content,.modal,dialog) :where(textarea){padding:var(--s2) var(--s3)}
+/* Reiter innerhalb einer Ansicht (Kaufsignale, Recherche-Details): die Regeln fehlten seit 2.0.0-dev53 */
+.acc-tabs{display:flex;flex-wrap:wrap;gap:var(--s1);margin:0 0 var(--s3)}
+.acc-tab{min-height:var(--ctl);padding:0 var(--s3);border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
+.acc-tab:hover{color:var(--ink)}.acc-tab.active{background:var(--accent-soft);color:var(--accent-ink)}
+.acc-tab:focus-visible{outline:2px solid var(--accent-strong);outline-offset:-2px}
+/* lange Listen in Schritten (uiMore) */
+.ui-more{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);padding:var(--s3) 0}
+/* AP23: Kontakt & Termine und Aufgaben im Seitenraster des Baukastens */
+#viewWorkspace>*,#viewTasks>*{margin:0}
+#viewWorkspace :is(#permissions,#contact,#meeting,#suggestions){scroll-margin-top:var(--s5)}
 @font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/geist-400.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/geist-500.woff2) format('woff2')}
 @font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/geist-600.woff2) format('woff2')}

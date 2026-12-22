@@ -41,7 +41,7 @@ class InvoiceCheckBrowserTests(unittest.TestCase):
                         page.on('request', lambda r: outside.append(r.url) if '127.0.0.1' not in r.url else None)
                         # Ersteinrichtung: ohne Stammdaten steht „Rechnungsdaten eintragen“ vorn und nennt, was fehlt
                         page.goto(base + '/#/heute')
-                        page.locator('#tdOnboarding', has_text='Erste Schritte').locator('text=Erste Schritte').first.click(timeout=15000)
+                        page.locator('#tdOnboarding[open]', has_text='Erste Schritte').wait_for(timeout=15000)  # dev105: ohne Firma schon aufgeklappt
                         page.locator('#tdOnbList li').first.wait_for()
                         self.assertIn('Rechnungsdaten eintragen', page.locator('#tdOnbList li').first.inner_text())
                         page.locator('text=/Noch offen: .*IBAN/ >> visible=true').first.wait_for()

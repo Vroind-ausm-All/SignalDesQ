@@ -96,3 +96,38 @@
     if (dirty(el)) el.dispatchEvent(new Event('change', {bubbles: true}));
   }, true);
 })();
+
+// 2.0.0-dev105 (AP24, AP26): richtige Mehrzahl und lange Listen in Schritten.
+// uiCount(1, 'Firma', 'Firmen') → „1 Firma“, uiCount(300, …) → „300 Firmen“ – statt Klammern oder Schrägstrich.
+// uiMore: eine Liste zeigt zuerst `step` Einträge und darunter einen Knopf für die nächsten; die Gesamtzahl steht immer dabei, damit
+// nichts unbemerkt fehlt. cut() liefert die sichtbaren Einträge, foot() den Knopf, reset() beginnt nach neuer Suche wieder von vorn.
+(function () {
+  window.uiCount = (n, one, many) => `${(Number(n) || 0).toLocaleString('de-DE')} ${Number(n) === 1 ? one : many}`;
+
+  const lists = {};  // Schlüssel → {limit, step, draw}; nur Anzeige, keine Daten
+  window.uiMore = {
+    cut(key, list, step, draw) {
+      const l = lists[key] ||= {limit: step};
+      l.step = step; l.draw = draw; l.total = list.length;
+      return list.slice(0, l.limit);
+    },
+    foot(key) {
+      const l = lists[key];
+      if (!l || l.total <= l.step) return '';
+      const rest = l.total - l.limit, shown = Math.min(l.limit, l.total);
+      return `<div class="ui-more"><button type="button" class="btn btn-ghost" data-ui-more="${key}">${rest > 0 ? `Weitere ${Math.min(rest, l.step)} anzeigen` : 'Weniger anzeigen'}</button><span class="ui-small">${shown} von ${l.total}</span></div>`;
+    },
+    reset(key) { if (lists[key]) lists[key].limit = lists[key].step; },
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ui-more]');
+    const l = b && lists[b.dataset.uiMore];
+    if (!l) return;
+    const less = l.limit >= l.total;
+    l.limit = less ? l.step : l.limit + l.step;
+    l.draw();
+    const again = document.querySelector(`[data-ui-more="${b.dataset.uiMore}"]`);  // Tastatur: Fokus bleibt am Knopf
+    again?.focus({preventScroll: !less});
+    if (less) again?.scrollIntoView({block: 'center'});
+  });
+})();
