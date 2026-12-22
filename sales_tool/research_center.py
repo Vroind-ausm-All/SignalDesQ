@@ -16,6 +16,7 @@ import json
 import re
 
 from .model import as_lead
+from .texte import mehrzahl
 
 PRIORITY_WEIGHTS = {'website': 40, 'signal': 30, 'fit': 30}
 STEP_LABELS = {
@@ -151,7 +152,7 @@ def jobs(conn):
         add('Website-Bewertung', r['company'], r['status'], r['created_at'], 'scoring', None, r['error'])
     for r in conn.execute(f"""SELECT s.*, l.company FROM signal_scans s JOIN leads l ON l.id=s.lead_id
                               WHERE s.status IN ('queued','running') OR s.created_at>={recent} ORDER BY s.id DESC LIMIT 15"""):
-        add('Karriereseite', r['company'], r['status'], r['created_at'], 'signals', None, r['error'] or (f"{r['found']} Signal(e)" if r['status'] == 'done' else ''))
+        add('Karriereseite', r['company'], r['status'], r['created_at'], 'signals', None, r['error'] or (f"{mehrzahl(r['found'], 'Signal', 'Signale')}" if r['status'] == 'done' else ''))
     for r in conn.execute(f"SELECT * FROM quick_scans WHERE status IN ('queued','running') OR created_at>={recent} ORDER BY id DESC LIMIT 10"):
         add('URL-Recherche', r['url'], r['status'], r['created_at'], 'research', None, r['error'])
     for r in conn.execute(f"""SELECT r.*, l.company FROM company_reports r JOIN leads l ON l.id=r.lead_id

@@ -44,11 +44,13 @@
   function render(d) {
     const rep = d.report, lead = d.lead || {}, ds = d.dossier || {};
     const running = rep && ['queued', 'running'].includes(rep.status);
-    const head = `<div class="eyebrow">FIRMEN-BERICHT${rep ? ' · ' + esc(fmtDate((rep.finished_at || rep.created_at).slice(0, 10))) : ''}</div>
-      <div class="page-title"><div><h1>${esc(lead.company || ds.company || 'Firma')}</h1><p>${link(lead.website || ds.website) || '<span class="muted">keine bestätigte Website</span>'} ${ds.priority != null ? `· Recherchepriorität <b>${ds.priority}</b>` : '· Datenlage noch unzureichend'} · Recherchestand ${esc(ds.readiness_pct ?? 0)} %</p></div>
-      <div class="acc-btn-group"><button type="button" class="btn btn-primary" data-rp-run="${d.lead_id}" ${running ? 'disabled' : ''}>${rep ? 'Bericht neu erstellen' : 'Bericht erstellen'} ▶</button>
+    // AP28: vom fertigen Bericht mit einem Klick zum Gesprächsformular der Firma; die Freigabe je Kontaktaktion bleibt dort
+    const talk = rep && !running && lead.permission !== 'nicht_kontaktieren' && lead.stage !== 'gesperrt';
+    const head = `<div class="ui-head"><h1>${esc(lead.company || ds.company || 'Firma')}</h1><span class="ui-meta">${rep ? `Bericht vom ${esc(fmtDate((rep.finished_at || rep.created_at).slice(0, 10)))} · ` : ''}${link(lead.website || ds.website) || 'keine bestätigte Website'} ${ds.priority != null ? `· Recherchepriorität <b>${ds.priority}</b>` : '· Datenlage noch unzureichend'} · Recherchestand ${esc(ds.readiness_pct ?? 0)} %</span><span class="ui-sp"></span>
+      ${talk ? `<button type="button" class="btn btn-primary" data-go-action="${esc(JSON.stringify({view: 'workspace', section: 'contact', lead_id: d.lead_id}))}">Gespräch dokumentieren</button>` : ''}
+      <button type="button" class="btn ${talk ? 'btn-ghost' : 'btn-primary'}" data-rp-run="${d.lead_id}" ${running ? 'disabled' : ''}>${rep ? 'Bericht neu erstellen' : 'Bericht erstellen'} ▶</button>
       <button type="button" class="btn btn-ghost" data-rc-lead="${d.lead_id}">Firma öffnen</button>
-      <a class="btn btn-ghost" href="/api/research-center/leads/${d.lead_id}/dossier.md" download>Dossier (.md) ↓</a></div></div>`;
+      <a class="btn btn-ghost" href="/api/research-center/leads/${d.lead_id}/dossier.md" download>Dossier (.md) ↓</a></div>`;
     if (!rep) {
       $('#rpBody').innerHTML = head + `<div class="panel rp-sec"><p>Für diese Firma gibt es noch keinen Bericht. Ein Klick erledigt – falls nötig – die Website-Suche, Impressum, Website-Bewertung, Website-Inhalte & Ansprechpartner, Karriereseite & Kaufsignale und die Paketempfehlung.</p></div>`;
       return;
@@ -102,13 +104,13 @@
       current = leadId;
       render(d);
       if (d.report && ['queued', 'running'].includes(d.report.status)) poll = setTimeout(() => { if (currentView === 'report' && current === leadId) load(leadId); }, 2500);
-    } catch (e) { $('#rpBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    } catch (e) { $('#rpBody').innerHTML = `<h1 class="ui-sr">Firmen-Bericht</h1><div class="empty">${esc(e.message)}</div>`; }
   }
 
   window.openReport = async function (leadId, opts = {}) {
     if (typeof closeModal === 'function' && !$('#modal').classList.contains('hidden')) closeModal();
     switchView('report');
-    $('#rpBody').innerHTML = '<div class="empty">Lade Bericht …</div>';
+    $('#rpBody').innerHTML = '<h1 class="ui-sr">Firmen-Bericht</h1><div class="empty">Lade Bericht …</div>';
     if (opts.create) {
       try {
         const r = await api('/reports', 'POST', {lead_ids: [Number(leadId)]});

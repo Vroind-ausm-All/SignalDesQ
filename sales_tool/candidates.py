@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from .texte import mehrzahl
 
 STATUSES = ('kandidat', 'bestaetigt', 'widerspruechlich', 'historisch', 'verworfen')
 LEGACY = {'ungeprueft': 'kandidat', 'freigegeben': 'bestaetigt', 'abgelehnt': 'verworfen'}
@@ -196,7 +197,7 @@ def purge_expired(conn, now=None):
     stamp = (now or dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%d %H:%M:%S')
     n = conn.execute("DELETE FROM contact_candidates WHERE expires_at<>'' AND expires_at < ?", (stamp,)).rowcount
     if n:
-        _audit(conn, None, 'kandidaten_abgelaufen', f'{n} Kandidat(en) nach Ablauf der Frist gelöscht')
+        _audit(conn, None, 'kandidaten_abgelaufen', f'{mehrzahl(n, "Kandidat", "Kandidaten")} nach Ablauf der Frist gelöscht')
     from .imprint_batch import purge_persons
     return n + purge_persons(conn, now)  # AP07: dieselbe Frist für Personen im Ergebnis eines Breitenlaufs
 
@@ -206,7 +207,7 @@ def purge_lead(conn, lead_id, why='Sperre'):
     purge_lead_people(conn, lead_id, why)  # R4.6: Sperre erreicht auch Personenkanten (CRM-Kontakte und Kandidaten)
     n = conn.execute('DELETE FROM contact_candidates WHERE lead_id=?', (lead_id,)).rowcount
     if n:
-        _audit(conn, lead_id, 'kandidaten_geloescht', f'{n} Kandidat(en) gelöscht: {why}')
+        _audit(conn, lead_id, 'kandidaten_geloescht', f'{mehrzahl(n, "Kandidat", "Kandidaten")} gelöscht: {why}')
     return n
 
 

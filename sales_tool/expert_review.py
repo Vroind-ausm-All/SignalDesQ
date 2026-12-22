@@ -16,6 +16,7 @@ M33 – Bewertung kalibrieren:
 from __future__ import annotations
 
 import re
+from .texte import mehrzahl
 
 VERDICTS = ('ok', 'auffaellig', 'hinweis', 'unbekannt', 'offen')
 VERDICT_LABEL = {'ok': 'ok', 'auffaellig': 'auffällig', 'hinweis': 'Hinweis', 'unbekannt': 'unbekannt', 'offen': 'offen'}
@@ -188,7 +189,7 @@ def calibration(conn):
     out.sort(key=lambda g: (g['version'], not g['flag'], g['pct'], g['rubric']))
     completed = conn.execute("SELECT COUNT(*) FROM expert_reviews WHERE status='abgeschlossen'").fetchone()[0]
     return {'rows': out, 'completed_reviews': completed, 'min_sample': MIN_SAMPLE,
-            'notice': (f'Aus {completed} abgeschlossenen Review(s). Rubriken mit weniger als {MIN_SAMPLE} Urteilen sind nur ein erster Eindruck. '
+            'notice': (f'Aus {mehrzahl(completed, "abgeschlossenen Review", "abgeschlossenen Reviews")}. Rubriken mit weniger als {MIN_SAMPLE} Urteilen sind nur ein erster Eindruck. '
                        'SignalDesk ändert keine Gewichte selbst – Änderungen im Bewertungsraster erzeugen eine neue Version, '
                        'Übereinstimmungen werden je Version getrennt gezählt.')}
 

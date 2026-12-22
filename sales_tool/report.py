@@ -22,6 +22,7 @@ from . import website_analyzer as wa
 from . import website_scorer as ws
 from .research import jobs
 from .company_data import find_duplicate, normalize_domain, check_suppressed
+from .texte import mehrzahl
 
 STEPS = (('webfinden', 'Website finden & zuordnen'), ('impressum', 'Impressum & Firmendaten'), ('website', 'Website-Bewertung'), ('inhalte', 'Website-Inhalte & Ansprechpartner'),
          ('signale', 'Karriereseite & Kaufsignale'), ('verknuepfen', 'Signale verknüpfen & passende Pakete'))
@@ -118,7 +119,7 @@ def _report_job(conn, rids, db_path, start, mode=None):
                             WHERE r.id IN ({','.join('?' * len(rids))})''', rids).fetchall()
     tasks = [{'key': f'report:{r["id"]}', 'kind': 'report', 'label': r['company'][:120], 'domain': normalize_domain(r['website']) or '',
               'payload': {'report_id': r['id']}, 'max_attempts': 2} for r in rows]
-    job, _ = jobs.submit(conn, 'report', f'Firmen-Berichte ({len(tasks)} Firma/Firmen)' if len(tasks) != 1 else f'Firmen-Bericht: {rows[0]["company"]}'[:200],
+    job, _ = jobs.submit(conn, 'report', f'Firmen-Berichte ({len(tasks)} Firmen)' if len(tasks) != 1 else f'Firmen-Bericht: {rows[0]["company"]}'[:200],
                          tasks, db_path=db_path, start=start, priority=4, params={'mode': mode} if mode else None)
     _LAST['db'] = db_path
     return job
@@ -234,7 +235,7 @@ def _step_webfinden(conn, db_path, lead):
     note = homepage.diagnostic_text(r)
     if r['errors']:
         return 'fehler', f'Website-Suche unvollständig: {note}.', refs
-    detail = f"Keine Website bestätigt: {r['inspected']} geprüft, {len(r['missing'])} Domain(s) ohne DNS-Eintrag"
+    detail = f"Keine Website bestätigt: {r['inspected']} geprüft, {mehrzahl(len(r['missing']), 'Domain', 'Domains')} ohne DNS-Eintrag"
     if note:
         detail += ' · ' + note
     if r['against']:
@@ -322,7 +323,7 @@ def _step_signale(conn, db_path, lead):
     conn.execute("INSERT INTO signal_scans(lead_id, status, found, log_json, finished_at) VALUES (?, 'done', ?, ?, datetime('now'))",
                  (lead['id'], found, json.dumps(log, ensure_ascii=False)))
     conn.commit()
-    note = (f"{len(jobs)} Stellenanzeige(n) gefunden, {found} neu mit Bezug zu deinen Leistungen" if jobs
+    note = (f"{mehrzahl(len(jobs), 'Stellenanzeige', 'Stellenanzeigen')} gefunden, {found} neu mit Bezug zu deinen Leistungen" if jobs
             else 'Auf den geprüften Karriereseiten keine Stellenanzeigen erkannt.')
     if any(item.startswith('Unvollständige Prüfung:') for item in log):
         note += ' Einzelne Karriereseiten waren nicht abrufbar.'
@@ -334,7 +335,7 @@ def _step_verknuepfen(conn, db_path, lead):
     bs.correlate(conn, lead['id'])
     hyps = conn.execute('SELECT COUNT(*) FROM signal_correlations WHERE lead_id=?', (lead['id'],)).fetchone()[0]
     m = match_offers(conn, lead['id'])
-    return 'fertig', f"{hyps} Hypothese(n) · {len(m['recommendations'])} passende Paket(e), unverbindlich bis zur Bedarfsklärung", {}
+    return 'fertig', f"{mehrzahl(hyps, 'Hypothese', 'Hypothesen')} · {mehrzahl(len(m['recommendations']), 'passendes Paket', 'passende Pakete')}, unverbindlich bis zur Bedarfsklärung", {}
 
 
 RUNNERS = {'webfinden': _step_webfinden, 'impressum': _step_impressum, 'website': _step_website, 'inhalte': _step_inhalte, 'signale': _step_signale, 'verknuepfen': _step_verknuepfen}

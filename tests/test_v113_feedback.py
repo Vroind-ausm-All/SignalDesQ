@@ -261,7 +261,7 @@ class TaskOverviewTests(unittest.TestCase):
         kinds = [i['kind'] for i in items]
         self.assertEqual(kinds.count('recherche'), 1, 'ein Sammelpunkt statt drei Einzelzeilen')
         r = next(i for i in items if i['kind'] == 'recherche')
-        self.assertTrue(r['title'].startswith('3 Firma'))
+        self.assertTrue(r['title'].startswith('3 Firmen '))
         self.assertEqual(r['view'], 'tasks')
         self.assertIn('Rückruf vereinbaren', [i['title'] for i in items])
 

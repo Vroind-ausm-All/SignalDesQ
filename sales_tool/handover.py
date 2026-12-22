@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from .texte import mehrzahl
 
 CHANNELS = {'email': 'per E-Mail', 'termin': 'im Termin', 'telefon': 'telefonisch', 'brief': 'per Brief', 'portal': 'über ein Kundenportal'}
 RESULTS = {'abgenommen': 'Abgenommen', 'vorbehalt': 'Abgenommen mit Restpunkten', 'nachbesserung': 'Nachbesserung nötig'}
@@ -228,11 +229,11 @@ def act(conn, pid, data):
                          (pid, kind, label, due, tid, h['round']))
         if result == 'nachbesserung':
             conn.execute("""UPDATE handovers SET status='nachbesserung', round=round+1, result=?, accepted_note=? WHERE proposal_id=?""", (result, note, pid))
-            notice = f'{len(clean_points)} Nachbesserung(en) als Aufgaben angelegt. Danach erneut übergeben.'
+            notice = f'{mehrzahl(len(clean_points), "Nachbesserung als Aufgabe", "Nachbesserungen als Aufgaben")} angelegt. Danach erneut übergeben.'
         else:
             conn.execute("""UPDATE handovers SET status=?, result=?, accepted_at=?, accepted_channel=?, accepted_person=?, accepted_note=?
                             WHERE proposal_id=?""", ('vorbehalt' if clean_points else 'abgenommen', result, when, channel, person, note, pid))
-            notice = 'Abnahme dokumentiert.' + (f' {len(clean_points)} Restpunkt(e) als Aufgaben angelegt.' if clean_points else '')
+            notice = 'Abnahme dokumentiert.' + (f' {mehrzahl(len(clean_points), "Restpunkt als Aufgabe", "Restpunkte als Aufgaben")} angelegt.' if clean_points else '')
         who = ', '.join(x for x in (CHANNELS[channel], f'von {person}' if person else '') if x)
         _log(conn, row, f"{RESULTS[result]} am {when} ({who})" + (f": {'; '.join(lbl for lbl, _ in clean_points)}" if clean_points else '')
              + (f' – {note}' if note else '') + '.')

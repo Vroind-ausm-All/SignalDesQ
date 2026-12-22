@@ -16,6 +16,7 @@ import json
 import re
 
 from .quality import local_check_time
+from .texte import mehrzahl
 
 OPEN_STAGES = ('recherche', 'qualifiziert', 'kontakt', 'antwort', 'termin', 'angebot')
 STAGE_ACTIONS = {
@@ -76,7 +77,7 @@ def wiedervorlage(conn, today=None):
             continue  # 2.0.0-dev23: derselbe Schritt steht schon als fällige Aufgabe da (z. B. Nachfassen eines Angebots)
         add('naechster_schritt', r['next_step'], r['company'], r['id'], r['next_date'], 'Firma öffnen', 'lead', r['id'])
     if research:
-        add('recherche', f'{research} Firma(en) mit fälligem Recherche-Schritt', 'Recherche', None, t, 'Gesammelt ansehen', 'tasks',
+        add('recherche', f'{mehrzahl(research, "Firma", "Firmen")} mit fälligem Recherche-Schritt', 'Recherche', None, t, 'Gesammelt ansehen', 'tasks',
             detail='Am schnellsten: Firmen-Berichte für alle auf einmal erstellen')
     # 2.0.0-dev19 (M13 Teil 2): fällige nächste Schritte einzelner Chancen – ohne Doppelung mit dem Schritt der Firma
     for r in conn.execute("""SELECT o.id, o.title, o.next_step, o.next_date, l.id AS lead_id, l.company, l.next_step AS lead_step
@@ -126,7 +127,7 @@ def wiedervorlage(conn, today=None):
     from .care import due_items  # 2.0.0-dev26 (M19): nicht abgerechnete Betreuungsmonate
     for k in due_items(conn, today):
         add('betreuung', f"Monatsrechnung {', '.join(k['due_labels'][:3])}{' …' if len(k['due_labels']) > 3 else ''} – Betreuung {k['number']}", k['company'], k['lead_id'],
-            '', 'Rechnung erstellen', 'quotes', k['proposal_id'], f"{len(k['due_months'])} Monat(e) offen · {k['monthly_net_eur']:,.0f} € netto je Monat".replace(',', '.'))
+            '', 'Rechnung erstellen', 'quotes', k['proposal_id'], f"{mehrzahl(len(k['due_months']), 'Monat', 'Monate')} offen · {k['monthly_net_eur']:,.0f} € netto je Monat".replace(',', '.'))
     from .imprint_batch import open_runs  # 2.0.0-dev39 (M23): Sammelprüfung sichtbar, auch wenn sie nach Neustart weiterläuft
     for r in open_runs(conn):
         add('sammelpruefung', f"Impressum-Sammelprüfung {'läuft' if r['status'] == 'running' else 'wartet auf Fortsetzen (offline)'}: {r['label']}",

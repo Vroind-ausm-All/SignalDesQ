@@ -13,6 +13,7 @@ echten Testpersonen erfassen, Ergebnisse auswerten.
 from __future__ import annotations
 
 import re
+from .texte import mehrzahl
 
 PHASES = ('vorher', 'nachher', 'einmalig')
 METHODS = ('moderiert', 'unmoderiert')
@@ -197,9 +198,9 @@ def analysis(conn, sid):
     overall = round(sum(t['success'] for t in task_rows) * 100 / sum(t['tried'] for t in task_rows)) if task_rows else None
     notice = ''
     if len(counted) < MIN_SESSIONS:
-        notice = f'Erst {len(counted)} bestätigte Sitzung(en) – Ergebnisse zeigen Probleme, aber keine belastbaren Quoten (ab {MIN_SESSIONS}).'
+        notice = f'Erst {mehrzahl(len(counted), "bestätigte Sitzung", "bestätigte Sitzungen")} – Ergebnisse zeigen Probleme, aber keine belastbaren Quoten (ab {MIN_SESSIONS}).'
     if sample['unconfirmed']:
-        notice += f" {sample['unconfirmed']} Sitzung(en) ohne Bestätigung zählen nicht."
+        notice += f" {mehrzahl(sample['unconfirmed'], 'Sitzung ohne Bestätigung zählt', 'Sitzungen ohne Bestätigung zählen')} nicht."
     return {'tasks': out, 'sample': sample, 'overall_success_pct': overall, 'notice': notice.strip()}
 
 

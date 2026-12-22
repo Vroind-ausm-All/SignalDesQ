@@ -2188,7 +2188,7 @@
       "Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Die Installationsprüfung prüft Ed25519-Signatur und Prüfsumme vor dem Entpacken. Seit dev95 verwenden Testläufe ausschließlich Einmalschlüssel. Die Produktionssignatur aus dem Betreibertresor und die Gegenprüfung stehen aus.",
       "Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).",
       "Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.",
-      "Seit 2.0.0-dev105 laufen die Nutzbarkeitspakete AP23–AP28. Grundlage ist ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Erledigt sind AP23–AP25, AP26 teilweise; AP27 und AP28 brauchen keine Eingabe des Eigentümers. Ein Test mit echten Nutzern ersetzt der Rundgang nicht (E3).",
+      "Die Nutzbarkeitspakete AP23–AP28 sind seit 2.0.0-dev106 erledigt. Grundlage war ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Einen Test mit echten Nutzern ersetzt der Rundgang nicht (E3).",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
       "Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar."
     ],
@@ -3023,7 +3023,7 @@
       {
         "id": "AP26",
         "titel": "Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung",
-        "status": "teilweise",
+        "status": "erledigt",
         "fenster": 1,
         "bezug": [
           "U8",
@@ -3039,18 +3039,18 @@
           "Oberfläche: uiCount statt „Angebot(e)“ oder „Firma/Firmen“ – erledigt",
           "Englische Überschriften ersetzt – erledigt",
           "Aufgaben: kein Hauptknopf für null Berichte – erledigt",
-          "Texte des Servers (Hinweise, Auftragsnamen, Prüfsiegel) mit richtiger Mehrzahl – offen, rund 50 Stellen"
+          "Texte des Servers (Hinweise, Auftragsnamen, Prüfsiegel) mit richtiger Mehrzahl – erledigt"
         ],
         "abnahme": [
           "Quelltextprüfung ohne Klammer-Mehrzahl in Oberfläche und Server",
           "Kein aktiver Hauptknopf ohne Gegenstand"
         ],
-        "nachweis": "2.0.0-dev105: Oberfläche umgestellt, geprüft in tests/test_ap23_nutzbarkeit.py und tests/e2e/test_ap23_nutzbarkeit_browser.py. Offen: rund 50 Texte des Servers."
+        "nachweis": "2.0.0-dev106: Oberfläche (dev105) und Server umgestellt; Hilfsfunktion sales_tool/texte.py. Quelltextprüfung für beide in tests/test_ap23_nutzbarkeit.py. Deaktivierte Knöpfe hatten keine eigene Gestaltung und sahen aktiv aus – behoben, geprüft in tests/e2e/test_ap27_ansichten_browser.py."
       },
       {
         "id": "AP27",
         "titel": "Nutzbarkeit V: Ältere Ansichten auf den Baukasten",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 2,
         "bezug": [
           "U2",
@@ -3072,12 +3072,13 @@
         "abnahme": [
           "Jede Ansicht hat genau eine Überschrift im Kopf des Baukastens",
           "Arbeitsinhalt beginnt oberhalb von 300 px (1280 × 800)"
-        ]
+        ],
+        "nachweis": "2.0.0-dev106: tests/e2e/test_ap27_ansichten_browser.py prüft alle 31 Ansichten auf genau eine Überschrift im Kopf des Baukastens und die umgebauten auf Arbeitsinhalt oberhalb von 300 px. KI-Werkzeuge und Hilfe hatten den Kopf seit dev53, dort entfielen nur Zierzeilen; die Berichtsseite kam dazu."
       },
       {
         "id": "AP28",
         "titel": "Nutzbarkeit VI: Recherche ohne doppelte Listen, kürzerer Weg zum Gespräch",
-        "status": "offen",
+        "status": "erledigt",
         "fenster": 2,
         "bezug": [
           "U3",
@@ -3101,7 +3102,8 @@
         "abnahme": [
           "Klickzahl des Wegs vorher und nachher im Browser-Test",
           "Hauptnavigation bleibt unverändert bis zum Pilot-Test (R5.2)"
-        ]
+        ],
+        "nachweis": "2.0.0-dev106: tests/e2e/test_ap27_ansichten_browser.py. Ein Bericht steht genau einmal unter „Aufträge“; der Zeitplan steht mit Kurzstand vor der Firmenliste, das Formular ist zugeklappt. Vom Eintrag in der Recherche zum Gesprächsformular zwei statt drei Klicks; bei gesperrten Firmen gibt es den Knopf nicht. „Erste Schritte“ führt auch zur Suche."
       }
     ]
   }

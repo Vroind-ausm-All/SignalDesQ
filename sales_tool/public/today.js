@@ -204,7 +204,7 @@
     $('#tdOnbState').textContent = `${o.done} von ${o.total} erledigt`;
     $('#tdOnbList').innerHTML = o.steps.map((s, n) => `<li class="td-onb-step ${s.done ? 'done' : ''}"><span class="td-num">${s.done ? '✓' : n + 1}</span>
       <div><b>${esc(s.label)}</b><small>${esc(s.detail)}</small></div>
-      ${s.done ? '<span class="ui-pill is-done">erledigt</span>' : `<button type="button" class="ui-txt" data-go-action="${enc(s.action)}">${esc(s.action.label)}</button>`}</li>`).join('');
+      ${s.done ? '<span class="ui-pill is-done">erledigt</span>' : `<span class="td-onb-acts"><button type="button" class="ui-txt" data-go-action="${enc(s.action)}">${esc(s.action.label)}</button>${s.alt ? `<button type="button" class="ui-txt" data-go-action="${enc(s.alt)}">${esc(s.alt.label)}</button>` : ''}</span>`}</li>`).join('');
   }
 
   function renderPotential(p) {

@@ -29,6 +29,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+from .texte import mehrzahl
 
 REQUIRED_TABLES = ('leads', 'activities', 'tasks')
 ORG_MARK = 'organisation_kennung'  # AP12 (F06): Kennung der Organisation in ihrer eigenen Datenbank (Mehrmandanten-Server)
@@ -158,7 +159,7 @@ def keep_suppressions(db_path, entries):
         purge_locked(conn)  # R2.4: Sperren erreichen auch Kandidaten aus dem wiederhergestellten Stand
         if added:
             from .company_data import _audit
-            _audit(conn, 'suppression', None, 'sperren_uebernommen', f'{added} Sperre(n) aus dem Stand vor dem Wiederherstellen übernommen')
+            _audit(conn, 'suppression', None, 'sperren_uebernommen', mehrzahl(added, 'Sperre', 'Sperren') + ' aus dem Stand vor dem Wiederherstellen übernommen')
         conn.commit()
     return added
 
@@ -264,7 +265,7 @@ def restore(db_path, source, password=None, confirm=False, organization=None, ex
             'kept_suppressions': kept, 'quarantine': held,
             'notice': 'Wiederhergestellt. Der vorherige Stand liegt als Sicherung „…-vor-wiederherstellung“ bereit. '
                       'Alle Anmeldungen sind beendet – bitte neu anmelden.'
-                      + (f' {kept} Sperre(n) aus dem bisherigen Stand wurden übernommen – Wiederherstellen hebt keine Sperre auf.' if kept else '')
+                      + (f' {mehrzahl(kept, "Sperre aus dem bisherigen Stand wurde", "Sperren aus dem bisherigen Stand wurden")} übernommen – Wiederherstellen hebt keine Sperre auf.' if kept else '')
                       + (f' {waiting} Auftrag/Aufträge in Quarantäne: Die Verwaltung gibt sie unter Einstellungen → Sicherung frei.'
                          if waiting else '')}
 

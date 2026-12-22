@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from .texte import mehrzahl
 
 KINDS = {'material': 'Material', 'zugang': 'Zugang', 'entscheidung': 'Entscheidung', 'termin': 'Termin', 'sonstiges': 'Sonstiges'}
 OWNERS = {'ich': 'ich', 'kunde': 'Kunde', 'dritte': 'Dritte'}
@@ -210,11 +211,11 @@ def act(conn, pid, data):
             raise ValueError('Der Projektstart ist bereits dokumentiert.')
         s = state(conn, pid)
         if s['open'] and data.get('trotz_offener_punkte') is not True:
-            raise ValueError(f"Noch {s['open']} Startvoraussetzung(en) offen. Erledigen, begründet entfallen lassen – oder bewusst trotzdem starten.")
+            raise ValueError(f"Noch {mehrzahl(s['open'], 'Startvoraussetzung', 'Startvoraussetzungen')} offen. Erledigen, begründet entfallen lassen – oder bewusst trotzdem starten.")
         when = _date(data.get('date'), 'Gestartet am', past_only=True) or dt.date.today().isoformat()
         note = _text(data.get('note'), 300, 'Notiz')
         conn.execute('UPDATE kickoffs SET started_at=?, start_note=? WHERE proposal_id=?', (when, note, pid))
-        _log(conn, row, f"Projekt gestartet am {when}" + (f" trotz {s['open']} offener Startvoraussetzung(en): " + '; '.join(i['label'][:60] for i in s['items'] if i['state'] == 'offen')[:400] if s['open'] else '')
+        _log(conn, row, f"Projekt gestartet am {when}" + (f" trotz {mehrzahl(s['open'], 'offener Startvoraussetzung', 'offener Startvoraussetzungen')}: " + '; '.join(i['label'][:60] for i in s['items'] if i['state'] == 'offen')[:400] if s['open'] else '')
              + (f' – {note}' if note else '') + '.')
         notice = 'Projektstart dokumentiert.' + (' Offene Punkte bleiben sichtbar.' if s['open'] else '')
     conn.commit()

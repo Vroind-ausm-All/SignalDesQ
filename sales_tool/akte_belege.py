@@ -24,6 +24,7 @@ import re
 from .company_data import check_suppressed, normalize_domain
 from .quality import local_check_time
 from .research import jobs
+from .texte import mehrzahl
 
 ENABLED = False  # schaltet server.main() bzw. multi_server.main() ein; in Tests aus, damit nichts ungewollt abgerufen wird
 KIND = 'akte_frische'
@@ -222,9 +223,9 @@ def seals(conn, lead, fields=None):
                               (lead['id'],)).fetchone()[0]
     gaps = []
     if not people:
-        gaps.append(f'{unbelegt} Kontakt(e) im CRM ohne Fundstelle' if unbelegt else 'kein bestätigter Ansprechpartner im CRM')
+        gaps.append(mehrzahl(unbelegt, 'Kontakt', 'Kontakte') + ' im CRM ohne Fundstelle' if unbelegt else 'kein bestätigter Ansprechpartner im CRM')
     if candidates:
-        gaps.append(f'{candidates} Kandidat(en) warten auf Sichtung – zählen erst nach Übernahme')
+        gaps.append(mehrzahl(candidates, 'Kandidat wartet auf Sichtung – zählt', 'Kandidaten warten auf Sichtung – zählen') + ' erst nach Übernahme')
     contacts = {'sealed': bool(people), 'label': 'Ansprechpartner belegt' if people else 'Ansprechpartner nicht belegt', 'basis': people,
                 'missing': gaps}
     return {'identity': identity, 'contacts': contacts,
@@ -278,7 +279,7 @@ def freshness(conn, lead, today=None):
     elif task and task['status'] in ('queued', 'running'):
         state, detail = 'laeuft', 'Neuprüfung läuft …' if task['status'] == 'running' else (task['note'] or 'Neuprüfung wartet auf einen freien Platz.')
     elif age is not None and age <= FRESH_DAYS:
-        state, detail = 'aktuell', ('Heute geprüft' if age == 0 else f'Geprüft vor {age} Tag(en)') + f' – Neuprüfung beim Öffnen erst nach {FRESH_DAYS} Tagen.'
+        state, detail = 'aktuell', ('Heute geprüft' if age == 0 else 'Geprüft vor ' + mehrzahl(age, 'Tag', 'Tagen')) + f' – Neuprüfung beim Öffnen erst nach {FRESH_DAYS} Tagen.'
     elif netpolicy.offline(key):
         state, detail = 'offline', 'Offline-Modus – keine Neuprüfung.'
     elif budget.daily_exhausted(key):

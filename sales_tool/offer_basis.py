@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+from .texte import mehrzahl
 
 BEGLEITEND = {'anreise', 'tagessatz', 'aufwand'}
 LABELS = {'bedarf': 'bestätigter Bedarf', 'befund': 'geprüfter Befund', 'begleitend': 'begleitend', 'ohne': 'ohne Grundlage'}
@@ -86,7 +87,7 @@ def hints(conn, row):
            for i in b['without']]
     for i in b['positions']:
         if i['hypotheses'] and i['basis'] in ('ohne', 'befund'):
-            out.append(f"Pos. {i['n']} {i['title']}: {len(i['hypotheses'])} ungeprüfte Hypothese(n) – erst prüfen, nicht als Tatsache verwenden.")
+            out.append(f"Pos. {i['n']} {i['title']}: {mehrzahl(len(i['hypotheses']), 'ungeprüfte Hypothese', 'ungeprüfte Hypothesen')} – erst prüfen, nicht als Tatsache verwenden.")
     return out
 
 

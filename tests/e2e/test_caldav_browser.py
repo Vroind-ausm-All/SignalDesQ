@@ -67,7 +67,7 @@ class CalDavBrowserTests(unittest.TestCase):
                         page.locator('#cdTest').click()
                         page.wait_for_function('() => document.getElementById("toast").textContent.includes("Verbindung steht")')
                         page.locator('#cdSync').click()
-                        page.wait_for_function('() => document.querySelector("#cdStatus")?.textContent.includes("1 Termin(e) übertragen")')
+                        page.wait_for_function('() => document.querySelector("#cdStatus")?.textContent.includes("1 Termin übertragen")')
                         self.assertTrue(any(k.startswith('/cal/signaldesk-meeting-') for k in FakeCalDAV.store))
                         self.assertEqual(FakeCalDAV.store['/cal/fremd-1.ics'], FOREIGN)
                         self.assertIn('1 belegte Zeit bekannt', page.inner_text('#cdStatus'))

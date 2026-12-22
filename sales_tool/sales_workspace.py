@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from .texte import mehrzahl
 
 # 2.0.0-dev16 (Produktreview M12): Pakete (PACKAGES, PACKAGE_DETAILS) und Zusatzleistungen (ADDONS) des früheren
 # Paket-Rechners sind im zentralen Katalog (catalog.py) aufgegangen. Preise kommen ausschließlich von dort;
@@ -161,7 +162,7 @@ def create_meeting(conn,data):
     from .caldav import conflicts  # 2.0.0-dev42 (M24): Überschneidungen mit belegten Kalenderzeiten und anderen Terminen
     clash=conflicts(conn,data.get('starts_at',''),data.get('duration_min') or 30,cur.lastrowid)
     return {'id':cur.lastrowid,'saved':True,'opportunity_id':chance,'conflicts':clash,
-            'warning':(f"Achtung: überschneidet sich mit {len(clash)} belegten Zeit(en) – bitte prüfen." if clash else '')}
+            'warning':(f"Achtung: überschneidet sich mit {mehrzahl(len(clash), 'belegten Zeit', 'belegten Zeiten')} – bitte prüfen." if clash else '')}
 
 
 def daily_view(conn):

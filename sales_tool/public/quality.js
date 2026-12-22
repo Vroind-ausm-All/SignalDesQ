@@ -38,6 +38,8 @@
   async function loadJobs() {
     const d = await api('/quality/jobs');
     $('#qJobsNotice').textContent = d.notice;
+    const on = d.jobs.filter(j => j.enabled), next = on.map(j => j.next_run_at).filter(Boolean).sort()[0];
+    $('#qJobsState').textContent = d.jobs.length ? `${on.length} von ${d.jobs.length} aktiv${next ? ` · nächster Lauf ${dateTime(next)} (UTC)` : ''}` : 'noch keine';
     if (!$('#qJobKind').options.length) $('#qJobKind').innerHTML = Object.entries(d.kinds).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
     $('#qJobs').innerHTML = d.jobs.length ? d.jobs.map(j => `<div class="sales-item"><div><strong>${esc(j.label)} ${j.enabled ? '' : '<span class="si-perm abgelehnt">pausiert</span>'}</strong>
         <small>${esc(j.kind_label)} · alle ${j.interval_days} Tage · nächster Lauf ${esc(dateTime(j.next_run_at))} (UTC)</small>
@@ -194,7 +196,7 @@
     if (!$('#viewQuality')) return;
     try {
       const [changes, stale] = await Promise.all([loadChanges(), loadStale(), loadJobs(), loadSettings(), loadSecurity(), loadAuth(), loadResearchTech(), loadDups(), loadRestore(), loadServiceProfile()]);
-      $('#qMetrics').innerHTML = `<div class="panel"><small>Offene Änderungen</small><strong>${changes}</strong></div><div class="panel"><small>Firmen mit veralteten Daten</small><strong>${stale.leads.length}</strong></div><div class="panel"><small>Abgelaufene Löschfristen</small><strong>${stale.privacy_expired.length}</strong></div>`;
+      $('#qMetrics').textContent = `${uiCount(changes, 'offene Änderung', 'offene Änderungen')} · ${uiCount(stale.leads.length, 'Firma', 'Firmen')} mit veralteten Daten · ${uiCount(stale.privacy_expired.length, 'abgelaufene Löschfrist', 'abgelaufene Löschfristen')}`;
       const badge = changes + stale.privacy_expired.length;
       $('#qNavBadge').textContent = badge ? String(badge) : '';
     } catch (e) { toast(e.message, true); }

@@ -42,7 +42,8 @@
     const all = leads.filter(l => !['gesperrt', 'verloren'].includes(l.stage));
     const open = all.filter(l => l.stage === 'gewonnen' || !viaChance.has(l.id));  // Kunden bleiben sichtbar, neue Chancen kommen dazu
     const lost = leads.filter(l => l.stage === 'verloren').length;
-    $('#pipelineSummary').innerHTML = `<div><small>AKTIVE CHANCEN</small><b>${chances.length + open.filter(l => ['antwort', 'termin', 'angebot'].includes(l.stage)).length}</b></div><div><small>GESPRÄCHE / RÜCKMELDUNGEN</small><b>${open.filter(l => ['antwort', 'termin'].includes(l.stage)).length}</b></div><div><small>OFFENE ANGEBOTE</small><b>${open.filter(l => l.stage === 'angebot').length}</b></div><div><small>GEWONNEN</small><b>${open.filter(l => l.stage === 'gewonnen').length}</b></div>`;
+    const inStage = (...s) => open.filter(l => s.includes(l.stage)).length;
+    $('#pipelineSummary').innerHTML = `<b>${chances.length + inStage('antwort', 'termin', 'angebot')}</b> aktive Chancen · <b>${inStage('antwort', 'termin')}</b> in Rückmeldung oder Termin · <b>${inStage('angebot')}</b> mit offenem Angebot · <b>${inStage('gewonnen')}</b> gewonnen`;
     const board = $('#pipelineBoard');
     board.classList.toggle('pc-moving', moving != null);
     const mv = moving != null ? leads.find(l => l.id === moving) : null;

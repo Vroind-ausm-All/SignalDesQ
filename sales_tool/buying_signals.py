@@ -25,6 +25,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from .company_data import check_suppressed, find_duplicate, normalize_name, normalize_register, _audit
+from .texte import mehrzahl
 
 SIGNAL_STATUSES = ('ungeprueft', 'bestaetigt', 'verworfen')
 MAX_IMPORT = 200
@@ -101,7 +102,7 @@ def _scan_job(conn, ids, db_path, start):
                             WHERE s.id IN ({','.join('?' * len(ids))})""", ids).fetchall()
     tasks = [{'key': f"scan:{r['id']}", 'kind': 'career_scan', 'label': r['company'][:120], 'domain': normalize_domain(r['website'] or '') or '',
               'payload': {'scan_id': r['id']}, 'max_attempts': 2} for r in rows]
-    job, _ = jobs.submit(conn, 'career_scan', f'Karriereseiten ({len(tasks)} Firma/Firmen)' if len(tasks) != 1 else f"Karriereseite: {rows[0]['company']}"[:200],
+    job, _ = jobs.submit(conn, 'career_scan', f'Karriereseiten ({len(tasks)} Firmen)' if len(tasks) != 1 else f"Karriereseite: {rows[0]['company']}"[:200],
                          tasks, db_path=db_path, start=start, priority=6)
     _SCAN_WORKER['db'] = db_path or _SCAN_WORKER.get('db')
     return job
@@ -527,7 +528,7 @@ def _listed_jobs(text):
 
 
 def scan_career(website, company=''):
-    """Liest Karriereseite(n) einer Firma. Rückgabe: (jobs, log). Wirft CrawlError bei Totalausfall."""
+    """Liest die Karriereseiten einer Firma. Rückgabe: (jobs, log). Wirft CrawlError bei Totalausfall."""
     from . import imprint
     from .website_analyzer import CrawlError
     log, jobs = [], []
@@ -553,7 +554,7 @@ def scan_career(website, company=''):
                 for j in found:
                     j['source_url'] = cand
                 jobs += found
-                log.append(f'Personio-XML-Feed: {len(found)} Stelle(n).')
+                log.append(f'Personio-XML-Feed: {mehrzahl(len(found), "Stelle", "Stellen")}.')
                 continue
             final, ctype, raw = imprint.FETCH(cand, home if not any(host.endswith(h) for h in ATS_HOSTS) else None)
             successful += 1
@@ -569,14 +570,14 @@ def scan_career(website, company=''):
             found = _listed_jobs(text)
         for j in found:
             j['source_url'] = final
-        log.append(f'{final}: {len(found)} Stelle(n) erkannt.')
+        log.append(f'{final}: {mehrzahl(len(found), "Stelle", "Stellen")} erkannt.')
         jobs += found
         if found:
             break
     if candidates and not successful:
         raise CrawlError('Karriereseiten konnten nicht geprüft werden: ' + '; '.join(log)[-700:])
     if failed:
-        log.append(f'Unvollständige Prüfung: {failed} Karriereseite(n) nicht abrufbar.')
+        log.append(f'Unvollständige Prüfung: {mehrzahl(failed, "Karriereseite", "Karriereseiten")} nicht abrufbar.')
     seen, unique = set(), []
     for j in jobs:
         k = _norm_title(j['title'])
@@ -862,7 +863,7 @@ def correlate(conn, lead_id):
         contradictions.append(f"Gegenhinweis „{stops[0]['title']}“ ({stops[0]['published_at'] or 'Datum unbekannt'}) widerspricht den übrigen Signalen – Status klären, keine Akquise bis dahin.")
     expired = [s for s in sigs if s['kind'] == 'job' and s['polarity'] == 'contra']
     if expired:
-        contradictions.append(f'{len(expired)} Stellenanzeige(n) bereits abgelaufen – Signal möglicherweise überholt.')
+        contradictions.append(f'{mehrzahl(len(expired), "Stellenanzeige", "Stellenanzeigen")} bereits abgelaufen – Signal möglicherweise überholt.')
     results = []
     for key, theme in THEMES.items():
         support = []
@@ -891,7 +892,7 @@ def correlate(conn, lead_id):
         old = [s for s in support if age_days(s['published_at']) and age_days(s['published_at']) > 180]
         missing = list(MISSING_DEFAULT)
         if old:
-            missing.insert(0, f'Aktualität: {len(old)} Hinweis(e) älter als 6 Monate – ist das Thema noch aktuell?')
+            missing.insert(0, f'Aktualität: {mehrzahl(len(old), "Hinweis", "Hinweise")} älter als 6 Monate – ist das Thema noch aktuell?')
         if any(s['kind'] == 'job' for s in support):
             missing.insert(0, 'Ob die ausgeschriebene Stelle schon besetzt ist und welche Aufgaben sie übernimmt')
         questions = []
@@ -929,7 +930,7 @@ def signal_strength_for_scoring(conn, lead_id):
     best = max(pros, key=lambda r: (r['recency'], r['status'] == 'bestaetigt'))
     score = round(100 * best['recency'])
     when = f"vor {best['age_days']} Tagen" if best['age_days'] is not None else 'Datum unbekannt'
-    return score, f"{len(pros)} Kaufsignal(e), jüngstes: {best['title']} ({when}{', bestätigt' if best['status'] == 'bestaetigt' else ', ungeprüft'})."
+    return score, f"{mehrzahl(len(pros), 'Kaufsignal', 'Kaufsignale')}, jüngstes: {best['title']} ({when}{', bestätigt' if best['status'] == 'bestaetigt' else ', ungeprüft'})."
 
 
 # ---------------------------------------------------------------- CSV

@@ -103,8 +103,9 @@ def onboarding(conn):
          'done': bool(target.get('home') and target.get('industries')), 'action': {'label': 'Öffnen', 'view': 'settings', 'anchor': 'targetProfile'}},
         {'key': 'zeiten', 'label': 'Arbeitszeiten und Erreichbarkeit eintragen', 'detail': 'Rückrufzeiten, Wochenstunden, Abwesenheiten.',
          'done': has(reach.KEY), 'action': {'label': 'Öffnen', 'view': 'settings', 'anchor': 'ownTimes'}},
-        {'key': 'erste_firma', 'label': 'Erste Firma oder Anfrage erfassen', 'detail': 'Eine konkrete Anfrage oder Firma genügt – ein Recherchelauf ist nicht nötig.',
-         'done': bool(leads or inbound), 'action': {'label': 'Firma erfassen', 'view': 'new_lead'}},
+        {'key': 'erste_firma', 'label': 'Erste Firma oder Anfrage erfassen', 'detail': 'Eine konkrete Anfrage oder Firma genügt. Wer noch keine kennt, sucht nach Ort und Branche.',
+         'done': bool(leads or inbound), 'action': {'label': 'Firma erfassen', 'view': 'new_lead'},
+         'alt': {'label': 'Firmen suchen', 'view': 'finder'}},  # AP28: Weg zur ersten Suche
     ]
     state = get_setting(conn, ONBOARDING_KEY, {'dismissed': False})
     done = sum(s['done'] for s in steps)

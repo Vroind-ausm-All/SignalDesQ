@@ -17,6 +17,7 @@ Nur lesend.
 from __future__ import annotations
 
 from . import akte_belege, kanal_ampel, qualification
+from .texte import mehrzahl
 
 TONE = {'gut': 'is-done', 'mittel': 'is-attention', 'schwach': 'is-overdue', 'unbekannt': '', 'gesperrt': 'is-overdue'}
 NOTICE = ('Vier getrennte Blickwinkel, keine Gesamtnote. Fehlende Angaben gelten als unbekannt, nicht als schlecht. '
@@ -56,11 +57,11 @@ def signal_dim(conn, lead):
         if not src:
             gaps.append('Eingetragener Anlass ohne Quelle')
     if pro_ok:
-        reasons.append(f'{pro_ok} bestätigte(s) Kaufsignal(e)')
+        reasons.append(mehrzahl(pro_ok, 'bestätigtes Kaufsignal', 'bestätigte Kaufsignale'))
     if pro - pro_ok:
-        gaps.append(f'{pro - pro_ok} Hinweis(e) noch nicht geprüft')
+        gaps.append(f'{mehrzahl(pro - pro_ok, "Hinweis", "Hinweise")} noch nicht geprüft')
     if contra:
-        reasons.append(f'{contra} Gegenhinweis(e), z. B. eigene Stelle für die Aufgabe')
+        reasons.append(f'{mehrzahl(contra, "Gegenhinweis", "Gegenhinweise")}, z. B. eigene Stelle für die Aufgabe')
     from .buying_signals import signal_view
     views = [signal_view(r) for r in conn.execute("SELECT * FROM buying_signals WHERE lead_id=? AND status<>'verworfen'", (lead['id'],))]
     strong = [v for v in views if v['staerke'] == 'stark']
@@ -70,11 +71,11 @@ def signal_dim(conn, lead):
         best = max(strong or medium, key=lambda v: v['relevanz']['punkte'])
         reasons.append(f"Stärkstes Signal: {best['title']} – Relevanz {best['relevanz']['stufe']}, Beleg {best['beleg']['stufe']}")
     if weak:
-        gaps.append(f'{len(weak)} Signal(e) nur schwach: Relevanz gering oder Beleg ohne Fundstelle bzw. ungeprüft')
+        gaps.append(f'{mehrzahl(len(weak), "Signal", "Signale")} nur schwach: Relevanz gering oder Beleg ohne Fundstelle bzw. ungeprüft')
     if not views:
         gaps.append('Noch keine eigene Prüfung der Signale (Firmenakte → Recherche → „Signale prüfen“)')
     if strong:
-        level, value = ('mittel', 'Starkes Signal, Gegenhinweise vorhanden') if contra else ('gut', f'{len(strong)} starke(s) Signal(e)')
+        level, value = ('mittel', 'Starkes Signal, Gegenhinweise vorhanden') if contra else ('gut', mehrzahl(len(strong), 'starkes Signal', 'starke Signale'))
     elif pro_ok or (has_sig and src):
         level, value = ('mittel', 'Anlass belegt, Gegenhinweise vorhanden') if contra >= max(1, pro_ok) else ('gut', 'Anlass belegt')
     elif pro or has_sig:

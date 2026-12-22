@@ -7,6 +7,7 @@
   const RESEARCH_VIEWS = [['center', 'Firmen-Berichte'], ['research', 'URL-Recherche'], ['scoring', 'Website-Scoring'], ['signals', 'Kaufsignale']];
   const STEP_SHORT = {website: 'Web', imprint: 'Impressum', scored: 'Bewertet', signals: 'Signale', hypotheses: 'Verknüpft', decision: 'Entscheider', channel: 'Kontaktweg'};
   const STATUS = {queued: 'wartet', running: 'läuft', paused: 'pausiert', done: 'fertig', failed: 'Fehler', cancelled: 'abgebrochen'};
+  const IN_JOBS = ['report', 'Website-Bewertung', 'Karriereseite'];
   let data = null, selected = new Set(), pollTimer = null, detailLead = null, detailTab = 'prep';
 
   // ------------------------------------------------------------ gemeinsame Unter-Navigation der Recherche-Bereiche
@@ -33,10 +34,13 @@
       data = ov;
       $('#rcNotice').textContent = ov.notice;
       const total = ov.leads.length;
+      $('#rcFunnel').classList.toggle('hidden', !total);  // ohne Firmen nur Nullen
       $('#rcFunnel').innerHTML = Object.entries(ov.step_labels).map(([k, label]) => `<div class="rc-step"><small>${esc(label)}</small><b>${ov.funnel[k]}<span>/${total}</span></b><div class="priority-bar"><i data-w="${total ? Math.round(100 * ov.funnel[k] / total) : 0}"></i></div></div>`).join('') +
         `<div class="rc-step rc-ready"><small>Bereit fürs Gespräch</small><b>${ov.ready}</b></div><div class="rc-step rc-insufficient"><small>Datenlage unzureichend</small><b>${ov.insufficient}</b></div>`;
       applyDataWidths($('#rcFunnel'));
-      $('#rcJobs').innerHTML = jobs.jobs.length ? jobs.jobs.slice(0, 14).map(j => `<div class="sales-item"><div><strong>${esc(j.kind)} · ${esc(j.label)}</strong><small>${esc(STATUS[j.status] || j.status)}${j.detail ? ' · ' + esc(j.detail) : ''} · ${esc(j.created_at)}</small>${j.progress !== null ? `<div class="priority-bar dc-bar"><i data-w="${j.progress}"></i></div>` : ''}</div><button type="button" class="btn btn-ghost" data-go-view="${esc(j.view)}">Öffnen</button></div>`).join('') : '<div class="empty">Keine Aufträge in den letzten drei Tagen.</div>';
+      // AP28: Berichte, Website-Bewertungen und Karriereseiten stehen schon als Auftrag darüber (jobs.js) – hier nur, was dort fehlt
+      $('#rcJobs').innerHTML = jobs.jobs.filter(j => !IN_JOBS.includes(j.kind)).slice(0, 8).map(j => `<div class="sales-item"><div><strong>${esc(j.kind)} · ${esc(j.label)}</strong><small>${esc(STATUS[j.status] || j.status)}${j.detail ? ' · ' + esc(j.detail) : ''} · ${esc(j.created_at)}</small>${j.progress !== null ? `<div class="priority-bar dc-bar"><i data-w="${j.progress}"></i></div>` : ''}</div><button type="button" class="btn btn-ghost" data-go-view="${esc(j.view)}">Öffnen</button></div>`).join('');
+      window.refreshJobs?.();
       applyDataWidths($('#rcJobs'));
       $('#rcReview').innerHTML = review.items.filter(i => i.count).map(i => `<div class="sales-item"><div><strong>${esc(i.label)}</strong><small>${i.count} offen</small></div><button type="button" class="btn btn-ghost" data-go-view="${esc(i.view)}">Prüfen</button></div>`).join('') || '<div class="empty">Alles geprüft.</div>';
       $('#rcNavBadge').textContent = review.total ? String(review.total) : '';

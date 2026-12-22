@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev105**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 22.12.2026.
+Code-Stand: **2.0.0-dev106**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 22.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP26 Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung; AP27 Nutzbarkeit V: Ältere Ansichten auf den Baukasten.
+**Jetzt startbereit:** – (alles wartet auf Eingaben).
 
 ## Status quo
 
@@ -43,7 +43,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Python 3.10 ist seit 2.0.0-dev75 gestrichen (E5, AP02): Mindestversion 3.11, CI-Matrix 3.11/3.13/3.14, Lockdateien neu aufgelöst. Die Installationsprüfung prüft Ed25519-Signatur und Prüfsumme vor dem Entpacken. Seit dev95 verwenden Testläufe ausschließlich Einmalschlüssel. Die Produktionssignatur aus dem Betreibertresor und die Gegenprüfung stehen aus.
 - Seit 2.0.0-dev83 (AP14) liegen Ausgangsregeln mit Default-Deny (nftables, im Container auf Netzebene geprüft), eine Staging-Vorlage mit Docker und Rate-Limit je Client am Proxy (lokal gemessen) bereit. Der Nachweis im echten Staging bleibt beim Betrieb (E6).
 - Sicherheitsprüfung vom 24.11.2026 (docs/SICHERHEITSPRUEFUNG_2026-11-24.md): F01–F04 im Code behoben, die unabhängige Nachprüfung (R6.10, E7) steht aus; F05–F12 sind teilweise umgesetzt, offen sind vor allem Netz-, Staging- und Betriebsnachweise.
-- Seit 2.0.0-dev105 laufen die Nutzbarkeitspakete AP23–AP28. Grundlage ist ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Erledigt sind AP23–AP25, AP26 teilweise; AP27 und AP28 brauchen keine Eingabe des Eigentümers. Ein Test mit echten Nutzern ersetzt der Rundgang nicht (E3).
+- Die Nutzbarkeitspakete AP23–AP28 sind seit 2.0.0-dev106 erledigt. Grundlage war ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Einen Test mit echten Nutzern ersetzt der Rundgang nicht (E3).
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
 - Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.
 
@@ -58,7 +58,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 3 teilweise · 7 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 3 teilweise · 2 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 3 offen · 1 teilweise · 24 erledigt.
+Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 1 offen · 27 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -156,9 +156,9 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP23** | Nutzbarkeit I: Die Arbeit steht vorn | erledigt | 1 | U3, U8 | – | – |
 | **AP24** | Nutzbarkeit II: Lange Listen in Schritten | erledigt | 1 | U3, U9 | – | – |
 | **AP25** | Nutzbarkeit III: Darstellungsfehler finden und dauerhaft prüfen | erledigt | 1 | U2, U9 | – | – |
-| **AP26** | Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung | teilweise | 1 | U8, U10 | – | ja |
-| **AP27** | Nutzbarkeit V: Ältere Ansichten auf den Baukasten | offen | 2 | U2, U3 | AP25 | ja |
-| **AP28** | Nutzbarkeit VI: Recherche ohne doppelte Listen, kürzerer Weg zum Gespräch | offen | 2 | U3, U8 | AP27 | – |
+| **AP26** | Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung | erledigt | 1 | U8, U10 | – | – |
+| **AP27** | Nutzbarkeit V: Ältere Ansichten auf den Baukasten | erledigt | 2 | U2, U3 | AP25 | – |
+| **AP28** | Nutzbarkeit VI: Recherche ohne doppelte Listen, kürzerer Weg zum Gespräch | erledigt | 2 | U3, U8 | AP27 | – |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -669,7 +669,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ### AP26 – Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung
 
-**Status:** teilweise · **Fenster:** 1 · **Bezug:** U8, U10 · **Hängt ab von:** – · **Skills:** ponytail, qa-release-gate
+**Status:** erledigt · **Fenster:** 1 · **Bezug:** U8, U10 · **Hängt ab von:** – · **Skills:** ponytail, qa-release-gate
 
 **Ziel.** Die Oberfläche spricht durchgehend Deutsch in ganzen Wörtern und bietet nur an, was etwas bewirkt.
 
@@ -678,18 +678,18 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Oberfläche: uiCount statt „Angebot(e)“ oder „Firma/Firmen“ – erledigt
 - Englische Überschriften ersetzt – erledigt
 - Aufgaben: kein Hauptknopf für null Berichte – erledigt
-- Texte des Servers (Hinweise, Auftragsnamen, Prüfsiegel) mit richtiger Mehrzahl – offen, rund 50 Stellen
+- Texte des Servers (Hinweise, Auftragsnamen, Prüfsiegel) mit richtiger Mehrzahl – erledigt
 
 **Abnahme**
 
 - Quelltextprüfung ohne Klammer-Mehrzahl in Oberfläche und Server
 - Kein aktiver Hauptknopf ohne Gegenstand
 
-**Stand:** 2.0.0-dev105: Oberfläche umgestellt, geprüft in tests/test_ap23_nutzbarkeit.py und tests/e2e/test_ap23_nutzbarkeit_browser.py. Offen: rund 50 Texte des Servers.
+**Stand:** 2.0.0-dev106: Oberfläche (dev105) und Server umgestellt; Hilfsfunktion sales_tool/texte.py. Quelltextprüfung für beide in tests/test_ap23_nutzbarkeit.py. Deaktivierte Knöpfe hatten keine eigene Gestaltung und sahen aktiv aus – behoben, geprüft in tests/e2e/test_ap27_ansichten_browser.py.
 
 ### AP27 – Nutzbarkeit V: Ältere Ansichten auf den Baukasten
 
-**Status:** offen · **Fenster:** 2 · **Bezug:** U2, U3 · **Hängt ab von:** AP25 · **Skills:** ponytail, qa-release-gate
+**Status:** erledigt · **Fenster:** 2 · **Bezug:** U2, U3 · **Hängt ab von:** AP25 · **Skills:** ponytail, qa-release-gate
 
 **Ziel.** Alle Ansichten sehen gleich aus und zeigen ihren Inhalt ohne Vorspann.
 
@@ -704,9 +704,11 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - Jede Ansicht hat genau eine Überschrift im Kopf des Baukastens
 - Arbeitsinhalt beginnt oberhalb von 300 px (1280 × 800)
 
+**Stand:** 2.0.0-dev106: tests/e2e/test_ap27_ansichten_browser.py prüft alle 31 Ansichten auf genau eine Überschrift im Kopf des Baukastens und die umgebauten auf Arbeitsinhalt oberhalb von 300 px. KI-Werkzeuge und Hilfe hatten den Kopf seit dev53, dort entfielen nur Zierzeilen; die Berichtsseite kam dazu.
+
 ### AP28 – Nutzbarkeit VI: Recherche ohne doppelte Listen, kürzerer Weg zum Gespräch
 
-**Status:** offen · **Fenster:** 2 · **Bezug:** U3, U8 · **Hängt ab von:** AP27 · **Skills:** privacy-and-contact-guardrails, qa-release-gate, ponytail
+**Status:** erledigt · **Fenster:** 2 · **Bezug:** U3, U8 · **Hängt ab von:** AP27 · **Skills:** privacy-and-contact-guardrails, qa-release-gate, ponytail
 
 **Ziel.** Ein Ort je Aufgabe: Aufträge stehen einmal da, und von der Firma zum vorbereiteten Gespräch sind es wenige Klicks.
 
@@ -721,6 +723,8 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 - Klickzahl des Wegs vorher und nachher im Browser-Test
 - Hauptnavigation bleibt unverändert bis zum Pilot-Test (R5.2)
+
+**Stand:** 2.0.0-dev106: tests/e2e/test_ap27_ansichten_browser.py. Ein Bericht steht genau einmal unter „Aufträge“; der Zeitplan steht mit Kurzstand vor der Firmenliste, das Formular ist zugeklappt. Vom Eintrag in der Recherche zum Gesprächsformular zwei statt drei Klicks; bei gesperrten Firmen gibt es den Knopf nicht. „Erste Schritte“ führt auch zur Suche.
 
 ## Was nur der Eigentümer liefern kann
 
