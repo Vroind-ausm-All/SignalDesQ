@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev107 – Pilottest vorbereitet (R5.2, R4.3)
+
+- **Pilotpaket:** `python tools/pilotpaket.py --out ORDNER` erzeugt eine ZIP mit Programm, Leitfaden, sechs Aufgabenkarten, Beobachtungsbogen (Stoppuhr, Ergebnis, Auswertung gegen das Ziel von 80 %) und je Person einer eigenen Übungsdatenbank mit erfundenen Firmen. Läuft offline. Beschreibung: [docs/PILOTTEST.md](docs/PILOTTEST.md). Der Test mit fünf Personen selbst steht aus (E3).
+- **macOS-Start:** Die Startdatei ließ Python 3.10 zu, obwohl 3.11 nötig ist. Jetzt sucht sie nach 3.11 und nennt die richtige Version.
+- **Schreibfehler:** Bei gefundenen Personen steht „Geschäftsführung“ statt „Geschaeftsfuehrung“. Bereits gespeicherte Einträge bleiben, wie sie sind.
+- Tests: `tests/test_pilotpaket.py` (5), `tests/e2e/test_pilottest_browser.py` (2; löst jede Aufgabe in der Oberfläche). Kein Schemawechsel.
+
 ## 2.0.0-dev106 – Nutzbarkeit: ein Kopf für alle Ansichten, ein Ort für Aufträge, kürzerer Weg zum Gespräch (AP26–AP28)
 
 - **Einheitlicher Kopf (AP27):** Recherche & Berichte, URL-Recherche, Website-Scoring, Kaufsignale, Import, Datenpflege, Pipeline und der Firmen-Bericht haben jetzt den Kopf des Baukastens statt großer Überschrift mit Einleitung; die Einleitung steht im Hinweistext der Überschrift. Kennzahl-Kacheln in Kaufsignale, Datenpflege und Pipeline sind eine Zeile im Kopf. Beginn des Arbeitsinhalts bei 1280 px, 300 erfundene Firmen: Kaufsignale 519 → 236 px, Recherche & Berichte 327 → 184 px, Website-Scoring 327 → 200 px, Datenpflege 295 → 132 px.

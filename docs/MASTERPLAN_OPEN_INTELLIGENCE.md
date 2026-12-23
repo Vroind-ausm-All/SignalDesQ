@@ -292,6 +292,7 @@ flowchart LR
   Stand: wartet auf Referenzliste (R1.6) – entspricht M21; Auswertungswerkzeug seit 2.0.0-dev77 bereit (AP04: measure, Bericht nur mit Zahlen, docs/REFERENZLISTE_ANLEITUNG.md).
 - **R5.2 Pilot mit echten Aufgaben.** Mindestens 5 Pilotnutzer (Ziel): Firma finden, belegten Ansprechpartner prüfen, Bedarf notieren, Chance anlegen – ohne Anleitung; Zeit und Abbrüche messen; kein Kontakt ohne gesonderte Zulässigkeitsprüfung.
   Baut auf: `sales_tool/pilot.py`, `sales_tool/studies.py`.
+  Stand: 2.0.0-dev107: Pilotpaket aus dem Projekt erzeugbar (tools/pilotpaket.py, docs/PILOTTEST.md): sechs Aufgaben, Leitfaden, Beobachtungsbogen mit Auswertung, getrennte Übungsdatenbanken; jede Aufgabe im Browser-Test gelöst. Die Durchführung mit fünf Pilotnutzern steht aus (E3)..
 - **R5.3 Fehlerbehebung aus Messung und Pilot.** Korrekturpaket je Fehlerklasse mit Regressionstest.
 - **R5.4 Regression Export, Angebot, Rechnung, Restore.** Abnahmefälle T01–T15 und Restore-Szenario nach allen Schemaänderungen aus R1–R4.
   Baut auf: `tests/test_scenario_t15_restore.py`, `tests/e2e/`.

@@ -23,7 +23,7 @@ ROLE_RE = re.compile(r"\b(geschäftsführ\w*|geschäftsleitung|inhaber\w*|gründ
 def _role(title: str, offer: str) -> tuple[str, int]:
     t = title.casefold()
     if any(x in t for x in ('geschäftsführ', 'geschäftsleitung', 'inhaber', 'gründer')):
-        return ('Geschaeftsfuehrung', 85)
+        return ('Geschäftsführung', 85)
     if any(x in t for x in ('marketing','brand','cmo')):
         return ('Marketing / Marke', 90 if offer in ('pilot','conversion','brand') else 60)
     if any(x in t for x in ('it-', 'it ', 'digital','cto','technolog')):
