@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev106)
+# Bekannte Einschränkungen (Stand 2.0.0-dev107)
 
 Angriffsflächen (AP22, dev101): Markdown-Exporte entschärfen fremden Text (eine Zeile; `<`, `[`, `]`, `\` und `|` maskiert). Andere Markdown-Zeichen wie `*`, `_` oder Backticks bleiben wirksam und können die Darstellung eines Werts verändern, aber keinen Link, kein HTML und keine neue Zeile erzeugen. Adressen im Text (etwa die Quelle eines Belegs) können Markdown-Programme weiterhin als Link anzeigen. Beim Zusammenführen zweier Firmen gewinnt jetzt die Sperre: Ist eine der beiden gesperrt, ist es danach auch die behaltene; eine bewusst andere Entscheidung geht nur über die Sperrliste. Speicher auf Modulebene und Thread-Starts sind per Quelltextprüfung eingeordnet; Speicher in Klassen oder Funktionen erfasst diese Prüfung nicht. Die unabhängige Nachprüfung (R6.10, E7) steht aus.
 
@@ -503,7 +503,7 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 
 ## Organisationsgraph und Buying Center (2.0.0-dev74, Plan R4)
 
-- Die Graph-Ansicht ist nur automatisch geprüft (Browser-Test 1280/390 px); der UX-Test mit einer Pilotaufgabe steht aus (E3).
+- Die Graph-Ansicht ist nur automatisch geprüft (Browser-Test 1280/390 px); der UX-Test mit einer Pilotaufgabe steht aus (E3). Die Aufgabe dafür liegt seit 2.0.0-dev107 im Pilotpaket (`docs/PILOTTEST.md`, Aufgabe 5).
 - Abteilungen werden aus dem Titel abgeleitet und bleiben Hypothesen, bis du sie bestätigst; Personen ohne Titel-Abteilung erscheinen nur unter „arbeitet für“.
 - Berichtslinien entstehen nie automatisch, nur von Hand mit Wortlaut („berichtet an …“). Die Erkennung des Wortlauts kennt deutsche
   und englische Standardformulierungen; ungewöhnliche Formulierungen werden abgewiesen.

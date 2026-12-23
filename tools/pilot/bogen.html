@@ -1,0 +1,89 @@
+<h1>Beobachtungsbogen Pilottest</h1>
+<p class="meta">Version {{VERSION}} · nur Kürzel eintragen, keine Namen, Telefonnummern oder E-Mail-Adressen</p>
+<div class="bar" role="group" aria-label="Person"><span id="personen"></span></div>
+<div class="bar"><button id="sichern" class="main">Ergebnis sichern</button><label class="btn">Gesicherte Datei öffnen<input type="file" id="oeffnen" accept=".json" hidden></label><span id="meldung" role="status"></span></div>
+<h2 id="kopf"></h2>
+<div id="aufgaben"></div>
+<h2>Nach den Aufgaben</h2>
+<div id="abschluss"></div>
+<h2>Auswertung</h2>
+<div id="auswertung"></div>
+<script>
+'use strict';
+const VERSION = {{VERSION_JSON}}, AUFGABEN = {{AUFGABEN_JSON}};
+const PERSONEN = ['P1', 'P2', 'P3', 'P4', 'P5'];
+const ERGEBNIS = [['ohne_hilfe', 'ohne Hilfe'], ['mit_hilfe', 'mit Hilfe'], ['nicht_geschafft', 'nicht geschafft']];
+const FRAGEN = ['Was war am schwierigsten?', 'Wo hast du etwas zuerst an einer anderen Stelle gesucht?', 'Welches Wort oder welcher Knopf war unklar?', 'Würdest du damit arbeiten? Was fehlt dafür?'];
+const KEY = 'signaldesk-pilottest', ZIEL = 80;
+const $ = s => document.querySelector(s);
+const leer = () => ({ format: KEY, version: VERSION, personen: Object.fromEntries(PERSONEN.map(p => [p, { aufgaben: {}, daten: '', antworten: {} }])) });
+let stand = leer(), person = 'P1', lauf = null;
+const el = (tag, attrs = {}, ...kinder) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v); e.append(...kinder); return e; };
+const zeit = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+const melde = t => { $('#meldung').textContent = t; };
+function gueltig(d) { return d && d.format === KEY && d.personen && PERSONEN.every(p => d.personen[p] && d.personen[p].aufgaben && d.personen[p].antworten); }
+function merke() { try { localStorage.setItem(KEY, JSON.stringify(stand)); } catch { melde('Der Browser merkt sich hier nichts – bitte nach jeder Person sichern.'); } }
+function wert(id) { const a = stand.personen[person].aufgaben; return a[id] || (a[id] = { ergebnis: '', sekunden: 0, leicht: '', notiz: '' }); }
+function stoppe() { if (!lauf) return; clearInterval(lauf.takt); const w = stand.personen[lauf.person].aufgaben[lauf.id]; w.sekunden = Math.round(lauf.vorher + (Date.now() - lauf.start) / 1000); lauf = null; merke(); }
+function uhr(id) {
+  const lief = lauf && lauf.id === id; stoppe();
+  if (!lief) { const w = wert(id); lauf = { id, person, start: Date.now(), vorher: w.sekunden, takt: setInterval(() => { const t = $('#zeit' + id); if (t && lauf) t.textContent = zeit(lauf.vorher + (Date.now() - lauf.start) / 1000); }, 500) }; }
+  zeichne();
+}
+function zeichne() {
+  $('#personen').replaceChildren(...PERSONEN.map(p => el('button', { textContent: p, className: p === person ? 'an' : '', ariaPressed: String(p === person), onclick: () => { stoppe(); person = p; zeichne(); } })));
+  $('#kopf').textContent = 'Person ' + person;
+  const daten = stand.personen[person];
+  $('#aufgaben').replaceChildren(...AUFGABEN.map(a => {
+    const w = wert(a.id), an = lauf && lauf.id === a.id, name = 'e' + a.id;
+    return el('section', { className: 'karte', id: 'aufgabe' + a.id },
+      el('h3', { textContent: a.id + '. ' + a.titel }), el('p', { className: 'meta', textContent: 'Geschafft, wenn: ' + a.geschafft }),
+      el('div', { className: 'bar' }, el('button', { textContent: an ? 'Stopp' : w.sekunden ? 'Weiter' : 'Start', className: an ? 'an' : '', ariaLabel: 'Stoppuhr Aufgabe ' + a.id, onclick: () => uhr(a.id) }),
+        el('b', { id: 'zeit' + a.id, className: 'zeit', textContent: zeit(w.sekunden) }),
+        el('button', { textContent: 'Zeit löschen', className: 'klein', onclick: () => { if (an) stoppe(); w.sekunden = 0; merke(); zeichne(); } })),
+      el('fieldset', {}, el('legend', { textContent: 'Ergebnis' }), ...ERGEBNIS.map(([k, t]) => el('label', {}, el('input', { type: 'radio', name, value: k, checked: w.ergebnis === k, onchange: () => { if (lauf && lauf.id === a.id) stoppe(); w.ergebnis = k; merke(); zeichne(); } }), ' ' + t))),
+      el('label', {}, 'Wie leicht fand die Person es? ', el('select', { onchange: e => { w.leicht = e.target.value; merke(); auswerten(); } }, ...['', 1, 2, 3, 4, 5, 6, 7].map(n => el('option', { value: String(n), selected: String(n) === String(w.leicht), textContent: n === '' ? '–' : n === 1 ? '1 sehr schwer' : n === 7 ? '7 sehr leicht' : String(n) })))),
+      el('label', { className: 'breit' }, 'Beobachtung: Wo gesucht, wo gestockt, welcher Hinweis?', el('textarea', { rows: 2, value: w.notiz, oninput: e => { w.notiz = e.target.value; merke(); } })));
+  }));
+  $('#abschluss').replaceChildren(
+    el('fieldset', {}, el('legend', { textContent: 'Datenprobe: Waren Gespräch und Projekt nach dem Neustart noch da?' }), ...[['ja', 'ja, beides'], ['nein', 'nein, etwas fehlt'], ['entfaellt', 'nichts gespeichert, Probe entfällt']].map(([k, t]) => el('label', {}, el('input', { type: 'radio', name: 'daten', value: k, checked: daten.daten === k, onchange: () => { daten.daten = k; merke(); auswerten(); } }), ' ' + t))),
+    ...FRAGEN.map((f, i) => el('label', { className: 'breit' }, f, el('textarea', { rows: 2, value: daten.antworten[i] || '', oninput: e => { daten.antworten[i] = e.target.value; merke(); } }))));
+  auswerten();
+}
+function rechne() {
+  const zeilen = AUFGABEN.map(a => {
+    const w = PERSONEN.map(p => stand.personen[p].aufgaben[a.id]).filter(x => x && x.ergebnis), z = k => w.filter(x => x.ergebnis === k).length;
+    const s = w.filter(x => x.ergebnis !== 'nicht_geschafft' && x.sekunden).map(x => x.sekunden).sort((x, y) => x - y), m = s.length >> 1;
+    return { id: a.id, titel: a.titel, n: w.length, ohne: z('ohne_hilfe'), mit: z('mit_hilfe'), nicht: z('nicht_geschafft'), median: s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null };
+  });
+  const n = zeilen.reduce((x, r) => x + r.n, 0), ohne = zeilen.reduce((x, r) => x + r.ohne, 0), soll = PERSONEN.length * AUFGABEN.length;
+  const probe = PERSONEN.map(p => stand.personen[p].daten), verlust = probe.filter(x => x === 'nein').length, geprueft = probe.filter(Boolean).length;
+  const quote = n ? Math.floor(1000 * ohne / n) / 10 : null, fertig = n === soll && geprueft === PERSONEN.length;
+  return { zeilen, n, soll, ohne, quote, verlust, geprueft, fertig, bestanden: fertig ? ohne * 100 >= ZIEL * n && !verlust : null };
+}
+function auswerten() {
+  const r = rechne(), zahl = x => String(x).replace('.', ',');
+  const urteil = r.bestanden === null ? 'Noch unvollständig: ' + r.n + ' von ' + r.soll + ' Aufgaben bewertet, Datenprobe bei ' + r.geprueft + ' von ' + PERSONEN.length + ' Personen.' : r.bestanden ? 'Ziel erreicht.' : 'Ziel nicht erreicht.';
+  $('#auswertung').replaceChildren(
+    el('p', { id: 'urteil' }, el('b', { textContent: urteil })),
+    el('p', { id: 'quote', textContent: r.n ? 'Ohne Hilfe geschafft: ' + r.ohne + ' von ' + r.n + ' (' + zahl(r.quote) + ' %), Ziel mindestens ' + ZIEL + ' %. Verlorene Eingaben: ' + r.verlust + '.' : 'Noch keine Aufgabe bewertet.' }),
+    el('table', {}, el('tr', {}, ...['Aufgabe', 'ohne Hilfe', 'mit Hilfe', 'nicht geschafft', 'Zeit (Median, geschafft)'].map(t => el('th', { textContent: t }))),
+      ...r.zeilen.map(z => el('tr', { className: z.mit + z.nicht >= 2 ? 'warn' : '' }, ...[z.id + '. ' + z.titel, z.ohne, z.mit, z.nicht, z.median === null ? '–' : zeit(z.median)].map(t => el('td', { textContent: String(t) }))))),
+    el('p', { className: 'meta', textContent: 'Farbig: Mindestens zwei Personen brauchten Hilfe oder haben es nicht geschafft. Diese Aufgaben zuerst verbessern. Fünf Personen zeigen Probleme, sie belegen keine Quote für alle Nutzer.' }));
+}
+$('#sichern').onclick = () => {
+  stoppe();
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ ...stand, gesichert: new Date().toISOString(), auswertung: rechne() }, null, 2)], { type: 'application/json' }));
+  el('a', { href: url, download: 'pilotergebnis.json' }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000); zeichne(); melde('Gesichert als pilotergebnis.json (Download-Ordner).');
+};
+$('#oeffnen').onchange = async e => {
+  const datei = e.target.files[0]; e.target.value = ''; if (!datei) return;
+  let d; try { d = JSON.parse(await datei.text()); } catch { d = null; }
+  if (!gueltig(d)) return melde('Das ist keine Ergebnisdatei dieses Bogens. Nichts geändert.');
+  if (rechne().n && !confirm('Die Einträge auf dieser Seite durch die Datei ersetzen?')) return;
+  stoppe(); stand = { format: KEY, version: d.version, personen: d.personen }; merke(); zeichne(); melde('Datei geöffnet.');
+};
+try { const alt = JSON.parse(localStorage.getItem(KEY) || 'null'); if (gueltig(alt)) stand = alt; } catch { /* nichts gemerkt */ }
+addEventListener('beforeunload', stoppe);
+zeichne();
+</script>

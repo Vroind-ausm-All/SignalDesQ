@@ -1,0 +1,59 @@
+<h1>Pilottest SignalDesk – Leitfaden</h1>
+<p class="meta">Version {{VERSION}} · erstellt am {{DATUM}} · bitte bis {{GUELTIG}} verwenden (danach gelten die Übungsdaten in der App als veraltet; dann das Paket neu erzeugen)</p>
+<p><b>Worum es geht:</b> Fünf Personen lösen je sechs kleine Aufgaben, ohne Anleitung. Du schaust zu, stoppst die Zeit und hilfst nur, wenn es nicht weitergeht. Ziel: mindestens 80 % der Aufgaben ohne Hilfe und keine verlorenen Eingaben. Getestet wird das Programm, nicht die Person.</p>
+
+<h2>Was im Paket liegt</h2>
+<table><tr><th>Datei</th><th>Wofür</th></tr>
+<tr><td><b>1_Leitfaden.html</b></td><td>diese Seite, nur für dich</td></tr>
+<tr><td><b>2_Aufgabenkarten.html</b></td><td>ausdrucken, eine Karte nach der anderen übergeben</td></tr>
+<tr><td><b>3_Beobachtungsbogen.html</b></td><td>Stoppuhr, Ergebnis je Aufgabe und Auswertung; auf <i>deinem</i> Gerät öffnen, nicht auf dem Testrechner</td></tr>
+<tr><td><b>P0_…</b> bis <b>P5_starten</b></td><td>startet SignalDesk mit einer eigenen Übungsdatenbank: P0 ist deine Generalprobe, P1 bis P5 gehören den Testpersonen. Windows: <code>.bat</code>, macOS: <code>.command</code></td></tr>
+<tr><td><b>Programm</b>, <b>Sitzungen</b></td><td>das Programm und die sechs Datenbanken; nichts davon von Hand ändern</td></tr></table>
+
+<h2>1. Personen finden</h2>
+<ul><li><b>Passend:</b> arbeitet selbstständig oder in einem kleinen Betrieb und gewinnt selbst Geschäftskunden.</li>
+<li><b>Nicht passend:</b> kennt SignalDesk schon, hat daran mitgearbeitet oder hat dir beim Entwickeln zugesehen.</li>
+<li><b>Mischung:</b> mindestens zwei Personen, die mit Computern nur das Nötigste machen.</li></ul>
+<p>Einladung zum Kopieren:</p>
+<blockquote>Hallo, ich entwickle ein Programm, mit dem kleine Betriebe neue Geschäftskunden finden und im Blick behalten. Hättest du etwa eine Stunde Zeit, es auszuprobieren? Du bekommst sechs kurze Aufgaben mit erfundenen Firmen, ich schaue nur zu. Vorwissen brauchst du nicht, und falsch machen kannst du nichts: Ich will wissen, wo das Programm hakt. Ich notiere Zeiten und Beobachtungen ohne deinen Namen.</blockquote>
+
+<h2>2. Vorbereiten (einmal, etwa 30 Minuten)</h2>
+<ol><li>ZIP entpacken. Der Testrechner braucht Python 3.11 oder neuer; Internet braucht der Test nicht.</li>
+<li><b>P0_starten</b> doppelklicken. Der erste Start richtet das Programm ein und dauert etwas länger. Der Browser öffnet sich von selbst.</li>
+<li>Alle sechs Aufgaben selbst mit P0 durchspielen, Lösungen siehe unten. Klappt etwas nicht, erst klären, dann einladen.</li>
+<li>Aufgabenkarten ausdrucken, Bogen auf deinem Gerät öffnen.</li></ol>
+
+<h2>3. Ablauf je Person (etwa 60 Minuten)</h2>
+<table><tr><th>Zeit</th><th>Was</th></tr>
+<tr><td>5 min</td><td>Begrüßen, Text unten vorlesen, Zustimmung einholen. Passende Datei starten (erste Person: P1).</td></tr>
+<tr><td>40 min</td><td>Karten 1 bis 6 der Reihe nach. Karte übergeben, Person liest laut vor, Stoppuhr starten.</td></tr>
+<tr><td>5 min</td><td>Datenprobe: Programmfenster schließen, dieselbe Datei neu starten. Sind Gespräch und Projekt aus den Aufgaben 3 und 4 noch da? Im Bogen eintragen.</td></tr>
+<tr><td>10 min</td><td>Vier Abschlussfragen aus dem Bogen. Danach im Bogen „Ergebnis sichern“.</td></tr></table>
+<p>Zum Vorlesen:</p>
+<blockquote>Danke, dass du dir Zeit nimmst. Wir testen das Programm, nicht dich. Alle Firmen und Personen darin sind erfunden, es wird nichts verschickt und niemand angerufen. Sag bitte laut, was du suchst und was du erwartest. Wenn du fertig bist oder nicht weiterkommst, sag Bescheid. Ich antworte während der Aufgaben kaum, das ist Absicht. Ich notiere Zeiten und Beobachtungen unter einem Kürzel, ohne deinen Namen und ohne Ton- oder Bildaufnahme. Du kannst jederzeit aufhören, dann lösche ich deine Notizen auf Wunsch. Ist das für dich in Ordnung?</blockquote>
+
+<h2>4. Helfen, ohne zu verraten</h2>
+<ul><li>Fragt die Person etwas, frag zurück: „Was würdest du jetzt erwarten?“ oder „Wo würdest du suchen?“ Das zählt nicht als Hilfe.</li>
+<li>Nach etwa drei Minuten ohne Fortschritt gib <b>einen</b> Hinweis auf den Bereich, zum Beispiel „Schau dir die Akte dieser Firma noch einmal an“. Das zählt als Hilfe.</li>
+<li>Nach acht Minuten oder auf Wunsch abbrechen und freundlich weitergehen.</li>
+<li>Nie auf den Bildschirm zeigen und keinen Knopf beim Namen nennen.</li></ul>
+<table><tr><th>Ergebnis</th><th>Wann</th></tr>
+<tr><td>ohne Hilfe</td><td>Ziel erreicht, kein Hinweis von dir. Umwege sind erlaubt.</td></tr>
+<tr><td>mit Hilfe</td><td>Ziel erreicht, aber mindestens ein Hinweis</td></tr>
+<tr><td>nicht geschafft</td><td>abgebrochen, oder die Person hält ein falsches Ergebnis für richtig (bitte dazu notieren)</td></tr></table>
+<p>Baut die nächste Aufgabe auf einer nicht geschafften auf, hilf der Person vor der nächsten Karte kurz dorthin. Das zählt nicht für die nächste Aufgabe.</p>
+
+<h2>5. Lösungen (nicht zeigen)</h2>
+{{LOESUNGEN}}
+<p>Die Links zu den Quellen führen ins Leere, weil die Firmen erfunden sind. Klickt jemand darauf, sag das kurz; es zählt nicht als Hilfe.</p>
+
+<h2>6. Datenschutz</h2>
+<ul><li>In den Bogen gehören nur Kürzel (P1 bis P5), keine Namen, Firmen, Telefonnummern oder E-Mail-Adressen der Testpersonen.</li>
+<li>Die Liste, wer P1 bis P5 ist, bleibt bei dir und wird nach der Auswertung gelöscht.</li>
+<li>Der Bogen speichert nur in deinem Browser und in der Datei, die du sicherst. Er sendet nichts.</li>
+<li>In der Übung nur mit den erfundenen Firmen arbeiten. Für echte Kontakte ist der Test nicht gedacht.</li></ul>
+
+<h2>7. Danach</h2>
+<ol><li>Im Bogen nach jeder Person „Ergebnis sichern“ drücken. So geht nichts verloren, wenn der Browser geschlossen wird.</li>
+<li>Nach der fünften Person die Datei <code>pilotergebnis.json</code> an die Entwicklung geben. Aus jeder Stelle, an der mindestens zwei Personen hängen geblieben sind, wird eine Korrektur mit eigenem Test.</li>
+<li>Fünf Personen zeigen, wo es hakt. Sie belegen nicht, wie gut das Programm für alle funktioniert.</li></ol>

@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev106**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 22.12.2026.
+Code-Stand: **2.0.0-dev107**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 22.12.2026.
 
 ## Inhalt
 
@@ -548,7 +548,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 - R5.3: jede Korrektur mit vorher rotem Test
 - R1.5, R2.1, R2.2 mit Messwert im Nachweis
 
-**Stand:** Dev96: Zwei verschieden sortierte Arbeitslisten für die unabhängige Prüfung derselben 100 öffentlich ausgewählten Firmen wurden lokal bereitgestellt. Sieben vorher für die Entwicklung betrachtete Fälle sind für die spätere Testmengenauswahl gekennzeichnet. Die unabhängigen Gegenzeichnungen, der Schichtenabgleich und die Endmessung stehen aus. Dev97: Das lokale Pilotpaket enthält fünf getrennte Übungsdatenbanken, dieselben fünf Aufgaben je Person und einen Beobachtungsbogen. Der technische Probelauf aus der ZIP prüfte den Quellenbeleg in der Firmenakte, den Briefentwurf, eine Wiedervorlage und den Rechnungsentwurf über 1.047,20 EUR. Eine unbenutzte Sitzungsdatenbank blieb bytegleich. Die Auswertung mit fünf Pilotnutzern steht aus.
+**Stand:** Dev96: Zwei verschieden sortierte Arbeitslisten für die unabhängige Prüfung derselben 100 öffentlich ausgewählten Firmen wurden lokal bereitgestellt. Sieben vorher für die Entwicklung betrachtete Fälle sind für die spätere Testmengenauswahl gekennzeichnet. Die unabhängigen Gegenzeichnungen, der Schichtenabgleich und die Endmessung stehen aus. Dev97: Das lokale Pilotpaket enthält fünf getrennte Übungsdatenbanken, dieselben fünf Aufgaben je Person und einen Beobachtungsbogen. Der technische Probelauf aus der ZIP prüfte den Quellenbeleg in der Firmenakte, den Briefentwurf, eine Wiedervorlage und den Rechnungsentwurf über 1.047,20 EUR. Eine unbenutzte Sitzungsdatenbank blieb bytegleich. Die Auswertung mit fünf Pilotnutzern steht aus. 2.0.0-dev107: Pilotpaket aus dem Projekt erzeugbar (tools/pilotpaket.py, docs/PILOTTEST.md): sechs Aufgaben, Leitfaden, Beobachtungsbogen mit Auswertung, getrennte Übungsdatenbanken; jede Aufgabe im Browser-Test gelöst. Die Durchführung mit fünf Pilotnutzern steht aus (E3).
 
 ### AP20 – UX III: Application Shell und Zustände vervollständigen
 
