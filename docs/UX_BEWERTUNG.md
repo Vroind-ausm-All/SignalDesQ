@@ -1,4 +1,4 @@
-# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev102)
+# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev106)
 
 Diese Datei bewertet jede der 31 Ansichten aus `sales_tool/public/nav.js` mit 0–100 Punkten. Bewertet wird nur, was ein Test in
 diesem Repository belegt. Ein Eindruck oder eine Absicht zählt nicht. `tests/test_ap17_ux_score.py` rechnet die Tabelle nach:
@@ -24,21 +24,21 @@ Ansicht über `switchView`, ihre Adresse oder ihren Namen aufruft. Wie tief sie 
 
 ## Bewertung
 
-Durchschnitt: **59** von 100. Höchstwert heute: 90, weil F noch für keine Ansicht erfüllt ist.
+Durchschnitt: **60** von 100. Höchstwert heute: 90, weil F noch für keine Ansicht erfüllt ist.
 
 | Ansicht | Bezeichnung | A | B | C | D | E | F | Summe | Dateien | Tastatur |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `dashboard` | Heute | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 17 | – |
-| `tasks` | Heute · Aufgaben | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
+| `dashboard` | Heute | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 18 | – |
+| `tasks` | Heute · Aufgaben | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 | `workspace` | Heute · Kontakt & Termine | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `sichten` | Finden · Sichten | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
-| `finder` | Finden · Neue Suche | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
+| `finder` | Finden · Neue Suche | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 6 | – |
 | `datacheck` | Finden · Import | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
-| `center` | Finden · Recherche | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
+| `center` | Finden · Recherche | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
 | `research` | Finden · URL-Recherche | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `scoring` | Finden · Website-Scoring | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 5 | – |
 | `signals` | Finden · Kaufsignale | 30 | 20 | 10 | 0 | 0 | 0 | **60** | 3 | – |
-| `report` | Finden · Bericht | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
+| `report` | Finden · Bericht | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 2 | – |
 | `workbench` | Finden · Arbeitsplatz | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `signalmonitor` | Finden · Signalverlauf | 30 | 20 | 0 | 0 | 0 | 0 | **50** | 1 | – |
 | `geo` | Finden · Karte | 30 | 20 | 0 | 20 | 0 | 0 | **70** | 1 | `test_u4_ansichten_browser::test_workbench_signals_map_kpis` |
@@ -73,7 +73,7 @@ Durchschnitt: **59** von 100. Höchstwert heute: 90, weil F noch für keine Ansi
 - **Massendaten nur in der Firmenliste.** Kontakte, Pipeline, Vergleich und Rechnungen sind nicht mit großen Beständen gemessen.
   Der Contact Explorer liefert höchstens 2.000 Personen je Liste und weist darauf hin.
 - **Dünn abgesichert** (50 Punkte, ein bis zwei eigene Testdateien, kein Tastaturnachweis): Heute · Aufgaben, Sichten,
-  Recherche, URL-Recherche, Kaufsignale, Bericht, Ausgaben, Abrechnen · Auswertung, Steuer & Export, KI-Studio, Arbeitsplatz,
+  URL-Recherche, Kaufsignale, Bericht, Ausgaben, Abrechnen · Auswertung, Steuer & Export, KI-Studio, Arbeitsplatz,
   Signalverlauf, Listen, Kennzahlen.
 - **Neue Ansichten haben je nur eine eigene Testdatei.** Kontakte, Vergleich und die fünf Arbeitsansichten aus 2.0.0-dev102
   (Arbeitsplatz, Signalverlauf, Karte, Listen, Kennzahlen) haben deshalb C nicht erfüllt. Den Tastaturweg (D) belegt von den fünf

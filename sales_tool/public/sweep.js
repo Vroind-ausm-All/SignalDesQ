@@ -70,7 +70,7 @@ function soleHint(p) {
     const done = !['queued', 'running'].includes(sw.status);
     const rows = Object.entries(sw.progress).filter(([k]) => !k.startsWith('_')).map(([k, p]) => `<div class="sw-src ${esc(p.status)}">
       <b>${esc(p.label || SRC[k] || k)}</b><span class="sw-st ${p.status === 'wartet' && p.detail ? 'retry' : ''}">${esc(p.status === 'wartet' && p.detail ? 'neuer Versuch …' : p.status || 'wartet')}</span>
-      <small>${p.error ? `<span class="${p.status === 'fehler' ? 'late' : 'muted'}">${esc(p.error)}</span>` : `${p.new ?? 0} neu · ${p.merged ?? 0} zusammengeführt${p.possible ? ` · ${p.possible} mögliche Dublette(n)` : ''}${p.budget ? ` · <b>${p.budget} wegen Budget nicht übernommen</b>` : ''} · ${p.known ?? 0} schon bekannt · ${p.filtered ?? 0} ausgefiltert${whyText(p.filtered_why)}${p.detail ? ' · ' + esc(p.detail) : ''}`}</small>${soleHint(p)}</div>`).join('');
+      <small>${p.error ? `<span class="${p.status === 'fehler' ? 'late' : 'muted'}">${esc(p.error)}</span>` : `${p.new ?? 0} neu · ${p.merged ?? 0} zusammengeführt${p.possible ? ` · ${uiCount(p.possible, 'mögliche Dublette', 'mögliche Dubletten')}` : ''}${p.budget ? ` · <b>${p.budget} wegen Budget nicht übernommen</b>` : ''} · ${p.known ?? 0} schon bekannt · ${p.filtered ?? 0} ausgefiltert${whyText(p.filtered_why)}${p.detail ? ' · ' + esc(p.detail) : ''}`}</small>${soleHint(p)}</div>`).join('');
     const open = (sw.counts || {}).neu || 0;
     box.innerHTML = `<div class="sw-prog-head"><b>${esc(sw.label)}</b> <span class="muted">${area ? `Mittelpunkt ${esc(area.center)} · ${area.places} Orte im Umkreis (${esc(area.via)})` : 'Suchgebiet wird bestimmt …'}</span>
       <span class="sw-st ${esc(sw.status)}">${esc({queued: 'wartet', running: 'läuft', fertig: 'fertig', fehler: 'Fehler', abgebrochen: 'abgebrochen'}[sw.status] || sw.status)}</span>
@@ -242,7 +242,7 @@ function soleHint(p) {
       const sweepOpt = $('#swSweep').selectedOptions[0];
       const label = $('#swSweep').value && sweepOpt ? sweepOpt.textContent.replace(/\s*\(\d+ offen\)$/, '') : 'Alle Suchen';
       $('#swCounts').innerHTML = `${esc(label)} · <b>${(c.neu || 0).toLocaleString('de-DE')}</b> offen`
-        + (c.moegliche_dubletten ? ` · <button type="button" class="ui-txt" data-sw-dupview>${c.moegliche_dubletten} mögliche Dublette(n) prüfen</button>` : '')
+        + (c.moegliche_dubletten ? ` · <button type="button" class="ui-txt" data-sw-dupview>${uiCount(c.moegliche_dubletten, 'mögliche Dublette', 'mögliche Dubletten')} prüfen</button>` : '')
         + (c.ohne_website ? ` · <button type="button" class="ui-txt" data-sw-noweb>${c.ohne_website} ohne Website</button>` : '');
       $('#swCountsAll').textContent = `Insgesamt: ${c.neu || 0} neu · ${c.uebernommen || 0} übernommen · ${c.verworfen || 0} verworfen · ${c.dublette || 0} schon als Firma`
         + (c.zusammengefuehrt ? ` · ${c.zusammengefuehrt} zusammengeführt` : '') + '.';
@@ -284,7 +284,7 @@ function soleHint(p) {
   async function decideOne(id, decision) {
     try {
       const r = await api(`/sweep-candidates/${id}/decision`, 'POST', {decision});
-      toast(decision === 'uebernehmen' ? `Als Firma übernommen (Rechtsstatus „unbekannt“)${r.auto_applied?.length ? ` · aus dem Impressum ergänzt: ${r.auto_applied.length} Feld(er)` : ''}` : 'Verworfen – erscheint nicht erneut');
+      toast(decision === 'uebernehmen' ? `Als Firma übernommen (Rechtsstatus „unbekannt“)${r.auto_applied?.length ? ` · aus dem Impressum ergänzt: ${uiCount(r.auto_applied.length, 'Feld', 'Felder')}` : ''}` : 'Verworfen – erscheint nicht erneut');
       chosen.delete(id);
       opened.delete(id);
       if (decision === 'uebernehmen' && typeof reload === 'function') reload();
@@ -481,7 +481,7 @@ function soleHint(p) {
             const r = await api('/sweep-candidates/bulk', 'POST', {ids: ids.slice(0, 50), decision: 'uebernehmen'});
             chosen.clear(); if (typeof reload === 'function') reload();
             if (!r.lead_ids.length) { toast(r.errors[0] || 'Nichts übernommen', true); }
-            else { const q = await api('/reports', 'POST', {lead_ids: r.lead_ids}); toast(`${r.done} übernommen · ${q.queued.length} Firmen-Bericht(e) gestartet${q.skipped.length ? ` · ${q.skipped.length} ohne Website übersprungen` : ''}`); }
+            else { const q = await api('/reports', 'POST', {lead_ids: r.lead_ids}); toast(`${r.done} übernommen · ${uiCount(q.queued.length, 'Firmen-Bericht', 'Firmen-Berichte')} gestartet${q.skipped.length ? ` · ${q.skipped.length} ohne Website übersprungen` : ''}`); }
           }
           else { const r = await api('/sweep-candidates/bulk', 'POST', {ids: ids.slice(0, 200), decision: b.dataset.swBulk}); toast(`${r.done} erledigt${r.errors.length ? ` · ${r.errors.length} Hinweise: ${r.errors[0]}` : ''}`); chosen.clear(); if (typeof reload === 'function') reload(); }
           loadList();

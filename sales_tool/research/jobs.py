@@ -532,7 +532,7 @@ def workers_alive(db_path):
 
 
 def wait_idle(db_path, timeout=60, kinds=None):
-    """Warten, bis keine Schritte der Art(en) mehr offen sind (für Kompatibilität/Tests)."""
+    """Warten, bis keine Schritte dieser Arten mehr offen sind (für Kompatibilität/Tests)."""
     from ..model import connect
     end = time.monotonic() + timeout
     while time.monotonic() < end:

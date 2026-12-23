@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from .texte import mehrzahl
 
 SIZES = {'Basis': 'S', 'Standard': 'M', 'Umfangreich': 'L'}
 
@@ -146,7 +147,7 @@ def link(conn, pred_row, new_id, new_number, reason):
                           (pred_row['lead_id'], f"%{_number(pred_row)}%", f"%(#{pred_row['id']})%")).rowcount
     conn.execute('INSERT INTO activities(lead_id, activity_type, detail) VALUES (?,?,?)',
                  (pred_row['lead_id'], 'notiz', f"Angebot {_number(pred_row)} überarbeitet → {new_number}: {reason}"
-                  + (f" ({closed} Nachfassaufgabe(n) zum Vorgänger beendet)" if closed else '')))
+                  + (f" ({mehrzahl(closed, 'Nachfassaufgabe', 'Nachfassaufgaben')} zum Vorgänger beendet)" if closed else '')))
 
 
 def history(conn, pid):

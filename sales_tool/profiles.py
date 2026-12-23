@@ -10,6 +10,7 @@ import json
 import re
 
 from . import sweep as sw
+from .texte import mehrzahl
 
 MAX_PROFILES = 50
 
@@ -24,8 +25,8 @@ def _view(r):
     p = json.loads(r['params_json'])
     b = json.loads(r['budget_json'])
     return {'id': r['id'], 'name': r['name'], 'params': p, 'budget': b, 'created_at': r['created_at'], 'last_used_at': r['last_used_at'],
-            'runs': r['runs'], 'summary': f"{p['place']} · {p['radius_km']} km · {len(p['sources'])} Quelle(n)"
-                                         + (f" · {len(p['industries'])} Branche(n)" if p['industries'] else '')
+            'runs': r['runs'], 'summary': f"{p['place']} · {p['radius_km']} km · {mehrzahl(len(p['sources']), 'Quelle', 'Quellen')}"
+                                         + (f" · {mehrzahl(len(p['industries']), 'Branche', 'Branchen')}" if p['industries'] else '')
                                          + f" · Budget {b['max_companies']} Firmen / {b['max_websites']} Websites / {b['max_minutes']} Min.",
             'costs': 'keine externen Kosten (nur kostenlose offene Quellen) · KI-Analysen nur auf Klick'}
 

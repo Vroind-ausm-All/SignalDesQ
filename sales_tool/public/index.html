@@ -70,12 +70,11 @@
       <div class="legal-foot"><b>Wichtig:</b> Scores und Prioritäten sind nachvollziehbare Arbeitshilfen, keine Kaufwahrscheinlichkeit. Ein öffentlich sichtbares Signal ist keine Einwilligung zur Werbeansprache – jede Kontaktaktion braucht eine eigene Freigabe.</div>
     </div>
 
-    <div class="content hidden" id="viewResearch">
-      <div class="eyebrow">RECHERCHE · ENTSCHEIDER · BEDARF</div>
-      <div class="page-title"><div><h1>Eine URL. Ein Überblick.</h1><p>Du gibst die Website ein. SignalDesk sammelt belegte Beobachtungen, öffentliche Geschäftskontakte und Fragen fürs Erstgespräch.</p></div><span class="pill">Kein Nachrichtenversand</span></div>
+    <div class="content ui-page hidden" id="viewResearch">
+ <div class="ui-head"><h1 title="Website eingeben – SignalDesk sammelt belegte Beobachtungen, öffentliche Geschäftskontakte und Fragen fürs Erstgespräch.">URL-Recherche</h1><span class="ui-meta"></span><span class="ui-sp"></span><span class="ui-pill">Kein Nachrichtenversand</span></div>
       <div class="research-grid">
         <section class="panel research-form-panel">
-          <div class="studio-section-head"><div><span class="eyebrow">01 / RECHERCHIEREN</span><h2>Unternehmen untersuchen</h2></div><span class="audit-chip">bis zu 5 Seiten</span></div>
+          <div class="studio-section-head"><div><h2>Unternehmen untersuchen</h2></div><span class="audit-chip">bis zu 5 Seiten</span></div>
           <form id="researchForm">
             <label class="research-url-label">Unternehmenswebsite
               <input type="url" id="researchUrl" placeholder="https://beispiel-unternehmen.de" autocomplete="url" required maxlength="1800" inputmode="url">
@@ -91,10 +90,10 @@
           <button type="button" class="btn btn-ghost" id="researchDemo">Fiktiven Beispielbericht ansehen ↗</button>
           <div id="researchStatus" class="audit-status" role="status" aria-live="polite">Trage oben eine Website ein. Keine CRM-Anlage vor deiner Bestätigung.</div>
         </section>
-        <aside class="panel research-note"><span class="eyebrow">SO FUNKTIONIERT'S</span><div class="research-note-steps"><div><b>01</b> Website und ausgewählte Unterseiten lesen</div><div><b>02</b> Beobachtungen und Kontaktquellen belegen</div><div><b>03</b> Entscheider-Rollen und Gesprächsfragen vorschlagen</div><div><b>04</b> Nach Prüfung ins CRM übernehmen</div></div><p>Personen sind Recherchekandidaten, keine bestätigten Entscheider. Gefundene Nummern sind keine Einwilligung für Werbeanrufe.</p></aside>
+        <aside class="panel research-note"><div class="research-note-steps"><div><b>01</b> Website und ausgewählte Unterseiten lesen</div><div><b>02</b> Beobachtungen und Kontaktquellen belegen</div><div><b>03</b> Entscheider-Rollen und Gesprächsfragen vorschlagen</div><div><b>04</b> Nach Prüfung ins CRM übernehmen</div></div><p>Personen sind Recherchekandidaten, keine bestätigten Entscheider. Gefundene Nummern sind keine Einwilligung für Werbeanrufe.</p></aside>
       </div>
-      <section class="panel research-report" id="researchReport" aria-live="polite"><div class="research-welcome"><div class="research-welcome-icon">◎</div><h2>Dein Recherchebericht erscheint hier</h2><p>Die Ergebnisse zeigen nur öffentlich belegte Daten. Aussagen über Kaufinteresse, Budget oder unbeobachtete Schwachstellen werden nicht erfunden.</p></div></section>
-      <section class="panel research-history"><div class="studio-section-head"><div><span class="eyebrow">VERLAUF</span><h2>Gespeicherte Recherchen</h2></div><button type="button" class="text-button" id="researchRefresh">Aktualisieren ↻</button></div><div id="researchHistory" class="research-history-list"><span class="muted">Noch keine Recherchen.</span></div></section>
+      <section class="panel research-report" id="researchReport" aria-live="polite"><div class="empty">Dein Recherchebericht erscheint hier – nur öffentlich belegte Daten, keine erfundenen Aussagen zu Kaufinteresse oder Budget.</div></section>
+      <section class="panel research-history"><div class="studio-section-head"><div><h2>Gespeicherte Recherchen</h2></div><button type="button" class="text-button" id="researchRefresh">Aktualisieren ↻</button></div><div id="researchHistory" class="research-history-list"><span class="muted">Noch keine Recherchen.</span></div></section>
     </div>
     <!-- 2.0.0-dev50: Firmenliste aus dem UI-Baukasten – Seitenkopf mit einer Hauptaktion, Werkzeugzeile (Suche · Ansichten · Filter · Spalten), Liste mit einstellbarer Zeilendichte -->
     <div class="content ui-page hidden" id="viewLeads">
@@ -118,10 +117,8 @@
       <nav class="ll-pager hidden" id="leadPager" aria-label="Seiten der Firmenliste"></nav></div></div>
       <p class="ui-small">Deine Arbeitsmenge: nächster Schritt, Fälligkeit, Phase und Passung auf einen Blick. Häufige Arbeitsansichten stehen als Reiter oben, weitere und eigene Ansichten unter „Weitere“; Phase, Zurücksetzen und CSV-Import unter „Filter“, zusätzliche Spalten unter „Spalten“. Reihenfolge nach Passung zum Zielkundenprofil (A vor B, Unbekanntes vor „passt kaum“). Unbekannte Angaben zählen nicht als schlecht. Die Passung ist keine Kaufwahrscheinlichkeit.</p>
     </div>
-    <div class="content hidden" id="viewPipeline">
-      <div class="eyebrow">VON DER ERSTEN IDEE ZUM ERSTEN AUFTRAG</div>
-      <div class="page-title"><div><h1>Deal-Pipeline</h1><p>Jede Firma hat einen Status. Verschiebe sie bewusst und halte den nächsten Schritt fest.</p></div><button class="btn btn-primary" id="pipelineNewLead">＋ Firma anlegen</button></div>
-      <div class="pipeline-summary" id="pipelineSummary"></div>
+    <div class="content ui-page hidden" id="viewPipeline">
+ <div class="ui-head"><h1 title="Jede Firma hat eine Phase. Bewusst verschieben und den nächsten Schritt festhalten.">Pipeline</h1><span class="ui-meta" id="pipelineSummary"></span><span class="ui-sp"></span><button class="btn btn-primary" id="pipelineNewLead">＋ Firma anlegen</button></div>
       <p class="muted pc-hint" id="pipelineHint" role="status" aria-live="polite"></p>
       <div class="pipeline-board" id="pipelineBoard"></div>
       <div class="legal-foot"><b>Hinweis:</b> Eine Pipeline-Phase dokumentiert deine interne Arbeit – sie bedeutet nicht, dass die Firma einer Kontaktaufnahme zugestimmt hat. Kontaktberechtigungen werden getrennt verwaltet.</div>
@@ -134,7 +131,7 @@
       <div class="es-sec-head"><h2 class="ui-section">KI-Studio <span class="soft-star">✳</span></h2><span class="ui-small">Modellverbindung testen, Beispieltext prüfen, echte Firmenwebsites analysieren – nur auf Klick.</span><span class="ui-sp"></span><button type="button" class="btn btn-ghost" id="refreshAiHealth">↻ Verbindung prüfen</button></div>
       <div class="studio-grid">
         <section class="panel studio-main">
-          <div class="studio-section-head"><div><span class="eyebrow">01 / SCHNITTSTELLE TESTEN</span><h2>Analyse-Labor</h2></div><span class="pill" id="demoTag">Keine CRM-Speicherung</span></div>
+          <div class="studio-section-head"><div><h2>Analyse-Labor</h2></div><span class="pill" id="demoTag">Keine CRM-Speicherung</span></div>
           <div class="studio-health" id="aiHealth" role="status" aria-live="polite"><div class="health-dot waiting"></div><div><b>Ollama wird geprüft…</b><small>Dein lokaler KI-Dienst</small></div></div>
           <p class="studio-hint">Du kannst hier ohne Website-Crawler einen selbst eingefügten Text analysieren. Der Regelmodus funktioniert auch ohne Ollama.</p>
           <form id="aiDemoForm" class="ai-demo-form">
@@ -145,36 +142,32 @@
           <div id="demoResult" class="studio-result" aria-live="polite"><div class="studio-empty"><div class="studio-empty-icon">✧</div><b>Deine Analyse erscheint hier.</b><p>Starte mit dem fiktiven Beispiel. Danach kannst du einen eigenen Website-Text einfügen.</p></div></div>
         </section>
         <aside class="studio-side">
-          <section class="panel studio-side-card"><span class="eyebrow">DEIN LOKALER KI-STACK</span><h3>Bereit für echte Projekte</h3><div class="studio-steps"><div><span>01</span><div><b>Ollama verbinden</b><small>Modell lokal starten, keine Cloud-API nötig.</small></div></div><div><span>02</span><div><b>Testtext prüfen</b><small>Beobachtung, Hypothese und Gesprächsfrage sehen.</small></div></div><div><span>03</span><div><b>Firma auswählen</b><small>Website-Crawl starten und Quellen prüfen.</small></div></div><div><span>04</span><div><b>Bedarf abklären</b><small>Erst dann Angebot und nächsten Schritt planen.</small></div></div></div></section>
-          <section class="panel studio-side-card studio-tip"><span class="eyebrow">VERANTWORTUNGSVOLL AKQUIRIEREN</span><h3>Keine erfundenen Firmen.</h3><p>KI-Ergebnisse sind Hypothesen. Erst deine Prüfung und ein Kundengespräch machen daraus eine belastbare Bedarfsanalyse.</p></section>
+          <section class="panel studio-side-card"><h3>Bereit für echte Projekte</h3><div class="studio-steps"><div><span>01</span><div><b>Ollama verbinden</b><small>Modell lokal starten, keine Cloud-API nötig.</small></div></div><div><span>02</span><div><b>Testtext prüfen</b><small>Beobachtung, Hypothese und Gesprächsfrage sehen.</small></div></div><div><span>03</span><div><b>Firma auswählen</b><small>Website-Crawl starten und Quellen prüfen.</small></div></div><div><span>04</span><div><b>Bedarf abklären</b><small>Erst dann Angebot und nächsten Schritt planen.</small></div></div></div></section>
+          <section class="panel studio-side-card studio-tip"><h3>Keine erfundenen Firmen.</h3><p>KI-Ergebnisse sind Hypothesen. Erst deine Prüfung und ein Kundengespräch machen daraus eine belastbare Bedarfsanalyse.</p></section>
         </aside>
       </div>
-      <section class="panel studio-live"><div class="studio-section-head"><div><span class="eyebrow">02 / ECHTE RECHERCHE</span><h2>Website einer Firma untersuchen</h2></div></div>
+      <section class="panel studio-live"><div class="studio-section-head"><div><h2>Website einer Firma untersuchen</h2></div></div>
         <p class="muted">Wähle ein bereits erfasstes Unternehmen mit Website. Öffentliche Seiten werden lokal gelesen, Befunde später im CRM manuell freigegeben.</p>
         <div class="studio-controls studio-live-controls"><label>Unternehmen<select id="studioLead"><option value="">Erst eine Firma erfassen</option></select></label><label>Modus<select id="studioProvider"><option value="rules">Regelmodus</option><option value="ollama">Ollama</option></select></label><button type="button" class="btn btn-primary" id="studioStart">Website prüfen ↗</button></div>
         <div id="studioLiveStatus" class="studio-live-status muted" role="status"></div>
       </section>
-      <section class="panel studio-archive"><div class="studio-section-head"><div><span class="eyebrow">03 / ERGEBNISSE & NACHVERFOLGUNG</span><h2>Analyseverlauf</h2></div><button type="button" class="text-button" id="refreshArchive">Aktualisieren ↻</button></div><div id="studioArchive" class="archive-list"><div class="empty">Noch keine echten Firmenanalysen gespeichert.</div></div></section>
+      <section class="panel studio-archive"><div class="studio-section-head"><div><h2>Analyseverlauf</h2></div><button type="button" class="text-button" id="refreshArchive">Aktualisieren ↻</button></div><div id="studioArchive" class="archive-list"><div class="empty">Noch keine echten Firmenanalysen gespeichert.</div></div></section>
      </div></div>
     </div>
-    <div class="content hidden" id="viewWorkspace">
-  <div class="eyebrow">3 · VERKAUFEN</div>
-  <div class="page-title"><div><h1>Kontakt & Termine.</h1><p>In dieser Reihenfolge: Kontaktaktion freigeben, Kontakt aufnehmen und dokumentieren, Termin vereinbaren. Nichts wird automatisch versendet oder angerufen.</p></div><span class="pill">Keine automatische Kontaktaufnahme</span></div>
-  <nav class="ws-steps" aria-label="Abschnitte"><a href="#permissions">1 · Freigeben</a><a href="#contact">2 · Kontakt aufnehmen</a><a href="#meeting">3 · Termin vereinbaren</a><a href="#suggestions">Vorschläge</a></nav>
-  <div class="sales-metrics"><div class="panel"><small>Offene Aufgaben & Schritte heute</small><strong id="wsDue">–</strong></div><div class="panel"><small>Geplante Termine</small><strong id="wsMeetingsCount">–</strong></div><div class="panel"><small>Gespräche dokumentiert</small><strong id="wsCallsCount">–</strong></div></div>
-  <div class="sales-cols">
+    <!-- 2.0.0-dev105 (AP23): Freigabe und Formulare zuerst, abgeleitete Vorschläge danach und höchstens fünf auf einmal -->
+  <div class="content ui-page hidden" id="viewWorkspace">
+  <div class="ui-head"><h1 title="Kontaktaktion freigeben, Kontakt aufnehmen und dokumentieren, Termin vereinbaren. Nichts wird automatisch versendet oder angerufen.">Kontakt &amp; Termine</h1><span class="ui-meta"><b id="wsDue">–</b> bis heute fällig · <b id="wsMeetingsCount">–</b> geplante Termine · <b id="wsCallsCount">–</b> Gespräche dokumentiert</span><span class="ui-sp"></span><span class="ui-pill">Keine automatische Kontaktaufnahme</span></div>
+  <nav class="ws-steps" aria-label="Abschnitte"><a href="#permissions">1 · Freigeben</a><a href="#contact">2 · Kontakt aufnehmen</a><a href="#meeting">3 · Termin vereinbaren</a><a href="#suggestions">Vorschläge <span id="siDayCount"></span></a></nav>
     <section class="panel sales-section" id="permissions"><span class="eyebrow">§ 7 UWG · DSGVO</span><h2>Kontaktaktionen – Freigabe</h2><p class="muted">Jede Kontaktaktion braucht eine eigene, dokumentierte Freigabe: Kanal, Rechtsgrundlage, Beschränkungen der Person. Ein hoher Score ist keine Erlaubnis.</p><div id="siPermissions" class="sales-list"></div></section>
-    <section class="panel sales-section" id="suggestions"><div class="studio-section-head"><div><span class="eyebrow">SALES ACTION CENTER</span><h2>Vorgeschlagene Aufgaben</h2></div><button type="button" class="text-button" id="siDayRefresh">Aktualisieren ↻</button></div><p class="muted">Aus Recherche, Bewertung, Signalen und Bedarfsklärung abgeleitet – nichts wird automatisch ausgeführt.</p><div id="siDaySuggestions" class="sales-list"></div></section>
-  </div>
   <div class="sales-cols" id="contact">
-    <section class="panel sales-section"><span class="eyebrow">TELEFON / MANUELLES LOG</span><h2>Call-Arbeitsplatz</h2><p class="muted">Keine automatische Anwahl, keine Aufzeichnung. Erst Rechtsgrundlage für den konkreten Anruf prüfen; Gesprächsergebnis nach dem Gespräch protokollieren.</p>
+    <section class="panel sales-section"><span class="eyebrow">TELEFON</span><h2>Gespräch dokumentieren</h2><p class="muted">Keine automatische Anwahl, keine Aufzeichnung. Erst Rechtsgrundlage für den konkreten Anruf prüfen; Gesprächsergebnis nach dem Gespräch protokollieren.</p>
       <form id="wsCallForm" class="sales-form"><label>Firma<select name="lead_id" class="sales-lead-select" required></select></label><div id="wsCallPermission" class="sales-banner">Bitte eine Firma auswählen.</div>
       <label>Gesprächsergebnis<select name="outcome"><option value="erreicht">Gespräch geführt</option><option value="rueckruf_vereinbart">Rückruf ausdrücklich vereinbart</option><option value="termin_vereinbart">Termin vereinbart</option><option value="nicht_erreicht">Nicht erreicht</option><option value="mailbox">Mailbox</option><option value="kein_bedarf">Kein Bedarf</option><option value="widerspruch">Kontaktaufnahme untersagt</option></select></label>
       <label>Uhrzeit des Versuchs<select name="slot"><option value="">gerade eben</option><option value="vormittag">vormittags (8–11 Uhr)</option><option value="mittag">mittags (11–14 Uhr)</option><option value="nachmittag">nachmittags (14–17 Uhr)</option><option value="abend">früher Abend (17–19 Uhr)</option></select></label>
       <label>Notizen / konkrete Vereinbarung<textarea name="notes" rows="3" maxlength="2000" placeholder="Wörtliche Aussage, Ergebnis, Absprachen"></textarea></label>
       <label>Kontakt-Rechtsprüfung / Dokumentation<input name="legal_note" maxlength="1000" placeholder="Grundlage für den erfolgten Anruf (falls zutreffend)"></label>
       <label>Vereinbarter Rückruf am<input type="date" name="callback_date"></label><button class="btn btn-primary" type="submit">Gespräch dokumentieren</button></form></section>
-    <section class="panel sales-section"><span class="eyebrow">MAIL · VORBEREITEN, NICHT SENDEN</span><h2>Mail-Assistent</h2><p class="muted">Entwürfe für bereits vereinbarte Kommunikation. Ohne Mail-Anbieter gibt es keinen Versand; Werbeeinwilligung separat prüfen.</p><form class="sales-form" id="wsMailForm"><label>Firma<select name="lead_id" class="sales-lead-select" required></select></label><label>Anlass<select name="draft_type"><option value="nach_gespraech">Nach einem Gespräch</option><option value="terminbestaetigung">Terminbestätigung</option><option value="angebot_begleiten">Angebot begleiten</option><option value="rueckfrage">Vereinbarte Rückfrage</option></select></label><label>Dokumentierte Gesprächsvereinbarung / Kontaktanlass<textarea name="contact_basis" rows="2" required maxlength="500" placeholder="z. B. am 17.10. um schriftliche Zusammenfassung gebeten"></textarea></label><button type="submit" class="btn btn-primary">Entwurf erstellen</button></form><div id="wsMailPreview" class="sales-mail-preview"></div>
+    <section class="panel sales-section"><span class="eyebrow">MAIL · VORBEREITEN, NICHT SENDEN</span><h2>E-Mail-Entwurf</h2><p class="muted">Entwürfe für bereits vereinbarte Kommunikation. Ohne Mail-Anbieter gibt es keinen Versand; Werbeeinwilligung separat prüfen.</p><form class="sales-form" id="wsMailForm"><label>Firma<select name="lead_id" class="sales-lead-select" required></select></label><label>Anlass<select name="draft_type"><option value="nach_gespraech">Nach einem Gespräch</option><option value="terminbestaetigung">Terminbestätigung</option><option value="angebot_begleiten">Angebot begleiten</option><option value="rueckfrage">Vereinbarte Rückfrage</option></select></label><label>Dokumentierte Gesprächsvereinbarung / Kontaktanlass<textarea name="contact_basis" rows="2" required maxlength="500" placeholder="z. B. am 17.10. um schriftliche Zusammenfassung gebeten"></textarea></label><button type="submit" class="btn btn-primary">Entwurf erstellen</button></form><div id="wsMailPreview" class="sales-mail-preview"></div>
      <div class="sales-subhead">Eigene Vorlage mit Platzhaltern</div>
      <form class="sales-form" id="msgForm"><div class="sales-row"><label>Vorlage<select name="template_id" id="msgTemplate"></select></label>
        <label>Angebot (optional)<select name="proposal_id" id="msgProposal"><option value="">– kein Angebot –</option></select></label>
@@ -191,10 +184,11 @@
      <div class="sales-subhead">Letzte gespeicherte Entwürfe</div><div id="wsMailHistory" class="sales-list"></div></section>
   </div>
   <div class="sales-cols">
-    <section class="panel sales-section" id="meeting"><span class="eyebrow">TERMINE</span><h2>Discovery & Projektgespräche</h2><form id="wsMeetingForm" class="sales-form"><label>Firma<select name="lead_id" class="sales-lead-select" required></select></label><label>Chance<select name="opportunity_id" data-ch-select="termin"><option value="">ohne Chance (Firmentermin)</option></select></label><label>Termintitel<input name="title" required maxlength="180" placeholder="Bedarfsgespräch"></label><div class="sales-row"><label>Datum & Uhrzeit<input name="starts_at" type="datetime-local" required></label><label>Dauer<select name="duration_min"><option value="30">30 Min</option><option value="45">45 Min</option><option value="60">60 Min</option><option value="90">90 Min</option></select></label></div><label>Ort / Link<input name="location" maxlength="300" placeholder="Telefon, Online, Büro"></label><label>Agenda<input name="notes" maxlength="2000" placeholder="Welche Fragen klären wir?"></label><button type="submit" class="btn btn-primary">Termin speichern</button></form><div id="wsMeetings" class="sales-list"></div></section>
+    <section class="panel sales-section" id="meeting"><span class="eyebrow">TERMINE</span><h2>Termin vereinbaren</h2><form id="wsMeetingForm" class="sales-form"><label>Firma<select name="lead_id" class="sales-lead-select" required></select></label><label>Chance<select name="opportunity_id" data-ch-select="termin"><option value="">ohne Chance (Firmentermin)</option></select></label><label>Termintitel<input name="title" required maxlength="180" placeholder="Bedarfsgespräch"></label><div class="sales-row"><label>Datum & Uhrzeit<input name="starts_at" type="datetime-local" required></label><label>Dauer<select name="duration_min"><option value="30">30 Min</option><option value="45">45 Min</option><option value="60">60 Min</option><option value="90">90 Min</option></select></label></div><label>Ort / Link<input name="location" maxlength="300" placeholder="Telefon, Online, Büro"></label><label>Agenda<input name="notes" maxlength="2000" placeholder="Welche Fragen klären wir?"></label><button type="submit" class="btn btn-primary">Termin speichern</button></form><div id="wsMeetings" class="sales-list"></div></section>
     <section class="panel sales-section" id="agenda"><div class="studio-section-head"><div><span class="eyebrow">PRIORITÄTEN</span><h2>Als Nächstes</h2></div><button type="button" class="text-button" id="wsRefresh">Aktualisieren ↻</button></div><div id="wsAgenda" class="sales-list"></div><div class="legal-foot">Nur dokumentierte, rechtlich zulässige Kontakte ansprechen. Ein Bedarfssignal ersetzt keine Telefon- oder E-Mail-Berechtigung.</div></section>
   </div>
-  <section class="panel sales-section"><span class="eyebrow">PROTOKOLL</span><h2>Letzte Anruf-Ergebnisse</h2><div id="wsRecentCalls" class="sales-list"></div></section>
+  <section class="panel sales-section" id="suggestions"><div class="studio-section-head"><div><span class="eyebrow">VORSCHLÄGE</span><h2>Vorgeschlagene Aufgaben</h2></div><button type="button" class="text-button" id="siDayRefresh">Aktualisieren ↻</button></div><p class="muted">Aus Recherche, Bewertung, Signalen und Bedarfsklärung abgeleitet – nichts wird automatisch ausgeführt.</p><div id="siDaySuggestions" class="sales-list"></div></section>
+  <section class="panel sales-section"><span class="eyebrow">PROTOKOLL</span><h2>Letzte Gespräche</h2><div id="wsRecentCalls" class="sales-list"></div></section>
 </div>
 <!-- 2.0.0-dev52 (UX Schritt 4): Angebote als Liste, Editor und Arbeitsplatz. #qtList ist der Einstieg (#/angebote), „＋ Neues Angebot“
      öffnet den Editor (#/angebote?neu=1), ein Angebot öffnet den Arbeitsplatz (#/angebote?angebot=ID) mit Reitern Positionen · Kundenvorschau ·
@@ -433,14 +427,13 @@
  <div class="sw-pager"><button type="button" class="btn btn-ghost" id="swPrev">← zurück</button><span id="swPage" class="muted"></span><button type="button" class="btn btn-ghost" id="swNext">weiter →</button></div>
  <p class="ui-small"><span id="swCountsAll"></span> <span class="sw-keys">Klick auf eine Zeile zeigt Adresse, Website-Nachweis, Quellen und alle Aktionen. Tastatur: ↑/↓ bzw. j/k · Enter aufklappen · <b>o</b> Website öffnen · <b>b</b> übernehmen · <b>v</b> verwerfen</span></p>
 </div>
-<div class="content hidden" id="viewDatacheck">
- <section class="panel sales-section fd-import" id="fdImport" aria-labelledby="fdImportTitle"><div class="studio-section-head"><div><span class="eyebrow">FIRMENLISTE IMPORTIEREN</span><h2 id="fdImportTitle">Firmenliste oder GLEIF-Export zum Sichten</h2></div>
+<div class="content ui-page hidden" id="viewDatacheck">
+ <div class="ui-head"><h1 title="Firmenlisten einlesen und bis zu 100 Websites auf einmal prüfen: jeder Wert mit wörtlichem Beleg, übernommen wird nur, was du bestätigst.">Import</h1><span class="ui-meta"></span><span class="ui-sp"></span><span class="ui-pill">Fund ≠ Kontakterlaubnis</span></div>
+ <section class="panel sales-section fd-import" id="fdImport" aria-labelledby="fdImportTitle"><div class="studio-section-head"><div><h2 id="fdImportTitle">Firmenliste oder GLEIF-Export zum Sichten</h2></div>
   <label class="btn btn-ghost sw-import">⇪ Datei wählen (CSV, bis 60 MB)<input type="file" id="swFile" accept=".csv,text/csv" hidden></label></div>
   <p class="muted">Die Firmen landen unter „Finden → Sichten“; Dubletten werden automatisch zusammengeführt. Es gelten die Optionen der neuen Suche (nur operative Firmen, Betriebe ohne Rechtsform, Branchen, Stichwörter, PLZ).</p></section>
- <div class="eyebrow">DATENBASIS · IMPRESSUM · SPERRLISTE</div>
- <div class="page-title"><div><h1>Saubere Firmendaten. Mit Beleg.</h1><p>Prüfe bis zu 100 Firmenwebsites auf einmal: SignalDesk liest das Impressum, zeigt jeden Wert mit wörtlichem Beleg und übernimmt nur, was du bestätigst. Gesperrte Firmen werden gar nicht erst abgerufen.</p></div><span class="pill">Fund ≠ Kontakterlaubnis</span></div>
  <div class="sales-cols">
-  <section class="panel sales-section"><span class="eyebrow">01 / DOMAINS EINGEBEN</span><h2>Impressumsprüfung starten</h2>
+  <section class="panel sales-section"><h2>Impressumsprüfung starten</h2>
    <form id="dcForm" class="sales-form">
     <label>Domains oder Website-Adressen (eine pro Zeile, max. 100)<textarea name="domains" rows="6" maxlength="200000" placeholder="musterfirma.de&#10;https://www.beispiel-gmbh.de"></textarea></label>
     <label class="btn btn-ghost import-label">… oder CSV-Datei wählen (Spalte „website“, optional „firma“)<input type="file" id="dcCsv" accept=".csv,text/csv" hidden></label>
@@ -462,12 +455,12 @@
     <button type="submit" class="btn btn-ghost" id="dcWideStart">Breitenlauf starten</button>
    </form>
   </section>
-  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">02 / AUFTRÄGE</span><h2>Laufende & letzte Prüfungen</h2></div><button type="button" class="text-button" id="dcRefresh">Aktualisieren ↻</button></div><div id="dcRuns" class="sales-list"></div>
-   <p class="muted">Pro Website werden nur Startseite und Impressum gelesen, mit Pause zwischen den Abrufen und unter Beachtung der robots.txt. Fällt eine Website aus, läuft der Auftrag weiter. Nach einem Neustart sind laufende Aufträge pausiert und lassen sich fortsetzen.</p></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Laufende & letzte Prüfungen</h2></div><button type="button" class="text-button" id="dcRefresh">Aktualisieren ↻</button></div><div id="dcRuns" class="sales-list"></div>
+   <p class="muted">Gesperrte Firmen werden gar nicht erst abgerufen. Pro Website werden nur Startseite und Impressum gelesen, mit Pause zwischen den Abrufen und unter Beachtung der robots.txt. Fällt eine Website aus, läuft der Auftrag weiter. Nach einem Neustart sind laufende Aufträge pausiert und lassen sich fortsetzen.</p></section>
  </div>
- <section class="panel sales-section" id="dcRunPanel"><div class="studio-section-head"><div><span class="eyebrow">03 / PRÜFWARTESCHLANGE</span><h2 id="dcRunTitle">Kein Auftrag ausgewählt</h2></div><div class="acc-btn-group" id="dcRunActions"></div></div>
+ <section class="panel sales-section" id="dcRunPanel"><div class="studio-section-head"><div><h2 id="dcRunTitle">Kein Auftrag ausgewählt</h2></div><div class="acc-btn-group" id="dcRunActions"></div></div>
   <div id="dcProgress"></div><div id="dcItems" class="dc-items"><div class="empty">Starte eine Prüfung oder öffne einen Auftrag.</div></div><div id="dcPager" class="acc-btn-group"></div></section>
- <section class="panel sales-section" id="spBox" aria-labelledby="spTitle"><div class="studio-section-head"><div><span class="eyebrow">04 / MESSUNG</span><h2 id="spTitle">Stichprobe und Kosten je geprüftem Kontakt</h2></div><button type="button" class="text-button" id="spRefresh">Aktualisieren ↻</button></div>
+ <section class="panel sales-section" id="spBox" aria-labelledby="spTitle"><div class="studio-section-head"><div><h2 id="spTitle">Stichprobe und Kosten je geprüftem Kontakt</h2></div><button type="button" class="text-button" id="spRefresh">Aktualisieren ↻</button></div>
   <p class="muted">Zufällige Funde aus dem Breitenlauf an der Quelle prüfen: SignalDesk rechnet daraus die Präzision und – mit dem Aufwand des Laufs – die Kosten je geprüftem Kontakt. Nichts wird abgerufen, gesperrte Firmen werden nicht gezogen. Die Stichprobe speichert nur dein Urteil, keine Namen.</p>
   <div id="spKennzahl" class="sp-kennzahl" role="status"></div>
   <form id="spForm" class="sales-row sp-form"><label>Art<select name="art"><option value="personen">Personen mit Funktion</option><option value="werte">Firmenwerte (Name, Rechtsform, Register)</option></select></label>
@@ -475,26 +468,25 @@
    <button type="submit" class="btn btn-ghost" id="spDraw">Stichprobe ziehen</button></form>
   <div id="spList" class="sales-list"></div><div id="spSample"></div></section>
  <div class="sales-cols">
-  <section class="panel sales-section"><span class="eyebrow">SPERRLISTE</span><h2>Widersprüche & Sperren</h2><p class="muted">Gilt für alle Importwege (CSV, Firmensuche, URL-Recherche, Impressumsprüfung) und bleibt bestehen, auch wenn eine Firma gelöscht wird. Gesperrte Firmen werden automatisch eingetragen.</p>
+  <section class="panel sales-section"><h2>Widersprüche & Sperren</h2><p class="muted">Gilt für alle Importwege (CSV, Firmensuche, URL-Recherche, Impressumsprüfung) und bleibt bestehen, auch wenn eine Firma gelöscht wird. Gesperrte Firmen werden automatisch eingetragen.</p>
    <form id="dcSupForm" class="sales-form"><div class="acc-row3"><label>Art<select name="kind"><option value="domain">Domain</option><option value="name">Firmenname</option><option value="email">E-Mail</option></select></label><label>Wert<input name="value" maxlength="200" required placeholder="firma.de"></label><label>Grund<input name="reason" maxlength="300" placeholder="Widerspruch per Brief vom …"></label></div><button type="submit" class="btn btn-ghost">Sperre hinzufügen</button></form>
    <div id="dcSuppression" class="sales-list"></div></section>
-  <section class="panel sales-section"><span class="eyebrow">DATENSCHUTZ</span><h2>Nachweise zu Personen</h2><p class="muted">Pro übernommener Person: Zweck, Rechtsgrundlage, Quelle und Löschfrist. Spätestens beim ersten Kontakt bzw. binnen eines Monats nach Art. 14 DSGVO informieren – der Textbaustein hilft dabei.</p><p id="dcFirstContacts" class="dc-first" role="status"></p><div id="dcPrivacy" class="sales-list"></div></section>
+  <section class="panel sales-section"><h2>Nachweise zu Personen</h2><p class="muted">Pro übernommener Person: Zweck, Rechtsgrundlage, Quelle und Löschfrist. Spätestens beim ersten Kontakt bzw. binnen eines Monats nach Art. 14 DSGVO informieren – der Textbaustein hilft dabei.</p><p id="dcFirstContacts" class="dc-first" role="status"></p><div id="dcPrivacy" class="sales-list"></div></section>
  </div>
 </div>
-<div class="content hidden" id="viewScoring">
- <div class="eyebrow">WEBSITE-BEDARFS-SCORER v2 · GERENDERT · BELEGT</div>
- <div class="page-title"><div><h1>Wo lohnt sich ein Gespräch?</h1><p>SignalDesk rendert die Website wie ein Browser (Desktop und Smartphone), misst Ladezeit, prüft Links und bewertet jede Rubrik mit Beleg. Fehlt ein Beleg, steht dort „unbekannt“ – nicht „schlecht“.</p></div><span class="pill">Keine Aussage über Kaufbereitschaft</span></div>
+<div class="content ui-page hidden" id="viewScoring">
+ <div class="ui-head"><h1 title="Rendert die Website wie ein Browser (Desktop und Smartphone), misst die Ladezeit, prüft Links und bewertet jede Rubrik mit Beleg. Fehlt ein Beleg, steht dort „unbekannt“ – nicht „schlecht“.">Website-Scoring</h1><span class="ui-meta"></span><span class="ui-sp"></span><span class="ui-pill">Keine Aussage über Kaufbereitschaft</span></div>
  <div id="scRenderer"></div>
  <div class="sales-cols">
-  <section class="panel sales-section"><span class="eyebrow">01 / BEWERTEN</span><h2>Firmen auswählen</h2><p class="muted">Bis zu 20 Firmen mit Website. Pro Firma werden Startseite und bis zu drei Unterseiten gelesen, nacheinander und schonend.</p>
+  <section class="panel sales-section"><h2>Firmen auswählen</h2><p class="muted">Bis zu 20 Firmen mit Website. Pro Firma werden Startseite und bis zu drei Unterseiten gelesen, nacheinander und schonend.</p>
    <input class="search" id="scLeadSearch" placeholder="⌕  Firma suchen…"><div id="scLeadPicker" class="sc-picker"></div>
    <button type="button" class="btn btn-primary" id="scStart" disabled>Ausgewählte bewerten ↗</button></section>
-  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">02 / WARTESCHLANGE</span><h2>Laufende Bewertungen</h2></div><button type="button" class="text-button" id="scRefresh">Aktualisieren ↻</button></div><div id="scQueue" class="sales-list"></div></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Laufende Bewertungen</h2></div><button type="button" class="text-button" id="scRefresh">Aktualisieren ↻</button></div><div id="scQueue" class="sales-list"></div></section>
  </div>
- <section class="panel sales-section"><span class="eyebrow">03 / PRIORISIERUNG</span><h2>Bewertete Firmen</h2><p class="muted">Auffällig = Anteil der geprüften Rubriken mit Hinweis (höher = mehr belegte Hinweise, keine Qualitätsnote). Priorität ordnet deine Recherche und erscheint nur bei ausreichender Belegabdeckung; „unbekannt“ zählt nie als schlecht.</p>
+ <section class="panel sales-section"><h2>Bewertete Firmen</h2><p class="muted">Auffällig = Anteil der geprüften Rubriken mit Hinweis (höher = mehr belegte Hinweise, keine Qualitätsnote). Priorität ordnet deine Recherche und erscheint nur bei ausreichender Belegabdeckung; „unbekannt“ zählt nie als schlecht.</p>
   <div class="table-wrap"><table class="sc-rank"><thead><tr><th>FIRMA</th><th>PRIORITÄT</th><th>AUFFÄLLIG DESIGN</th><th>AUFFÄLLIG WEB</th><th>AUFFÄLLIG PROZESS</th><th>PROFILNÄHE</th><th>ANLASS</th><th>BELEGE</th><th>VERSION</th><th></th></tr></thead><tbody id="scRanking"></tbody></table></div></section>
- <section class="panel sales-section hidden" id="scDetailPanel"><div class="studio-section-head"><div><span class="eyebrow">ERGEBNIS</span><h2 id="scDetailTitle">Bewertung</h2></div><button type="button" class="text-button" id="scDetailClose">Schließen ✕</button></div><div id="scDetail"></div></section>
- <section class="panel sales-section" id="kurzbericht"><span class="eyebrow">04 / FÜR DEN KUNDEN</span><h2>Kurzbericht</h2>
+ <section class="panel sales-section hidden" id="scDetailPanel"><div class="studio-section-head"><div><h2 id="scDetailTitle">Bewertung</h2></div><button type="button" class="text-button" id="scDetailClose">Schließen ✕</button></div><div id="scDetail"></div></section>
+ <section class="panel sales-section" id="kurzbericht"><h2>Kurzbericht</h2>
   <p class="muted">Wähle einzelne <b>geprüfte</b> Befunde (Prüfstatus „bestätigt“ bzw. „freigegeben“). Punktwerte, Prioritäten, Angebotsideen und Hypothesen bleiben intern. Nichts wird versendet.</p>
   <form class="sales-form" id="krForm"><label>Firma<select id="krLead"></select></label><div id="krItems"></div>
    <label>Einleitung (optional)<textarea name="intro" rows="2" maxlength="800" placeholder="z. B. Wie im Gespräch angekündigt …"></textarea></label>
@@ -506,52 +498,50 @@
   <h3>Kalibrierung</h3><div id="frCalibration"></div></details></section>
  <section class="panel sales-section"><details id="scConfigBox"><summary><b>Bewertungsraster & Gewichtung anpassen</b> <small class="muted">– jede Änderung erzeugt eine neue Bewertungsversion</small></summary><form id="scConfigForm" class="sales-form"></form></details></section>
 </div>
-<div class="content hidden" id="viewSignals">
- <div class="eyebrow">BUYING SIGNALS · REGISTER · STELLEN · KORRELATION</div>
- <div class="page-title"><div><h1>Was verändert sich gerade?</h1><p>Registerbekanntmachungen, Stellenanzeigen und Website-Befunde werden zu belegten Signalen pro Firma – mit Pro- und Contra-Deutung. Erst mehrere unabhängige Hinweise ergeben eine Hypothese fürs Gespräch.</p></div><span class="pill">Korrelation ≠ Kausalität</span></div>
- <div class="kpi-grid sg-kpis"><div class="kpi"><span>SIGNALE</span><strong id="sgTotal">–</strong><small>ohne verworfene</small></div><div class="kpi"><span>NEU</span><strong id="sgNew">–</strong><small>noch nicht gesichtet</small></div><div class="kpi"><span>NICHT ZUGEORDNET</span><strong id="sgUnassigned">–</strong><small>keiner Firma zugeordnet</small></div><div class="kpi"><span>FIRMEN MIT SIGNALEN</span><strong id="sgLeads">–</strong><small>für Hypothesen bereit</small></div></div>
+<div class="content ui-page hidden" id="viewSignals">
+ <div class="ui-head"><h1 title="Registerbekanntmachungen, Stellenanzeigen und Website-Befunde als belegte Signale je Firma – mit Pro und Contra. Erst mehrere unabhängige Hinweise ergeben eine Hypothese fürs Gespräch.">Kaufsignale</h1><span class="ui-meta"><b id="sgTotal">–</b> gesamt (ohne verworfene) · <b id="sgNew">–</b> neu · <b id="sgUnassigned">–</b> nicht zugeordnet · <b id="sgLeads">–</b> Firmen mit Signalen</span><span class="ui-sp"></span><span class="ui-pill">Korrelation ≠ Kausalität</span></div>
  <div class="acc-tabs" role="tablist"><button type="button" class="acc-tab active" data-sg-tab="register">Registerbekanntmachungen</button><button type="button" class="acc-tab" data-sg-tab="jobs">Stellenanzeigen</button><button type="button" class="acc-tab" data-sg-tab="career">Karriereseiten prüfen</button></div>
- <section class="panel sales-section sg-pane" data-sg-pane="register"><span class="eyebrow">MANUELLER IMPORT · KEIN REGISTER-SCRAPER</span><h2>Bekanntmachungen einfügen</h2><p class="muted">Kopiere Bekanntmachungen aus dem Registerportal (Registerbekanntmachungen) oder dem Unternehmensregister hier hinein – mehrere durch Leerzeilen getrennt – oder lade eine CSV (Spalten: datum, gericht, registernummer, firma, text, url). Geburtsdaten werden beim Import entfernt. Doppelte Bekanntmachungen werden erkannt.</p>
+ <section class="panel sales-section sg-pane" data-sg-pane="register"><h2>Bekanntmachungen einfügen</h2><p class="muted">Kopiere Bekanntmachungen aus dem Registerportal (Registerbekanntmachungen) oder dem Unternehmensregister hier hinein – mehrere durch Leerzeilen getrennt – oder lade eine CSV (Spalten: datum, gericht, registernummer, firma, text, url). Geburtsdaten werden beim Import entfernt. Doppelte Bekanntmachungen werden erkannt.</p>
   <form id="sgRegForm" class="sales-form"><label>Bekanntmachungstext<textarea name="text" rows="7" maxlength="2000000" placeholder="Amtsgericht … HRB …&#10;Bekannt gemacht am: …&#10;Veränderungen …"></textarea></label><label>Quelle/URL (optional)<input name="source_url" maxlength="500" placeholder="https://www.handelsregister.de/…"></label><div class="acc-btn-group"><label class="btn btn-ghost import-label">CSV wählen<input type="file" id="sgRegCsv" accept=".csv,text/csv" hidden></label><button type="submit" class="btn btn-primary">Importieren & auswerten</button><a class="btn btn-ghost" href="https://www.handelsregister.de/rp_web/normalesuche/welcome.xhtml" target="_blank" rel="noopener noreferrer">Registerportal öffnen ↗</a></div></form></section>
- <section class="panel sales-section sg-pane hidden" data-sg-pane="jobs"><span class="eyebrow">MANUELLER IMPORT · KEINE PORTAL-SCRAPER</span><h2>Stellenanzeige erfassen</h2><p class="muted">Erste Zeile = Stellentitel, darunter optional der Anzeigentext. Oder CSV mit Spalten firma, titel, url, datum, text. Kontaktdaten aus Anzeigentexten werden nicht gespeichert.</p>
+ <section class="panel sales-section sg-pane hidden" data-sg-pane="jobs"><h2>Stellenanzeige erfassen</h2><p class="muted">Erste Zeile = Stellentitel, darunter optional der Anzeigentext. Oder CSV mit Spalten firma, titel, url, datum, text. Kontaktdaten aus Anzeigentexten werden nicht gespeichert.</p>
   <form id="sgJobForm" class="sales-form"><div class="sales-row"><label>Firma<select name="lead_id" id="sgJobLead"></select></label><label>Veröffentlicht am<input type="date" name="published_at"></label></div><label>Quelle/URL<input name="source_url" maxlength="500" placeholder="https://firma.de/karriere/…"></label><label>Titel und Text<textarea name="text" rows="5" placeholder="Online-Marketing Manager (m/w/d)&#10;Ihre Aufgaben: …"></textarea></label><div class="acc-btn-group"><label class="btn btn-ghost import-label">CSV wählen<input type="file" id="sgJobCsv" accept=".csv,text/csv" hidden></label><button type="submit" class="btn btn-primary">Erfassen & auswerten</button></div></form></section>
- <section class="panel sales-section sg-pane hidden" data-sg-pane="career"><span class="eyebrow">EIGENE DOMAIN & OFFIZIELLE FEEDS</span><h2>Karriereseiten der Firmen prüfen</h2><p class="muted">Liest die Karriereseite der Firma (inkl. strukturierter schema.org-Stellendaten) bzw. den offiziellen Personio-Feed. Fremde Jobportale werden nicht ausgelesen. Max. 20 Firmen pro Durchgang.</p>
+ <section class="panel sales-section sg-pane hidden" data-sg-pane="career"><h2>Karriereseiten der Firmen prüfen</h2><p class="muted">Liest die Karriereseite der Firma (inkl. strukturierter schema.org-Stellendaten) bzw. den offiziellen Personio-Feed. Fremde Jobportale werden nicht ausgelesen. Max. 20 Firmen pro Durchgang.</p>
   <input class="search" id="sgCareerSearch" placeholder="⌕  Firma suchen…"><div id="sgCareerPicker" class="sc-picker"></div><button type="button" class="btn btn-primary" id="sgCareerStart" disabled>Karriereseiten prüfen ↗</button><div id="sgScans" class="sales-list"></div></section>
  <div class="sales-cols sg-cols">
-  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">SIGNALE</span><h2>Signal-Feed</h2></div><div class="acc-btn-group"><select id="sgFilter" aria-label="Filter"><option value="">Alle</option><option value="new">Nur neue</option><option value="unassigned">Nicht zugeordnet</option><option value="register">Register</option><option value="job">Stellen</option><option value="website">Website-Mängel</option><option value="tender">Ausschreibungen</option><option value="gleif">GLEIF (LEI, Konzern)</option><option value="bestaetigt">Bestätigt</option><option value="hoch">Relevanz hoch</option><option value="stark">Stärke stark</option><option value="mittel">Stärke mittel</option></select><button type="button" class="btn btn-ghost" id="sgCheckAll" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog aller nicht gesperrten Firmen prüfen – ohne neuen Abruf">Signale prüfen</button></div></div><div id="sgFeed" class="sg-feed"></div></section>
-  <section class="panel sales-section"><span class="eyebrow">KORRELATION</span><h2>Hypothesen je Firma</h2><p class="muted">Verbindet Register-, Stellen-, Firmen- und Website-Signale. Zeigt Gegenhinweise, Widersprüche und was zur Bestätigung fehlt.</p><div id="sgLeadList" class="sales-list"></div><div id="sgCorrelation"></div></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Signal-Feed</h2></div><div class="acc-btn-group"><select id="sgFilter" aria-label="Filter"><option value="">Alle</option><option value="new">Nur neue</option><option value="unassigned">Nicht zugeordnet</option><option value="register">Register</option><option value="job">Stellen</option><option value="website">Website-Mängel</option><option value="tender">Ausschreibungen</option><option value="gleif">GLEIF (LEI, Konzern)</option><option value="bestaetigt">Bestätigt</option><option value="hoch">Relevanz hoch</option><option value="stark">Stärke stark</option><option value="mittel">Stärke mittel</option></select><button type="button" class="btn btn-ghost" id="sgCheckAll" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog aller nicht gesperrten Firmen prüfen – ohne neuen Abruf">Signale prüfen</button></div></div><div id="sgFeed" class="sg-feed"></div></section>
+  <section class="panel sales-section"><h2>Hypothesen je Firma</h2><p class="muted">Verbindet Register-, Stellen-, Firmen- und Website-Signale. Zeigt Gegenhinweise, Widersprüche und was zur Bestätigung fehlt.</p><div id="sgLeadList" class="sales-list"></div><div id="sgCorrelation"></div></section>
  </div>
 </div>
-<div class="content hidden" id="viewCenter">
+<div class="content ui-page hidden" id="viewCenter">
  <div class="ui-tool fd-an" id="fdAnBar"><nav class="ui-tabs" aria-label="Analysen"><button type="button" class="ui-tab" data-area-view="center">Recherche &amp; Berichte</button><button type="button" class="ui-tab" data-area-view="workbench">Arbeitsplatz</button><button type="button" class="ui-tab" data-area-view="research">URL-Recherche</button><button type="button" class="ui-tab" data-area-view="scoring">Website-Scoring</button><button type="button" class="ui-tab" data-area-view="signals">Kaufsignale <small class="nav-new" id="sgNavBadge"></small></button><button type="button" class="ui-tab" data-area-view="signalmonitor">Signalverlauf</button></nav></div>
- <div class="eyebrow">2 · RECHERCHIEREN</div>
- <div class="page-title"><div><h1>Ein Klick, ein Firmen-Bericht.</h1><p>Impressum, Website-Bewertung, Website-Inhalte mit Ansprechpartnern, Karriereseite und Kaufsignale – in einem Auftrag, zusammengefasst in einem Bericht. Danach bewusst an CRM und Angebot übergeben.</p></div><span class="pill">Fund ≠ Kontakterlaubnis</span></div>
+ <div class="ui-head"><h1 title="Impressum, Website-Bewertung, Website-Inhalte mit Ansprechpartnern, Karriereseite und Kaufsignale in einem Auftrag, zusammengefasst in einem Bericht. Danach bewusst an CRM und Angebot übergeben.">Recherche &amp; Berichte</h1><span class="ui-meta"></span><span class="ui-sp"></span><span class="ui-pill">Fund ≠ Kontakterlaubnis</span></div>
  <form class="panel rp-start" id="rpUrlForm"><label>Website einer Firma<input name="url" type="url" required maxlength="300" placeholder="https://firma.de" inputmode="url"></label><button type="submit" class="btn btn-primary">Bericht erstellen ▶</button><span class="muted">Ist die Firma noch nicht in deiner Firmenliste, wird sie angelegt (Phase Recherche, Rechtsstatus „unbekannt“). Für viele Firmen: unten auswählen → „Berichte erstellen“.</span></form>
  <div class="rp-recent panel hidden" id="rpRecent"><b>Laufende & letzte Berichte</b><div id="rpRecentList" class="rp-recent-list"></div></div>
- <section class="panel jb-section"><b>Recherche-Aufträge</b><div class="jb-panel" data-jobs-panel="report"></div></section>
- <div class="rc-funnel" id="rcFunnel"></div>
  <div class="sales-cols">
-  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">FORTSCHRITT</span><h2>Laufende Aufträge</h2></div><button type="button" class="text-button" id="rcRefresh">Aktualisieren ↻</button></div><div id="rcJobs" class="sales-list"></div></section>
-  <section class="panel sales-section"><span class="eyebrow">PRÜFLISTE</span><h2>Wartet auf deine Entscheidung</h2><div id="rcReview" class="sales-list"></div></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Aufträge</h2></div><button type="button" class="text-button" id="rcRefresh">Aktualisieren ↻</button></div><div class="jb-panel" data-jobs-panel=""></div><div id="rcJobs" class="sales-list"></div></section>
+  <section class="panel sales-section"><h2>Wartet auf deine Entscheidung</h2><div id="rcReview" class="sales-list"></div></section>
  </div>
- <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">PRIORISIERTE FIRMENÜBERSICHT</span><h2>Wo lohnt sich der nächste Schritt?</h2></div><a class="btn btn-ghost" href="/api/research-center/export.csv" download>CSV exportieren ↓</a></div>
-  <p class="muted" id="rcNotice"></p>
-  <div class="toolbar rc-toolbar"><input class="search" id="rcSearch" placeholder="⌕  Firma suchen…"><select id="rcFilter" aria-label="Filter"><option value="">Alle offenen</option><option value="ready">Bereit fürs Gespräch</option><option value="insufficient">Datenlage unzureichend</option><option value="new">Mit neuen Signalen</option><option value="closed">Inkl. gewonnen/verloren/gesperrt</option></select></div>
-  <div class="acc-btn-group rc-bulk"><span class="muted" id="rcSelInfo">0 ausgewählt</span><button type="button" class="btn btn-primary" data-rc-bulk="report" disabled>Berichte erstellen</button><details class="rc-more"><summary class="text-button">Einzelschritte …</summary><button type="button" class="btn btn-ghost" data-rc-bulk="imprint" disabled>Impressum prüfen</button><button type="button" class="btn btn-ghost" data-rc-bulk="score" disabled>Websites bewerten</button><button type="button" class="btn btn-ghost" data-rc-bulk="career" disabled>Karriereseiten prüfen</button><button type="button" class="btn btn-ghost" data-rc-bulk="correlate" disabled>Signale verknüpfen</button></details></div>
-  <div class="table-wrap"><table class="rc-table"><thead><tr><th><input type="checkbox" id="rcAll" aria-label="Alle auswählen"></th><th>FIRMA</th><th>PRIORITÄT</th><th>RECHERCHESTAND</th><th>BEFUNDE</th><th>NÄCHSTER SCHRITT</th><th></th></tr></thead><tbody id="rcRows"></tbody></table></div></section>
- <section class="panel sales-section hidden" id="rcDetail"><div class="studio-section-head"><div><span class="eyebrow">FIRMA</span><h2 id="rcDetailTitle"></h2></div><button type="button" class="text-button" id="rcDetailClose">Schließen ✕</button></div>
-  <div class="acc-tabs"><button type="button" class="acc-tab active" data-rc-tab="prep">Gesprächsvorbereitung</button><button type="button" class="acc-tab" data-rc-tab="sources">Quellen</button></div>
-  <div id="rcDetailBody"></div></section>
- <section class="panel sales-section" id="wiederkehrend"><div class="studio-section-head"><div><span class="eyebrow">WIEDERKEHRENDE RECHERCHE</span><h2>Aufträge nach Zeitplan</h2></div></div>
+ <details class="ui-fold panel" id="wiederkehrend"><summary><b>Aufträge nach Zeitplan</b><span id="qJobsState"></span></summary><div class="ui-fold-body">
   <p class="muted" id="qJobsNotice"></p>
+  <div id="qJobs" class="sales-list"></div>
+  <details class="ui-fold" id="qJobNew"><summary><b>Neuen Auftrag anlegen</b><span>Auftrag, Abstand in Tagen, höchstens … Firmen</span></summary><div class="ui-fold-body">
   <form id="qJobForm" class="sales-form q-jobform">
    <div class="sales-row q-row3"><label>Auftrag<select name="kind" id="qJobKind"></select></label><label>Bezeichnung<input name="label" maxlength="120" placeholder="z. B. Impressen Stuttgart monatlich"></label><label>Alle … Tage<input name="interval_days" type="number" min="1" max="365" value="30" required></label></div>
    <div class="sales-row q-row3 q-limit"><label>Höchstens … Firmen je Lauf<input name="limit" type="number" min="1" max="50" value="20"></label></div>
    <div class="sales-row q-row3 q-finder hidden"><label>Quelle<select name="source"><option value="wikidata">Wikidata</option><option value="osm">OpenStreetMap</option><option value="gleif">GLEIF</option><option value="ted">TED-Ausschreibungen</option></select></label><label>Ort / Stadt<input name="place" maxlength="80" placeholder="z. B. Stuttgart"></label><label>Stichwort / CPV-Gruppe<input name="keyword" maxlength="60" placeholder="optional"></label></div>
    <button type="submit" class="btn btn-primary">Auftrag anlegen</button>
   </form>
-  <div id="qJobs" class="sales-list"></div>
- </section>
+  </div></details>
+ </div></details>
+ <div class="rc-funnel" id="rcFunnel"></div>
+ <section class="panel sales-section"><div class="studio-section-head"><div><h2>Firmen</h2></div><a class="btn btn-ghost" href="/api/research-center/export.csv" download>CSV exportieren ↓</a></div>
+  <p class="muted" id="rcNotice"></p>
+  <div class="toolbar rc-toolbar"><input class="search" id="rcSearch" placeholder="⌕  Firma suchen…"><select id="rcFilter" aria-label="Filter"><option value="">Alle offenen</option><option value="ready">Bereit fürs Gespräch</option><option value="insufficient">Datenlage unzureichend</option><option value="new">Mit neuen Signalen</option><option value="closed">Inkl. gewonnen/verloren/gesperrt</option></select></div>
+  <div class="acc-btn-group rc-bulk"><span class="muted" id="rcSelInfo">0 ausgewählt</span><button type="button" class="btn btn-primary" data-rc-bulk="report" disabled>Berichte erstellen</button><details class="rc-more"><summary class="text-button">Einzelschritte …</summary><button type="button" class="btn btn-ghost" data-rc-bulk="imprint" disabled>Impressum prüfen</button><button type="button" class="btn btn-ghost" data-rc-bulk="score" disabled>Websites bewerten</button><button type="button" class="btn btn-ghost" data-rc-bulk="career" disabled>Karriereseiten prüfen</button><button type="button" class="btn btn-ghost" data-rc-bulk="correlate" disabled>Signale verknüpfen</button></details></div>
+  <div class="table-wrap"><table class="rc-table"><thead><tr><th><input type="checkbox" id="rcAll" aria-label="Alle angezeigten auswählen" title="Alle angezeigten auswählen"></th><th>FIRMA</th><th>PRIORITÄT</th><th>RECHERCHESTAND</th><th>BEFUNDE</th><th>NÄCHSTER SCHRITT</th><th></th></tr></thead><tbody id="rcRows"></tbody></table></div><div id="rcMore"></div></section>
+ <section class="panel sales-section hidden" id="rcDetail"><div class="studio-section-head"><div><h2 id="rcDetailTitle"></h2></div><button type="button" class="text-button" id="rcDetailClose">Schließen ✕</button></div>
+  <div class="acc-tabs"><button type="button" class="acc-tab active" data-rc-tab="prep">Gesprächsvorbereitung</button><button type="button" class="acc-tab" data-rc-tab="sources">Quellen</button></div>
+  <div id="rcDetailBody"></div></section>
 </div>
 <!-- 2.0.0-dev53 (UX Schritt 5): Abrechnen mit vier Reitern – Rechnungen (#/abrechnen) · Ausgaben (#/abrechnen/ausgaben) ·
      Auswertung (#/abrechnen/auswertung) · Steuer &amp; Export (#/abrechnen/steuer). Rechnungen: Liste aus dem Baukasten; Editor und geöffnete
@@ -660,7 +650,7 @@
  <section class="panel sales-section"><span class="eyebrow">STEUERBERATUNG</span><h2>Exporte (CSV, Excel-kompatibel)</h2><p class="muted">Semikolon-getrennt, deutsches Zahlenformat. Kontenvorschläge SKR03 – mit Steuerberatung abstimmen.</p><div class="acc-export" id="accExports"></div><div class="sales-subhead">DATEV-Buchungsstapel</div><div id="accDatev"></div></section>
  <section class="panel sales-section"><span class="eyebrow">GoBD</span><h2>Änderungsprotokoll</h2><p class="muted">Unveränderbares Protokoll aller buchhalterisch relevanten Aktionen.</p><div id="accAudit" class="sales-list acc-audit"></div></section>
 </div>
-    <div class="content hidden" id="viewTasks"><div class="eyebrow">FOCUS ON THE NEXT STEP</div><div class="page-title"><div><h1>Aufgaben</h1><p>Gegliedert nach Arbeitsschritt. Recherche ist je Firma zusammengefasst – ein Klick erstellt die Firmen-Berichte.</p></div></div>
+    <div class="content ui-page hidden" id="viewTasks"><div class="ui-head"><h1>Aufgaben</h1><span class="ui-meta">Gegliedert nach Arbeitsschritt, Recherche je Firma zusammengefasst</span></div>
  <div class="tk-summary" id="tkSummary"></div>
  <div id="tkGroups" class="tk-groups"><div class="empty">Aufgaben werden geladen …</div></div>
  <form id="taskForm" class="panel task-creator"><label>Neue Aufgabe<input name="title" required maxlength="250" placeholder="z. B. Angebot nach Gespräch überarbeiten"></label><label>Fällig am<input name="due_date" type="date"></label><button class="btn btn-primary" type="submit">Hinzufügen</button></form>
@@ -669,7 +659,7 @@
     <!-- 2.0.0-dev53: Einstellungen → Hilfe & Playbook (#/einstellungen/hilfe), mit Seitenkopf und Abschnittsliste der Einstellungen -->
     <div class="content ui-page hidden es-page" id="viewPlaybook" data-es-mode="section"><div class="es-top-slot" data-es-slot="top"></div>
      <div class="es-layout"><div class="es-nav-slot" data-es-slot="nav"></div><div class="es-body" aria-label="Hilfe und Playbook">
-     <div class="es-sec-head"><h2 class="ui-section">Dein Sales-Playbook</h2><span class="ui-small">Eine Angebotslogik für Grafikdesign, Web- und App-Entwicklung im B2B-Mittelstand.</span></div><div class="playbook-intro"><div class="eyebrow light">DEIN FOKUS 2026</div><h2>Du verkaufst keine Website.<br>Du verbesserst einen Geschäftsprozess.</h2><p>Priorisierte Zielgruppe: Industrie- und technische B2B-Dienstleister mit 20–200 Beschäftigten. Startregion DACH, am besten mit vorhandenen Kontakten.</p></div><h2 class="section-sub">Produktisierte Angebote</h2><div class="offer-cards" id="offerCards"></div><h2 class="section-sub">Deine ersten 30 Tage mit SignalDesk</h2>
+     <div class="es-sec-head"><h2 class="ui-section">Dein Sales-Playbook</h2><span class="ui-small">Eine Angebotslogik für Grafikdesign, Web- und App-Entwicklung im B2B-Mittelstand.</span></div><div class="playbook-intro"><h2>Du verkaufst keine Website.<br>Du verbesserst einen Geschäftsprozess.</h2><p>Priorisierte Zielgruppe: Industrie- und technische B2B-Dienstleister mit 20–200 Beschäftigten. Startregion DACH, am besten mit vorhandenen Kontakten.</p></div><h2 class="section-sub">Produktisierte Angebote</h2><div class="offer-cards" id="offerCards"></div><h2 class="section-sub">Deine ersten 30 Tage mit SignalDesk</h2>
 <div class="steps v08-plan">
  <div><b>Woche 1 · Positionieren</b><p>Eine Zielbranche auswählen, ein 990–2.500-€-Pilotangebot festlegen, 2 Arbeitsproben veröffentlichen. Keine automatisierte Kaltansprache.</p></div>
  <div><b>Woche 2 · Recherchieren</b><p>10 Unternehmen mit der URL-Recherche prüfen. Höchstens 3 belegte Hypothesen je Firma speichern, passende Entscheiderrollen recherchieren.</p></div>
@@ -678,10 +668,9 @@
 </div><p class="muted">Arbeitsplan, keine Erfolgsgarantie. Ergebnis messen: qualifizierte Gespräche, tatsächlich bestätigte Probleme, Angebote und bezahlte Aufträge.</p>
 <h2 class="section-sub">Qualifikation in 4 Schritten</h2><div class="steps"><div><b>01 · Anlass</b><p>Welches öffentlich verifizierbare Signal deutet auf Veränderung hin?</p></div><div><b>02 · Diagnose</b><p>Was kostet der aktuelle Engpass an Zeit, Anfragen oder Fehlern?</p></div><div><b>03 · Pilot</b><p>Welche kleine Lösung ist in 2–6 Wochen messbar?</p></div><div><b>04 · Delivery</b><p>Wer liefert was bis wann? Welcher KPI zeigt Nutzen?</p></div></div><div class="legal-foot"><b>Rechtliches:</b> Keine ungefragten Marketing-E-Mails oder Serien-DMs. Kontakt nur über zulässige Wege und mit dokumentierter Grundlage. Dieses Tool sendet grundsätzlich nichts automatisch. Details in docs/RECHTLICHES.md.</div>
      </div></div></div>
-<div class="content hidden" id="viewReport">
+<div class="content ui-page hidden" id="viewReport">
  <nav class="rc-subnav" aria-label="Recherchieren"><button type="button" data-rc-sub="center">← Alle Firmen-Berichte</button></nav>
- <h1 class="ui-sr">Firmen-Bericht</h1>
- <div id="rpBody"><div class="empty">Kein Bericht ausgewählt.</div></div>
+ <div id="rpBody"><h1 class="ui-sr">Firmen-Bericht</h1><div class="empty">Kein Bericht ausgewählt.</div></div>
 </div>
 <!-- 2.0.0-dev86 (AP17, U4): Contact Explorer und Company Compare – nur lesend -->
 <div class="content ui-page hidden" id="viewContacts">
@@ -739,17 +728,15 @@
   <div class="ui-head"><h1 title="Recherche, Vertrieb und Abrechnung mit Zähler und Nenner">Kennzahlen</h1><span class="ui-meta" id="kzInfo" role="status" aria-live="polite"></span></div>
   <div id="kzBody"></div>
 </div>
-<div class="content hidden" id="viewQuality">
- <div class="eyebrow">FIRMEN · DATENPFLEGE</div>
- <div class="page-title"><div><h1>Daten aktuell halten.</h1><p>Veraltete Daten erkennen, Änderungen prüfen, Dubletten zusammenführen und abgelaufene Löschfristen abarbeiten. Wiederkehrende Recherchen stehen unter „Finden → Analysen“, Datenquellen unter „Einstellungen“. Unten: Messung der Firmensuche per Stichprobe. Nichts wird ohne deine Bestätigung überschrieben oder gelöscht.</p></div><span class="pill">Prüfen statt überschreiben</span></div>
- <div class="sales-metrics q-metrics" id="qMetrics"></div>
+<div class="content ui-page hidden" id="viewQuality">
+ <div class="ui-head"><h1 title="Veraltete Daten erkennen, Änderungen prüfen, Dubletten zusammenführen, abgelaufene Löschfristen abarbeiten. Nichts wird ohne deine Bestätigung überschrieben oder gelöscht.">Datenpflege</h1><span class="ui-meta" id="qMetrics"></span><span class="ui-sp"></span><span class="ui-pill">Prüfen statt überschreiben</span></div>
  <div class="sales-cols">
-  <section class="panel sales-section"><div class="studio-section-head"><div><span class="eyebrow">ÄNDERUNGSERKENNUNG</span><h2>Erkannte Änderungen</h2></div><button type="button" class="btn btn-ghost" id="qDetect">Jetzt prüfen ↻</button></div>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Erkannte Änderungen</h2></div><button type="button" class="btn btn-ghost" id="qDetect">Jetzt prüfen ↻</button></div>
    <p class="muted">Vergleicht neu ausgelesene Impressen mit den übernommenen Firmendaten, neue Website-Bewertungen mit der vorigen und Registerbekanntmachungen mit den Firmendaten.</p>
    <div id="qChanges" class="sales-list"></div></section>
-  <section class="panel sales-section"><span class="eyebrow">VERALTUNGS-KENNZEICHEN</span><h2>Veraltete Daten</h2><p class="muted" id="qStaleNotice"></p><div id="qStale" class="sales-list"></div>
+  <section class="panel sales-section"><h2>Veraltete Daten</h2><p class="muted" id="qStaleNotice"></p><div id="qStale" class="sales-list"></div>
    <div class="sales-subhead">Abgelaufene Löschfristen (Personendaten)</div><div id="qPrivacy" class="sales-list"></div></section>
-  <section class="panel sales-section q-dups-panel"><div class="studio-section-head"><div><span class="eyebrow">DUBLETTEN</span><h2>Doppelte Firmen im CRM</h2></div><button type="button" class="btn btn-ghost" id="qDupsReload">Neu prüfen ↻</button></div>
+  <section class="panel sales-section q-dups-panel"><div class="studio-section-head"><div><h2>Doppelte Firmen im CRM</h2></div><button type="button" class="btn btn-ghost" id="qDupsReload">Neu prüfen ↻</button></div>
    <p class="muted" id="qDupsNotice">Gleiche LEI/Registernummer, eigene Website oder gleicher Name am gleichen Ort. Andere Rechtsform (GmbH ≠ GmbH &amp; Co. KG), andere Registernummer oder anderer Ort gelten nie als Dublette.</p>
    <div id="qDups" class="sales-list"></div></section>
  </div>

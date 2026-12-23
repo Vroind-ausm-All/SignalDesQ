@@ -6,7 +6,9 @@
   const STATUS = {queued: ['wartet', 'wait'], running: ['läuft', 'wait'], paused: ['pausiert', 'mid'], done: ['fertig', 'ok'],
     partial: ['teilweise fertig', 'mid'], failed: ['fehlgeschlagen', 'bad'], cancelled: ['abgebrochen', 'off'], skipped: ['übersprungen', 'off'],
     quarantaene: ['Quarantäne – Freigabe unter Einstellungen → Sicherung', 'mid']};
-  const KIND = {sweep: 'Sammelsuche', website: 'Website-Suche', report: 'Firmen-Berichte', catalog_import: 'GLEIF-Katalog', bestand_abgleich: 'Abgleich lokaler Bestand'};
+  const KIND = {sweep: 'Sammelsuche', website: 'Website-Suche', report: 'Firmen-Berichte', catalog_import: 'GLEIF-Katalog', bestand_abgleich: 'Abgleich lokaler Bestand',
+    website_audit: 'Website-Bewertung', career_scan: 'Karriereseiten', lead_imprint: 'Impressum', osm_import: 'OpenStreetMap-Auszug'};
+  const RESULT = {website_audit: 'scoring', career_scan: 'signals', sweep: 'sichten'};  // Ansicht mit den Ergebnissen
   const open = new Set();
   let timer = null;
 
@@ -30,6 +32,7 @@
       j.status === 'paused' ? `<button type="button" class="text-button" data-jb="resume" data-id="${j.id}">Fortsetzen</button>` : '',
       active ? `<button type="button" class="text-button" data-jb="cancel" data-id="${j.id}">Abbrechen</button>` : '',
       j.failed && j.status !== 'quarantaene' ? `<button type="button" class="text-button" data-jb="retry" data-id="${j.id}">Fehlgeschlagene erneut</button>` : '',
+      RESULT[j.kind] && currentView === 'center' ? `<button type="button" class="text-button" data-go-view="${RESULT[j.kind]}">Ergebnisse</button>` : '',
       `<button type="button" class="text-button" data-jb="toggle" data-id="${j.id}">${open.has(j.id) ? 'Details zu' : 'Details'}</button>`].join('');
     return `<article class="jb-job ${esc(j.status)}"><div class="jb-head"><div><b>${esc(j.label)}</b><small>${esc(KIND[j.kind] || j.kind)} · ${finished}/${j.total}
       ${j.failed ? ` · <span class="late">${j.failed} mit Fehler</span>` : ''}${j.skipped ? ` · ${j.skipped} übersprungen` : ''}</small></div>${pill(j.status)}</div>
@@ -47,7 +50,7 @@
       const details = {};
       await Promise.all([...open].filter(id => list.some(j => j.id === id)).map(async id => { details[id] = await api(`/research/jobs/${id}`); }));
       box.innerHTML = list.length ? `<div class="jb-meta muted">Hintergrund-Aufträge laufen weiter, auch nach einem Neustart von SignalDesk. Gleichzeitig: höchstens ${r.max_workers} Websites, je Domain eine.</div>`
-        + list.map(j => jobRow(j, details[j.id])).join('') : '<div class="empty">Noch keine Recherche-Aufträge.</div>';
+        + list.map(j => jobRow(j, details[j.id])).join('') : '<div class="empty">Noch keine Aufträge.</div>';
       applyDataWidths(box);
       return list.some(j => ['queued', 'running'].includes(j.status));
     } catch (e) {

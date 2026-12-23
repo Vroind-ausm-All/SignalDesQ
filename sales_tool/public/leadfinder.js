@@ -138,7 +138,7 @@
       if (!ids.length || !confirm(`${ids.length} Treffer als Firmen übernehmen? Jede startet mit Rechtsstatus „unbekannt“.`)) return;
       let ok = 0;
       for (const id of ids) { try { await review(id, 'uebernehmen', true); ok++; } catch (err) { toast(err.message, true); } }
-      toast(`${ok} Firma/Firmen übernommen`);
+      toast(`${uiCount(ok, 'Firma', 'Firmen')} übernommen`);
       render(current); await reload(); loadRuns();
     });
     $('#viewFinder').addEventListener('change', e => { if (e.target.matches('[data-lf-check]')) updateSelected(); });

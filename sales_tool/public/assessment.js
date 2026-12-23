@@ -89,6 +89,7 @@
     const g = grades[id];
     return `${gradeChip(g.grade)}<b>${esc(window.gradeLabel(g.grade))}</b><small>${esc(g.coverage_pct)} % der Kriterien bekannt</small>`;
   };
+  window.leadGradeTitle = id => (id in grades ? `${window.gradeLabel(grades[id].grade)} – ${grades[id].coverage_pct} % der Kriterien bekannt` : 'abgeschlossen');
   const RANK = {A: 0, B: 1, C: 3, X: 4};
   // Reihenfolge für Listen: A, B, unbekannt, C, Ausschluss
   window.leadGradeRank = id => (id in grades ? (RANK[grades[id].grade] ?? 2) : 2);

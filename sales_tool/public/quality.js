@@ -38,6 +38,8 @@
   async function loadJobs() {
     const d = await api('/quality/jobs');
     $('#qJobsNotice').textContent = d.notice;
+    const on = d.jobs.filter(j => j.enabled), next = on.map(j => j.next_run_at).filter(Boolean).sort()[0];
+    $('#qJobsState').textContent = d.jobs.length ? `${on.length} von ${d.jobs.length} aktiv${next ? ` · nächster Lauf ${dateTime(next)} (UTC)` : ''}` : 'noch keine';
     if (!$('#qJobKind').options.length) $('#qJobKind').innerHTML = Object.entries(d.kinds).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
     $('#qJobs').innerHTML = d.jobs.length ? d.jobs.map(j => `<div class="sales-item"><div><strong>${esc(j.label)} ${j.enabled ? '' : '<span class="si-perm abgelehnt">pausiert</span>'}</strong>
         <small>${esc(j.kind_label)} · alle ${j.interval_days} Tage · nächster Lauf ${esc(dateTime(j.next_run_at))} (UTC)</small>
@@ -134,17 +136,20 @@
   async function loadDups() {
     const d = await api('/leads/duplicates');
     dupPairs = d.pairs;
+    drawDups();
+    return d.total;
+  }
+  function drawDups() {
     const side = (l, inv) => `<div class="q-dup-side"><b>#${l.id} ${esc(l.company)}</b><small>${esc([l.legal_form, l.location, l.register_number, (l.website || '').replace(/^https?:\/\//, '')].filter(Boolean).join(' · ') || '–')}</small>
-      <small>Phase ${esc((typeof stageNames !== 'undefined' && stageNames[l.stage]) || l.stage)} · seit ${esc(fmtDate((l.created_at || '').slice(0, 10)))}${inv ? ` · <b>${inv} Rechnung(en)</b>` : ''}</small></div>`;
-    $('#qDups').innerHTML = d.pairs.length ? d.pairs.map((p, i) => {
+      <small>Phase ${esc((typeof stageNames !== 'undefined' && stageNames[l.stage]) || l.stage)} · seit ${esc(fmtDate((l.created_at || '').slice(0, 10)))}${inv ? ` · <b>${uiCount(inv, 'Rechnung', 'Rechnungen')}</b>` : ''}</small></div>`;
+    $('#qDups').innerHTML = dupPairs.length ? uiMore.cut('dups', dupPairs, 10, drawDups).map((p, i) => {
       const invK = p.invoices[String(p.keep.id)], invD = p.invoices[String(p.drop.id)];
       const [keep, drop] = invD && !invK ? [p.drop, p.keep] : [p.keep, p.drop];
       return `<div class="sales-item q-dup"><div class="q-dup-pair">${side(keep, p.invoices[String(keep.id)])}<span class="q-dup-arrow" aria-hidden="true">⟵</span>${side(drop, p.invoices[String(drop.id)])}</div>
         <small><span class="sw-web ${p.verdict === 'same' ? 'ok' : 'mid'}">${p.verdict === 'same' ? 'sicher gleich' : 'möglich'}</span> ${esc(p.reason)}</small>
         <div class="acc-btn-group">${invK && invD ? '<span class="muted">Beide haben Rechnungen – nicht zusammenführbar</span>' : `<button type="button" class="btn btn-primary" data-q-merge="${i}" data-keep="${keep.id}" data-drop="${drop.id}">Zusammenführen (#${keep.id} behalten)</button>`}
         <button type="button" class="btn btn-ghost" data-q-notdup="${i}">Keine Dublette</button></div></div>`;
-    }).join('') : '<div class="empty">Keine doppelten Firmen gefunden.</div>';
-    return d.total;
+    }).join('') + uiMore.foot('dups') : '<div class="empty">Keine doppelten Firmen gefunden.</div>';
   }
 
   // v1.19: Wiederherstellen, Offline-Modus, automatische Firmendaten
@@ -191,7 +196,7 @@
     if (!$('#viewQuality')) return;
     try {
       const [changes, stale] = await Promise.all([loadChanges(), loadStale(), loadJobs(), loadSettings(), loadSecurity(), loadAuth(), loadResearchTech(), loadDups(), loadRestore(), loadServiceProfile()]);
-      $('#qMetrics').innerHTML = `<div class="panel"><small>Offene Änderungen</small><strong>${changes}</strong></div><div class="panel"><small>Firmen mit veralteten Daten</small><strong>${stale.leads.length}</strong></div><div class="panel"><small>Abgelaufene Löschfristen</small><strong>${stale.privacy_expired.length}</strong></div>`;
+      $('#qMetrics').textContent = `${uiCount(changes, 'offene Änderung', 'offene Änderungen')} · ${uiCount(stale.leads.length, 'Firma', 'Firmen')} mit veralteten Daten · ${uiCount(stale.privacy_expired.length, 'abgelaufene Löschfrist', 'abgelaufene Löschfristen')}`;
       const badge = changes + stale.privacy_expired.length;
       $('#qNavBadge').textContent = badge ? String(badge) : '';
     } catch (e) { toast(e.message, true); }
@@ -211,8 +216,8 @@
 
   function init() {
     if (!$('#viewQuality')) return;
-    $('#qDupsReload').addEventListener('click', () => loadDups().then(n => toast(`${n} mögliche Dublette(n)`)).catch(e => toast(e.message, true)));
-    $('#qDetect').addEventListener('click', () => act(() => api('/quality/changes/detect', 'POST', {}), r => `${r.impressum + r.website + r.register} neue Änderung(en) erkannt`));
+    $('#qDupsReload').addEventListener('click', () => loadDups().then(n => toast(`${uiCount(n, 'mögliche Dublette', 'mögliche Dubletten')}`)).catch(e => toast(e.message, true)));
+    $('#qDetect').addEventListener('click', () => act(() => api('/quality/changes/detect', 'POST', {}), r => `${uiCount(r.impressum + r.website + r.register, 'neue Änderung', 'neue Änderungen')} erkannt`));
     $('#qRestoreFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) doRestore('', /\.sdenc$/i.test(f.name), f); });
     // Abzeichen folgt der Antwort sofort, nicht erst nach dem Neuladen des ganzen Abschnitts (zehn Abfragen)
     $('#qOffline').addEventListener('change', e => act(async () => { const r = await api('/system/offline', 'PUT', {enabled: e.target.checked}); window.setOfflineBadge?.(r); return r; },
@@ -273,7 +278,7 @@
       const rs = t.closest('[data-q-restore]'); if (rs) return doRestore(rs.dataset.qRestore, rs.dataset.enc === '1');
       const qr = t.closest('[data-q-qrelease]');
       if (qr) return act(() => api(`/research/quarantaene/${qr.dataset.qQrelease}/freigeben`, 'POST', {}),
-        r2 => 'Freigegeben' + (r2.blocked_on_release ? ` – ${r2.blocked_on_release} gesperrte Firma/Firmen übersprungen` : ''));
+        r2 => 'Freigegeben' + (r2.blocked_on_release ? ` – ${uiCount(r2.blocked_on_release, 'gesperrte Firma', 'gesperrte Firmen')} übersprungen` : ''));
       const qd = t.closest('[data-q-qdiscard]');
       if (qd) { if (confirm('Auftrag verwerfen? Er wird abgebrochen; bereits erledigte Schritte bleiben erhalten.')) act(() => api(`/research/quarantaene/${qd.dataset.qQdiscard}/verwerfen`, 'POST', {}), 'Verworfen'); return; }
       const mg = t.closest('[data-q-merge]');

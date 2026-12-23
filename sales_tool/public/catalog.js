@@ -67,7 +67,7 @@
       if (!chosen.size) return toast('Bitte Firmen auswählen', true);
       try {
         const r = await api('/catalog/take-over', 'POST', {leis: [...chosen].slice(0, 500)});
-        toast(`${r.new} neu in der Sichtung · ${r.merged} mit vorhandenen Treffern zusammengeführt · ${r.known} schon bekannt${r.possible ? ` · ${r.possible} mögliche Dublette(n) zur Prüfung` : ''}`);
+        toast(`${r.new} neu in der Sichtung · ${r.merged} mit vorhandenen Treffern zusammengeführt · ${r.known} schon bekannt${r.possible ? ` · ${uiCount(r.possible, 'mögliche Dublette', 'mögliche Dubletten')} zur Prüfung` : ''}`);
         chosen.clear();
         $('#catSearch').requestSubmit();
         if (window.refreshSweep) window.refreshSweep();

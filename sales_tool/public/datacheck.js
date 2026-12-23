@@ -40,7 +40,7 @@
     if (csvText) body.csv = csvText;
     try {
       const run = await api('/imprint/runs', 'POST', body);
-      toast(`${run.total} Domain(s) werden geprüft${run.skipped_suppressed ? ` · ${run.skipped_suppressed} auf der Sperrliste übersprungen` : ''}${run.rejected.length ? ` · ${run.rejected.length} ungültige Zeile(n) ignoriert` : ''}`);
+      toast(`${run.total} Domain(s) werden geprüft${run.skipped_suppressed ? ` · ${run.skipped_suppressed} auf der Sperrliste übersprungen` : ''}${run.rejected.length ? ` · ${uiCount(run.rejected.length, 'ungültige Zeile', 'ungültige Zeilen')} ignoriert` : ''}`);
       f.reset(); csvText = ''; $('#dcCsvInfo').textContent = '';
       await loadRuns();
       openRun(run.id);
@@ -60,7 +60,7 @@
     }
     try {
       const run = await api('/imprint/runs/breite', 'POST', body);
-      toast(`${fmtN(run.total)} Domain(s) eingereiht${run.skipped_suppressed ? ` · ${fmtN(run.skipped_suppressed)} gesperrt, nicht abgerufen` : ''}${run.rejected_count ? ` · ${fmtN(run.rejected_count)} ungültige Zeile(n)` : ''}`);
+      toast(`${fmtN(run.total)} Domain(s) eingereiht${run.skipped_suppressed ? ` · ${fmtN(run.skipped_suppressed)} gesperrt, nicht abgerufen` : ''}${run.rejected_count ? ` · ${uiCount(run.rejected_count, 'ungültige Zeile', 'ungültige Zeilen')}` : ''}`);
       $('#dcWideCsv').value = '';
       await loadRuns();
       openRun(run.id);
@@ -113,7 +113,7 @@
     const entities = r.entities.length > 1 || needsChoice ? `<div class="dc-entities"><b>Gesellschaften auf dieser Domain:</b><small>Bei Auswahl eines anderen oder ungeklärten Rechtsträgers werden ausschließlich Name und Rechtsform übernommen.</small>${r.entities.map((e, n) => `<label><input type="radio" name="dc-ent-${i.id}" value="${n}" data-identity-only="${needsChoice || n > 0}" ${!needsChoice && n === 0 ? 'checked' : ''} ${open ? '' : 'disabled'}> ${esc(e.name)}${e.role ? ` <small>(${esc(e.role)})</small>` : ''}${e.register ? ` <small>· ${esc(e.register)}</small>` : ''}</label>`).join('')}</div>` : '';
     const keep = wide ? 'als Kandidaten zur Prüfung ablegen (mit Löschfrist)' : 'als Kontakte übernehmen (mit Datenschutz-Nachweis)';
     const persons = !needsChoice && r.representatives.length ? `<div class="dc-persons"><b>Vertretungsberechtigt laut Impressum:</b> ${r.representatives.map(p => `${esc(p.name)} <small>(${esc(p.role)})</small>`).join(', ')}${open ? `<label class="dc-inline"><input type="checkbox" data-dc-persons checked> ${keep}</label>` : ''}${wide && i.persons_until ? `<small class="muted">Wird ohne Übernahme gelöscht am ${esc(fmtDate(i.persons_until.slice(0, 10)))}.</small>` : ''}</div>`
-      : (r.representatives_as_candidates ? `<div class="dc-persons"><small>${fmtN(r.representatives_as_candidates)} Person(en) als Kandidat(en) bei der Firma abgelegt – Prüfung unter Ansprechpartner.</small></div>` : '');
+      : (r.representatives_as_candidates ? `<div class="dc-persons"><small>${uiCount(r.representatives_as_candidates, 'Person', 'Personen')} als ${r.representatives_as_candidates === 1 ? 'Kandidat' : 'Kandidaten'} bei der Firma abgelegt – Prüfung unter Ansprechpartner.</small></div>` : '');
     const actions = open ? `<div class="acc-btn-group">${i.duplicate_lead_id ? `<button type="button" class="btn btn-primary" data-dc-review="${i.id}" data-decision="ergaenzen">Firma #${i.duplicate_lead_id} ergänzen</button>` : `<button type="button" class="btn btn-primary" data-dc-review="${i.id}" data-decision="neu">Als neue Firma übernehmen</button>`}<label class="dc-inline"><input type="checkbox" data-dc-overwrite> bestehende Werte überschreiben</label><button type="button" class="btn btn-ghost" data-dc-review="${i.id}" data-decision="verwerfen">Verwerfen</button><a class="btn btn-ghost" href="${esc(r.imprint_url)}" target="_blank" rel="noopener noreferrer">Impressum öffnen ↗</a></div>` : (i.lead_id ? `<button type="button" class="text-button" data-dc-lead="${i.lead_id}">Firma öffnen ↗</button>` : '');
     return `<article class="dc-item" data-dc-item="${i.id}">${head}${r.warnings.map(w => `<div class="sales-banner sales-warning">${esc(w)}</div>`).join('')}${entities}<div class="table-wrap"><table class="acc-table dc-table"><thead><tr><th></th><th>Feld</th><th>Wert</th><th>Beleg (wörtlich)</th><th>Qualität</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">Keine Felder erkannt.</td></tr>'}</tbody></table></div>${missing.length ? `<small class="muted">Nicht gefunden (bleibt leer): ${esc(missing.join(', '))}</small>` : ''}${persons}${actions}</article>`;
   }
@@ -134,7 +134,7 @@
     }
     try {
       const res = await api(`/imprint/items/${id}/review`, 'POST', body);
-      toast(decision === 'verwerfen' ? 'Verworfen' : `Übernommen in Firma #${res.lead_id}: ${res.applied.length} Feld(er)${res.kept_existing.length ? `, ${res.kept_existing.length} bestehende Werte behalten` : ''}${res.persons_added ? `, ${res.persons_added} Person(en)` : ''}${res.candidates_added ? `, ${res.candidates_added} Kandidat(en) zur Prüfung` : ''}`);
+      toast(decision === 'verwerfen' ? 'Verworfen' : `Übernommen in Firma #${res.lead_id}: ${uiCount(res.applied.length, 'Feld', 'Felder')}${res.kept_existing.length ? `, ${res.kept_existing.length} bestehende Werte behalten` : ''}${res.persons_added ? `, ${uiCount(res.persons_added, 'Person', 'Personen')}` : ''}${res.candidates_added ? `, ${uiCount(res.candidates_added, 'Kandidat', 'Kandidaten')} zur Prüfung` : ''}`);
       await reload(); openRun(currentRun, true); loadRuns(); loadPrivacy();
     } catch (err) { toast(err.message, true); }
   }
@@ -244,7 +244,7 @@
     const vals = d.values.length ? `<ul class="rd-values">${d.values.map(v => `<li><b>${esc(v.label)}: ${esc(v.value)}</b> <small class="muted">${esc(v.where)} · ${esc(FACT_STATE[v.status] || v.status)}</small></li>`).join('')}</ul>` : '';
     const warn = d.warnings.length ? `<small class="late">${d.warnings.map(esc).join(' · ')}</small>` : '';
     return `<div class="sales-item"><div><strong>${esc(d.doc_type_label)} · ${esc(d.filename)}</strong>
-      <small>${esc(DOC_KIND[d.kind] || d.kind)}${d.pages ? ` · ${d.pages} Seite(n)` : ''} · ${esc(fmtDate(String(d.uploaded_at).slice(0, 10)))} · Prüfsumme ${esc(d.content_hash.slice(7, 19))}…${d.uploaded_by ? ' · ' + esc(d.uploaded_by) : ''}</small>
+      <small>${esc(DOC_KIND[d.kind] || d.kind)}${d.pages ? ` · ${uiCount(d.pages, 'Seite', 'Seiten')}` : ''} · ${esc(fmtDate(String(d.uploaded_at).slice(0, 10)))} · Prüfsumme ${esc(d.content_hash.slice(7, 19))}…${d.uploaded_by ? ' · ' + esc(d.uploaded_by) : ''}</small>
       ${vals}${warn}<small class="muted">Vorschläge stehen unter „Alle Feldbelege“ und werden erst mit „bestätigt“ in die Firma übernommen; eine Mutter-Hypothese bestätigt nur ein Mensch im Organisationsgraph.</small></div>
       <button type="button" class="btn btn-ghost" data-rd-del="${d.id}">Entfernen</button></div>`;
   }
@@ -280,7 +280,7 @@
       const resp = await fetch(`/api/leads/${currentLeadId}/documents?` + qs, {method: 'POST', headers: {'Content-Type': file.type || 'application/octet-stream'}, body: file});
       const r = await resp.json();
       if (!resp.ok) throw Error(r.error || 'Upload fehlgeschlagen');
-      note.textContent = r.duplicate ? 'Dieses Dokument liegt schon in der Akte.' : `${r.values.length} Angabe(n) mit Fundstelle vorgeschlagen.`;
+      note.textContent = r.duplicate ? 'Dieses Dokument liegt schon in der Akte.' : `${uiCount(r.values.length, 'Angabe', 'Angaben')} mit Fundstelle vorgeschlagen.`;
       await window.loadRegisterDocs(currentLeadId);
       if (window.loadCompanyFacts) window.loadCompanyFacts(currentLeadId);
     } catch (e) { note.textContent = ''; toast(e.message, true); }

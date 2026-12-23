@@ -21,6 +21,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin, urlsplit
+from .texte import mehrzahl
 
 SETTING = 'caldav'
 OWN_UID = re.compile(r'^meeting-\d+@signaldesk\.local$')
@@ -268,7 +269,7 @@ def sync(conn, db_path):
     from .quality import put_setting
     s = _settings(conn)
     s['last_sync'] = dt.datetime.now().isoformat(timespec='seconds')
-    s['last_result'] = f'{put_n} Termin(e) übertragen, {skip_n} unverändert, {del_n} entfernt, {len(busy)} belegte Zeit(en) gelesen'
+    s['last_result'] = f'{mehrzahl(put_n, "Termin", "Termine")} übertragen, {skip_n} unverändert, {del_n} entfernt, {mehrzahl(len(busy), "belegte Zeit", "belegte Zeiten")} gelesen'
     put_setting(conn, SETTING, s)
     conn.commit()
     return {**view(conn, db_path), 'pushed': put_n, 'unchanged': skip_n, 'deleted': del_n, 'busy': len(busy)}

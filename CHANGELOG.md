@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.0.0-dev106 – Nutzbarkeit: ein Kopf für alle Ansichten, ein Ort für Aufträge, kürzerer Weg zum Gespräch (AP26–AP28)
+
+- **Einheitlicher Kopf (AP27):** Recherche & Berichte, URL-Recherche, Website-Scoring, Kaufsignale, Import, Datenpflege, Pipeline und der Firmen-Bericht haben jetzt den Kopf des Baukastens statt großer Überschrift mit Einleitung; die Einleitung steht im Hinweistext der Überschrift. Kennzahl-Kacheln in Kaufsignale, Datenpflege und Pipeline sind eine Zeile im Kopf. Beginn des Arbeitsinhalts bei 1280 px, 300 erfundene Firmen: Kaufsignale 519 → 236 px, Recherche & Berichte 327 → 184 px, Website-Scoring 327 → 200 px, Datenpflege 295 → 132 px.
+- **Ein Ort für Aufträge (AP28):** „Recherche-Aufträge“ und „Laufende Aufträge“ sind zusammengelegt; ein Bericht steht dort nur noch einmal. Bewertungen, Karriereseiten und Sammelsuchen haben einen Knopf „Ergebnisse“. „Aufträge nach Zeitplan“ steht mit Kurzstand vor der Firmenliste, das Formular ist zugeklappt.
+- **Kürzerer Weg zum Gespräch (AP28):** Im fertigen Firmen-Bericht führt „Gespräch dokumentieren“ direkt zum Formular mit vorausgewählter Firma – zwei statt drei Klicks ab der Recherche. Bei gesperrten Firmen gibt es den Knopf nicht. Die Freigabe je Kontaktaktion und die Sperrprüfung sind unverändert.
+- **Erste Schritte (AP28):** Neben „Firma erfassen“ gibt es „Firmen suchen“.
+- **Deaktivierte Knöpfe** sahen in der ganzen Oberfläche aus wie aktive, weil eine Regel dafür fehlte. Jetzt sind sie blass.
+- **Sprache (AP26):** Auch die Texte des Servers (Hinweise, Auftragsnamen, Prüfsiegel, Protokolleinträge) haben die richtige Mehrzahl, z. B. „1 Kandidat wartet“ statt „1 Kandidat(en) warten“. Bereits gespeicherte Einträge bleiben, wie sie sind.
+- Tests: `tests/e2e/test_ap27_ansichten_browser.py` (4), `tests/test_ap23_nutzbarkeit.py` um die Servertexte erweitert. Kein Schemawechsel.
+
+## 2.0.0-dev105 – Nutzbarkeit: Arbeit zuerst, kurze Listen, keine rohen Felder (AP23–AP26)
+
+Grundlage ist ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Der Plan mit sechs Paketen steht im Arbeitsplan (AP23–AP28).
+
+- **Kontakt & Termine:** Freigabe, Gespräch, E-Mail-Entwurf und Termin stehen jetzt vor den abgeleiteten Vorschlägen. Das Gesprächsformular begann bei 40 Firmen 5.346 px unter dem Seitenanfang, jetzt bei 590 px. Vorschläge und Freigaben erscheinen zu fünft, offene Freigaben zuerst; angefangene Eingaben bleiben beim Nachladen stehen. Regeln für Sperre und Freigabe sind unverändert.
+- **Lange Listen in Schritten:** Recherche, Dubletten, Aufgaben, Vorschläge und Freigaben zeigen die ersten Einträge und darunter „Weitere … anzeigen“ mit der Gesamtzahl. Mit 300 Firmen: Recherche & Berichte 43.002 → 6.485 px, Datenpflege 46.245 → 3.518 px. Suche und Filter gehen weiter über alle Firmen. „Alle auswählen“ in der Recherche wählt nur die angezeigten.
+- **Darstellungsfehler:** Die Reiter in „Kaufsignale“ und in den Recherche-Details waren seit dev53 ungestaltet, weil ihre Regeln entfernt wurden. In der Firmenliste lief „Datenlage unzureichend“ in die Spalte „Quelle“. Mehrere Eingabefelder hatten keine Gestaltung; jetzt gibt es eine Grundform für alle.
+- **Zähler:** „bis heute fällig“ in Kontakt & Termine blieb bei 100 Schritten und 80 Aufgaben stehen. Er zählt jetzt alles.
+- **Erster Start:** „Erste Schritte“ ist offen, solange noch keine Firma erfasst ist.
+- **Sprache:** richtige Mehrzahl statt „Angebot(e)“ oder „Firma/Firmen“ in der ganzen Oberfläche, deutsche statt englischer Überschriften. „Call-Arbeitsplatz“ heißt „Gespräch dokumentieren“, „Mail-Assistent“ heißt „E-Mail-Entwurf“. Aufgaben zeigt keinen Hauptknopf mehr für null Berichte. Texte vom Server folgen.
+- **Recherche-Stapel:** Bei mehr als 50 ausgewählten Firmen sagt die Meldung jetzt, dass nur die ersten 50 Berichte gestartet wurden. Bisher fehlte der Hinweis.
+- Tests: `tests/test_ap23_nutzbarkeit.py` (5) und `tests/e2e/test_ap23_nutzbarkeit_browser.py` (3). Kein Schemawechsel.
+
 ## 2.0.0-dev104 – Zusammenführung mit main (AP22)
 
 R6.9 wurde zweimal parallel umgesetzt: auf `main` als AP22 (2.0.0-dev101) und in diesem Zweig (ebenfalls als 2.0.0-dev101). Beide Fassungen sind jetzt zusammengeführt.

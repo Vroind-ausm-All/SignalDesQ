@@ -88,7 +88,7 @@ class StudyTests(StudyBase):
         answers = next(t for t in a['tasks'] if t['kind'] == 'frage')['answers']
         self.assertEqual(answers, [{'code': 'P1', 'text': 'Kontaktseite schwer zu finden'}], 'unbestätigte Antwort zählt nicht')
         self.assertIn('Erst 2 bestätigte', a['notice'])
-        self.assertIn('1 Sitzung(en) ohne Bestätigung', a['notice'])
+        self.assertIn('1 Sitzung ohne Bestätigung zählt nicht', a['notice'])
         self.assertEqual([s['code'] for s in v['sessions']], ['P1', 'P2', 'P3'])
 
     def test_validation_and_privacy(self):

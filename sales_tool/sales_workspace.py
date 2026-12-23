@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from .texte import mehrzahl
 
 # 2.0.0-dev16 (Produktreview M12): Pakete (PACKAGES, PACKAGE_DETAILS) und Zusatzleistungen (ADDONS) des früheren
 # Paket-Rechners sind im zentralen Katalog (catalog.py) aufgegangen. Preise kommen ausschließlich von dort;
@@ -161,7 +162,7 @@ def create_meeting(conn,data):
     from .caldav import conflicts  # 2.0.0-dev42 (M24): Überschneidungen mit belegten Kalenderzeiten und anderen Terminen
     clash=conflicts(conn,data.get('starts_at',''),data.get('duration_min') or 30,cur.lastrowid)
     return {'id':cur.lastrowid,'saved':True,'opportunity_id':chance,'conflicts':clash,
-            'warning':(f"Achtung: überschneidet sich mit {len(clash)} belegten Zeit(en) – bitte prüfen." if clash else '')}
+            'warning':(f"Achtung: überschneidet sich mit {mehrzahl(len(clash), 'belegten Zeit', 'belegten Zeiten')} – bitte prüfen." if clash else '')}
 
 
 def daily_view(conn):
@@ -171,8 +172,11 @@ def daily_view(conn):
     meetings=[dict(r) for r in conn.execute('''SELECT m.*,l.company FROM meetings m JOIN leads l ON l.id=m.lead_id WHERE m.status IN ('geplant','bestaetigt') ORDER BY m.starts_at LIMIT 80''')]
     lead_steps=[{'id':r['id'],'company':r['company'],'next_step':r['next_step'],'next_date':r['next_date']} for r in leads if r['next_step']]
     proposals=[dict(r) for r in conn.execute("SELECT p.id,p.lead_id,p.status,l.company,p.created_at FROM proposals p JOIN leads l ON l.id=p.lead_id ORDER BY p.id DESC LIMIT 50")]
+    # 2.0.0-dev105 (AP23): eigene Zählung – die Listen oben sind begrenzt, der Zähler blieb dadurch bei 100 Schritten und 80 Aufgaben stehen
+    due=conn.execute('''SELECT (SELECT COUNT(*) FROM tasks t LEFT JOIN leads l ON l.id=t.lead_id WHERE t.done=0 AND t.due_date!='' AND t.due_date<=? AND (l.id IS NULL OR l.stage!='gesperrt'))
+        +(SELECT COUNT(*) FROM leads WHERE next_step!='' AND next_date!='' AND next_date<=? AND stage NOT IN ('gewonnen','verloren','gesperrt'))''',(today,today)).fetchone()[0]
     return {'today':today,'tasks':todos,'meetings':meetings,'lead_steps':lead_steps,'proposals':proposals,
-            'due_count':sum(1 for t in todos if t['due_date'] and t['due_date']<=today)+sum(1 for l in lead_steps if l['next_date'] and l['next_date']<=today),
+            'due_count':due,
             'calls_logged':conn.execute('SELECT COUNT(*) FROM calls').fetchone()[0]}
 
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+from .texte import mehrzahl
 
 # (Schlüssel, Thema, Frage an den Kunden, was zunächst anfordern)
 QUESTIONS = {
@@ -143,7 +144,7 @@ def save(conn, oid, data):
                      (oid, a['key'], status, text))
     if answers:
         conn.execute('INSERT INTO activities(lead_id, activity_type, detail) VALUES (?,?,?)',
-                     (row['lead_id'], 'notiz', f"Briefing der Chance „{row['title']}“ aktualisiert ({len(answers)} Angabe(n))."))
+                     (row['lead_id'], 'notiz', f"Briefing der Chance „{row['title']}“ aktualisiert ({mehrzahl(len(answers), 'Angabe', 'Angaben')})."))
     conn.commit()
     return get(conn, oid)
 

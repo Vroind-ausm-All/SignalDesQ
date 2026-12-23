@@ -17,6 +17,7 @@ import re
 
 from . import gemeinden as gm
 from . import industries as ind
+from .texte import mehrzahl
 
 KEY = 'target_profile_v1'  # das aktive Zielprofil (bewertet alle Firmen)
 PROFILES_KEY = 'target_profiles_v1'  # U6 (2.0.0-dev103): gespeicherte Zielprofile, eines je Angebot
@@ -293,7 +294,7 @@ def fit(conn, lead, profile=None, lock=None):
     else:
         crits.append(_crit('anlass', 'Anlass mit Quelle', 20, 'unbekannt', 'Kein Anlass belegt. Das heißt nicht, dass es keinen gibt.', act))
     if contra and contra >= max(1, pro):
-        warnings.append(f'{contra} Gegenhinweis(e), z. B. eigene Stelle für die Aufgabe ausgeschrieben.')
+        warnings.append(f'{mehrzahl(contra, "Gegenhinweis", "Gegenhinweise")}, z. B. eigene Stelle für die Aufgabe ausgeschrieben.')
 
     ws = conn.execute('SELECT potential, coverage FROM website_scores WHERE lead_id=? ORDER BY id DESC LIMIT 1', (lid,)).fetchone()
     act = {'label': 'Firmen-Bericht erstellen', 'view': 'report', 'lead_id': lid}
@@ -614,7 +615,7 @@ def reachability(conn, lead, profile=None, lock=None, now=None):
     elif not known:
         status, hint = 'kein_weg', 'Kein Kontaktweg belegt – Impressum lesen lassen.'
     elif tries:
-        status, hint = 'versuch_offen', f'{len(tries)} vergebliche(r) Versuch(e). Nächster Versuch {SLOTS[slot]} ({why}).'
+        status, hint = 'versuch_offen', f'{mehrzahl(len(tries), "vergeblicher Versuch", "vergebliche Versuche")}. Nächster Versuch {SLOTS[slot]} ({why}).'
     else:
         status, hint = 'bereit', 'Kontaktwege belegt: ' + ', '.join(known) + '. Vor dem Erstkontakt die Rechtsgrundlage dokumentieren.'
     return {'status': status, 'hint': hint, 'channels': channels, 'attempts_open': len(tries), 'attempts_total': total['n'] or 0,

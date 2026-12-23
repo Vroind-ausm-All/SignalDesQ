@@ -36,6 +36,7 @@ import re
 import unicodedata
 
 from .research.evidence import check_ref, text_ref
+from .texte import mehrzahl
 
 KINDS = {
     # Art: (Bezeichnung, erlaubte Quellen, erlaubte Ziele, Pflichtbelege, Hierarchie)
@@ -654,7 +655,7 @@ def purge_lead_people(conn, lead_id, why='Sperre'):
         return 0
     n = conn.execute(f'DELETE FROM relation_claims WHERE lead_id=? AND {PERSON_CLAUSE}', (lead_id,)).rowcount
     if n:
-        _audit(conn, lead_id, 'graph_personen_geloescht', f'{n} Personenbeziehung(en) gelöscht: {why}')
+        _audit(conn, lead_id, 'graph_personen_geloescht', f'{mehrzahl(n, "Personenbeziehung", "Personenbeziehungen")} gelöscht: {why}')
     return n
 
 

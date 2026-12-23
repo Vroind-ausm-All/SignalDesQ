@@ -137,7 +137,7 @@
   function columns() {
     // Schnellansicht offen (ab 1280 px rückt die Liste zur Seite): schmale Liste mit Firma · Phase · Knopf, der Rest steht im Panel
     const narrow = typeof peek !== 'undefined' && peek.open && peek.source === 'leads' && matchMedia('(min-width:1280px)').matches;
-    const tpl = narrow ? 'minmax(0,1fr) 128px 36px' : ['minmax(0,1.5fr)', 'minmax(0,1.15fr)', '80px', '94px', 'minmax(0,1fr)', 'minmax(0,1.25fr)', ...shown().map(k => COLS[k][1]), '36px'].join(' ');
+    const tpl = narrow ? 'minmax(0,1fr) 128px 36px' : ['minmax(0,1.4fr)', 'minmax(0,1.1fr)', '80px', '94px', 'minmax(0,1.4fr)', 'minmax(0,1fr)', ...shown().map(k => COLS[k][1]), '36px'].join(' ');
     $('#leadTable')?.style.setProperty('--ui-cols', tpl);
   }
 
@@ -148,7 +148,7 @@
       offer: () => `<td class="ui-cut">${l.offer && config.offers[l.offer] ? esc(config.offers[l.offer].title) : '<span class="muted">noch nicht gewählt</span>'}</td>`,
     };
     return `<tr class="ui-row" data-lead="${l.id}" tabindex="0" title="Akte öffnen"><td class="ui-main"><b>${esc(l.company)}</b><small>${esc(l.industry || 'Branche unbekannt')} · ${l.employees || '?'} MA</small><span class="ll-source-mobile">${esc(sourceCaption(l.origin))}${l.origin ? ' · ' + esc(sourceDate(l.origin)) : ''}</span></td>
-      <td class="ll-next">${nextCell(l)}</td><td class="ll-due">${dueCell(l)}</td><td class="ll-stage">${stagePill(l.stage)}</td><td class="fit-cell">${window.leadGradeCell ? window.leadGradeCell(l.id) : ''}</td>
+      <td class="ll-next">${nextCell(l)}</td><td class="ll-due">${dueCell(l)}</td><td class="ll-stage">${stagePill(l.stage)}</td><td class="fit-cell" title="${window.leadGradeTitle ? esc(window.leadGradeTitle(l.id)) : ''}">${window.leadGradeCell ? window.leadGradeCell(l.id) : ''}</td>
       <td class="ui-main ll-source" title="${esc(sourceCaption(l.origin))} · ${esc(sourceDate(l.origin))}"><b>${esc(sourceCaption(l.origin))}</b><small>${l.origin ? esc(sourceDate(l.origin)) : 'Kein Quelleneintrag'}</small></td>
       ${shown().map(k => cells[k]()).join('')}<td class="ll-peek-cell"><button type="button" class="ll-peek-btn" data-ll-peek="${l.id}" aria-label="Schnellansicht ${esc(l.company)}" title="Schnellansicht (Leertaste)">›</button></td></tr>`;
   }

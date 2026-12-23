@@ -188,7 +188,7 @@ def _refs(value):
 
 
 def _entry(head, key):
-    """Wert eines Schlüssels im Wörterbuch: Verweis(e) oder Array-Inhalt (vereinfacht, genügt für /Kids, /Contents, /Pages)."""
+    """Wert eines Schlüssels im Wörterbuch: Verweise oder Array-Inhalt (vereinfacht, genügt für /Kids, /Contents, /Pages)."""
     m = re.search(rb'/' + key + rb'\s*(\[[^\]]*\]|\d+\s+\d+\s+R)', head)
     return m.group(1) if m else b''
 

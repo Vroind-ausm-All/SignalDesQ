@@ -32,7 +32,7 @@
     if (!box) return;
     try {
       const r = await api('/bestand');
-      $('#crCount').textContent = r.firms.length ? `${r.firms.length} Firma(en) · ${r.care_count} Betreuung(en) · ${eur(r.monthly_net_eur)} netto je Monat${r.due_count ? ` · ${r.due_count} Monat(e) nicht abgerechnet` : ''}` : '';
+      $('#crCount').textContent = r.firms.length ? `${uiCount(r.firms.length, 'Firma', 'Firmen')} · ${uiCount(r.care_count, 'Betreuung', 'Betreuungen')} · ${eur(r.monthly_net_eur)} netto je Monat${r.due_count ? ` · ${uiCount(r.due_count, 'Monat', 'Monate')} nicht abgerechnet` : ''}` : '';
       box.innerHTML = r.firms.length ? r.firms.map(firm).join('') : '<div class="empty">Noch kein angenommener Auftrag. Bestandskunden erscheinen hier nach der ersten Zusage.</div>';
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   }

@@ -26,7 +26,7 @@
     try {
       const o = await api('/studien');
       $('#stLead').innerHTML = o.leads.map(l => `<option value="${l.id}">${esc(l.company)}</option>`).join('');
-      $('#stList').innerHTML = o.studies.length ? o.studies.map(s => `<div class="sales-item"><div><strong>${esc(s.title)} · ${esc(s.company)}</strong><small>${esc(PHASE[s.phase])} · ${esc(s.method)} · ${s.sessions} bestätigte Sitzung(en) · Aufgabenerfolg ${pct(s.overall_success_pct)}${s.status !== 'laeuft' ? ' · abgeschlossen' : ''}</small></div><button type="button" class="btn btn-ghost" data-st-open="${s.id}">Öffnen</button></div>`).join('') : '<div class="empty">Noch keine Studie.</div>';
+      $('#stList').innerHTML = o.studies.length ? o.studies.map(s => `<div class="sales-item"><div><strong>${esc(s.title)} · ${esc(s.company)}</strong><small>${esc(PHASE[s.phase])} · ${esc(s.method)} · ${uiCount(s.sessions, 'bestätigte Sitzung', 'bestätigte Sitzungen')} · Aufgabenerfolg ${pct(s.overall_success_pct)}${s.status !== 'laeuft' ? ' · abgeschlossen' : ''}</small></div><button type="button" class="btn btn-ghost" data-st-open="${s.id}">Öffnen</button></div>`).join('') : '<div class="empty">Noch keine Studie.</div>';
       $('#stNotice').textContent = o.notice;
     } catch (e) { $('#stNotice').textContent = e.message; }
     loadLearning();

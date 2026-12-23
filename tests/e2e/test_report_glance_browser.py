@@ -58,7 +58,7 @@ class ReportGlanceBrowserTests(unittest.TestCase):
                             self.assertIn('Keine bestätigte Website – Vorschlag liegt vor, bitte prüfen', text)
                             self.assertIn('Kontakterlaubnis ungeklärt', text)
                             self.assertIn('kessel-fiktiv.example', page.locator('[data-rp-suggestion]').inner_text())
-                            self.assertIn('keine bestätigte Website', page.locator('#rpBody .page-title').inner_text())
+                            self.assertIn('keine bestätigte Website', page.locator('#rpBody .ui-head').inner_text())
                             overflow = page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
                             self.assertLessEqual(overflow, 1, f'kein seitliches Scrollen bei {width} px')
                             self.assertEqual(errors, [])

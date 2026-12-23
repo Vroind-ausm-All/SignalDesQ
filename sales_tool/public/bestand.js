@@ -14,7 +14,7 @@
     }
     const rows = d.laender.map(r => `<tr data-bst-land="${esc(r.land)}"><th scope="row">${esc(r.name)}</th><td>${num(r.crm)}</td><td>${num(r.osm)}</td><td>${num(r.gleif)}</td><td><b>${num(r.eindeutig)}</b></td>
       <td class="bst-cov">${esc(r.text)}${r.anteil != null ? ` <span class="bst-share">${r.anteil} %</span>` : ''}</td>
-      <td>${r.fehlende_branchen.length ? `<details class="bst-missing"><summary>${r.fehlende_branchen.length} Branche(n) fehlen</summary><p>${r.fehlende_branchen.map(esc).join(' · ')}</p></details>` : '–'}</td></tr>`).join('');
+      <td>${r.fehlende_branchen.length ? `<details class="bst-missing"><summary>${uiCount(r.fehlende_branchen.length, 'Branche fehlt', 'Branchen fehlen')}</summary><p>${r.fehlende_branchen.map(esc).join(' · ')}</p></details>` : '–'}</td></tr>`).join('');
     return `<div class="bst-wrap"><table class="bst-table" aria-label="Bekannte Betriebe je Bundesland und Quelle">
       <thead><tr><th scope="col">Bundesland</th><th scope="col">CRM</th><th scope="col">OSM</th><th scope="col">GLEIF</th><th scope="col">Eindeutig</th><th scope="col">Abdeckung</th><th scope="col">Fehlende Branchen (OSM)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
@@ -32,7 +32,7 @@
     try {
       const d = await api('/abdeckung');
       const v = d.verknuepfungen || {};
-      const stand = d.lauf ? `Stand ${fmtDate(d.lauf.finished_at.slice(0, 10))}: ${num(v.gleich)} gleich · ${num(v.pruefen)} zu prüfen · ${num(v.konflikt)} Konflikt(e)` : 'Noch kein Abgleich vollständig verfügbar';
+      const stand = d.lauf ? `Stand ${fmtDate(d.lauf.finished_at.slice(0, 10))}: ${num(v.gleich)} gleich · ${num(v.pruefen)} zu prüfen · ${uiCount(v.konflikt, 'Konflikt', 'Konflikte')}` : 'Noch kein Abgleich vollständig verfügbar';
       $('#bstSummary').textContent = d.letzter_versuch?.status === 'abgebrochen' ? `Letzter Versuch abgebrochen. ${stand}` : stand;
       $('#bstTable').innerHTML = table(d);
       $('#bstStatState').innerHTML = statBox(d.statistik);

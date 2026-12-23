@@ -103,7 +103,7 @@ class OfferTraceTests(Base):
         self.assertEqual({i['key']: i['status'] for i in snap['items']}, {'kernprozess': 'geklaert', 'daten': 'geklaert', 'schnittstellen': 'offen'})
         self.assertNotIn('briefing', p['customer'], 'Schnappschuss nur intern')
         hints = of.state(self.conn, p['id'])['hints']
-        self.assertTrue(any('4 Frage(n) noch unbeantwortet' in h for h in hints), hints)
+        self.assertTrue(any('4 Fragen noch unbeantwortet' in h for h in hints), hints)
         self.assertFalse(any('offene Voraussetzung' in h for h in hints), 'offene Punkte stehen bereits im Angebot')
 
     def test_release_hint_when_open_points_missing_in_offer(self):

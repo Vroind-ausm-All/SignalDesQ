@@ -17,6 +17,7 @@ import datetime as dt
 import hashlib
 import json
 import re
+from .texte import mehrzahl
 
 CHANNELS = {'email': 'per E-Mail', 'post': 'per Post', 'persoenlich': 'persönlich übergeben', 'portal': 'über ein Portal des Kunden',
             'sonstiges': 'auf anderem Weg'}
@@ -93,16 +94,16 @@ def checks(conn, row):
     if cust.get('payment_plan'):
         hints.append(f"Zahlungsplan „{cust['payment_plan']}“ mit dem Kunden ausdrücklich vereinbaren.")
     if cust.get('options'):  # 2.0.0-dev22 (M15): Optionen sind nie Teil der Zusage
-        hints.append(f"{len(cust['options'])} optionale Position(en) sind nicht im Festpreis und nicht Teil einer Zusage – gewünschte Optionen vorher per „Überarbeiten“ fest aufnehmen.")
+        hints.append(f"{mehrzahl(len(cust['options']), 'optionale Position ist', 'optionale Positionen sind')} nicht im Festpreis und nicht Teil einer Zusage – gewünschte Optionen vorher per „Überarbeiten“ fest aufnehmen.")
     from .offer_basis import hints as basis_hints  # 2.0.0-dev33 (M32): Grundlage je Position
     hints += basis_hints(conn, row)
     if row['opportunity_id']:  # 2.0.0-dev20 (M14): Briefing der Chance
         from .briefing import get as briefing
         s = briefing(conn, row['opportunity_id'])['summary']
         if s['unbeantwortet']:
-            hints.append(f"Briefing: {s['unbeantwortet']} Frage(n) noch unbeantwortet – als geklärt, offen oder entfällt markieren.")
+            hints.append(f"Briefing: {mehrzahl(s['unbeantwortet'], 'Frage', 'Fragen')} noch unbeantwortet – als geklärt, offen oder entfällt markieren.")
         if s['offen'] and 'Offene Voraussetzungen' not in (cust.get('assumptions') or ''):
-            hints.append(f"Briefing: {s['offen']} offene Voraussetzung(en) stehen noch nicht unter „Voraussetzungen“ im Angebot.")
+            hints.append(f"Briefing: {mehrzahl(s['offen'], 'offene Voraussetzung steht', 'offene Voraussetzungen stehen')} noch nicht unter „Voraussetzungen“ im Angebot.")
     return {'checks': items, 'hints': hints, 'ready': all(i['ok'] for i in items)}
 
 
@@ -325,7 +326,7 @@ def start(conn, pid, data):
         closed += conn.execute("UPDATE tasks SET done=1, done_at=datetime('now'), outcome=CASE WHEN proposal_id IS NULL THEN outcome ELSE 'entschieden' END WHERE id=? AND done=0", (tid,)).rowcount
     if created or closed:
         conn.execute('INSERT INTO activities(lead_id, activity_type, detail) VALUES (?,?,?)',
-                     (row['lead_id'], 'notiz', f"Angebot {plan['number']}: {created} Startaufgabe(n) angelegt, {closed} Nachfassaufgabe(n) bewusst beendet."))
+                     (row['lead_id'], 'notiz', f"Angebot {plan['number']}: {mehrzahl(created, 'Startaufgabe', 'Startaufgaben')} angelegt, {mehrzahl(closed, 'Nachfassaufgabe', 'Nachfassaufgaben')} bewusst beendet."))
     if row['status'] == 'angenommen' and created:
         from .workday import _advance, _lead
         _advance(conn, _lead(conn, row['lead_id']), None, f"Projektstart {plan['number']}: Startgespräch vereinbaren", 2)

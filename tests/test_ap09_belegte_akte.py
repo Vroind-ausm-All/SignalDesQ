@@ -129,7 +129,7 @@ class SealTests(Base):
         self.conn.commit()
         s = ab.seals(self.conn, self.row(lid))['contacts']
         self.assertFalse(s['sealed'], 'Kandidat und Kontakt ohne Fundstelle zählen nicht')
-        self.assertIn('1 Kontakt(e) im CRM ohne Fundstelle', s['missing'])
+        self.assertIn('1 Kontakt im CRM ohne Fundstelle', s['missing'])
         self.assertTrue(any('Kandidat' in m for m in s['missing']))
         self.conn.execute("""INSERT INTO decision_contacts(lead_id, full_name, job_title, source_url, source_excerpt, verification_status)
                              VALUES (?,?,?,?,?,'quelle_geprueft')""", (lid, 'Erika Beispiel', 'Geschäftsführung (laut Impressum)', IMPRINT,

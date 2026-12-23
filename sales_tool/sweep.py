@@ -36,6 +36,7 @@ from .research import identity as ident
 from .research import jobs
 from . import legal_forms as lfm
 from .company_data import check_suppressed, normalize_domain, normalize_name
+from .texte import mehrzahl
 
 SWEEP_SOURCES = {'gleif': 'GLEIF', 'wikidata': 'Wikidata', 'osm': 'OpenStreetMap', 'ted': 'TED-Ausschreibungen'}
 ORG_KIND_CHOICES = (lfm.UNTERNEHMEN, lfm.VEREIN, lfm.OEFFENTLICH)
@@ -446,7 +447,7 @@ def start_sweep(conn, data, db_path, start=True):
         raise ValueError(f'Höchstens {DAILY_SWEEPS} Sammelsuchen pro Tag (Fair Use der offenen Quellen).')
     if conn.execute("SELECT 1 FROM sweeps WHERE status IN ('queued','running') AND kind='suche'").fetchone():
         raise ValueError('Es läuft bereits eine Sammelsuche – bitte warten, bis sie fertig ist.')
-    label = f"{p['place']} · {p['radius_km']} km" + (f" · {len(p['industries'])} Branche(n)" if p['industries'] else '') + (f" · {', '.join(p['keywords'][:3])}" if p['keywords'] else '')
+    label = f"{p['place']} · {p['radius_km']} km" + (f" · {mehrzahl(len(p['industries']), 'Branche', 'Branchen')}" if p['industries'] else '') + (f" · {', '.join(p['keywords'][:3])}" if p['keywords'] else '')
     progress = {s: {'status': 'wartet', 'label': SWEEP_SOURCES[s]} for s in p['sources']}
     cur = conn.execute('INSERT INTO sweeps(label, params_json, progress_json) VALUES (?,?,?)',
                        (label[:200], json.dumps(p, ensure_ascii=False), json.dumps(progress, ensure_ascii=False)))
@@ -1510,8 +1511,8 @@ def find_website(conn, cid):
         conn.commit()
         return {'status': 'nicht_bestaetigt', 'tried': tried}
     existing = [d for d in tried if d not in missing]
-    text = (f'Keine Website bestätigt: {inspected} vorhandene Website(s) geprüft'
-            + (f', {len(missing)} geratene Domain(s) gibt es nicht' if missing else '')
+    text = (f'Keine Website bestätigt: {mehrzahl(inspected, "vorhandene Website", "vorhandene Websites")} geprüft'
+            + (f', {mehrzahl(len(missing), "geratene Domain", "geratene Domains")} gibt es nicht' if missing else '')
             + (' · ' + note if note else '')
             + (' · Gegenbeleg: ' + '; '.join(against) if against else '')  # Gegenbeleg vor der Liste – Text wird gekürzt
             + (f' · Domains: {", ".join(existing)}' if existing else ''))

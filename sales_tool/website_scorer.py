@@ -29,6 +29,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, build_opener
 
 from .website_analyzer import CrawlError, derive_links, public_url, robots_allowed, same_company_host
+from .texte import mehrzahl
 
 AGENT_SUFFIX = 'SignalDeskResearch/1.4 (+einmalige Website-Bewertung)'
 MOBILE_UA = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
@@ -512,7 +513,7 @@ def rubric_results(cap, cfg):
             res[rid] = _r('unbekannt', UNKNOWN_RENDER)
     hierarchy_ok = d.get('h1') == 1 and (d.get('h2') or 0) >= 1
     res['A3_heading_hierarchy'] = _hint('A3_heading_hierarchy', not hierarchy_ok,
-                                        f'{d.get("h1")} H1-Überschrift(en), {d.get("h2")} H2-Überschrift(en) auf der Startseite.', url, 'desktop' if rendered else None, 'dom', 'beobachtet')
+                                        f'{mehrzahl(d.get("h1"), "H1-Überschrift", "H1-Überschriften")}, {mehrzahl(d.get("h2"), "H2-Überschrift", "H2-Überschriften")} auf der Startseite.', url, 'desktop' if rendered else None, 'dom', 'beobachtet')
     year = d.get('copyrightYear')
     now_year = dt.date.today().year
     res['A7_freshness'] = _r('unbekannt', 'Keine Copyright-/Stand-Jahreszahl gefunden.', method='dom') if not year else _hint(
@@ -537,7 +538,7 @@ def rubric_results(cap, cfg):
     tel = sum(p.get('tel') or 0 for p in allp)
     mail = sum(p.get('mailto') or 0 for p in allp)
     res['B4_contact_options'] = _r('ok' if (forms or tel or mail) else 'auffaellig',
-                                   f'{len(forms)} Formular(e), {tel} Telefon-Link(s), {mail} E-Mail-Link(s) auf {len(allp)} geprüften Seiten.', url, None, 'dom', 'beobachtet')
+                                   f'{mehrzahl(len(forms), "Formular", "Formulare")}, {mehrzahl(tel, "Telefon-Link", "Telefon-Links")}, {mehrzahl(mail, "E-Mail-Link", "E-Mail-Links")} auf {len(allp)} geprüften Seiten.', url, None, 'dom', 'beobachtet')
     if forms:
         biggest = max(forms, key=lambda f: f['fields'])
         res['B5_form_effort'] = _r('auffaellig' if biggest['fields'] > th['form_fields_warn'] else 'ok',
@@ -569,12 +570,12 @@ def rubric_results(cap, cfg):
     res['B9_technical'] = _r('auffaellig' if issues else 'ok', ('Auffällig: ' + ', '.join(issues) + '.') if issues else 'HTTPS, Viewport und Meta-Beschreibung vorhanden.', url, None, 'messung', 'gemessen')
     # C – Prozess & App (Hypothesen, nie Beweis)
     pdf_flow = [l for p in allp for l in (p.get('pdfLinks') or []) if re.search(r'formular|antrag|bestell|auftrag|anmeld|reklamation|order|form|registrier|vollmacht', l['text'] + ' ' + l['href'], re.I)]
-    res['C1_pdf_workflows'] = _r('auffaellig' if pdf_flow else 'ok', (f'{len(pdf_flow)} PDF-Formular(e) zum Herunterladen, z. B. „{pdf_flow[0]["text"] or pdf_flow[0]["href"]}“. Hypothese: Weiterverarbeitung erfolgt manuell.' if pdf_flow else 'Keine PDF-Formulare verlinkt.'),
+    res['C1_pdf_workflows'] = _r('auffaellig' if pdf_flow else 'ok', (f'{mehrzahl(len(pdf_flow), "PDF-Formular", "PDF-Formulare")} zum Herunterladen, z. B. „{pdf_flow[0]["text"] or pdf_flow[0]["href"]}“. Hypothese: Weiterverarbeitung erfolgt manuell.' if pdf_flow else 'Keine PDF-Formulare verlinkt.'),
                                  url, None, 'heuristik', 'hypothese')
     manual = re.search(r'(per (?:e-?mail|fax|post) (?:an|zu)?(?:fragen|senden|schicken|zurück)|ausdrucken|ausgefüllt[^.]{0,40}(?:zurück|senden|faxen)|per fax|rufen sie uns an, um)', text_all, re.I)
     res['C2_manual_requests'] = _r('auffaellig' if manual else 'ok', (f'Textstelle: „{_ctx(text_all, manual)}“. Hypothese: manueller Zwischenschritt.' if manual else 'Keine Hinweise auf manuelle Anfrage-/Freigabeschritte im Seitentext.'), url, None, 'heuristik', 'hypothese')
     login = sum(p.get('loginLinks') or 0 for p in allp)
-    res['C3_self_service'] = _r('ok', f'{login} Link(s) zu Login/Portal/Kundenbereich gefunden.', url, None, 'dom', 'beobachtet') if login else _r(
+    res['C3_self_service'] = _r('ok', f'{mehrzahl(login, "Link", "Links")} zu Login/Portal/Kundenbereich gefunden.', url, None, 'dom', 'beobachtet') if login else _r(
         'unbekannt', 'Auf den geprüften Seiten kein Login gefunden. Daraus lässt sich kein Bedarf für ein Portal ableiten.', url, None, 'dom', 'beobachtet')
     complex_forms = [f for f in forms if f['fields'] > 12 or f.get('file')]
     res['C4_complex_forms'] = _r('unbekannt', 'Kein Formular auf den geprüften Seiten.', method='dom') if not forms else _r(
@@ -806,7 +807,7 @@ def _audit_job(conn, ids, db_path, start):
                             WHERE a.id IN ({','.join('?' * len(ids))})""", ids).fetchall()
     tasks = [{'key': f"audit:{r['id']}", 'kind': 'website_audit', 'label': r['company'][:120], 'domain': normalize_domain(r['url']) or '',
               'payload': {'audit_id': r['id']}, 'max_attempts': 2} for r in rows]
-    job, _ = jobs.submit(conn, 'website_audit', f'Website-Bewertung ({len(tasks)} Firma/Firmen)' if len(tasks) != 1 else f"Website-Bewertung: {rows[0]['company']}"[:200],
+    job, _ = jobs.submit(conn, 'website_audit', f'Website-Bewertung ({len(tasks)} Firmen)' if len(tasks) != 1 else f"Website-Bewertung: {rows[0]['company']}"[:200],
                          tasks, db_path=db_path, start=start, priority=5)
     _WORKER['db'] = db_path or _WORKER.get('db')
     return job

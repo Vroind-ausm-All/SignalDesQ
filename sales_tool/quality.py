@@ -20,6 +20,7 @@ import re
 import threading
 
 from .company_data import FACT_FIELDS, LEAD_COMPANY_COLUMNS, _audit, add_fact, check_suppressed, normalize_domain, set_fact_status
+from .texte import mehrzahl
 
 OPEN_STAGES = ('recherche', 'qualifiziert', 'kontakt', 'antwort', 'termin', 'angebot')
 DEFAULT_WEIGHTS = {'website': 40, 'signal': 30, 'fit': 30}
@@ -173,7 +174,7 @@ def lead_staleness(conn, lead, cfg=None, today=None):
                         AND verification_status IN ('quelle_geprueft','rolle_bestaetigt') AND julianday(?) - julianday(updated_at) > ?""",
                      (lid, (today or dt.date.today()).isoformat(), cfg['contacts'])).fetchone()
     if c['n']:
-        add('contacts', _age_days(c['oldest'], today), f"{c['n']} geprüfte Person(en) – Funktion erneut prüfen (Wechsel möglich)", 'leads')
+        add('contacts', _age_days(c['oldest'], today), f"{mehrzahl(c['n'], 'geprüfte Person', 'geprüfte Personen')} – Funktion erneut prüfen (Wechsel möglich)", 'leads')
     sig = conn.execute("""SELECT MAX(COALESCE(NULLIF(published_at,''), found_at)) AS latest FROM buying_signals
                           WHERE lead_id=? AND status<>'verworfen'""", (lid,)).fetchone()
     if sig['latest']:
@@ -315,7 +316,7 @@ def detect_website_changes(conn, threshold=10):
             if prev and prev != r['result'] and 'unbekannt' not in (prev, r['result']):
                 flips.append(f"{r['label']}: {prev} → {r['result']}")
         if flips:
-            found += _event(conn, lead['lead_id'], 'website', 'rubriken', f'{len(flips)} Rubrik(en) geändert', '; '.join(flips)[:500],
+            found += _event(conn, lead['lead_id'], 'website', 'rubriken', f'{mehrzahl(len(flips), "Rubrik", "Rubriken")} geändert', '; '.join(flips)[:500],
                             f"website:{new['audit_id']}:rubriken")
     return found
 
@@ -540,8 +541,8 @@ def run_job(conn, job_id, db_path, start=True):
             if job['kind'] == 'datenqualitaet_pruefen':
                 ch = detect_changes(conn)
                 rep = staleness_report(conn)
-                detail = (f"{sum(ch.values())} neue Änderung(en) · {len(rep['leads'])} Firma(en) mit veralteten Daten · "
-                          f"{len(rep['privacy_expired'])} abgelaufene Löschfrist(en)")
+                detail = (f"{mehrzahl(sum(ch.values()), 'neue Änderung', 'neue Änderungen')} · {mehrzahl(len(rep['leads']), 'Firma', 'Firmen')} mit veralteten Daten · "
+                          f"{mehrzahl(len(rep['privacy_expired']), 'abgelaufene Löschfrist', 'abgelaufene Löschfristen')}")
             elif job['kind'] == 'lead_finder_suche':
                 from .lead_finder import run_search
                 r = run_search(conn, {**params, 'force': True})
@@ -553,7 +554,7 @@ def run_job(conn, job_id, db_path, start=True):
                 elif job['kind'] == 'impressum_aktualisieren':
                     from .imprint_batch import create_run
                     r = create_run(conn, {'domains': '\n'.join(l['website'] for l in leads), 'label': f"Wiederkehrend: {job['label']}"[:120]}, db_path, start=start)
-                    detail = f"Impressum-Lauf #{r['id']} mit {r['total']} Domain(s) – Ergebnisse in der Datenprüfung"
+                    detail = f"Impressum-Lauf #{r['id']} mit {mehrzahl(r['total'], 'Domain', 'Domains')} – Ergebnisse in der Datenprüfung"
                 else:
                     ids = [l['id'] for l in leads][:20]
                     if job['kind'] == 'websites_neu_bewerten':
@@ -562,7 +563,7 @@ def run_job(conn, job_id, db_path, start=True):
                     else:
                         from . import buying_signals as bs
                         r = bs.enqueue_scans(conn, ids, db_path) if start else _queue_only(conn, 'signal_scans', ids)
-                    detail = f"{len(r['queued'])} Firma(en) eingereiht"
+                    detail = f"{mehrzahl(len(r['queued']), 'Firma', 'Firmen')} eingereiht"
         except Exception as exc:  # Auftrag protokollieren, Scheduler läuft weiter
             status, detail = 'fehler', str(exc)[:400] or exc.__class__.__name__
         nxt = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=job['interval_days'])).strftime('%Y-%m-%d %H:%M:%S')

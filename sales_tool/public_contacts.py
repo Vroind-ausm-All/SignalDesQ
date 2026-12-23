@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from .model import connect
 from .website_analyzer import crawl_site
+from .texte import mehrzahl
 
 NAME = r"[A-ZÄÖÜ][a-zäöüßà-ÿ]+(?:[-'][A-ZÄÖÜ][a-zäöüßà-ÿ]+)?"
 NAME_RE = re.compile(rf"\b({NAME}(?:\s+{NAME}){{1,2}})\b")
@@ -178,7 +179,7 @@ def extract_public_contacts(crawl: dict, offer='pilot') -> dict:
              'Zentrale Telefonnummern sind keine persönlichen Durchwahlen.',
              'Keine Kontaktdaten wurden geraten oder bei einem Datenhändler abgefragt.']
     if dropped:
-        notes.append(f'{dropped} Fund(e) ohne wörtliche Fundstelle verworfen.')
+        notes.append(f'{mehrzahl(dropped, "Fund", "Funde")} ohne wörtliche Fundstelle verworfen.')
     return {'people':people[:30], 'channels':channels[:40], 'notes':notes}
 
 

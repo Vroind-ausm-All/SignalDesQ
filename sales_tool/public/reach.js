@@ -32,7 +32,7 @@
 
   function renderCapacity(c, absentToday) {
     $('#rcCap').innerHTML = `<span class="sw-web ${LEVEL[c.level]}">Auslastung</span> <b>${esc(c.hint)}</b>
-      <small>Zugesagt ${c.accepted_hours} h · angeboten ${c.offered_hours} h in ${c.offers_open} Angebot(en) · ${c.delivery_hours_per_week} h je Woche für Kundenprojekte. ${esc(c.notice)}</small>
+      <small>Zugesagt ${c.accepted_hours} h · angeboten ${c.offered_hours} h in ${uiCount(c.offers_open, 'Angebot', 'Angeboten')} · ${c.delivery_hours_per_week} h je Woche für Kundenprojekte. ${esc(c.notice)}</small>
       ${absentToday ? `<small class="rc-late">Heute als abwesend eingetragen${absentToday.note ? ': ' + esc(absentToday.note) : ''}.</small>` : ''}`;
   }
 

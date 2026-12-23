@@ -166,7 +166,7 @@ def price_position(p, settings, ov):
         full, half = int(days), 1 if days % 1 else 0
         fixed = full * settings['day_rate'] + half * settings['half_day_rate']
         hours, external, qty, unit, buf = full * 8 + half * 4, 0, days, 'Tag', 0
-        scope = f"{days:g} Tag(e) vor Ort"
+        scope = f"{days:g} {'Tag' if days == 1 else 'Tage'} vor Ort"
         formula = ' + '.join(x for x in (f"{full} × {settings['day_rate']:g} € Tagespauschale" if full else '',
                                          f"1 × {settings['half_day_rate']:g} € Halbtagespauschale" if half else '') if x)
     else:  # anreise
@@ -177,7 +177,7 @@ def price_position(p, settings, ov):
         hours = trips * 2 * minutes / 60 * settings['travel_time_pct'] / 100
         buf = 0
         qty, unit = trips, 'Fahrt'
-        scope = f"{trips:g} Fahrt(en) · je {km:g} km einfach · ca. {minutes:g} Min. Fahrzeit"
+        scope = f"{trips:g} {'Fahrt' if trips == 1 else 'Fahrten'} · je {km:g} km einfach · ca. {minutes:g} Min. Fahrzeit"
         formula = (f"{trips:g} × 2 × {km:g} km × {str(round(settings['km_rate'], 2)).replace('.', ',')} € + {trips:g} × 2 × {minutes:g} Min. × {rate:g} €/h × "
                    f"{settings['travel_time_pct']:g} % Fahrzeit")
     labor = hours * rate

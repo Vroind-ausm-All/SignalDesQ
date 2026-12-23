@@ -75,7 +75,7 @@
     try {
       const o = await api('/accounting/overview');
       $('#accOpen').textContent = money(o.open_cents);
-      $('#accOpenCount').textContent = `${o.open_count} Rechnung(en) · ${o.drafts} Entwürfe`;
+      $('#accOpenCount').textContent = `${uiCount(o.open_count, 'Rechnung', 'Rechnungen')} · ${o.drafts} Entwürfe`;
       $('#accOverdue').textContent = money(o.overdue_cents);
       $('#accOverdueCount').textContent = `${o.overdue_count} überfällig`;
       $('#accPaidYear').textContent = money(o.paid_year_cents);
@@ -438,7 +438,7 @@
       if (d.missing.length) { box.innerHTML = `<p class="muted">Für den DATEV-Export die Nummern von der Steuerberatung eintragen: ${esc(d.missing.join(', '))}.</p>${form}`; return; }
       let info = null, err = '';
       try { info = await api('/accounting/datev/preview?' + qs); } catch (e) { err = e.message; }
-      box.innerHTML = `${err ? `<div class="sales-banner sales-warning">${esc(err)}</div>` : `<a class="btn btn-ghost" id="accDatevDownload" href="/api/accounting/export/datev.csv?${qs}" download>DATEV-Buchungsstapel (${info.count} Buchungen) ↓</a>${info.review.length ? `<div class="sales-banner sales-warning">${info.review.length} Buchung(en) mit § 13b ohne Steuerschlüssel – mit der Steuerberatung klären.</div>` : ''}<p class="muted">${esc(info.notice)}</p>`}<details><summary>Nummern der Steuerberatung</summary>${form}</details>`;
+      box.innerHTML = `${err ? `<div class="sales-banner sales-warning">${esc(err)}</div>` : `<a class="btn btn-ghost" id="accDatevDownload" href="/api/accounting/export/datev.csv?${qs}" download>DATEV-Buchungsstapel (${info.count} Buchungen) ↓</a>${info.review.length ? `<div class="sales-banner sales-warning">${uiCount(info.review.length, 'Buchung', 'Buchungen')} mit § 13b ohne Steuerschlüssel – mit der Steuerberatung klären.</div>` : ''}<p class="muted">${esc(info.notice)}</p>`}<details><summary>Nummern der Steuerberatung</summary>${form}</details>`;
     } catch (e) { box.innerHTML = `<div class="sales-banner sales-warning">${esc(e.message)}</div>`; }
   }
 

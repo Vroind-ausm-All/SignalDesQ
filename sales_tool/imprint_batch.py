@@ -28,6 +28,7 @@ from .company_data import (add_fact, add_privacy_record, assert_not_suppressed, 
                            normalize_domain, _audit)
 from .model import connect
 from .website_analyzer import CrawlError
+from .texte import mehrzahl
 
 MAX_ITEMS = 100
 MAX_WIDE = 500_000          # AP07: Obergrenze eines Breitenlaufs
@@ -195,7 +196,7 @@ def create_run(conn, data, db_path, start=True):
         if not isinstance(text, str) or not isinstance(csv_text, str) or len(text) + len(csv_text) > 300_000:
             raise ValueError('Eingabe ungültig oder zu groß.')
         items, rejected = parse_input(text, csv_text)
-    label = str(data.get('label') or '').strip()[:120] or f"{len(items)} Domain(s) vom {dt.date.today().strftime('%d.%m.%Y')}"
+    label = str(data.get('label') or '').strip()[:120] or f"{mehrzahl(len(items), 'Domain', 'Domains')} vom {dt.date.today().strftime('%d.%m.%Y')}"
     cur = conn.execute('INSERT INTO batch_runs(label, options_json, total) VALUES (?,?,?)',
                        (label, json.dumps({'parallel': parallel, 'include_persons': include_persons}), len(items)))
     run_id = cur.lastrowid
@@ -348,7 +349,7 @@ def purge_persons(conn, now=None):
     for r in rows:
         _strip_persons(conn, r['id'])
     if rows:
-        _audit(conn, 'imprint', None, 'personen_abgelaufen', f'{len(rows)} Ergebnis(se): Personen nach Ablauf der Frist gelöscht')
+        _audit(conn, 'imprint', None, 'personen_abgelaufen', f'{mehrzahl(len(rows), "Ergebnis", "Ergebnisse")}: Personen nach Ablauf der Frist gelöscht')
     return len(rows)
 
 
@@ -871,7 +872,7 @@ def review_item(conn, item_id, data):
             persons += 1
     conn.execute("UPDATE batch_items SET review_status='uebernommen', lead_id=? WHERE id=?", (lead_id, item_id))
     conn.execute('INSERT INTO activities(lead_id, activity_type, detail) VALUES (?,?,?)',
-                 (lead_id, 'notiz', f"Impressum geprüft ({source_url}): {len(applied)} Feld(er) übernommen" + (f", {persons} Person(en) mit Datenschutz-Nachweis" if persons else '')))
+                 (lead_id, 'notiz', f"Impressum geprüft ({source_url}): {mehrzahl(len(applied), 'Feld', 'Felder')} übernommen" + (f", {mehrzahl(persons, 'Person', 'Personen')} mit Datenschutz-Nachweis" if persons else '')))
     _audit(conn, 'imprint', item_id, 'uebernommen', f'Firma {lead_id}: {", ".join(applied)}')
     conn.commit()
     return {'review_status': 'uebernommen', 'lead_id': lead_id, 'applied': applied, 'kept_existing': kept, 'persons_added': persons,

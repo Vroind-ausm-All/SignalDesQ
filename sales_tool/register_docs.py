@@ -31,6 +31,7 @@ from .research import catalog as cat
 from .research import documents
 from .research import evidence as ev
 from .workday import ContactLocked, contact_lock
+from .texte import mehrzahl
 
 MAX_UPLOAD = 10 * 1024 * 1024  # Registerdokumente sind klein; die Parser-Grenze (20 MB) bleibt die harte Obergrenze
 EXTRACTOR = 'register_upload:v1'
@@ -212,7 +213,7 @@ def parent_hypotheses(conn, lead, doc, source_url):
         refs.append({'claim_id': claim_id, 'field': 'direct_parent', 'value': f"{label}, {sh['share']:g} %",
                      'where': _where(ref['locator']), 'ref': ref})
     if others:
-        notes.append(f'{others} weitere Beteiligung(en) ohne Firma und Registernummer – nicht übernommen (Personen werden nie '
+        notes.append(f'{mehrzahl(others, "weitere Beteiligung", "weitere Beteiligungen")} ohne Firma und Registernummer – nicht übernommen (Personen werden nie '
                      'automatisch angelegt).')
     return refs, notes
 
