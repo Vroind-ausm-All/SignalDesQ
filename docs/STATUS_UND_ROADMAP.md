@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev107**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 22.12.2026.
+Code-Stand: **2.0.0-dev108**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 25.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** – (alles wartet auf Eingaben).
+**Jetzt startbereit:** AP30 Website-Kurzbericht zum Drucken im eigenen Auftritt.
 
 ## Status quo
 
@@ -46,6 +46,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Die Nutzbarkeitspakete AP23–AP28 sind seit 2.0.0-dev106 erledigt. Grundlage war ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Einen Test mit echten Nutzern ersetzt der Rundgang nicht (E3).
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
 - Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.
+- Die Wettbewerbsanalyse vom 25.12.2026 (docs/quellen/WETTBEWERBSANALYSE_2026-12-25.md, dort auch als PDF; nicht im ausgelieferten Paket) führt zu den Paketen AP29–AP32. Wichtigster Befund: Nach dem EuGH-Urteil C-528/25 vom 19.11.2026 darf bei gewerblich handelnden natürlichen Personen keine Einwilligung in Werbeanrufe vermutet werden; Kontaktampel und Freigabe unterscheiden das noch nicht. Bis zum Pilot (E3) nur AP29 und AP30 bauen.
 
 | Phase | Name | Pakete | Gate |
 |---|---|---|---|
@@ -58,7 +59,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 3 teilweise · 7 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 3 teilweise · 2 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 1 offen · 27 erledigt.
+Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 5 offen · 27 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -97,8 +98,8 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
 | **R6.12** | Geschlossene Beta | blockiert | Eigentümer | Freigabe dokumentiert | – |
 | **R7.1** | Support, Incident- und Rollbackplan | teilweise | Betrieb | Übung mit echten Rollen, echtem Alarmdienst und signiertem Paket der Vorversion auf Staging (E6) | AP15 |
-| **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | – |
-| **R7.3** | Rechtliche Freigabe | teilweise | Recht | schriftliche Freigabe, Quellen- und Exportrechte, Prüfung des AVV-Entwurfs | – |
+| **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | AP30, AP32 |
+| **R7.3** | Rechtliche Freigabe | teilweise | Recht | schriftliche Freigabe, Quellen- und Exportrechte, Prüfung des AVV-Entwurfs | AP29 |
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | echter Alarmdienst, Kapazitätsmessung auf Staging (E6) | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
 
@@ -159,6 +160,10 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP26** | Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung | erledigt | 1 | U8, U10 | – | – |
 | **AP27** | Nutzbarkeit V: Ältere Ansichten auf den Baukasten | erledigt | 2 | U2, U3 | AP25 | – |
 | **AP28** | Nutzbarkeit VI: Recherche ohne doppelte Listen, kürzerer Weg zum Gespräch | erledigt | 2 | U3, U8 | AP27 | – |
+| **AP29** | Telefonregel nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden | offen | 2 | R7.3 | AP10, E8 | – |
+| **AP30** | Website-Kurzbericht zum Drucken im eigenen Auftritt | offen | 2 | R7.2 | AP28 | ja |
+| **AP31** | Tägliche Anlassliste aus dem eigenen Bestand | offen | 3 | D3 | AP11, AP19 | – |
+| **AP32** | Produktseite mit Beispielakte | offen | 1 | R7.2 | AP30, E1 | – |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -726,12 +731,87 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 **Stand:** 2.0.0-dev106: tests/e2e/test_ap27_ansichten_browser.py. Ein Bericht steht genau einmal unter „Aufträge“; der Zeitplan steht mit Kurzstand vor der Firmenliste, das Formular ist zugeklappt. Vom Eintrag in der Recherche zum Gesprächsformular zwei statt drei Klicks; bei gesperrten Firmen gibt es den Knopf nicht. „Erste Schritte“ führt auch zur Suche.
 
+### AP29 – Telefonregel nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden
+
+**Status:** offen · **Fenster:** 2 · **Bezug:** R7.3 · **Hängt ab von:** AP10, E8 · **Skills:** privacy-and-contact-guardrails, qa-release-gate, ponytail
+
+**Ziel.** Bei gewerblich handelnden natürlichen Personen gibt SignalDesk Telefonwerbung nur mit ausdrücklicher Einwilligung frei.
+
+**Aufgaben**
+
+- Rechtsform aus Impressum, Register oder Handeingabe bestimmen: natürliche Person, juristische Person, Personengesellschaft, ungeklärt
+- Ampel (kanal_ampel.channels) und Freigabe je Kontaktaktion (sales_integration.review_permission) nach derselben Regel; ungeklärt gilt wie natürliche Person
+- Alle übrigen Wege mit Anrufvorschlag prüfen (Heute, Arbeitsansichten, Arbeitsbereich, Bericht)
+- Vorhandene Einzelfall-Freigaben zur Prüfung anzeigen, nicht löschen
+- Texte in docs/RECHTLICHES.md und in der Oberfläche anpassen, Urteil als Quelle nennen
+
+**Abnahme**
+
+- Einzelunternehmen und ungeklärte Rechtsform: Telefon rot und keine Freigabe ohne ausdrückliche Einwilligung
+- GmbH, UG, AG: unverändert gelb mit dokumentiertem Einzelfall
+- Je Kontaktweg ein Test, der vorher rot war
+
+### AP30 – Website-Kurzbericht zum Drucken im eigenen Auftritt
+
+**Status:** offen · **Fenster:** 2 · **Bezug:** R7.2 · **Hängt ab von:** AP28 · **Skills:** privacy-and-contact-guardrails, qa-release-gate, ponytail
+
+**Ziel.** Aus geprüften Befunden entsteht ein Bericht, den man im Gespräch zeigen oder als PDF speichern kann.
+
+**Aufgaben**
+
+- Druckansicht für den vorhandenen Kundenbericht (customer_report.py) nach dem Muster der Angebotsansicht (offer_print.py)
+- Absender aus den Stammdaten; höchstens fünf Befunde in Kundensprache mit Fundstelle und Prüfdatum
+- Weg von der Firmenakte zum Bericht mit Klickzahl messen
+
+**Abnahme**
+
+- Höchstens drei Klicks von der geprüften Firma zum Bericht, ein bis zwei A4-Seiten
+- Nur bestätigte Befunde, keine internen Angaben, kein Bericht für gesperrte Firmen
+- Kein Versand
+
+### AP31 – Tägliche Anlassliste aus dem eigenen Bestand
+
+**Status:** offen · **Fenster:** 3 · **Bezug:** D3 · **Hängt ab von:** AP11, AP19 · **Skills:** research-source-policy, privacy-and-contact-guardrails, qa-release-gate
+
+**Ziel.** Jeden Tag steht eine kurze Liste konkreter, belegter Gesprächsanlässe bereit.
+
+**Aufgaben**
+
+- Website-Ausfälle und abgelaufene Zertifikate bei Firmen im eigenen Bestand über die vorhandene Warteschlange prüfen; ein Ausfall zählt erst nach zweiter Bestätigung
+- Neue LEI und passende Ausschreibungen aus signal_pruefung.py in dieselbe Liste aufnehmen
+- Je Eintrag Beleg, Datum und Kontaktampel zeigen
+
+**Abnahme**
+
+- Gesperrte Firmen erscheinen nie
+- robots.txt, Abstand je Host und Tagesbudget gelten unverändert
+- Jeder Eintrag hat Quelle und Datum; Fehlerrate an einer Stichprobe gemessen
+
+### AP32 – Produktseite mit Beispielakte
+
+**Status:** offen · **Fenster:** 1 · **Bezug:** R7.2 · **Hängt ab von:** AP30, E1 · **Skills:** qa-release-gate
+
+**Ziel.** Eine fremde Person versteht in einer Minute, für wen SignalDesk ist, was es kostet und was es nicht kann.
+
+**Aufgaben**
+
+- Statische Seite mit Nutzen, Beispielakte einer erfundenen Firma, Preis und Testbedingungen
+- Grenzen aus docs/EINSCHRAENKUNGEN.md verständlich nennen
+- Aussagen zu erlaubten Kontaktwegen vor der Veröffentlichung rechtlich prüfen lassen
+
+**Abnahme**
+
+- Keine Kundenstimmen und keine Umsatzversprechen ohne Beleg
+- Drei fremde Personen geben Zielgruppe und Preis nach einer Minute richtig wieder
+
 ## Was nur der Eigentümer liefern kann
 
+- E8 neu entscheiden – Telefonregel nach EuGH C-528/25: Soll SignalDesk bei Einzelunternehmen, Freiberuflern und ungeklärter Rechtsform Telefonwerbung nur noch mit ausdrücklicher Einwilligung freigeben? Empfehlung: ja. Bis dahin diese Betriebe nicht ohne ausdrückliche Einwilligung anrufen, auch wenn die Ampel gelb zeigt.
+- E1 vorbereiten: Im Pilotgespräch drei Preisvarianten vorlegen (39, 69 und 99 € je Monat) und zuerst Web- und Designdienstleister ansprechen? Empfehlung: ja, Entscheidung nach dem Pilot.
 - E3: Zwei unabhängig Prüfende für die vorbereiteten Firmenlisten und fünf Pilotnutzer benennen. Endmenge nach belegter Größenklasse festlegen. Danach AP19 und Zielwertmessungen durchführen.
 - E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.
 - E2 erweitern: Statistik-Regionalzahlen (Unternehmensregister) und optionale Lizenzanbieter als Quellen freigeben, bevor AP06 bzw. AP18 sie nutzen.
 - D0–D4 als verbindliche Pakete in die Planquelle übernehmen (dann als eigene Phase oder als Pakete in R1/R2/R4) – bis dahin führt nur dieser Arbeitsplan sie.
 - E4 Zielwerte bestätigen, E6 Hosting und Betrieb festlegen, E7 Termin der unabhängigen Nachprüfung, E9 DATEV-Probeimport mit der Steuerberatung.
 
-Offene Entscheidungen: E3 Referenz- und Pilotliste (≥ 100 Firmen, ≥ 5 Pilotnutzer) (Eigentümer); E7 Unabhängige Security-Nachprüfung F01–F12 je Artefaktdigest (Extern).
+Offene Entscheidungen: E3 Referenz- und Pilotliste (≥ 100 Firmen, ≥ 5 Pilotnutzer) (Eigentümer); E7 Unabhängige Security-Nachprüfung F01–F12 je Artefaktdigest (Extern); E8 Datenschutz und Wettbewerbsrecht (Art. 14/21 DSGVO, § 7 UWG, AVV, Quellen-/Exportrechte) – dazu Rechte an den Trainingsdaten des NLP-Modells de_core_news_sm (TIGER, WikiNER) vor gewerblichem Einsatz (R2.5) (Recht).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-dev108 – Systemstatus auf langsamen Rechnern, Wettbewerbsanalyse mit Handlungsplan
+
+- **Heute:** Die Zeile „Systemstatus“ blieb leer, wenn der Server antwortete, bevor der Browser alle Skripte geladen hatte. Der gemeinsame Baustein `uikit.js` lädt jetzt zuerst.
+- **Plan:** Vier neue Arbeitspakete AP29–AP32 aus der Wettbewerbsanalyse vom 25.12.2026 (`docs/quellen/`, Markdown und PDF, nicht im ausgelieferten Paket). Die Telefonregel (E8) ist wegen des EuGH-Urteils C-528/25 wieder offen. **Die Kontaktampel ist noch nicht angepasst:** Einzelunternehmen, Freiberufler und Betriebe mit ungeklärter Rechtsform nicht ohne ausdrückliche Einwilligung anrufen, auch wenn sie gelb zeigt.
+- **Werkzeug:** `python tools/doku_pdf.py DATEI.md` gibt interne Dokumente als PDF aus.
+- Tests: `tests/e2e/test_ladereihenfolge_browser.py` (1), `tests/test_doku_pdf.py` (4). Kein Schemawechsel.
+
 ## 2.0.0-dev107 – Pilottest vorbereitet (R5.2, R4.3)
 
 - **Pilotpaket:** `python tools/pilotpaket.py --out ORDNER` erzeugt eine ZIP mit Programm, Leitfaden, sechs Aufgabenkarten, Beobachtungsbogen (Stoppuhr, Ergebnis, Auswertung gegen das Ziel von 80 %) und je Person einer eigenen Übungsdatenbank mit erfundenen Firmen. Läuft offline. Beschreibung: [docs/PILOTTEST.md](docs/PILOTTEST.md). Der Test mit fünf Personen selbst steht aus (E3).
