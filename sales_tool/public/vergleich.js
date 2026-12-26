@@ -79,14 +79,14 @@
     const cs = (data && data.companies) || [];
     $('#cmpInfo').textContent = cs.length ? `${cs.length} von höchstens ${MAX} Firmen` : '';
     if (!cs.length) {
-      $('#cmpBody').innerHTML = `<div class="cmp-empty"><b>Noch keine Firmen im Vergleich.</b> Wähle oben bis zu ${MAX} Firmen oder öffne in der Firmenliste die
+      $('#cmpBody').innerHTML = `<div class="cmp-empty">${uiBild('vergleich')}<b>Noch keine Firmen im Vergleich.</b> Wähle oben bis zu ${MAX} Firmen oder öffne in der Firmenliste die
         Schnellansicht und klicke „Vergleichen“.${data && data.missing && data.missing.length ? ' <span class="muted">Nicht mehr vorhandene Firmen wurden entfernt.</span>' : ''}</div>`;
       return;
     }
     const diff = $('#cmpDiff').checked;
     const rows = ROWS.filter(([, , key]) => !diff || cs.length < 2 || new Set(cs.map(c => JSON.stringify(key(c) ?? ''))).size > 1);
     const head = `<tr><th scope="col" class="cmp-label"><span class="ui-sr">Merkmal</span></th>${cs.map(c => `<th scope="col"><div class="cmp-firm"><button type="button" class="ui-txt cmp-open" data-lead="${c.id}">${esc(c.company)}</button>
-      <button type="button" class="icon-close" data-cmp-remove="${c.id}" aria-label="${esc(c.company)} aus dem Vergleich entfernen">×</button></div></th>`).join('')}</tr>`;
+      <button type="button" class="icon-close" data-cmp-remove="${c.id}" aria-label="${esc(c.company)} aus dem Vergleich entfernen">${uiIcon('schliessen')}</button></div></th>`).join('')}</tr>`;
     const body = rows.map(([label, cell]) => `<tr><th scope="row" class="cmp-label">${esc(label)}</th>${cs.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')
       || `<tr><td colspan="${cs.length + 1}" class="muted">In allen Merkmalen gleich.</td></tr>`;
     $('#cmpBody').innerHTML = `<div class="cmp-wrap" role="region" aria-label="Vergleichstabelle" tabindex="0"><table class="cmp-table cmp-n${cs.length}"><caption class="ui-sr">Vergleich von ${cs.length} Firmen</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>

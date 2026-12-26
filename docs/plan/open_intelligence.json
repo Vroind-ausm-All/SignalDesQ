@@ -2169,7 +2169,7 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "25.12.2026",
+    "stand": "26.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
@@ -3221,6 +3221,33 @@
         "abnahme": [
           "Keine Kundenstimmen und keine Umsatzversprechen ohne Beleg",
           "Drei fremde Personen geben Zielgruppe und Preis nach einer Minute richtig wieder"
+        ]
+      },
+      {
+        "id": "AP33",
+        "titel": "Restgestaltung vor dem Verkauf",
+        "status": "offen",
+        "fenster": 3,
+        "bezug": [
+          "U2",
+          "R7.2"
+        ],
+        "abhaengig_von": [
+          "AP29"
+        ],
+        "skills": [
+          "qa-release-gate",
+          "privacy-and-contact-guardrails"
+        ],
+        "ziel": "Alle Gestaltungspunkte der Designliste sind umgesetzt oder begründet gestrichen.",
+        "aufgaben": [
+          "Programmsymbol, Anmeldung, Betreiberseite und Kartenhintergrund gestalten (Kartendaten erst nach Prüfung von Quelle und Lizenz)",
+          "26 gezeichnete Piktogramme einbauen, wo sie das Finden erleichtern; Kurzform für kleine leere Bereiche, Ladeplatzhalter, Briefkopf",
+          "Bildvergleich der 31 Ansichten bei 1280 und 390 px als Test"
+        ],
+        "abnahme": [
+          "Jeder der 16 Punkte in docs/quellen/UX_UI_DESIGNLISTE.md ist erledigt oder begründet gestrichen",
+          "Logo vom Eigentümer freigegeben, Name und Zeichen markenrechtlich geprüft"
         ]
       }
     ]

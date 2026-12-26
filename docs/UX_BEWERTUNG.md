@@ -1,4 +1,4 @@
-# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev108)
+# UX-Bewertung je Ansicht (U10, Stand 2.0.0-dev109)
 
 Diese Datei bewertet jede der 31 Ansichten aus `sales_tool/public/nav.js` mit 0–100 Punkten. Bewertet wird nur, was ein Test in
 diesem Repository belegt. Ein Eindruck oder eine Absicht zählt nicht. `tests/test_ap17_ux_score.py` rechnet die Tabelle nach:

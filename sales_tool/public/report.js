@@ -48,7 +48,7 @@
     const talk = rep && !running && lead.permission !== 'nicht_kontaktieren' && lead.stage !== 'gesperrt';
     const head = `<div class="ui-head"><h1>${esc(lead.company || ds.company || 'Firma')}</h1><span class="ui-meta">${rep ? `Bericht vom ${esc(fmtDate((rep.finished_at || rep.created_at).slice(0, 10)))} · ` : ''}${link(lead.website || ds.website) || 'keine bestätigte Website'} ${ds.priority != null ? `· Recherchepriorität <b>${ds.priority}</b>` : '· Datenlage noch unzureichend'} · Recherchestand ${esc(ds.readiness_pct ?? 0)} %</span><span class="ui-sp"></span>
       ${talk ? `<button type="button" class="btn btn-primary" data-go-action="${esc(JSON.stringify({view: 'workspace', section: 'contact', lead_id: d.lead_id}))}">Gespräch dokumentieren</button>` : ''}
-      <button type="button" class="btn ${talk ? 'btn-ghost' : 'btn-primary'}" data-rp-run="${d.lead_id}" ${running ? 'disabled' : ''}>${rep ? 'Bericht neu erstellen' : 'Bericht erstellen'} ▶</button>
+      <button type="button" class="btn ${talk ? 'btn-ghost' : 'btn-primary'}" data-rp-run="${d.lead_id}" ${running ? 'disabled' : ''}>${rep ? 'Bericht neu erstellen' : 'Bericht erstellen'}</button>
       <button type="button" class="btn btn-ghost" data-rc-lead="${d.lead_id}">Firma öffnen</button>
       <a class="btn btn-ghost" href="/api/research-center/leads/${d.lead_id}/dossier.md" download>Dossier (.md) ↓</a></div>`;
     if (!rep) {
@@ -71,7 +71,7 @@
         ${w.screenshots.length ? `<div class="rp-shots">${w.screenshots.map(id => `<img src="/api/screenshots/${id}" alt="Screenshot der Website" loading="lazy">`).join('')}</div>` : ''}
         <h4>Beobachtungen (gemessen bzw. beobachtet)</h4><ul class="rp-list">${w.observations.map(o => `<li><b>${esc(o.issue || o.label)}</b> – ${esc(o.evidence)} <small>${esc(o.certainty || '')}</small> ${link(o.source_url, 'Fundstelle')}</li>`).join('') || '<li>Keine auffälligen Beobachtungen.</li>'}</ul>
         ${w.uncertainties.length ? `<p class="muted">Unsicherheiten: ${w.uncertainties.map(esc).join(' · ')}</p>` : ''}
-        <div class="acc-btn-group"><button type="button" class="text-button" data-rp-audit="${w.audit_id}">Alle Rubriken in der Website-Bewertung ansehen ↗</button></div>`
+        <div class="acc-btn-group"><button type="button" class="text-button" data-rp-audit="${w.audit_id}">Alle Rubriken in der Website-Bewertung ansehen →</button></div>`
       : '<div class="empty">Keine Website-Bewertung.</div>';
     const inh = d.inhalte;
     const inhBody = inh ? `${inh.service_profile ? `<p class="muted">Leistungsprofil: ${esc(inh.service_profile.name)} · Version ${esc(inh.service_profile.version)}</p>` : ''}<h4>Hypothesen zum Bedarf (Interpretation, mit Beleg)</h4><ul class="rp-list">${inh.findings.map(f => `<li><b>${esc(f.hypothesis)}</b><br><small>Beobachtung: ${esc(f.observation)} · Beleg: „${esc((f.evidence || '').slice(0, 160))}“ ${link(f.source_url, 'Quelle')}${f.question ? `<br>Frage: ${esc(f.question)}` : ''}</small></li>`).join('') || '<li>Keine belegten Hinweise gefunden.</li>'}</ul>

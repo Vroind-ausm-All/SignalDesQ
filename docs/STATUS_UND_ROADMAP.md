@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev108**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 25.12.2026.
+Code-Stand: **2.0.0-dev109**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 26.12.2026.
 
 ## Inhalt
 
@@ -59,7 +59,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 3 teilweise · 7 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 3 teilweise · 2 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 5 offen · 27 erledigt.
+Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 6 offen · 27 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -98,7 +98,7 @@ Alle R- und U-Pakete, die nicht erledigt sind, mit dem, was fehlt, und dem Arbei
 | **R6.10** | Unabhängige Security-Nachprüfung | blockiert | Extern | Keine offenen hohen/kritischen Befunde | – |
 | **R6.12** | Geschlossene Beta | blockiert | Eigentümer | Freigabe dokumentiert | – |
 | **R7.1** | Support, Incident- und Rollbackplan | teilweise | Betrieb | Übung mit echten Rollen, echtem Alarmdienst und signiertem Paket der Vorversion auf Staging (E6) | AP15 |
-| **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | AP30, AP32 |
+| **R7.2** | Tarif, Onboarding, Betreiberworkflow | blockiert | Eigentümer | Entscheidung dokumentiert und umgesetzt | AP30, AP32, AP33 |
 | **R7.3** | Rechtliche Freigabe | teilweise | Recht | schriftliche Freigabe, Quellen- und Exportrechte, Prüfung des AVV-Entwurfs | AP29 |
 | **R7.4** | Beobachtbarkeit | teilweise | Betrieb | echter Alarmdienst, Kapazitätsmessung auf Staging (E6) | AP15 |
 | **R7.5** | Öffentlicher Start | blockiert | Eigentümer | Alle Gates erfüllt | – |
@@ -164,6 +164,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP30** | Website-Kurzbericht zum Drucken im eigenen Auftritt | offen | 2 | R7.2 | AP28 | ja |
 | **AP31** | Tägliche Anlassliste aus dem eigenen Bestand | offen | 3 | D3 | AP11, AP19 | – |
 | **AP32** | Produktseite mit Beispielakte | offen | 1 | R7.2 | AP30, E1 | – |
+| **AP33** | Restgestaltung vor dem Verkauf | offen | 3 | U2, R7.2 | AP29 | – |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -803,6 +804,23 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 - Keine Kundenstimmen und keine Umsatzversprechen ohne Beleg
 - Drei fremde Personen geben Zielgruppe und Preis nach einer Minute richtig wieder
+
+### AP33 – Restgestaltung vor dem Verkauf
+
+**Status:** offen · **Fenster:** 3 · **Bezug:** U2, R7.2 · **Hängt ab von:** AP29 · **Skills:** qa-release-gate, privacy-and-contact-guardrails
+
+**Ziel.** Alle Gestaltungspunkte der Designliste sind umgesetzt oder begründet gestrichen.
+
+**Aufgaben**
+
+- Programmsymbol, Anmeldung, Betreiberseite und Kartenhintergrund gestalten (Kartendaten erst nach Prüfung von Quelle und Lizenz)
+- 26 gezeichnete Piktogramme einbauen, wo sie das Finden erleichtern; Kurzform für kleine leere Bereiche, Ladeplatzhalter, Briefkopf
+- Bildvergleich der 31 Ansichten bei 1280 und 390 px als Test
+
+**Abnahme**
+
+- Jeder der 16 Punkte in docs/quellen/UX_UI_DESIGNLISTE.md ist erledigt oder begründet gestrichen
+- Logo vom Eigentümer freigegeben, Name und Zeichen markenrechtlich geprüft
 
 ## Was nur der Eigentümer liefern kann
 

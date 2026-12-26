@@ -31,6 +31,16 @@ class DokuPdfTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             doku_pdf.to_html('# T\n\n| A | B |\n|---|---|\n| 1 |\n')
 
+    def test_symbols_and_local_pictures(self):
+        folder = ROOT / 'docs' / 'quellen'
+        html, _ = doku_pdf.to_html('# T\n\n`:heute:`\n\n![Vorher](bilder/compare_vorher.png)\n', folder)
+        self.assertIn('<use href="#i-heute"/>', html)
+        self.assertIn('<symbol id="i-heute"', html)
+        self.assertIn('src="data:image/png;base64,', html)
+        for name in ('../../README.md', '../../../x.png', 'https://a.example/x.png'):
+            with self.subTest(bild=name), self.assertRaises((ValueError, FileNotFoundError)):
+                doku_pdf.to_html(f'# T\n\n![x]({name})\n', folder)
+
     def test_source_references_exist(self):
         """Jede im Text genannte Quelle steht in der Quellenliste und umgekehrt."""
         import re

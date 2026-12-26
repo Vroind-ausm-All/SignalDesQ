@@ -157,7 +157,7 @@
         <div>${statusPill(r)}</div>
         <div class="ui-num">${money(r.gross_cents)}${r.status === 'teilbezahlt' ? `<small>offen ${money(r.outstanding_cents)}</small>` : ''}</div>
         <div class="ui-chev" aria-hidden="true">›</div></div>`).join('')
-      : `<div class="ui-empty">${invoices.length ? 'Keine Rechnung passt zu Suche, Ansicht und Filter.' : 'Noch keine Rechnungen. Ergänze die Stammdaten und erstelle die erste Rechnung – oder übernimm ein angenommenes Angebot.'}</div>`;
+      : `<div class="ui-empty">${uiBild(invoices.length ? 'suche-leer' : 'rechnungen')}${invoices.length ? 'Keine Rechnung passt zu Suche, Ansicht und Filter.' : 'Noch keine Rechnungen. Ergänze die Stammdaten und erstelle die erste Rechnung – oder übernimm ein angenommenes Angebot.'}</div>`;
     if (focused) $(`#accInvoiceRows [data-acc-open="${focused}"]`)?.focus({preventScroll: true});
   }
 
@@ -170,7 +170,7 @@
     const rates = catalog.vat_rates.map(r => `<option value="${r}" ${r === (line.vat_rate ?? 19) ? 'selected' : ''}>${r} %</option>`).join('');
     const price = line.unit_price_cents !== undefined ? (line.unit_price_cents / 100).toFixed(2).replace('.', ',') : '';
     const qty = String(line.quantity ?? '1').replace('.', ',');
-    return `<tr class="acc-line"><td><textarea data-f="description" rows="2" maxlength="1000" required aria-label="Beschreibung">${esc(line.description || '')}</textarea></td><td><input data-f="quantity" value="${esc(qty)}" inputmode="decimal" aria-label="Menge"></td><td><select data-f="unit" aria-label="Einheit">${units}</select></td><td><input data-f="unit_price_eur" value="${esc(price)}" inputmode="decimal" placeholder="0,00" aria-label="Einzelpreis"></td><td><select data-f="vat_rate" aria-label="Steuersatz">${rates}</select></td><td class="num" data-net>–</td><td><button type="button" class="del-task" data-acc-del-line aria-label="Position entfernen">✕</button></td></tr>`;
+    return `<tr class="acc-line"><td><textarea data-f="description" rows="2" maxlength="1000" required aria-label="Beschreibung">${esc(line.description || '')}</textarea></td><td><input data-f="quantity" value="${esc(qty)}" inputmode="decimal" aria-label="Menge"></td><td><select data-f="unit" aria-label="Einheit">${units}</select></td><td><input data-f="unit_price_eur" value="${esc(price)}" inputmode="decimal" placeholder="0,00" aria-label="Einzelpreis"></td><td><select data-f="vat_rate" aria-label="Steuersatz">${rates}</select></td><td class="num" data-net>–</td><td><button type="button" class="del-task" data-acc-del-line aria-label="Position entfernen">${uiIcon('loeschen')}</button></td></tr>`;
   }
 
   const parseNum = v => { const s = String(v ?? '').trim().replace(/\s|€/g, ''); return Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); };

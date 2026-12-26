@@ -5,15 +5,18 @@
 Braucht Playwright mit Chromium (wie die Browser-Tests) und ruft nichts aus dem Netz ab. Unterstützt wird nur, was die eigenen
 Dokumente nutzen: Überschriften, Absätze, Listen, Zitate, Tabellen, Fettschrift, Kursivschrift, Code und https-Links.
 Steht vor einer Tabelle ``<!-- balken: Einheit -->``, erscheint statt der Tabelle ein Balkendiagramm aus Spalte 1 und 2 mit den
-übrigen Spalten als Beschriftung; auf GitHub bleibt es eine normale Tabelle.
+übrigen Spalten als Beschriftung; auf GitHub bleibt es eine normale Tabelle. ``:name:`` als Code zeigt das Symbol aus
+``sales_tool/public/icons.svg``; ein Bild in eigener Zeile muss als PNG neben dem Dokument liegen.
 """
 from __future__ import annotations
 
+import base64
 import re
 import sys
 from html import escape
 from pathlib import Path
 
+SYMBOLE = Path(__file__).resolve().parents[1] / 'sales_tool' / 'public' / 'icons.svg'
 CSS = """
 @page { size: A4; margin: 19mm 17mm 18mm }
 :root { --ink:#191919; --muted:#5c6470; --line:#d9dee6; --soft:#f3f6fa; --accent:#1d5fae; --bar:#257de0; --bar-soft:#a9c8ee }
@@ -34,12 +37,14 @@ table { width: 100%; border-collapse: collapse; margin: 1mm 0 5mm; font-size: 8.
 thead { display: table-header-group } tr { break-inside: avoid }
 th { text-align: left; background: var(--soft); border-bottom: 1pt solid var(--accent); font-weight: 600 }
 th, td { padding: 1.7mm 2mm; vertical-align: top; overflow-wrap: break-word; hyphens: auto }
-td { border-bottom: .5pt solid var(--line) } .r { text-align: right; font-variant-numeric: tabular-nums }
+th, td:last-child { hyphens: manual } td { border-bottom: .5pt solid var(--line) } .r { text-align: right; font-variant-numeric: tabular-nums }
 figure { margin: 2mm 0 6mm; break-inside: avoid } figcaption { font-size: 8.3pt; color: var(--muted); margin-bottom: 2.5mm }
 .zeile { display: grid; grid-template-columns: 62mm 1fr; align-items: center; column-gap: 3mm; margin-bottom: 1.5mm; font-size: 8.6pt }
 .spur { display: flex; align-items: center; gap: 2mm } .balken { height: 4.2mm; background: var(--bar-soft); border-radius: 0 1mm 1mm 0 }
 .zeile.hervor .balken { background: var(--bar) } .wert { font-variant-numeric: tabular-nums; white-space: nowrap }
 .wert span { color: var(--muted) }
+.sym { display: block; width: 6.5mm; height: 6.5mm } .sym.bild { width: 22mm; height: 15mm }
+figure.foto img { display: block; width: 100%; border: .6pt solid var(--line) } figure.foto figcaption { margin: 1.5mm 0 0 }
 """
 
 
@@ -48,6 +53,11 @@ def inline(text):
     parts = re.split(r'(`[^`]+`)', text)
     out = []
     for part in parts:
+        symbol = re.fullmatch(r'`:([a-z-]+):`', part)
+        if symbol:
+            cls = 'sym bild' if symbol[1].startswith('bild-') else 'sym'
+            out.append(f'<svg class="{cls}" role="img" aria-label="{symbol[1]}"><use href="#i-{symbol[1]}"/></svg>')
+            continue
         if len(part) > 2 and part.startswith('`') and part.endswith('`'):
             out.append(f'<code>{escape(part[1:-1])}</code>')
             continue
@@ -85,7 +95,16 @@ def _bars(rows, unit):
     return ''.join(out) + '</figure>'
 
 
-def to_html(markdown):
+def _foto(alt, name, folder):
+    """Bild als eingebettete Daten; nur PNG unterhalb des Dokumentordners."""
+    path = (folder / name).resolve()
+    if path.suffix != '.png' or not path.is_relative_to(folder.resolve()):
+        raise ValueError(f'Bild nicht erlaubt: {name}')
+    data = base64.b64encode(path.read_bytes()).decode()
+    return f'<figure class="foto"><img alt="{escape(alt)}" src="data:image/png;base64,{data}"><figcaption>{inline(alt)}</figcaption></figure>'
+
+
+def to_html(markdown, folder=Path('.')):
     """Markdown → vollständige HTML-Seite. Alles bis zur ersten ##-Überschrift bildet den Titelblock."""
     lines, out, i, bars, title = markdown.split('\n'), [], 0, '', 'Dokument'
     in_head = False
@@ -102,6 +121,8 @@ def to_html(markdown):
                 in_head = False
                 out.append('</header>')
             out.append(f'<h{level}>{inline(m[2])}</h{level}>')
+        elif re.fullmatch(r'!\[([^\]]+)\]\(([^)]+)\)', line):
+            out.append(_foto(*re.fullmatch(r'!\[([^\]]+)\]\(([^)]+)\)', line).groups(), folder))
         elif line.startswith('<!-- balken:'):
             bars = line[len('<!-- balken:'):].replace('-->', '').strip()
         elif line.startswith('|'):
@@ -126,8 +147,9 @@ def to_html(markdown):
         i += 1
     if in_head:
         out.append('</header>')
+    sprite = SYMBOLE.read_text(encoding='utf-8').replace('<svg ', '<svg style="display:none" ', 1) if 'class="sym' in ''.join(out) else ''
     return (f'<!doctype html><html lang="de"><head><meta charset="utf-8"><title>{escape(title)}</title><style>{CSS}</style></head>'
-            f'<body>{"".join(out)}</body></html>'), title
+            f'<body>{sprite}{"".join(out)}</body></html>'), title
 
 
 def main(argv=None):
@@ -136,7 +158,7 @@ def main(argv=None):
         print(__doc__)
         return 2
     source = Path(args[0])
-    html, title = to_html(source.read_text(encoding='utf-8'))
+    html, title = to_html(source.read_text(encoding='utf-8'), source.parent)
     from playwright.sync_api import sync_playwright
     foot = ('<div style="font:7pt Inter,Arial,sans-serif;color:#5c6470;width:100%;padding:0 17mm;display:flex;justify-content:space-between">'
             f'<span>SignalDesk · {escape(title)}</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span></div>')

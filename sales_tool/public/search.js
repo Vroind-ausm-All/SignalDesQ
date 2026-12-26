@@ -12,9 +12,18 @@
   const NOTE = 'Mindestens zwei Zeichen. Personen werden nicht durchsucht.';
   // Befehl passt, wenn jedes eingegebene Wort am Anfang eines seiner Stichwörter steht („neu fi“, „firma anl“)
   const fits = (c, q) => q.toLowerCase().split(/\s+/).filter(Boolean).every(w => c.words.split(' ').some(k => k.startsWith(w)));
+  // Symbol je Treffer: bei Befehlen das der Zielansicht, sonst das des Bereichs
+  const ICON = {firma: 'firmen', chance: 'pipeline', angebot: 'angebote', rechnung: 'rechnung', filter: 'filter',
+    neue_firma: 'plus', navigation: 'einklappen', benachrichtigungen: 'glocke', filterleiste: 'filter',
+    dashboard: 'heute', tasks: 'aufgabe', workspace: 'termin', sichten: 'fund', finder: 'finden', datacheck: 'hochladen', center: 'bericht', workbench: 'liste',
+    research: 'website', scoring: 'bewertung', signals: 'signal', signalmonitor: 'signal', report: 'bericht', geo: 'karte',
+    leads: 'firmen', contacts: 'personen', pipeline: 'pipeline', compare: 'vergleich', watchlists: 'merken', quality: 'datenpflege',
+    quotes: 'angebote', orders: 'auftrag', insights: 'kennzahl', kpis: 'kennzahl', accounting: 'abrechnen', expenses: 'ausgabe', revenue: 'kennzahl', tax: 'steuer',
+    settings: 'einstellungen', studio: 'ki', playbook: 'hilfe'};
+  const iconOf = i => ICON[String(i.cmd || i.kind).replace('gehe:', '')] || 'start';
   function option(i) {
     const n = items.push(i) - 1;
-    return `<li role="option" id="gs-opt-${n}" data-gs="${n}" data-gs-kind="${esc(i.kind)}" aria-selected="false">${esc(i.title)}${i.detail ? `<small>${esc(i.detail)}</small>` : ''}</li>`;
+    return `<li role="option" id="gs-opt-${n}" data-gs="${n}" data-gs-kind="${esc(i.kind)}" aria-selected="false">${uiIcon(iconOf(i))}${esc(i.title)}${i.detail ? `<small>${esc(i.detail)}</small>` : ''}</li>`;
   }
   const commandGroup = list => (list.length ? '<li class="gs-group" role="presentation">Befehle</li>' + list.map(option).join('') : '');
   function showCommands(q = '') {

@@ -33,11 +33,15 @@
     veraltet: o => ({title: `Stand von ${clock(o.since)} Uhr (${ago(o.since)}).`, text: o.reason || 'Andere können inzwischen etwas geändert haben.', retry: 'Aktualisieren', role: 'status'}),
   };
 
+  const ICON = {laden: 'uhr', abgebrochen: 'stopp', leer: 'info', teil: 'teilweise', fehler: 'fehler', rechte: 'schloss', offline: 'offline', veraltet: 'veraltet'};
+
   window.uiState = function (kind, opts = {}) {
+    // Leere Ansicht: Bild, Grund und nächster Schritt in der Mitte statt eines Streifens
+    if (kind === 'leer' && opts.bild) return `<div class="ui-state is-leer is-bild" data-ui-state="leer" role="status">${uiBild(opts.bild)}<div class="ui-state-text"><b>${esc(opts.title || 'Noch nichts vorhanden.')}</b>${opts.text ? ` <span>${esc(opts.text)}</span>` : ''}</div>${opts.actions ? `<div class="ui-state-actions">${opts.actions}</div>` : ''}</div>`;
     const t = TEXT[kind](opts);
     const actions = (opts.actions || '') + (t.cancel ? '<button type="button" class="btn btn-ghost" data-ui-cancel>Abbrechen</button>' : '') + (t.retry && opts.retry !== false ? `<button type="button" class="btn btn-ghost" data-ui-retry>${esc(t.retry)}</button>` : '');
     return `<div class="ui-state is-${kind}" data-ui-state="${kind}" role="${t.role}"${kind === 'laden' ? ' aria-busy="true"' : ''}>
-      <div class="ui-state-text"><b>${esc(t.title)}</b>${t.text ? ` <span>${esc(t.text)}</span>` : ''}</div>${actions ? `<div class="ui-state-actions">${actions}</div>` : ''}</div>`;
+      ${uiIcon(ICON[kind])}<div class="ui-state-text"><b>${esc(t.title)}</b>${t.text ? ` <span>${esc(t.text)}</span>` : ''}</div>${actions ? `<div class="ui-state-actions">${actions}</div>` : ''}</div>`;
   };
 
   const viewEl = v => (v ? document.getElementById('view' + v[0].toUpperCase() + v.slice(1)) : null);

@@ -1,6 +1,6 @@
 'use strict';
 // 2.0.0-dev85 (AP20, U3): Rahmen der Oberfläche – einklappbare Navigation, Benachrichtigungen, Befehle in Strg+K.
-// - Navigation: „« Einklappen“ in der Seitenleiste (ab 521 px) zeigt nur noch die Zeichen der Bereiche; die Wahl bleibt im
+// - Navigation: „Einklappen“ in der Seitenleiste (ab 521 px) zeigt nur noch die Zeichen der Bereiche; die Wahl bleibt im
 //   Browser gespeichert. Unter 521 px gilt weiter die Schublade (nav.js), zwischen 521 und 790 px ist die Leiste ohnehin schmal.
 // - Benachrichtigungen (Glocke neben der Suche): beendete, fehlgeschlagene oder wartende Recherche-Aufträge und überfällige bzw.
 //   heute fällige Aufgaben. „Gelesen“ merkt sich der Browser; Inhalte kommen nur aus vorhandenen Abfragen, nichts wird versendet.
@@ -21,7 +21,7 @@
       b.setAttribute('aria-expanded', String(!on));
       b.setAttribute('aria-label', on ? 'Navigation ausklappen' : 'Navigation einklappen');
       b.title = on ? 'Navigation ausklappen' : 'Navigation einklappen';
-      b.querySelector('.nc-label').textContent = on ? '»' : '« Einklappen';
+      b.querySelector('.nc-label').innerHTML = on ? uiIcon('ausklappen') : `${uiIcon('einklappen')} Einklappen`;
     }
     // Eingeklappt sind nur Zeichen sichtbar: der Name steht dann im Tooltip; der Bildschirmleser liest ihn weiter aus dem Knopf
     $$('#sideNav .nav[data-area], #sideNav .nav-help').forEach(n => {
@@ -109,7 +109,7 @@
   function buildNotify() {
     const actions = $('.topbar .top-actions');
     if (!actions || $('#ntOpen')) return;
-    actions.insertAdjacentHTML('afterbegin', `<div class="nt-wrap"><button type="button" class="btn btn-ghost nt-open" id="ntOpen" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel" aria-label="Benachrichtigungen" title="Benachrichtigungen: Recherche-Aufträge und fällige Aufgaben"><span aria-hidden="true">🔔</span><span class="nt-count" aria-hidden="true"></span></button>
+    actions.insertAdjacentHTML('afterbegin', `<div class="nt-wrap"><button type="button" class="btn btn-ghost nt-open" id="ntOpen" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel" aria-label="Benachrichtigungen" title="Benachrichtigungen: Recherche-Aufträge und fällige Aufgaben">${uiIcon('glocke')}<span class="nt-count" aria-hidden="true"></span></button>
       <div class="nt-panel hidden" id="ntPanel" role="dialog" aria-modal="false" aria-labelledby="ntTitle"><div class="nt-head"><h2 id="ntTitle" tabindex="-1">Benachrichtigungen</h2><button type="button" class="ui-txt" id="ntReadAll">Alle als gelesen markieren</button></div>
       <ul class="nt-list" id="ntList"></ul><div class="nt-foot"><button type="button" class="ui-txt" data-nt-go="center">Alle Aufträge ansehen</button><button type="button" class="ui-txt" data-nt-go="tasks">Aufgaben</button></div></div></div>`);
     $('#ntOpen').addEventListener('click', () => (panelOpen() ? closePanel() : openPanel()));
@@ -159,7 +159,7 @@
   function init() {
     const side = $('#sideNav');
     if (side && !$('#navCollapse')) {
-      side.querySelector('.side-bottom')?.insertAdjacentHTML('beforebegin', '<button type="button" class="nav-collapse" id="navCollapse" aria-controls="sideNav" aria-expanded="true"><span class="nc-label">« Einklappen</span></button>');
+      side.querySelector('.side-bottom')?.insertAdjacentHTML('beforebegin', `<button type="button" class="nav-collapse" id="navCollapse" aria-controls="sideNav" aria-expanded="true"><span class="nc-label">${uiIcon('einklappen')} Einklappen</span></button>`);
       $('#navCollapse').addEventListener('click', toggleNav);
     }
     setCollapsed(!!store.get(NAV_KEY, false), false);

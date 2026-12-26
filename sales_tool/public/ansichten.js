@@ -12,7 +12,7 @@
   const num = n => new Intl.NumberFormat('de-DE').format(n || 0);
   const day = d => (d ? new Intl.DateTimeFormat('de-DE', {day: 'numeric', month: 'short', year: 'numeric'}).format(new Date(`${String(d).slice(0, 10)}T12:00:00`)) : '');
   const pill = (text, tone) => `<span class="ui-pill${tone ? ' ' + tone : ''}">${esc(text)}</span>`;
-  const empty = (title, text) => (window.uiState ? uiState('leer', {title, text}) : `<p class="ui-empty">${esc(title)} ${esc(text || '')}</p>`);
+  const empty = (title, text, bild) => (window.uiState ? uiState('leer', {title, text, bild}) : `<p class="ui-empty">${esc(title)} ${esc(text || '')}</p>`);
   const lockPill = c => (c.locked ? pill('gesperrt', 'is-overdue') : '');
   const toListBtn = (id, name) => `<button type="button" class="ui-txt" data-wl-add="${id}" aria-haspopup="dialog" aria-label="${esc(name)} zu einer Liste hinzufügen">Zur Liste</button>`;
   const openBtn = (id, name) => `<button type="button" class="ui-txt" data-av-open="${id}" aria-label="Akte ${esc(name)} öffnen">Akte</button>`;
@@ -64,7 +64,7 @@
     $('#wbRetryAll').disabled = !failedJobs.length;
     $('#wbInfo').textContent = `${num(d.companies.length)} Firmen · ${num(d.tasks)} Schritte · letzte ${d.window_days} Tage`;
     if (!d.companies.length && !d.jobs.length) {
-      box.innerHTML = empty('Keine Recherche in den letzten 14 Tagen.', 'Recherchen startest du unter „Recherche & Berichte“ oder in der Firmenakte. Hier siehst du dann jeden Schritt je Firma.');
+      box.innerHTML = empty('Keine Recherche in den letzten 14 Tagen.', 'Recherchen startest du unter „Recherche & Berichte“ oder in der Firmenakte. Hier siehst du dann jeden Schritt je Firma.', 'recherche');
       return;
     }
     const comp = rows.map(c => {
@@ -98,7 +98,7 @@
     $('#smTabs').innerHTML = [['', 'Alle'], ...Object.entries(TREND).map(([k, [l]]) => [k, l])].map(([k, l]) =>
       `<button type="button" class="ui-tab${f.trend === k ? ' is-active' : ''}" data-sm-trend="${k}" aria-pressed="${f.trend === k}">${esc(l)} <span class="ui-count">${k ? d.companies.filter(c => c.trend === k).length : d.companies.length}</span></button>`).join('');
     if (!d.signals) {
-      box.innerHTML = empty('Noch keine Kaufsignale in den letzten 12 Monaten.', 'Signale entstehen unter „Kaufsignale“ (Register, Stellen, Website-Befunde, Ausschreibungen) und werden hier je Firma über die Zeit gezeigt.');
+      box.innerHTML = empty('Noch keine Kaufsignale in den letzten 12 Monaten.', 'Signale entstehen unter „Kaufsignale“ (Register, Stellen, Website-Befunde, Ausschreibungen) und werden hier je Firma über die Zeit gezeigt.', 'signale');
       return;
     }
     const tmax = Math.max(1, ...d.timeline.map(t => t.pro + t.contra));
@@ -139,7 +139,7 @@
       .filter(p => p.companies.length && (!f.land || p.land === f.land));
     const shown = places.reduce((n, p) => n + p.companies.length, 0);
     $('#geoInfo').textContent = `${num(shown)} von ${num(d.total)} Firmen auf der Karte · ${num(d.without)} ohne PLZ oder Ort`;
-    if (!d.total) { box.innerHTML = empty('Noch keine Firmen.', 'Firmen kommen über „Neue Suche“ oder „Import“ in den Bestand.'); return; }
+    if (!d.total) { box.innerHTML = empty('Noch keine Firmen.', 'Firmen kommen über „Neue Suche“ oder „Import“ in den Bestand.', 'firmen'); return; }
     const [la0, la1] = d.bounds.lat, [lo0, lo1] = d.bounds.lon;
     const W = Math.round((lo1 - lo0) * LAT0 * 100), H = Math.round((la1 - la0) * 100);
     const xy = (lat, lon) => [((lon - lo0) * LAT0 * 100).toFixed(1), ((la1 - lat) * 100).toFixed(1)];
@@ -182,7 +182,7 @@
       ['Prüferzeit (Median)', kk.je_kontakt.pruefzeit_s == null ? '–' : `${String(kk.je_kontakt.pruefzeit_s).replace('.', ',')} s`]].map(([l, v]) => `<li class="kz-card"><span class="kz-label">${l}</span><b class="kz-val">${esc(v)}</b><small>Nenner: ${num(kk.nenner.gepruefte_kontakte)} geprüfte Kontakte</small></li>`).join('')}</ul>`
       : `<p class="ui-small">${esc(kk.hinweis || 'Noch kein geprüfter Kontakt.')}</p>`;
     const b = d.billing;
-    box.innerHTML = `${d.leads ? '' : empty('Noch keine Firmen.', 'Kennzahlen entstehen, sobald Firmen recherchiert, angesprochen und abgerechnet werden. Ohne Basis zeigt SignalDesk keine Quote.')}
+    box.innerHTML = `${d.leads ? '' : empty('Noch keine Firmen.', 'Kennzahlen entstehen, sobald Firmen recherchiert, angesprochen und abgerechnet werden. Ohne Basis zeigt SignalDesk keine Quote.', 'firmen')}
       <section class="kz-sec" aria-labelledby="kzResearch"><h2 class="ui-section" id="kzResearch">Recherche</h2><ul class="kz-cards">${d.research.map(rateCard).join('')}</ul>
         <h3 class="kz-sub">Kosten je geprüftem Kontakt</h3>${cost}</section>
       <section class="kz-sec" aria-labelledby="kzSales"><h2 class="ui-section" id="kzSales">Vertrieb</h2>${funnel}<ul class="kz-cards">${d.sales.map(rateCard).join('')}</ul>
@@ -209,7 +209,7 @@
     $('#wlNav').innerHTML = nav || '<p class="ui-small">Noch keine Liste.</p>';
     const cur = data.watchlist;
     if (!d.lists.length) {
-      $('#wlDetail').innerHTML = empty('Noch keine Listen.', 'Lege links eine Liste an – z. B. „Messe März“ – und füge Firmen hinzu: hier, aus der Schnellansicht der Firmenliste, der Karte, dem Arbeitsplatz oder dem Signalverlauf.');
+      $('#wlDetail').innerHTML = empty('Noch keine Listen.', 'Lege links eine Liste an – z. B. „Messe März“ – und füge Firmen hinzu: hier, aus der Schnellansicht der Firmenliste, der Karte, dem Arbeitsplatz oder dem Signalverlauf.', 'listen');
       return;
     }
     if (!cur || cur.id !== f.id) { $('#wlDetail').innerHTML = ''; return; }

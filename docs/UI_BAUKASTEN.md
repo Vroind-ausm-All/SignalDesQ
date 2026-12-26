@@ -4,6 +4,9 @@ Verbindliche Grundlage für die Etappe „Visuelle Konsolidierung und Aufgabenf�
 Jede Ansicht wird aus denselben sieben Bausteinen gebaut. Die Klassen stehen in `sales_tool/public/style.css`
 (Abschnitt „UI-Baukasten“, Präfix `ui-`, damit nichts Bestehendes kollidiert).
 
+**Symbole (dev109):** Piktogramme und Bilder kommen nur aus `sales_tool/public/icons.svg` und werden mit `uiIcon('name')` und `uiBild('name')`
+eingesetzt. Regeln, vollständige Liste und offene Gestaltungspunkte: docs/quellen/UX_UI_DESIGNLISTE.md (auch als PDF, nicht im ausgelieferten Paket).
+
 **Stand dev54:** Alle sechs Schritte der Etappe E sind umgesetzt: Rahmen (Kopfzeile), Firmenliste und Heute (Schritt 2), „Finden → Sichten“ und
 „Finden → Neue Suche“ (Schritt 3), der Bereich „Angebote“ (Schritt 4), Einstellungen und Abrechnen (Schritt 5) und die Firmenakte (Schritt 6).
 Noch im **alten Aufbau** (nur geordnet und eingebettet, nicht neu gebaut) stehen: die Unteransichten von „Finden → Analysen“ und „Import“

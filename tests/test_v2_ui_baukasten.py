@@ -84,7 +84,7 @@ class UiBaukastenTests(unittest.TestCase):
         self.assertIn('noch nicht', DOC)  # ehrlich: Ansichten sind noch nicht umgestellt
 
     def test_menu_button_and_drawer_markup(self):
-        btn = re.search(r'<button[^>]*id="navMenuBtn"[^>]*>([^<]*)</button>', HTML)
+        btn = re.search(r'<button[^>]*id="navMenuBtn"[^>]*>(.*?)</button>', HTML)  # seit dev109 mit Symbol vor dem Text
         self.assertIsNotNone(btn)
         self.assertIn('Menü', btn.group(1))
         self.assertIn('aria-controls="sideNav"', btn.group(0))

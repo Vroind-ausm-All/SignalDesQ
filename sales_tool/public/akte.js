@@ -5,8 +5,9 @@
 (function () {
   const esc = v => escapeHTML(String(v ?? ''));
   const qa = (sel, root) => [...root.querySelectorAll(sel)];
-  const KIND_ICON = {aktivitaet: '✎', anruf: '☎', termin: '◷', angebot: '€', mail: '✉', aufgabe: '☐', bericht: '◎', beleg: '§', bewertung: '★',
-    signal: '⚑', rechnung: '₠', fund: '⌕'};
+  const KIND_ICON = {aktivitaet: 'notiz', anruf: 'telefon', termin: 'termin', angebot: 'angebote', mail: 'mail', aufgabe: 'aufgabe', bericht: 'bericht',
+    beleg: 'beleg', bewertung: 'bewertung', signal: 'signal', rechnung: 'rechnung', fund: 'fund'};  // Namen aus icons.svg
+  const KANAL_ICON = {brief: 'brief', telefon: 'telefon', email: 'mail'};
   const NEED_SKIP = ['anreise', 'aufwand', 'tagessatz'];
   let catalog = null, file = null, filter = '', cdPoll = null;
   const CD_STATE = {uebernommen: ['übertragen', 'ok'], laeuft: ['wird gelesen …', 'wait'], vorschlag: ['Website bestätigen', 'mid'],
@@ -23,7 +24,7 @@
       ${cd.filled.length ? `<small class="muted">Im Firmenprofil: ${cd.filled.map(k => esc(CD_FIELDS[k] || k)).join(', ')}${cd.imprint_url ? ` · <a href="${esc(cd.imprint_url)}" target="_blank" rel="noopener noreferrer">Impressum ↗</a>` : ''}</small>` : ''}
       ${sug ? `<div class="lf-cd-sug"><span>Website-Vorschlag: <a href="${esc(sug.website)}" target="_blank" rel="noopener noreferrer">${esc(sug.website.replace(/^https?:\/\//, ''))} ↗</a>
         <small>${esc(sug.evidence || '')}${sug.fields.length ? ` · ${sug.fields.length} Firmendaten schon gelesen` : ''}</small></span>
-        <span class="acc-btn-group"><button type="button" class="btn btn-primary" data-lf-sug="bestaetigen">✓ Website passt – Daten übernehmen</button><button type="button" class="text-button" data-lf-sug="ablehnen">✕ passt nicht</button></span></div>` : ''}
+        <span class="acc-btn-group"><button type="button" class="btn btn-primary" data-lf-sug="bestaetigen">✓ Website passt – Daten übernehmen</button><button type="button" class="text-button" data-lf-sug="ablehnen">${uiIcon('schliessen')} passt nicht</button></span></div>` : ''}
       ${cd.can_run && cd.state !== 'laeuft' ? `<button type="button" class="text-button" data-lf-read>${cd.checked_at ? 'Impressum erneut lesen' : 'Impressum jetzt lesen'}</button>` : ''}
       ${cd.auto ? '' : '<small class="muted">Automatische Übertragung ist ausgeschaltet (Einstellungen → Sicherung & Zugang).</small>'}</div>`;
   }
@@ -38,7 +39,7 @@
     return `<div class="lf-need-row"><select data-need="service" aria-label="Leistung">${opts}</select>
       <select data-need="size" aria-label="Umfang"><option value="S">Basis</option><option value="M" selected>Standard</option><option value="L">Umfangreich</option></select>
       <input data-need="qty" type="number" min="1" max="500" value="${n.qty || 1}" aria-label="Menge" class="hidden">
-      <button type="button" class="text-button" data-need-del aria-label="Leistung entfernen">✕</button></div>`;
+      <button type="button" class="text-button" data-need-del aria-label="Leistung entfernen">${uiIcon('schliessen')}</button></div>`;
   }
 
   function syncRow(row, svcs) {
@@ -50,7 +51,7 @@
   }
 
   function stepBar(steps) {
-    return `<ol class="lf-steps">${steps.map(s => `<li class="${s.done ? 'done' : s.partial ? 'part' : ''}" title="${esc(s.detail)}"><span>${s.done ? '✓' : s.partial ? '◐' : '○'}</span><b>${esc(s.label)}</b><small>${esc(s.detail)}</small></li>`).join('')}</ol>`;
+    return `<ol class="lf-steps">${steps.map(s => `<li class="${s.done ? 'done' : s.partial ? 'part' : ''}" title="${esc(s.detail)}"><span>${uiIcon(s.done ? 'ok' : s.partial ? 'teilweise' : 'offen')}</span><b>${esc(s.label)}</b><small>${esc(s.detail)}</small></li>`).join('')}</ol>`;
   }
 
   function coverage(c) {
@@ -64,7 +65,7 @@
     const items = t.filter(e => !filter || e.kind === filter);
     const kinds = [...new Set(t.map(e => e.kind))];
     return `<div class="lf-tl-head"><h2 class="ui-section">Verlauf</h2><select id="lfFilter" aria-label="Verlauf filtern"><option value="">alles (${t.length})</option>${kinds.map(k => `<option value="${k}" ${k === filter ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
-      <ol class="ui-list lf-tl">${items.slice(0, 80).map(e => `<li><span class="lf-ic" aria-hidden="true">${KIND_ICON[e.kind] || '•'}</span><div><b>${esc(e.title)}</b><small>${esc(e.at)}${e.detail ? ' · ' + esc(e.detail) : ''}</small></div></li>`).join('') || '<li class="ui-empty">Noch nichts dokumentiert.</li>'}</ol>`;
+      <ol class="ui-list lf-tl">${items.slice(0, 80).map(e => `<li><span class="lf-ic" aria-hidden="true">${KIND_ICON[e.kind] ? uiIcon(KIND_ICON[e.kind]) : '•'}</span><div><b>${esc(e.title)}</b><small>${esc(e.at)}${e.detail ? ' · ' + esc(e.detail) : ''}</small></div></li>`).join('') || '<li class="ui-empty">Noch nichts dokumentiert.</li>'}</ol>`;
   }
   function drawTimeline() { const el = $('#lfTimeline'); if (el && file) el.innerHTML = timeline(file.timeline); }
 
@@ -342,7 +343,7 @@
   let letter = null;
 
   function lights(list) {
-    return `<ul class="lf-kanal">${list.map(c => `<li data-lf-kanal="${esc(c.key)}"><span class="lf-kanal-k">${esc(c.label)}</span><span class="sw-web ${AMPEL[c.color]}">${esc(c.state)}</span><small>${esc(c.reason)}</small></li>`).join('')}</ul>`;
+    return `<ul class="lf-kanal">${list.map(c => `<li data-lf-kanal="${esc(c.key)}"><span class="lf-kanal-k">${KANAL_ICON[c.key] ? uiIcon(KANAL_ICON[c.key]) : ''}${esc(c.label)}</span><span class="sw-web ${AMPEL[c.color]}">${esc(c.state)}</span><small>${esc(c.reason)}</small></li>`).join('')}</ul>`;
   }
 
   function channelCard(a) {
@@ -387,7 +388,7 @@
     }).join('') + (ended ? `<li class="qt-phase is-bad" aria-current="step"><span class="qt-ico" aria-hidden="true">✕</span><span>${esc(stageName(f.lead.stage))}</span></li>` : '');
     return `<aside class="ui-side" id="lfSide" aria-label="Kontext">${f.proof ? proofSide(f.proof) : ''}${f.channels ? channelCard(f.channels) : ''}
       <section class="ui-card lf-ctx" aria-labelledby="lfCtxTitle"><h2 class="ui-section" id="lfCtxTitle">Kontext</h2>
-        ${f.lock ? `<div class="lf-lock" role="alert"><b>⛔ Kontaktsperre</b> Firma ist ${esc(f.lock)}. Anruf, Termin, Mail-Entwurf und Angebot sind gesperrt. Ein Widerspruch lässt sich immer dokumentieren.</div>` : ''}
+        ${f.lock ? `<div class="lf-lock" role="alert"><b>${uiIcon('gesperrt')} Kontaktsperre</b> Firma ist ${esc(f.lock)}. Anruf, Termin, Mail-Entwurf und Angebot sind gesperrt. Ein Widerspruch lässt sich immer dokumentieren.</div>` : ''}
         <dl class="lf-dl">
           <dt>Ansprechpartner</dt><dd>${who ? esc(who) : '<span class="muted">noch niemand eingetragen</span>'}</dd>
           <dt>Letzter Kontakt</dt><dd>${last ? esc(fmtDate(last)) + (talk && talk.at.slice(0, 10) === last ? ', ' + esc(talk.kind === 'anruf' ? 'Telefon' : talk.kind === 'termin' ? 'Termin' : talk.title) : '') : '<span class="muted">noch keiner</span>'}</dd>

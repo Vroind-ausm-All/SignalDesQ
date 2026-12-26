@@ -35,7 +35,7 @@
     const firms = g.firms || [];
     const pending = firms.filter(f => f.website && !['fertig', 'queued', 'running'].includes(f.report));
     const shown = uiMore.cut('tk-firmen', firms, SHOW, render);
-    return `<div class="tk-bar">${pending.length ? `<button type="button" class="btn btn-primary" data-tk-bulk>▶ ${pending.length === 1 ? 'Firmen-Bericht' : 'Firmen-Berichte'} für ${uiCount(pending.length, 'Firma', 'Firmen')} mit Website erstellen</button>` : ''}
+    return `<div class="tk-bar">${pending.length ? `<button type="button" class="btn btn-primary" data-tk-bulk>${uiIcon('bericht')} ${pending.length === 1 ? 'Firmen-Bericht' : 'Firmen-Berichte'} für ${uiCount(pending.length, 'Firma', 'Firmen')} mit Website erstellen</button>` : ''}
         <button type="button" class="btn btn-ghost" data-tk-cleanup>Erledigte Recherche-Schritte bereinigen</button>
         <span class="muted">Ein Bericht erledigt Impressum, Website-Bewertung, Inhalte, Kaufsignale und Paketvorschlag – leere Felder werden automatisch aus dem Impressum gefüllt.</span></div>
       ${shown.map(firmLine).join('') || '<div class="empty">Keine Firma in der Recherche.</div>'}

@@ -51,7 +51,8 @@
     return ROLES[c.decision_role] || 'Rolle unklar';
   }
   function row(c) {
-    const person = `<td class="ui-main"><b>${esc(c.full_name)}</b><small>${esc(c.job_title || 'Funktion ungeklärt')}</small></td>`;
+    // geprüft und Kandidat unterscheiden sich in der Form, nicht nur im Text der Statusspalte
+    const person = `<td class="ui-main ct-person">${tab === 'crm' ? uiIcon('person-geprueft') : uiIcon('person-kandidat')}<b>${esc(c.full_name)}</b><small>${esc(c.job_title || 'Funktion ungeklärt')}</small></td>`;
     const firm = `<td class="ui-main"><b class="ui-cut">${esc(c.company)}</b><small>${esc(stageNames[c.stage] || c.stage)}${lockPill(c)}</small></td>`;
     if (tab === 'crm') {
       const way = c.do_not_call ? 'nicht anrufen' : c.has_phone ? 'Durchwahl hinterlegt' : '–';
@@ -102,9 +103,9 @@
       : 'Kandidaten sind gefunden, aber nicht geprüft. Sie zählen erst nach der Übernahme in der Firmenakte und werden nach Ablauf der Frist gelöscht.';
     const from = page * size;
     $('#ctRows').innerHTML = rows.slice(from, from + size).map(row).join('') || `<tr class="ui-empty"><td class="ll-empty">${!data ? 'Lädt …'
-      : all.length ? `<b>Keine Person passt zu diesen Filtern.</b> <button type="button" class="btn btn-ghost" data-ct-reset>Filter zurücksetzen</button>`
-        : tab === 'crm' ? '<b>Noch keine Kontakte im CRM.</b> Kontakte entstehen in der Firmenakte – von Hand eingetragen oder als geprüfter Kandidat übernommen.'
-          : '<b>Keine Kandidaten warten auf Prüfung.</b> Kandidaten entstehen bei der Kontaktrecherche in der Firmenakte.'}</td></tr>`;
+      : all.length ? `${uiBild('suche-leer')}<b>Keine Person passt zu diesen Filtern.</b> <button type="button" class="btn btn-ghost" data-ct-reset>Filter zurücksetzen</button>`
+        : tab === 'crm' ? uiBild('kontakte') + '<b>Noch keine Kontakte im CRM.</b> Kontakte entstehen in der Firmenakte – von Hand eingetragen oder als geprüfter Kandidat übernommen.'
+          : uiBild('kontakte') + '<b>Keine Kandidaten warten auf Prüfung.</b> Kandidaten entstehen bei der Kontaktrecherche in der Firmenakte.'}</td></tr>`;
     pager(rows.length, pages);
   }
 

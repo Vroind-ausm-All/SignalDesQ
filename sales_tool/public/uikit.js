@@ -102,6 +102,10 @@
 // uiMore: eine Liste zeigt zuerst `step` Einträge und darunter einen Knopf für die nächsten; die Gesamtzahl steht immer dabei, damit
 // nichts unbemerkt fehlt. cut() liefert die sichtbaren Einträge, foot() den Knopf, reset() beginnt nach neuer Suche wieder von vorn.
 (function () {
+  // 2.0.0-dev109: eigene Symbole und Bilder aus icons.svg (Liste und Regeln: docs/quellen/UX_UI_DESIGNLISTE.md). Der Text daneben trägt die
+  // Bedeutung, das Symbol ist für Bildschirmleser unsichtbar. Ein Knopf nur mit Symbol braucht ein aria-label.
+  window.uiIcon = (name, cls = '') => `<svg class="ui-ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="/icons.svg#i-${name}"></use></svg>`;
+  window.uiBild = name => `<svg class="ui-bild" aria-hidden="true"><use href="/icons.svg#i-bild-${name}"></use></svg>`;
   window.uiCount = (n, one, many) => `${(Number(n) || 0).toLocaleString('de-DE')} ${Number(n) === 1 ? one : many}`;
 
   const lists = {};  // Schlüssel → {limit, step, draw}; nur Anzeige, keine Daten

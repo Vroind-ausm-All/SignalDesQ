@@ -14,7 +14,7 @@
         <small>${esc(i.channel_label)} · ${esc(when(i.received_at))}${i.contact ? ' · ' + esc(i.contact) : ''}${i.note ? ' · ' + esc(i.note) : ''}</small>
         <small class="${i.overdue ? 'rc-late' : ''}">Rückruf bis ${esc(when(i.due_at))}${i.overdue ? ' – überfällig' : ''}</small></div>
       <span class="acc-btn-group">${i.lead_id ? `<button type="button" class="text-button" data-go-action='${esc(JSON.stringify({view: 'lead', lead_id: i.lead_id}))}'>Akte</button>` : ''}
-        <button type="button" class="btn btn-ghost" data-rc-done="${i.id}">Erledigt</button><button type="button" class="text-button" data-rc-del="${i.id}" aria-label="Eintrag löschen">✕</button></span></div>`).join('')
+        <button type="button" class="btn btn-ghost" data-rc-done="${i.id}">Erledigt</button><button type="button" class="text-button" data-rc-del="${i.id}" aria-label="Eintrag löschen">${uiIcon('loeschen')}</button></span></div>`).join('')
       : '<div class="empty">Kein offener Rückruf. Verpasste Anrufe und Anfragen hier sofort festhalten.</div>';
     const s = v.stats;
     $('#rcInStats').textContent = s.done ? `Letzte ${s.done} Rückmeldungen: im Mittel nach ${String(s.median_hours).replace('.', ',')} Stunden, ${s.in_time_pct} % innerhalb der Frist.` : '';
@@ -54,7 +54,7 @@
 
   function absenceRow(a = {}) {
     return `<div class="rc-abs"><input type="date" data-abs="from" value="${esc(a.from || '')}" aria-label="Abwesend von"><input type="date" data-abs="to" value="${esc(a.to || '')}" aria-label="Abwesend bis">
-      <input data-abs="note" maxlength="120" placeholder="Notiz, z. B. Urlaub" value="${esc(a.note || '')}" aria-label="Notiz"><button type="button" class="text-button" data-abs-del aria-label="Abwesenheit entfernen">✕</button></div>`;
+      <input data-abs="note" maxlength="120" placeholder="Notiz, z. B. Urlaub" value="${esc(a.note || '')}" aria-label="Notiz"><button type="button" class="text-button" data-abs-del aria-label="Abwesenheit entfernen">${uiIcon('loeschen')}</button></div>`;
   }
 
   function renderHelpers(r) {
