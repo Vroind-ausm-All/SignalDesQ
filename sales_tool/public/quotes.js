@@ -61,7 +61,7 @@
       return `<div class="qb-pos"><span class="qb-n">${i + 1}</span><div class="qb-pos-main"><input class="qb-title" data-qb-f="title" data-i="${i}" value="${esc(p.title || s.title)}" maxlength="140" aria-label="Bezeichnung">
         <div class="qb-fields">${fields}<label class="qb-opt"><input type="checkbox" data-qb-f="optional" data-i="${i}" ${p.optional ? 'checked' : ''}> optional (nicht im Festpreis)</label></div>${pr ? `<small class="muted">${esc(pr.formula)}</small>` : ''}</div>
         <div class="qb-price">${pr ? `<b>${money(pr.price_eur)}</b>${s.billing === 'monatlich' ? '<small>/ Monat</small>' : ''}` : '<small>–</small>'}</div>
-        <div class="qb-tools"><button type="button" class="text-button" data-qb-up="${i}" aria-label="nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="text-button" data-qb-del="${i}" aria-label="entfernen">✕</button></div></div>`;
+        <div class="qb-tools"><button type="button" class="text-button" data-qb-up="${i}" aria-label="nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="text-button" data-qb-del="${i}" aria-label="entfernen">${uiIcon('loeschen')}</button></div></div>`;
     }).join('') : '<div class="empty">Noch keine Positionen. Leistung oben auswählen oder eine Vorlage laden.</div>';
   }
 

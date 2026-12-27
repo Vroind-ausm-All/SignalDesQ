@@ -5,23 +5,23 @@
 <div class="layout">
   <!-- 2.0.0-dev49: bei schmaler Breite öffnet „☰ Menü“ (Kopfzeile) diese Seitenleiste als Schublade von links (nav.js) -->
   <aside class="sidebar" id="sideNav">
-    <div class="brand"><div class="brand-mark">↗</div><div><b>SignalDesk</b><small>Akquise Cockpit / 2026</small></div><button type="button" class="nav-close" id="navClose">✕ Schließen</button></div>
+    <div class="brand"><div class="brand-mark"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-marke"></use></svg></div><div><b>SignalDesk</b><small>Akquise Cockpit</small></div><button type="button" class="nav-close" id="navClose"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-schliessen"></use></svg> Schließen</button></div>
         <nav aria-label="Hauptnavigation">
       <!-- 2.0.0-dev14 (Review M07): sechs Bereiche; die Ansichten eines Bereichs stehen als Reiter oben (#areaBar) -->
-      <button class="nav active" data-view="dashboard" data-area="heute"><span>◈</span> Heute <small class="nav-new" id="tdNavBadge"></small></button>
-      <button class="nav" data-view="finder" data-area="finden"><span>⌕</span> Finden <small class="nav-dot" aria-hidden="true"></small></button>
-      <button class="nav" data-view="leads" data-area="firmen"><span>▦</span> Firmen <small class="nav-dot" aria-hidden="true"></small></button>
-      <button class="nav" data-view="quotes" data-area="angebote"><span>€</span> Angebote</button>
-      <button class="nav" data-view="accounting" data-area="abrechnen"><span>§</span> Abrechnen</button>
-      <button class="nav nav-settings" data-view="settings" data-area="einstellungen"><span>⚙</span> Einstellungen <small class="nav-dot" aria-hidden="true"></small></button>
+      <button class="nav active" data-view="dashboard" data-area="heute"><span><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-heute"></use></svg></span> Heute <small class="nav-new" id="tdNavBadge"></small></button>
+      <button class="nav" data-view="finder" data-area="finden"><span><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-finden"></use></svg></span> Finden <small class="nav-dot" aria-hidden="true"></small></button>
+      <button class="nav" data-view="leads" data-area="firmen"><span><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-firmen"></use></svg></span> Firmen <small class="nav-dot" aria-hidden="true"></small></button>
+      <button class="nav" data-view="quotes" data-area="angebote"><span><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-angebote"></use></svg></span> Angebote</button>
+      <button class="nav" data-view="accounting" data-area="abrechnen"><span><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-abrechnen"></use></svg></span> Abrechnen</button>
+      <button class="nav nav-settings" data-view="settings" data-area="einstellungen"><span><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-einstellungen"></use></svg></span> Einstellungen <small class="nav-dot" aria-hidden="true"></small></button>
     </nav>
-    <button type="button" class="nav-help" data-view-link="playbook">? Hilfe &amp; Gesprächsleitfaden</button>
+    <button type="button" class="nav-help" data-view-link="playbook"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-hilfe"></use></svg> Hilfe &amp; Gesprächsleitfaden</button>
     <div class="side-bottom"><span class="live-dot"></span> Lokal & privat <p>Optionale lokale KI · Kein Auto-Versand<br>SQLite auf deinem Rechner</p><small id="sideVersion">v2.0 · Entwicklungsstand</small><div id="authBar" class="auth-bar hidden"></div></div>
   </aside>
   <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
   <main class="main">
     <!-- 2.0.0-dev50: eine Kopfzeile (52 px) – links die Reiter des Bereichs, rechts die Suche; Brotkrumen nur schmal als Bereichsname -->
-    <header class="topbar"><button type="button" class="btn btn-ghost nav-menu" id="navMenuBtn" aria-controls="sideNav" aria-expanded="false">☰ Menü</button><div class="breadcrumb"><span id="areaCrumb">Heute</span> <span>/</span> <span id="sectionBreadcrumb">Übersicht</span></div>
+    <header class="topbar"><button type="button" class="btn btn-ghost nav-menu" id="navMenuBtn" aria-controls="sideNav" aria-expanded="false"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-menue"></use></svg> Menü</button><div class="breadcrumb"><span id="areaCrumb">Heute</span> <span>/</span> <span id="sectionBreadcrumb">Übersicht</span></div>
     <div class="area-bar" id="areaBar">
       <nav class="area-tabs" data-area="heute" aria-label="Heute"><button type="button" class="area-tab" data-area-view="dashboard">Übersicht</button><button type="button" class="area-tab" data-area-view="tasks">Aufgaben <small id="dueBadge"></small></button><button type="button" class="area-tab" data-area-view="workspace">Kontakt &amp; Termine</button></nav>
       <nav class="area-tabs hidden" data-area="finden" aria-label="Finden"><button type="button" class="area-tab" data-area-view="sichten">Sichten</button><button type="button" class="area-tab" data-area-view="finder">Neue Suche</button><button type="button" class="area-tab" data-area-view="datacheck">Import</button><button type="button" class="area-tab" data-area-view="center" data-area-group="analysen">Analysen <small class="nav-new" id="rcNavBadge"></small></button><button type="button" class="area-tab" data-area-view="geo">Karte</button></nav>
@@ -30,7 +30,7 @@
       <nav class="area-tabs hidden" data-area="abrechnen" aria-label="Abrechnen"><button type="button" class="area-tab" data-area-view="accounting">Rechnungen</button><button type="button" class="area-tab" data-area-view="expenses">Ausgaben</button><button type="button" class="area-tab" data-area-view="revenue">Auswertung</button><button type="button" class="area-tab" data-area-view="tax">Steuer &amp; Export</button></nav>
       <!-- 2.0.0-dev53: Einstellungen ohne Reiter – die Abschnittsliste (einstellungen.js) führt auch zu KI-Werkzeuge und Hilfe & Playbook -->
     </div>
-    <div class="top-actions"><button type="button" class="btn btn-ghost gs-open" id="gsOpen" aria-label="Suchen" aria-keyshortcuts="Control+K" title="Firma, Chance, Angebots- oder Rechnungsnummer suchen – oder „Neue Firma anlegen“">⌕<span class="gs-label"> Suchen</span> <kbd>Strg K</kbd></button></div></header>
+    <div class="top-actions"><button type="button" class="btn btn-ghost gs-open" id="gsOpen" aria-label="Suchen" aria-keyshortcuts="Control+K" title="Firma, Chance, Angebots- oder Rechnungsnummer suchen – oder „Neue Firma anlegen“"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-finden"></use></svg><span class="gs-label"> Suchen</span> <kbd>Strg K</kbd></button></div></header>
     <!-- 2.0.0-dev50: Heute aus dem UI-Baukasten – Seitenkopf, Statuszeile, „Als Nächstes“ als Liste, alles Weitere als Klappzeilen mit Kurzstand -->
     <div class="content ui-page" id="viewDashboard">
       <div class="ui-head"><h1>Heute</h1><span class="ui-meta" id="today"></span><span class="ui-sp"></span><button type="button" class="btn btn-primary" id="tdNewInbound" title="Verpassten Anruf oder Anfrage festhalten – mit Rückruffrist">＋ Neuer Eingang</button></div>
@@ -55,9 +55,9 @@
         <details class="ui-fold" id="wiedervorlage"><summary><b id="tdWvTitle">Wiedervorlage</b><span id="tdWvCount"></span></summary><div class="ui-fold-body"><div class="td-list" id="tdWv"></div></div></details>
         <details class="ui-fold" id="tdPotBox"><summary><b id="tdPotTitle">Kapazität &amp; Potenzial</b><span id="tdPotState"></span></summary><div class="ui-fold-body">
           <div class="rc-cap" id="rcCap"></div>
-          <div class="td-pot-head"><h3 class="ui-section">Offenes Potenzial</h3><button type="button" class="ui-txt" data-go="quotes">Angebote ↗</button></div>
+          <div class="td-pot-head"><h3 class="ui-section">Offenes Potenzial</h3><button type="button" class="ui-txt" data-go="quotes">Angebote →</button></div>
           <div class="td-pot-kpis" id="tdPotKpis"></div><div class="td-list" id="tdPot"></div><p class="muted td-note" id="tdPotNote"></p>
-          <div class="td-pot-head"><h3 class="ui-section">Pipeline – was steht an?</h3><button type="button" class="ui-txt" data-go="pipeline">Pipeline öffnen ↗</button></div>
+          <div class="td-pot-head"><h3 class="ui-section">Pipeline – was steht an?</h3><button type="button" class="ui-txt" data-go="pipeline">Pipeline öffnen →</button></div>
           <div class="td-stages" id="tdStages"></div></div></details>
         <details class="ui-fold td-plan" id="tagesabschluss"><summary><b id="tdPlanTitle">Tagesplan &amp; Tagesabschluss</b><span><span id="tdPlanState"></span> <span id="tdCloseState"></span></span></summary><div class="ui-fold-body">
           <div id="tdPlanBox"><div class="td-pot-head"><h3 class="ui-section">Tagesplan</h3><button type="button" class="btn btn-ghost" id="tdNext">Nächster Schritt →</button></div><ol class="td-steps" id="tdSteps"></ol></div>
@@ -84,22 +84,22 @@
                 <select id="researchProvider"><option value="rules">Sofort starten · Regeln ohne KI</option><option value="ollama">Lokale KI · Ollama</option></select>
               </label>
               <label>Modell <input id="researchModel" value="qwen3:8b" disabled maxlength="80" spellcheck="false"></label>
-              <button class="btn btn-primary research-submit" type="submit" id="researchStart">Recherche starten ↗</button>
+              <button class="btn btn-primary research-submit" type="submit" id="researchStart">Recherche starten</button>
             </div>
           </form>
-          <button type="button" class="btn btn-ghost" id="researchDemo">Fiktiven Beispielbericht ansehen ↗</button>
+          <button type="button" class="btn btn-ghost" id="researchDemo">Fiktiven Beispielbericht ansehen</button>
           <div id="researchStatus" class="audit-status" role="status" aria-live="polite">Trage oben eine Website ein. Keine CRM-Anlage vor deiner Bestätigung.</div>
         </section>
         <aside class="panel research-note"><div class="research-note-steps"><div><b>01</b> Website und ausgewählte Unterseiten lesen</div><div><b>02</b> Beobachtungen und Kontaktquellen belegen</div><div><b>03</b> Entscheider-Rollen und Gesprächsfragen vorschlagen</div><div><b>04</b> Nach Prüfung ins CRM übernehmen</div></div><p>Personen sind Recherchekandidaten, keine bestätigten Entscheider. Gefundene Nummern sind keine Einwilligung für Werbeanrufe.</p></aside>
       </div>
       <section class="panel research-report" id="researchReport" aria-live="polite"><div class="empty">Dein Recherchebericht erscheint hier – nur öffentlich belegte Daten, keine erfundenen Aussagen zu Kaufinteresse oder Budget.</div></section>
-      <section class="panel research-history"><div class="studio-section-head"><div><h2>Gespeicherte Recherchen</h2></div><button type="button" class="text-button" id="researchRefresh">Aktualisieren ↻</button></div><div id="researchHistory" class="research-history-list"><span class="muted">Noch keine Recherchen.</span></div></section>
+      <section class="panel research-history"><div class="studio-section-head"><div><h2>Gespeicherte Recherchen</h2></div><button type="button" class="text-button" id="researchRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><div id="researchHistory" class="research-history-list"><span class="muted">Noch keine Recherchen.</span></div></section>
     </div>
     <!-- 2.0.0-dev50: Firmenliste aus dem UI-Baukasten – Seitenkopf mit einer Hauptaktion, Werkzeugzeile (Suche · Ansichten · Filter · Spalten), Liste mit einstellbarer Zeilendichte -->
     <div class="content ui-page hidden" id="viewLeads">
       <div class="ui-head"><h1 title="Deine Arbeitsmenge: nächster Schritt, Fälligkeit, Phase und Passung auf einen Blick">Firmen</h1><span class="ui-meta ll-info" id="leadFilterInfo" role="status" aria-live="polite"></span><span class="ui-sp"></span><button type="button" class="btn btn-primary" id="newLeadBtn">＋ Neue Firma</button></div>
       <div class="ui-tool">
-        <input id="leadSearch" class="ui-search" type="search" placeholder="⌕ Firma, Signal oder Notiz suchen …" aria-label="Firmen durchsuchen">
+        <input id="leadSearch" class="ui-search" type="search" placeholder="Firma, Signal oder Notiz suchen …" aria-label="Firmen durchsuchen">
         <div class="ui-tabs" id="leadViews" role="group" aria-label="Arbeitsansichten"></div>
         <details class="ui-menu" id="leadMore"><summary class="btn btn-ghost" id="leadMoreBtn">Weitere ▾</summary><div class="ui-menu-body" id="leadMoreBody" role="group" aria-label="Weitere Ansichten"></div></details>
         <button type="button" class="btn btn-ghost" id="leadFacetsBtn" aria-controls="leadFacets" aria-expanded="false">Filterleiste</button>
@@ -128,7 +128,7 @@
     <div class="content ui-page hidden es-page" id="viewStudio" data-es-mode="section">
      <div class="es-top-slot" data-es-slot="top"></div>
      <div class="es-layout"><div class="es-nav-slot" data-es-slot="nav"></div><div class="es-body" aria-label="KI-Werkzeuge">
-      <div class="es-sec-head"><h2 class="ui-section">KI-Studio <span class="soft-star">✳</span></h2><span class="ui-small">Modellverbindung testen, Beispieltext prüfen, echte Firmenwebsites analysieren – nur auf Klick.</span><span class="ui-sp"></span><button type="button" class="btn btn-ghost" id="refreshAiHealth">↻ Verbindung prüfen</button></div>
+      <div class="es-sec-head"><h2 class="ui-section">KI-Studio <span class="soft-star"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-ki"></use></svg></span></h2><span class="ui-small">Modellverbindung testen, Beispieltext prüfen, echte Firmenwebsites analysieren – nur auf Klick.</span><span class="ui-sp"></span><button type="button" class="btn btn-ghost" id="refreshAiHealth"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Verbindung prüfen</button></div>
       <div class="studio-grid">
         <section class="panel studio-main">
           <div class="studio-section-head"><div><h2>Analyse-Labor</h2></div><span class="pill" id="demoTag">Keine CRM-Speicherung</span></div>
@@ -137,9 +137,9 @@
           <form id="aiDemoForm" class="ai-demo-form">
             <label>Website-Text für den Probelauf<textarea id="demoText" name="text" rows="7" required minlength="80" maxlength="12000" placeholder="Füge einen öffentlichen Website-Text ein oder lade das fiktive Beispiel…"></textarea></label>
             <div class="ai-actions-row"><button type="button" class="btn btn-ghost" id="insertDemo">Fiktives Beispiel laden</button><span id="demoCharacters" class="muted">0 Zeichen · 80 erforderlich</span></div>
-            <div class="studio-controls"><label>Analysemodus<select id="demoProvider"><option value="rules">Regelmodus (ohne KI)</option><option value="ollama">Ollama (lokale KI)</option></select></label><label>KI-Modell<input id="demoModel" value="qwen3:8b" maxlength="80" spellcheck="false"></label><button id="runDemo" class="btn btn-primary" type="submit">Analyse starten ↗</button></div>
+            <div class="studio-controls"><label>Analysemodus<select id="demoProvider"><option value="rules">Regelmodus (ohne KI)</option><option value="ollama">Ollama (lokale KI)</option></select></label><label>KI-Modell<input id="demoModel" value="qwen3:8b" maxlength="80" spellcheck="false"></label><button id="runDemo" class="btn btn-primary" type="submit">Analyse starten</button></div>
           </form>
-          <div id="demoResult" class="studio-result" aria-live="polite"><div class="studio-empty"><div class="studio-empty-icon">✧</div><b>Deine Analyse erscheint hier.</b><p>Starte mit dem fiktiven Beispiel. Danach kannst du einen eigenen Website-Text einfügen.</p></div></div>
+          <div id="demoResult" class="studio-result" aria-live="polite"><div class="studio-empty"><div class="studio-empty-icon"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-ki"></use></svg></div><b>Deine Analyse erscheint hier.</b><p>Starte mit dem fiktiven Beispiel. Danach kannst du einen eigenen Website-Text einfügen.</p></div></div>
         </section>
         <aside class="studio-side">
           <section class="panel studio-side-card"><h3>Bereit für echte Projekte</h3><div class="studio-steps"><div><span>01</span><div><b>Ollama verbinden</b><small>Modell lokal starten, keine Cloud-API nötig.</small></div></div><div><span>02</span><div><b>Testtext prüfen</b><small>Beobachtung, Hypothese und Gesprächsfrage sehen.</small></div></div><div><span>03</span><div><b>Firma auswählen</b><small>Website-Crawl starten und Quellen prüfen.</small></div></div><div><span>04</span><div><b>Bedarf abklären</b><small>Erst dann Angebot und nächsten Schritt planen.</small></div></div></div></section>
@@ -148,10 +148,10 @@
       </div>
       <section class="panel studio-live"><div class="studio-section-head"><div><h2>Website einer Firma untersuchen</h2></div></div>
         <p class="muted">Wähle ein bereits erfasstes Unternehmen mit Website. Öffentliche Seiten werden lokal gelesen, Befunde später im CRM manuell freigegeben.</p>
-        <div class="studio-controls studio-live-controls"><label>Unternehmen<select id="studioLead"><option value="">Erst eine Firma erfassen</option></select></label><label>Modus<select id="studioProvider"><option value="rules">Regelmodus</option><option value="ollama">Ollama</option></select></label><button type="button" class="btn btn-primary" id="studioStart">Website prüfen ↗</button></div>
+        <div class="studio-controls studio-live-controls"><label>Unternehmen<select id="studioLead"><option value="">Erst eine Firma erfassen</option></select></label><label>Modus<select id="studioProvider"><option value="rules">Regelmodus</option><option value="ollama">Ollama</option></select></label><button type="button" class="btn btn-primary" id="studioStart">Website prüfen</button></div>
         <div id="studioLiveStatus" class="studio-live-status muted" role="status"></div>
       </section>
-      <section class="panel studio-archive"><div class="studio-section-head"><div><h2>Analyseverlauf</h2></div><button type="button" class="text-button" id="refreshArchive">Aktualisieren ↻</button></div><div id="studioArchive" class="archive-list"><div class="empty">Noch keine echten Firmenanalysen gespeichert.</div></div></section>
+      <section class="panel studio-archive"><div class="studio-section-head"><div><h2>Analyseverlauf</h2></div><button type="button" class="text-button" id="refreshArchive"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><div id="studioArchive" class="archive-list"><div class="empty">Noch keine echten Firmenanalysen gespeichert.</div></div></section>
      </div></div>
     </div>
     <!-- 2.0.0-dev105 (AP23): Freigabe und Formulare zuerst, abgeleitete Vorschläge danach und höchstens fünf auf einmal -->
@@ -185,9 +185,9 @@
   </div>
   <div class="sales-cols">
     <section class="panel sales-section" id="meeting"><span class="eyebrow">TERMINE</span><h2>Termin vereinbaren</h2><form id="wsMeetingForm" class="sales-form"><label>Firma<select name="lead_id" class="sales-lead-select" required></select></label><label>Chance<select name="opportunity_id" data-ch-select="termin"><option value="">ohne Chance (Firmentermin)</option></select></label><label>Termintitel<input name="title" required maxlength="180" placeholder="Bedarfsgespräch"></label><div class="sales-row"><label>Datum & Uhrzeit<input name="starts_at" type="datetime-local" required></label><label>Dauer<select name="duration_min"><option value="30">30 Min</option><option value="45">45 Min</option><option value="60">60 Min</option><option value="90">90 Min</option></select></label></div><label>Ort / Link<input name="location" maxlength="300" placeholder="Telefon, Online, Büro"></label><label>Agenda<input name="notes" maxlength="2000" placeholder="Welche Fragen klären wir?"></label><button type="submit" class="btn btn-primary">Termin speichern</button></form><div id="wsMeetings" class="sales-list"></div></section>
-    <section class="panel sales-section" id="agenda"><div class="studio-section-head"><div><span class="eyebrow">PRIORITÄTEN</span><h2>Als Nächstes</h2></div><button type="button" class="text-button" id="wsRefresh">Aktualisieren ↻</button></div><div id="wsAgenda" class="sales-list"></div><div class="legal-foot">Nur dokumentierte, rechtlich zulässige Kontakte ansprechen. Ein Bedarfssignal ersetzt keine Telefon- oder E-Mail-Berechtigung.</div></section>
+    <section class="panel sales-section" id="agenda"><div class="studio-section-head"><div><span class="eyebrow">PRIORITÄTEN</span><h2>Als Nächstes</h2></div><button type="button" class="text-button" id="wsRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><div id="wsAgenda" class="sales-list"></div><div class="legal-foot">Nur dokumentierte, rechtlich zulässige Kontakte ansprechen. Ein Bedarfssignal ersetzt keine Telefon- oder E-Mail-Berechtigung.</div></section>
   </div>
-  <section class="panel sales-section" id="suggestions"><div class="studio-section-head"><div><span class="eyebrow">VORSCHLÄGE</span><h2>Vorgeschlagene Aufgaben</h2></div><button type="button" class="text-button" id="siDayRefresh">Aktualisieren ↻</button></div><p class="muted">Aus Recherche, Bewertung, Signalen und Bedarfsklärung abgeleitet – nichts wird automatisch ausgeführt.</p><div id="siDaySuggestions" class="sales-list"></div></section>
+  <section class="panel sales-section" id="suggestions"><div class="studio-section-head"><div><span class="eyebrow">VORSCHLÄGE</span><h2>Vorgeschlagene Aufgaben</h2></div><button type="button" class="text-button" id="siDayRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><p class="muted">Aus Recherche, Bewertung, Signalen und Bedarfsklärung abgeleitet – nichts wird automatisch ausgeführt.</p><div id="siDaySuggestions" class="sales-list"></div></section>
   <section class="panel sales-section"><span class="eyebrow">PROTOKOLL</span><h2>Letzte Gespräche</h2><div id="wsRecentCalls" class="sales-list"></div></section>
 </div>
 <!-- 2.0.0-dev52 (UX Schritt 4): Angebote als Liste, Editor und Arbeitsplatz. #qtList ist der Einstieg (#/angebote), „＋ Neues Angebot“
@@ -198,7 +198,7 @@
  <section class="qt-pane" id="qtList" aria-labelledby="qtListTitle">
   <div class="ui-head"><h1 id="qtListTitle">Angebote</h1><span class="ui-meta" id="qtCount" role="status" aria-live="polite"></span><span class="ui-sp"></span><button type="button" class="btn btn-primary" id="qtNew">＋ Neues Angebot</button></div>
   <div class="ui-tool">
-   <input type="search" id="qtQ" class="ui-search" placeholder="⌕ Projekt, Firma oder Nummer suchen …" aria-label="Angebote durchsuchen">
+   <input type="search" id="qtQ" class="ui-search" placeholder="Projekt, Firma oder Nummer suchen …" aria-label="Angebote durchsuchen">
    <div class="ui-tabs" id="qtViews" role="group" aria-label="Ansichten"><button type="button" class="ui-tab is-active" data-qt-view="alle" aria-pressed="true">Alle <span class="ui-count" data-qt-cnt="alle"></span></button><button type="button" class="ui-tab" data-qt-view="offen" aria-pressed="false">Offen <span class="ui-count" data-qt-cnt="offen"></span></button><button type="button" class="ui-tab" data-qt-view="angenommen" aria-pressed="false">Angenommen <span class="ui-count" data-qt-cnt="angenommen"></span></button></div>
    <details class="ui-menu" id="qtFilterMenu"><summary class="btn btn-ghost" id="qtFilterBtn">Filter ▾</summary><div class="ui-menu-body" role="group" aria-label="Filter">
     <label class="ui-menu-field">Status<select id="qtStatus" aria-label="Status"><option value="">alle Status</option><option value="entwurf">Entwurf (nicht freigegeben)</option><option value="freigegeben">freigegeben, nicht gesendet</option><option value="gesendet">gesendet</option><option value="angenommen">angenommen</option><option value="abgelehnt">abgelehnt</option><option value="ersetzt">ersetzt (ältere Fassung)</option></select></label>
@@ -206,7 +206,7 @@
     <label class="ui-menu-item"><input type="checkbox" id="qtUnbilled"> angenommen, noch nicht berechnet</label>
     <label class="ui-menu-item"><input type="checkbox" id="qtHideOld"> ersetzte Fassungen ausblenden</label>
     <button type="button" class="ui-menu-item" id="qtReset">Filter zurücksetzen</button>
-    <button type="button" class="ui-menu-item" id="quoteRefresh">Aktualisieren ↻</button></div></details>
+    <button type="button" class="ui-menu-item" id="quoteRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div></details>
   </div>
   <div class="ui-list qt-list">
    <div class="ui-row-head" aria-hidden="true"><span>Angebot</span><span>Nächster Schritt</span><span>Fällig</span><span>Status</span><span class="ui-num">Betrag netto</span><span></span></div>
@@ -346,7 +346,7 @@
     <label class="ui-field fd-kw">Eigene Stichwörter (optional, durch Komma)<input name="keywords" maxlength="400" placeholder="z. B. Manufaktur, Weingut, Präzision"></label></div></details>
    <details class="ui-fold" id="fdProfFold"><summary><b>Suchprofile</b><span id="fdProfState"></span></summary><div class="ui-fold-body">
     <div class="sw-profiles" id="swProfiles"><label>Suchprofil<select id="swProfile" aria-label="Suchprofil"><option value="">– ohne Profil –</option></select></label>
-     <button type="button" class="btn btn-ghost" id="swProfileStart" disabled>▶ Profil starten</button>
+     <button type="button" class="btn btn-ghost" id="swProfileStart" disabled><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-start"></use></svg> Profil starten</button>
      <button type="button" class="text-button" id="swProfileSave">Aktuelle Suche als Profil speichern</button><button type="button" class="text-button hidden" id="swProfileDel">Profil löschen</button>
      <small class="muted" id="swProfileInfo">Ein Profil speichert Gebiet, Branchen, Quellen und das Budget je Lauf.</small></div></div></details>
   </div>
@@ -371,7 +371,7 @@
     <div class="lf-field" data-for="ted"><label>Veröffentlicht in den letzten … Tagen<input name="days" type="number" min="1" max="180" value="30"></label></div>
     <div class="lf-field" data-for="wikidata osm"><label class="quote-addon"><input type="checkbox" name="legal_entities_only" checked><span>Nur Firmen mit Rechtsform (GmbH, AG, KG …)<small>Filtert Einzelunternehmen heraus, deren Name oft eine Person ist – datensparsam nach DSGVO.</small></span></label></div>
     <div class="lf-field" data-for="wikidata osm gleif ted"><label>Max. Treffer<input name="limit" type="number" min="1" max="200" value="50"></label></div>
-    <button type="submit" class="btn btn-ghost" id="lfSubmit" disabled>Suche starten ↗</button>
+    <button type="submit" class="btn btn-ghost" id="lfSubmit" disabled>Suche starten</button>
    </form>
    <div id="lfStatus" class="audit-status" role="status" aria-live="polite">Wähle oben eine Quelle.</div>
   </section>
@@ -398,7 +398,7 @@
 <div class="content ui-page hidden" id="viewSichten">
  <div class="ui-head"><h1>Finden</h1><span class="ui-meta" id="swCounts" role="status" aria-live="polite"></span><span class="ui-sp"></span><button type="button" class="btn btn-primary" id="fdNewSearch">＋ Neue Suche</button></div>
  <div class="ui-tool">
-  <input type="search" id="swQ" class="ui-search" placeholder="⌕ In Treffern suchen (Name, Ort, PLZ) …" aria-label="In Treffern suchen">
+  <input type="search" id="swQ" class="ui-search" placeholder="In Treffern suchen (Name, Ort, PLZ) …" aria-label="In Treffern suchen">
   <div class="ui-tabs" id="swViews" role="group" aria-label="Ansichten"><button type="button" class="ui-tab" data-sw-view="offen">Offen <span class="ui-count" id="swCntOpen"></span></button><button type="button" class="ui-tab" data-sw-view="website">Mit Website <span class="ui-count" id="swCntWeb"></span></button><button type="button" class="ui-tab" data-sw-view="uebernommen">Übernommen <span class="ui-count" id="swCntTaken"></span></button></div>
   <details class="ui-menu" id="swFilterMenu"><summary class="btn btn-ghost" id="swFilterBtn">Filter ▾</summary><div class="ui-menu-body" role="group" aria-label="Filter">
    <label class="ui-menu-field">Status<select id="swStatus" aria-label="Status"><option value="neu">Neu zu sichten</option><option value="uebernommen">Übernommen</option><option value="verworfen">Verworfen</option><option value="dups">Mögliche Dubletten prüfen</option><option value="dublette">Schon als Firma vorhanden</option><option value="zusammengefuehrt">Zusammengeführt</option><option value="alle">Alle</option></select></label>
@@ -430,7 +430,7 @@
 <div class="content ui-page hidden" id="viewDatacheck">
  <div class="ui-head"><h1 title="Firmenlisten einlesen und bis zu 100 Websites auf einmal prüfen: jeder Wert mit wörtlichem Beleg, übernommen wird nur, was du bestätigst.">Import</h1><span class="ui-meta"></span><span class="ui-sp"></span><span class="ui-pill">Fund ≠ Kontakterlaubnis</span></div>
  <section class="panel sales-section fd-import" id="fdImport" aria-labelledby="fdImportTitle"><div class="studio-section-head"><div><h2 id="fdImportTitle">Firmenliste oder GLEIF-Export zum Sichten</h2></div>
-  <label class="btn btn-ghost sw-import">⇪ Datei wählen (CSV, bis 60 MB)<input type="file" id="swFile" accept=".csv,text/csv" hidden></label></div>
+  <label class="btn btn-ghost sw-import"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-hochladen"></use></svg> Datei wählen (CSV, bis 60 MB)<input type="file" id="swFile" accept=".csv,text/csv" hidden></label></div>
   <p class="muted">Die Firmen landen unter „Finden → Sichten“; Dubletten werden automatisch zusammengeführt. Es gelten die Optionen der neuen Suche (nur operative Firmen, Betriebe ohne Rechtsform, Branchen, Stichwörter, PLZ).</p></section>
  <div class="sales-cols">
   <section class="panel sales-section"><h2>Impressumsprüfung starten</h2>
@@ -440,7 +440,7 @@
     <div id="dcCsvInfo" class="muted"></div>
     <div class="sales-row"><label>Bezeichnung (optional)<input name="label" maxlength="120" placeholder="z. B. Maschinenbau Stuttgart"></label><label>Gleichzeitig prüfen<select name="parallel"><option value="1">1 Website (am schonendsten)</option><option value="2" selected>2 Websites</option><option value="3">3 Websites</option></select></label></div>
     <label class="quote-addon"><input type="checkbox" name="include_persons" checked><span>Vertretungsberechtigte Personen erfassen<small>Name und Funktion laut Impressum. Bei Übernahme entsteht ein Datenschutz-Nachweis (Art. 6 Abs. 1 f, Art. 14 DSGVO).</small></span></label>
-    <button type="submit" class="btn btn-primary">Prüfung starten ↗</button>
+    <button type="submit" class="btn btn-primary">Prüfung starten</button>
    </form>
    <form id="dcWideForm" class="sales-form dc-wide" aria-labelledby="dcWideTitle">
     <h3 id="dcWideTitle">Impressum in der Breite</h3>
@@ -455,12 +455,12 @@
     <button type="submit" class="btn btn-ghost" id="dcWideStart">Breitenlauf starten</button>
    </form>
   </section>
-  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Laufende & letzte Prüfungen</h2></div><button type="button" class="text-button" id="dcRefresh">Aktualisieren ↻</button></div><div id="dcRuns" class="sales-list"></div>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Laufende & letzte Prüfungen</h2></div><button type="button" class="text-button" id="dcRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><div id="dcRuns" class="sales-list"></div>
    <p class="muted">Gesperrte Firmen werden gar nicht erst abgerufen. Pro Website werden nur Startseite und Impressum gelesen, mit Pause zwischen den Abrufen und unter Beachtung der robots.txt. Fällt eine Website aus, läuft der Auftrag weiter. Nach einem Neustart sind laufende Aufträge pausiert und lassen sich fortsetzen.</p></section>
  </div>
  <section class="panel sales-section" id="dcRunPanel"><div class="studio-section-head"><div><h2 id="dcRunTitle">Kein Auftrag ausgewählt</h2></div><div class="acc-btn-group" id="dcRunActions"></div></div>
   <div id="dcProgress"></div><div id="dcItems" class="dc-items"><div class="empty">Starte eine Prüfung oder öffne einen Auftrag.</div></div><div id="dcPager" class="acc-btn-group"></div></section>
- <section class="panel sales-section" id="spBox" aria-labelledby="spTitle"><div class="studio-section-head"><div><h2 id="spTitle">Stichprobe und Kosten je geprüftem Kontakt</h2></div><button type="button" class="text-button" id="spRefresh">Aktualisieren ↻</button></div>
+ <section class="panel sales-section" id="spBox" aria-labelledby="spTitle"><div class="studio-section-head"><div><h2 id="spTitle">Stichprobe und Kosten je geprüftem Kontakt</h2></div><button type="button" class="text-button" id="spRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div>
   <p class="muted">Zufällige Funde aus dem Breitenlauf an der Quelle prüfen: SignalDesk rechnet daraus die Präzision und – mit dem Aufwand des Laufs – die Kosten je geprüftem Kontakt. Nichts wird abgerufen, gesperrte Firmen werden nicht gezogen. Die Stichprobe speichert nur dein Urteil, keine Namen.</p>
   <div id="spKennzahl" class="sp-kennzahl" role="status"></div>
   <form id="spForm" class="sales-row sp-form"><label>Art<select name="art"><option value="personen">Personen mit Funktion</option><option value="werte">Firmenwerte (Name, Rechtsform, Register)</option></select></label>
@@ -479,13 +479,13 @@
  <div id="scRenderer"></div>
  <div class="sales-cols">
   <section class="panel sales-section"><h2>Firmen auswählen</h2><p class="muted">Bis zu 20 Firmen mit Website. Pro Firma werden Startseite und bis zu drei Unterseiten gelesen, nacheinander und schonend.</p>
-   <input class="search" id="scLeadSearch" placeholder="⌕  Firma suchen…"><div id="scLeadPicker" class="sc-picker"></div>
-   <button type="button" class="btn btn-primary" id="scStart" disabled>Ausgewählte bewerten ↗</button></section>
-  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Laufende Bewertungen</h2></div><button type="button" class="text-button" id="scRefresh">Aktualisieren ↻</button></div><div id="scQueue" class="sales-list"></div></section>
+   <input class="search" id="scLeadSearch" placeholder="Firma suchen…"><div id="scLeadPicker" class="sc-picker"></div>
+   <button type="button" class="btn btn-primary" id="scStart" disabled>Ausgewählte bewerten</button></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Laufende Bewertungen</h2></div><button type="button" class="text-button" id="scRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><div id="scQueue" class="sales-list"></div></section>
  </div>
  <section class="panel sales-section"><h2>Bewertete Firmen</h2><p class="muted">Auffällig = Anteil der geprüften Rubriken mit Hinweis (höher = mehr belegte Hinweise, keine Qualitätsnote). Priorität ordnet deine Recherche und erscheint nur bei ausreichender Belegabdeckung; „unbekannt“ zählt nie als schlecht.</p>
   <div class="table-wrap"><table class="sc-rank"><thead><tr><th>FIRMA</th><th>PRIORITÄT</th><th>AUFFÄLLIG DESIGN</th><th>AUFFÄLLIG WEB</th><th>AUFFÄLLIG PROZESS</th><th>PROFILNÄHE</th><th>ANLASS</th><th>BELEGE</th><th>VERSION</th><th></th></tr></thead><tbody id="scRanking"></tbody></table></div></section>
- <section class="panel sales-section hidden" id="scDetailPanel"><div class="studio-section-head"><div><h2 id="scDetailTitle">Bewertung</h2></div><button type="button" class="text-button" id="scDetailClose">Schließen ✕</button></div><div id="scDetail"></div></section>
+ <section class="panel sales-section hidden" id="scDetailPanel"><div class="studio-section-head"><div><h2 id="scDetailTitle">Bewertung</h2></div><button type="button" class="text-button" id="scDetailClose"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-schliessen"></use></svg> Schließen</button></div><div id="scDetail"></div></section>
  <section class="panel sales-section" id="kurzbericht"><h2>Kurzbericht</h2>
   <p class="muted">Wähle einzelne <b>geprüfte</b> Befunde (Prüfstatus „bestätigt“ bzw. „freigegeben“). Punktwerte, Prioritäten, Angebotsideen und Hypothesen bleiben intern. Nichts wird versendet.</p>
   <form class="sales-form" id="krForm"><label>Firma<select id="krLead"></select></label><div id="krItems"></div>
@@ -506,7 +506,7 @@
  <section class="panel sales-section sg-pane hidden" data-sg-pane="jobs"><h2>Stellenanzeige erfassen</h2><p class="muted">Erste Zeile = Stellentitel, darunter optional der Anzeigentext. Oder CSV mit Spalten firma, titel, url, datum, text. Kontaktdaten aus Anzeigentexten werden nicht gespeichert.</p>
   <form id="sgJobForm" class="sales-form"><div class="sales-row"><label>Firma<select name="lead_id" id="sgJobLead"></select></label><label>Veröffentlicht am<input type="date" name="published_at"></label></div><label>Quelle/URL<input name="source_url" maxlength="500" placeholder="https://firma.de/karriere/…"></label><label>Titel und Text<textarea name="text" rows="5" placeholder="Online-Marketing Manager (m/w/d)&#10;Ihre Aufgaben: …"></textarea></label><div class="acc-btn-group"><label class="btn btn-ghost import-label">CSV wählen<input type="file" id="sgJobCsv" accept=".csv,text/csv" hidden></label><button type="submit" class="btn btn-primary">Erfassen & auswerten</button></div></form></section>
  <section class="panel sales-section sg-pane hidden" data-sg-pane="career"><h2>Karriereseiten der Firmen prüfen</h2><p class="muted">Liest die Karriereseite der Firma (inkl. strukturierter schema.org-Stellendaten) bzw. den offiziellen Personio-Feed. Fremde Jobportale werden nicht ausgelesen. Max. 20 Firmen pro Durchgang.</p>
-  <input class="search" id="sgCareerSearch" placeholder="⌕  Firma suchen…"><div id="sgCareerPicker" class="sc-picker"></div><button type="button" class="btn btn-primary" id="sgCareerStart" disabled>Karriereseiten prüfen ↗</button><div id="sgScans" class="sales-list"></div></section>
+  <input class="search" id="sgCareerSearch" placeholder="Firma suchen…"><div id="sgCareerPicker" class="sc-picker"></div><button type="button" class="btn btn-primary" id="sgCareerStart" disabled>Karriereseiten prüfen</button><div id="sgScans" class="sales-list"></div></section>
  <div class="sales-cols sg-cols">
   <section class="panel sales-section"><div class="studio-section-head"><div><h2>Signal-Feed</h2></div><div class="acc-btn-group"><select id="sgFilter" aria-label="Filter"><option value="">Alle</option><option value="new">Nur neue</option><option value="unassigned">Nicht zugeordnet</option><option value="register">Register</option><option value="job">Stellen</option><option value="website">Website-Mängel</option><option value="tender">Ausschreibungen</option><option value="gleif">GLEIF (LEI, Konzern)</option><option value="bestaetigt">Bestätigt</option><option value="hoch">Relevanz hoch</option><option value="stark">Stärke stark</option><option value="mittel">Stärke mittel</option></select><button type="button" class="btn btn-ghost" id="sgCheckAll" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog aller nicht gesperrten Firmen prüfen – ohne neuen Abruf">Signale prüfen</button></div></div><div id="sgFeed" class="sg-feed"></div></section>
   <section class="panel sales-section"><h2>Hypothesen je Firma</h2><p class="muted">Verbindet Register-, Stellen-, Firmen- und Website-Signale. Zeigt Gegenhinweise, Widersprüche und was zur Bestätigung fehlt.</p><div id="sgLeadList" class="sales-list"></div><div id="sgCorrelation"></div></section>
@@ -515,10 +515,10 @@
 <div class="content ui-page hidden" id="viewCenter">
  <div class="ui-tool fd-an" id="fdAnBar"><nav class="ui-tabs" aria-label="Analysen"><button type="button" class="ui-tab" data-area-view="center">Recherche &amp; Berichte</button><button type="button" class="ui-tab" data-area-view="workbench">Arbeitsplatz</button><button type="button" class="ui-tab" data-area-view="research">URL-Recherche</button><button type="button" class="ui-tab" data-area-view="scoring">Website-Scoring</button><button type="button" class="ui-tab" data-area-view="signals">Kaufsignale <small class="nav-new" id="sgNavBadge"></small></button><button type="button" class="ui-tab" data-area-view="signalmonitor">Signalverlauf</button></nav></div>
  <div class="ui-head"><h1 title="Impressum, Website-Bewertung, Website-Inhalte mit Ansprechpartnern, Karriereseite und Kaufsignale in einem Auftrag, zusammengefasst in einem Bericht. Danach bewusst an CRM und Angebot übergeben.">Recherche &amp; Berichte</h1><span class="ui-meta"></span><span class="ui-sp"></span><span class="ui-pill">Fund ≠ Kontakterlaubnis</span></div>
- <form class="panel rp-start" id="rpUrlForm"><label>Website einer Firma<input name="url" type="url" required maxlength="300" placeholder="https://firma.de" inputmode="url"></label><button type="submit" class="btn btn-primary">Bericht erstellen ▶</button><span class="muted">Ist die Firma noch nicht in deiner Firmenliste, wird sie angelegt (Phase Recherche, Rechtsstatus „unbekannt“). Für viele Firmen: unten auswählen → „Berichte erstellen“.</span></form>
+ <form class="panel rp-start" id="rpUrlForm"><label>Website einer Firma<input name="url" type="url" required maxlength="300" placeholder="https://firma.de" inputmode="url"></label><button type="submit" class="btn btn-primary"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-bericht"></use></svg> Bericht erstellen</button><span class="muted">Ist die Firma noch nicht in deiner Firmenliste, wird sie angelegt (Phase Recherche, Rechtsstatus „unbekannt“). Für viele Firmen: unten auswählen → „Berichte erstellen“.</span></form>
  <div class="rp-recent panel hidden" id="rpRecent"><b>Laufende & letzte Berichte</b><div id="rpRecentList" class="rp-recent-list"></div></div>
  <div class="sales-cols">
-  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Aufträge</h2></div><button type="button" class="text-button" id="rcRefresh">Aktualisieren ↻</button></div><div class="jb-panel" data-jobs-panel=""></div><div id="rcJobs" class="sales-list"></div></section>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Aufträge</h2></div><button type="button" class="text-button" id="rcRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div><div class="jb-panel" data-jobs-panel=""></div><div id="rcJobs" class="sales-list"></div></section>
   <section class="panel sales-section"><h2>Wartet auf deine Entscheidung</h2><div id="rcReview" class="sales-list"></div></section>
  </div>
  <details class="ui-fold panel" id="wiederkehrend"><summary><b>Aufträge nach Zeitplan</b><span id="qJobsState"></span></summary><div class="ui-fold-body">
@@ -536,10 +536,10 @@
  <div class="rc-funnel" id="rcFunnel"></div>
  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Firmen</h2></div><a class="btn btn-ghost" href="/api/research-center/export.csv" download>CSV exportieren ↓</a></div>
   <p class="muted" id="rcNotice"></p>
-  <div class="toolbar rc-toolbar"><input class="search" id="rcSearch" placeholder="⌕  Firma suchen…"><select id="rcFilter" aria-label="Filter"><option value="">Alle offenen</option><option value="ready">Bereit fürs Gespräch</option><option value="insufficient">Datenlage unzureichend</option><option value="new">Mit neuen Signalen</option><option value="closed">Inkl. gewonnen/verloren/gesperrt</option></select></div>
+  <div class="toolbar rc-toolbar"><input class="search" id="rcSearch" placeholder="Firma suchen…"><select id="rcFilter" aria-label="Filter"><option value="">Alle offenen</option><option value="ready">Bereit fürs Gespräch</option><option value="insufficient">Datenlage unzureichend</option><option value="new">Mit neuen Signalen</option><option value="closed">Inkl. gewonnen/verloren/gesperrt</option></select></div>
   <div class="acc-btn-group rc-bulk"><span class="muted" id="rcSelInfo">0 ausgewählt</span><button type="button" class="btn btn-primary" data-rc-bulk="report" disabled>Berichte erstellen</button><details class="rc-more"><summary class="text-button">Einzelschritte …</summary><button type="button" class="btn btn-ghost" data-rc-bulk="imprint" disabled>Impressum prüfen</button><button type="button" class="btn btn-ghost" data-rc-bulk="score" disabled>Websites bewerten</button><button type="button" class="btn btn-ghost" data-rc-bulk="career" disabled>Karriereseiten prüfen</button><button type="button" class="btn btn-ghost" data-rc-bulk="correlate" disabled>Signale verknüpfen</button></details></div>
   <div class="table-wrap"><table class="rc-table"><thead><tr><th><input type="checkbox" id="rcAll" aria-label="Alle angezeigten auswählen" title="Alle angezeigten auswählen"></th><th>FIRMA</th><th>PRIORITÄT</th><th>RECHERCHESTAND</th><th>BEFUNDE</th><th>NÄCHSTER SCHRITT</th><th></th></tr></thead><tbody id="rcRows"></tbody></table></div><div id="rcMore"></div></section>
- <section class="panel sales-section hidden" id="rcDetail"><div class="studio-section-head"><div><h2 id="rcDetailTitle"></h2></div><button type="button" class="text-button" id="rcDetailClose">Schließen ✕</button></div>
+ <section class="panel sales-section hidden" id="rcDetail"><div class="studio-section-head"><div><h2 id="rcDetailTitle"></h2></div><button type="button" class="text-button" id="rcDetailClose"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-schliessen"></use></svg> Schließen</button></div>
   <div class="acc-tabs"><button type="button" class="acc-tab active" data-rc-tab="prep">Gesprächsvorbereitung</button><button type="button" class="acc-tab" data-rc-tab="sources">Quellen</button></div>
   <div id="rcDetailBody"></div></section>
 </div>
@@ -551,12 +551,12 @@
  <section class="acc-mode" id="accList" aria-labelledby="accListTitle">
   <div class="ui-head"><h1 id="accListTitle" title="Rechnungen mit Pflichtangaben, lückenloser Nummer und E-Rechnung (XRechnung). Festgeschriebene Rechnungen sind unveränderbar – Korrektur nur per Storno.">Abrechnen</h1><span class="ui-meta" id="accCount" role="status" aria-live="polite"></span><span class="ui-sp"></span><button type="button" class="btn btn-primary" id="accNewInvoice">＋ Neue Rechnung</button></div>
   <div class="ui-tool">
-   <input type="search" id="accQ" class="ui-search" placeholder="⌕ Nummer oder Kunde suchen …" aria-label="Rechnungen durchsuchen">
+   <input type="search" id="accQ" class="ui-search" placeholder="Nummer oder Kunde suchen …" aria-label="Rechnungen durchsuchen">
    <div class="ui-tabs" id="accViews" role="group" aria-label="Ansichten"><button type="button" class="ui-tab is-active" data-acc-view="alle" aria-pressed="true">Alle <span class="ui-count" data-acc-cnt="alle"></span></button><button type="button" class="ui-tab" data-acc-view="offen" aria-pressed="false">Offen <span class="ui-count" data-acc-cnt="offen"></span></button><button type="button" class="ui-tab" data-acc-view="ueberfaellig" aria-pressed="false">Überfällig <span class="ui-count" data-acc-cnt="ueberfaellig"></span></button><button type="button" class="ui-tab" data-acc-view="bezahlt" aria-pressed="false">Bezahlt <span class="ui-count" data-acc-cnt="bezahlt"></span></button><button type="button" class="ui-tab" data-acc-view="entwurf" aria-pressed="false">Entwürfe <span class="ui-count" data-acc-cnt="entwurf"></span></button></div>
    <details class="ui-menu" id="accFilterMenu"><summary class="btn btn-ghost" id="accFilterBtn">Filter ▾</summary><div class="ui-menu-body" role="group" aria-label="Filter">
     <label class="ui-menu-field">Status<select id="accInvoiceFilter" aria-label="Status filtern"><option value="">Alle Rechnungen</option><option value="entwurf">Entwürfe</option><option value="offen">Offen</option><option value="teilbezahlt">Teilbezahlt</option><option value="bezahlt">Bezahlt</option><option value="storniert">Storniert</option></select></label>
     <button type="button" class="ui-menu-item" id="accFilterReset">Filter zurücksetzen</button>
-    <button type="button" class="ui-menu-item" id="accRefresh">Aktualisieren ↻</button></div></details>
+    <button type="button" class="ui-menu-item" id="accRefresh"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aktualisieren</button></div></details>
   </div>
   <div class="ui-list acc-list">
    <div class="ui-row-head" aria-hidden="true"><span>Rechnung</span><span>Nächster Schritt</span><span>Fällig</span><span>Status</span><span class="ui-num">Betrag brutto</span><span></span></div>
@@ -676,7 +676,7 @@
 <div class="content ui-page hidden" id="viewContacts">
   <div class="ui-head"><h1 title="Personen über alle Firmen: Kontakte im CRM und Kandidaten zur Prüfung getrennt">Kontakte</h1><span class="ui-meta" id="ctInfo" role="status" aria-live="polite"></span></div>
   <div class="ui-tool">
-    <input id="ctSearch" class="ui-search" type="search" placeholder="⌕ Name, Funktion oder Firma …" aria-label="Kontakte durchsuchen">
+    <input id="ctSearch" class="ui-search" type="search" placeholder="Name, Funktion oder Firma …" aria-label="Kontakte durchsuchen">
     <div class="ui-tabs" id="ctTabs" role="group" aria-label="Kontakte im CRM oder Kandidaten"></div>
     <label class="ct-field" id="ctRoleBox">Rolle <select id="ctRole"><option value="">Alle Rollen</option></select></label>
     <label class="ct-field">Status <select id="ctStatus"><option value="">Alle</option></select></label>
@@ -699,7 +699,7 @@
 <!-- 2.0.0-dev102 (U4): fünf Arbeitsansichten (ansichten.js) – Arbeitsplatz, Signalverlauf, Karte, Listen, Kennzahlen -->
 <div class="content ui-page hidden" id="viewWorkbench">
   <div class="ui-head"><h1 title="Recherche-Schritte je Firma">Arbeitsplatz</h1><span class="ui-meta" id="wbInfo" role="status" aria-live="polite"></span></div>
-  <div class="ui-tool wb-tool"><input id="wbSearch" class="ui-search" type="search" placeholder="⌕ Firma suchen …" aria-label="Arbeitsplatz nach Firma durchsuchen" autocomplete="off">
+  <div class="ui-tool wb-tool"><input id="wbSearch" class="ui-search" type="search" placeholder="Firma suchen …" aria-label="Arbeitsplatz nach Firma durchsuchen" autocomplete="off">
     <div class="ui-tabs" id="wbTabs" role="group" aria-label="Nach Zustand filtern"></div><span class="ui-sp"></span><button type="button" class="btn btn-ghost" id="wbRetryAll" disabled>Alle Fehler erneut versuchen</button></div>
   <div id="wbBody"></div>
 </div>
@@ -731,12 +731,12 @@
 <div class="content ui-page hidden" id="viewQuality">
  <div class="ui-head"><h1 title="Veraltete Daten erkennen, Änderungen prüfen, Dubletten zusammenführen, abgelaufene Löschfristen abarbeiten. Nichts wird ohne deine Bestätigung überschrieben oder gelöscht.">Datenpflege</h1><span class="ui-meta" id="qMetrics"></span><span class="ui-sp"></span><span class="ui-pill">Prüfen statt überschreiben</span></div>
  <div class="sales-cols">
-  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Erkannte Änderungen</h2></div><button type="button" class="btn btn-ghost" id="qDetect">Jetzt prüfen ↻</button></div>
+  <section class="panel sales-section"><div class="studio-section-head"><div><h2>Erkannte Änderungen</h2></div><button type="button" class="btn btn-ghost" id="qDetect"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Jetzt prüfen</button></div>
    <p class="muted">Vergleicht neu ausgelesene Impressen mit den übernommenen Firmendaten, neue Website-Bewertungen mit der vorigen und Registerbekanntmachungen mit den Firmendaten.</p>
    <div id="qChanges" class="sales-list"></div></section>
   <section class="panel sales-section"><h2>Veraltete Daten</h2><p class="muted" id="qStaleNotice"></p><div id="qStale" class="sales-list"></div>
    <div class="sales-subhead">Abgelaufene Löschfristen (Personendaten)</div><div id="qPrivacy" class="sales-list"></div></section>
-  <section class="panel sales-section q-dups-panel"><div class="studio-section-head"><div><h2>Doppelte Firmen im CRM</h2></div><button type="button" class="btn btn-ghost" id="qDupsReload">Neu prüfen ↻</button></div>
+  <section class="panel sales-section q-dups-panel"><div class="studio-section-head"><div><h2>Doppelte Firmen im CRM</h2></div><button type="button" class="btn btn-ghost" id="qDupsReload"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Neu prüfen</button></div>
    <p class="muted" id="qDupsNotice">Gleiche LEI/Registernummer, eigene Website oder gleicher Name am gleichen Ort. Andere Rechtsform (GmbH ≠ GmbH &amp; Co. KG), andere Registernummer oder anderer Ort gelten nie als Dublette.</p>
    <div id="qDups" class="sales-list"></div></section>
  </div>
@@ -753,19 +753,19 @@
 <div class="content ui-page hidden es-page" id="viewSettings" data-es-mode="section">
  <div class="es-top-slot" data-es-slot="top"><div class="es-top" id="esTop">
   <div class="ui-head"><button type="button" class="ui-back es-back" id="esBack">← Einstellungen</button><h1 id="esTitle" title="Alles, was festlegt, wie SignalDesk für dich arbeitet. Änderungen gelten erst nach „Speichern“; Darstellung, Offline-Modus und Kalender-Abo wirken sofort.">Einstellungen</h1><span class="ui-meta" id="esMeta" role="status" aria-live="polite"></span></div>
-  <div class="ui-tool"><input type="search" id="esQ" class="ui-search" placeholder="⌕ Einstellung suchen …" aria-label="Einstellungen durchsuchen" autocomplete="off"><span class="ui-strip es-hits" id="esHits" role="status" aria-live="polite"></span></div>
+  <div class="ui-tool"><input type="search" id="esQ" class="ui-search" placeholder="Einstellung suchen …" aria-label="Einstellungen durchsuchen" autocomplete="off"><span class="ui-strip es-hits" id="esHits" role="status" aria-live="polite"></span></div>
  </div></div>
  <div class="es-layout">
   <div class="es-nav-slot" data-es-slot="nav"><nav class="ui-list es-nav" id="esNav" aria-label="Abschnitte der Einstellungen">
-   <button type="button" class="es-item" data-settings-jump="firma" data-es-key="firma"><span class="es-txt"><b>Meine Firma</b><span class="es-state" data-es-state="firma"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-settings-jump="preise" data-es-key="preise"><span class="es-txt"><b>Leistungen &amp; Preise</b><span class="es-state" data-es-state="preise"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-settings-jump="zielkunden" data-es-key="zielkunden"><span class="es-txt"><b>Zielkunden</b><span class="es-state" data-es-state="zielkunden"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-settings-jump="darstellung" data-es-key="darstellung"><span class="es-txt"><b>Darstellung</b><span class="es-state" data-es-state="darstellung"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-settings-jump="kalender" data-es-key="kalender"><span class="es-txt"><b>Kalender &amp; Postfach</b><span class="es-state" data-es-state="kalender"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-settings-jump="datenquellen" data-es-key="datenquellen"><span class="es-txt"><b>Datenquellen</b><span class="es-state" data-es-state="datenquellen"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-settings-jump="sicherung" data-es-key="sicherung"><span class="es-txt"><b>Sicherung &amp; Zugang</b><span class="es-state" data-es-state="sicherung"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-area-view="studio" data-es-key="ki-werkzeuge"><span class="es-txt"><b>KI-Werkzeuge <small class="nav-cap" id="aiNavBadge"></small></b><span class="es-state" data-es-state="ki-werkzeuge"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
-   <button type="button" class="es-item" data-area-view="playbook" data-es-key="hilfe"><span class="es-txt"><b>Hilfe &amp; Playbook</b><span class="es-state" data-es-state="hilfe"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="firma" data-es-key="firma"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-firmen"></use></svg><span class="es-txt"><b>Meine Firma</b><span class="es-state" data-es-state="firma"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="preise" data-es-key="preise"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-preise"></use></svg><span class="es-txt"><b>Leistungen &amp; Preise</b><span class="es-state" data-es-state="preise"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="zielkunden" data-es-key="zielkunden"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-ziel"></use></svg><span class="es-txt"><b>Zielkunden</b><span class="es-state" data-es-state="zielkunden"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="darstellung" data-es-key="darstellung"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-darstellung"></use></svg><span class="es-txt"><b>Darstellung</b><span class="es-state" data-es-state="darstellung"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="kalender" data-es-key="kalender"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-termin"></use></svg><span class="es-txt"><b>Kalender &amp; Postfach</b><span class="es-state" data-es-state="kalender"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="datenquellen" data-es-key="datenquellen"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-quelle"></use></svg><span class="es-txt"><b>Datenquellen</b><span class="es-state" data-es-state="datenquellen"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-settings-jump="sicherung" data-es-key="sicherung"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-sicherung"></use></svg><span class="es-txt"><b>Sicherung &amp; Zugang</b><span class="es-state" data-es-state="sicherung"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-area-view="studio" data-es-key="ki-werkzeuge"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-ki"></use></svg><span class="es-txt"><b>KI-Werkzeuge <small class="nav-cap" id="aiNavBadge"></small></b><span class="es-state" data-es-state="ki-werkzeuge"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
+   <button type="button" class="es-item" data-area-view="playbook" data-es-key="hilfe"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-hilfe"></use></svg><span class="es-txt"><b>Hilfe &amp; Playbook</b><span class="es-state" data-es-state="hilfe"></span></span><span class="ui-chev" aria-hidden="true">›</span></button>
   </nav></div>
   <div class="es-body">
    <section class="es-sec" id="firma" data-es="firma" aria-label="Meine Firma" data-es-words="Stammdaten Rechnung Rechnungen Firmenname Anschrift Steuernummer USt-IdNr IBAN BIC Bank Kleinunternehmer Versteuerung Zahlungsziel Rechnungspräfix Nummernkreis Basiszinssatz Fußzeile">
@@ -873,14 +873,14 @@
   <details class="ui-fold sw-check" id="osmBox"><summary><b>OpenStreetMap nutzbar machen</b><span id="osmSummary">Auszug einlesen, Stand, Anleitung</span></summary><div class="ui-fold-body">
    <label class="ui-field fd-osm-place">Ort oder PLZ für die Overpass-Turbo-Abfrage (Umkreis wie in der neuen Suche)<input id="osmPlace" maxlength="80" placeholder="z. B. 70173 oder Stuttgart" autocomplete="postal-code"></label>
    <div id="osmState" class="osm-state"></div><div class="muted" id="osmJob"></div>
-   <div class="sw-check-head"><label class="btn btn-ghost">⇪ Datei einlesen (.osm.pbf, .json, .geojson)<input type="file" id="osmFile" accept=".pbf,.json,.geojson,application/octet-stream,application/json" hidden></label>
+   <div class="sw-check-head"><label class="btn btn-ghost"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-hochladen"></use></svg> Datei einlesen (.osm.pbf, .json, .geojson)<input type="file" id="osmFile" accept=".pbf,.json,.geojson,application/octet-stream,application/json" hidden></label>
     <a class="btn btn-ghost hidden" id="osmTurbo" target="_blank" rel="noopener noreferrer" href="#">Abfrage in Overpass Turbo öffnen ↗</a>
     <button type="button" class="text-button hidden" id="osmClear">Lokalen Bestand löschen</button></div>
    <div id="osmHowto"></div><p class="muted" id="osmNotice"></p></div></details>
   <details class="ui-fold sw-check" id="catBox"><summary><b>Großer Firmenkatalog (GLEIF, offline)</b><span id="catSummary">Alle deutschen Firmen mit LEI lokal durchsuchen – auch wenn die GLEIF-Schnittstelle ausfällt.</span></summary><div class="ui-fold-body">
    <p class="muted">Datei bei GLEIF laden: <i>gleif.org → LEI-Daten → Golden Copy</i>, Format <b>LEI-CDF, CSV</b> (ZIP direkt verwenden). Für Konzernbeziehungen zusätzlich <b>RR-CDF</b> (Beziehungen) und <b>Reporting Exceptions</b> (Meldeausnahmen) im CSV-Format laden – erst nach dem LEI-CDF-Bestand; die Art wird an den Spalten erkannt. „Vollbestand“ ersetzt den Stand, „Delta“ ergänzt nur Änderungen. Lizenz CC0 1.0. Die Datei wird zeilenweise gelesen – auch mehrere GB, ohne den Arbeitsspeicher zu füllen. Aus dem Katalog wird nichts automatisch eine Firma: Übernahmen gehen in die Sichtung, mit Dubletten-Abgleich.</p>
    <div class="cat-up"><select id="catKind" aria-label="Art der Datei"><option value="golden">Vollbestand (Golden Copy)</option><option value="delta">Änderungen (Delta)</option></select>
-    <label class="btn btn-ghost">⇪ GLEIF-Datei laden (CSV oder ZIP)<input type="file" id="catFile" accept=".csv,.zip,text/csv,application/zip" hidden></label><span class="muted" id="catUpNote"></span></div>
+    <label class="btn btn-ghost"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-hochladen"></use></svg> GLEIF-Datei laden (CSV oder ZIP)<input type="file" id="catFile" accept=".csv,.zip,text/csv,application/zip" hidden></label><span class="muted" id="catUpNote"></span></div>
    <div class="jb-panel" data-jobs-panel="catalog_import"></div>
    <div id="catImports" class="cat-imports"></div>
    <form id="catSearch" class="cat-search"><input name="q" placeholder="Firmenname (Umlaute egal)" aria-label="Firmenname"><input name="zip" placeholder="PLZ-Anfang, z. B. 70" inputmode="numeric" maxlength="5" aria-label="PLZ-Anfang"><input name="city" placeholder="Ort" aria-label="Ort"><button type="submit" class="btn btn-ghost">Im Katalog suchen</button></form>
@@ -976,7 +976,7 @@
 <section class="contact-panel" aria-labelledby="contactTitle">
   <h3 class="ui-sr" id="contactTitle">Entscheider & öffentliche Geschäftskontakte</h3>
   <p class="muted">Recherche ausschließlich auf öffentlichen Unternehmensseiten: Team, Kontakt, Impressum. Keine geratenen Telefonnummern, kein LinkedIn-Scraping, kein Kontaktversand. Ergebnisse vor CRM-Übernahme überprüfen.</p>
-  <div class="contact-actions"><button type="button" class="btn btn-ghost" id="startContactResearch">🔎 Öffentliche Entscheider recherchieren</button></div>
+  <div class="contact-actions"><button type="button" class="btn btn-ghost" id="startContactResearch"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-personen"></use></svg> Öffentliche Entscheider recherchieren</button></div>
   <div id="contactResearchStatus" class="audit-status" role="status" aria-live="polite">Noch keine Recherche gestartet.</div>
   <div id="contactResearchResults" class="contact-results"></div>
   <div class="contact-hint" id="contactRoleHint"></div>
@@ -1034,7 +1034,7 @@
 </form>
 </section>
 <section class="ui-card" aria-labelledby="siMatchTitle">
-  <div class="audit-title"><div><h3 id="siMatchTitle">Passende Pakete aus dem Leistungskatalog</h3></div><button type="button" class="btn btn-ghost" id="siMatchBtn">Pakete abgleichen ↻</button></div>
+  <div class="audit-title"><div><h3 id="siMatchTitle">Passende Pakete aus dem Leistungskatalog</h3></div><button type="button" class="btn btn-ghost" id="siMatchBtn"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Pakete abgleichen</button></div>
   <div id="siMatchNotice" class="audit-status" role="status" aria-live="polite">Noch kein Abgleich.</div>
   <div id="siMatchList" class="si-list"></div>
 </section>
@@ -1045,15 +1045,15 @@
 </section>
 </div>
 <div class="lf-panel" id="lfPanelRecherche" role="tabpanel" aria-labelledby="lfTab-recherche" data-lf-panel="recherche">
-<div class="rp-modal-bar ui-card"><div><b>Firmen-Bericht</b><small>Impressum, Website-Bewertung, Inhalte & Ansprechpartner, Kaufsignale und Pakete in einem Klick</small></div><button type="button" class="btn btn-ghost" id="leadReportBtn">Bericht öffnen / erstellen ▶</button></div>
+<div class="rp-modal-bar ui-card"><div><b>Firmen-Bericht</b><small>Impressum, Website-Bewertung, Inhalte & Ansprechpartner, Kaufsignale und Pakete in einem Klick</small></div><button type="button" class="btn btn-ghost" id="leadReportBtn"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-bericht"></use></svg> Bericht öffnen / erstellen</button></div>
 <section class="ui-card" aria-labelledby="factsTitle">
-  <div class="audit-title"><div><h3 id="factsTitle">Firmendaten & Belege</h3></div><button type="button" class="btn btn-ghost" id="leadImprintBtn">Impressum lesen &amp; übernehmen ↻</button></div>
+  <div class="audit-title"><div><h3 id="factsTitle">Firmendaten & Belege</h3></div><button type="button" class="btn btn-ghost" id="leadImprintBtn"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Impressum lesen &amp; übernehmen</button></div>
   <div id="leadCompanyData" class="dc-company"></div>
   <details class="dc-facts-details"><summary>Alle Feldbelege anzeigen</summary><div id="leadFacts" class="sales-list"></div></details>
 </section>
 
 <section class="ui-card og-card-main" id="orgGraphCard" aria-labelledby="ogTitle">
-  <div class="audit-title"><div><h3 id="ogTitle">Organisation &amp; Buying Center</h3><small class="muted">Beziehungen nur mit Beleg · durchgezogen bestätigt · gestrichelt Hypothese · hohl unbekannt · grau historisch</small></div><button type="button" class="btn btn-ghost" id="ogDerive">Aus Recherche ableiten ↻</button></div>
+  <div class="audit-title"><div><h3 id="ogTitle">Organisation &amp; Buying Center</h3><small class="muted">Beziehungen nur mit Beleg · durchgezogen bestätigt · gestrichelt Hypothese · hohl unbekannt · grau historisch</small></div><button type="button" class="btn btn-ghost" id="ogDerive"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-aktualisieren"></use></svg> Aus Recherche ableiten</button></div>
   <div id="ogStatus" class="audit-status" role="status" aria-live="polite">Noch nicht geladen.</div>
   <div id="ogAssess"></div>
   <div class="og-wrap"><div id="ogCanvas" class="og-canvas" role="img" aria-label="Organisationsgraph der Firma – alle Beziehungen auch als Liste unten"></div><aside id="ogDetail" class="og-detail" aria-live="polite"></aside></div>
@@ -1073,17 +1073,17 @@
   <p><a id="ogExport" class="text-button" href="#" download>Export (JSON) – nur bestätigte Beziehungen, ohne Kandidaten</a></p>
 </section>
 <section class="ui-card" aria-labelledby="scoreTitle">
-  <div class="audit-title"><div><h3 id="scoreTitle">Website-Bewertung</h3></div><button type="button" class="btn btn-ghost" id="leadScoreBtn">Website bewerten ↗</button></div>
+  <div class="audit-title"><div><h3 id="scoreTitle">Website-Bewertung</h3></div><button type="button" class="btn btn-ghost" id="leadScoreBtn">Website bewerten</button></div>
   <div id="leadScoreStatus" class="audit-status" role="status" aria-live="polite">Noch keine Bewertung.</div>
   <div id="leadScoreResult"></div>
 </section>
 <section class="ui-card" aria-labelledby="sigTitle">
-  <div class="audit-title"><div><h3 id="sigTitle">Kaufsignale & Hypothesen</h3></div><div class="acc-btn-group"><button type="button" class="btn btn-ghost" id="leadCheckSignalsBtn" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog dieser Firma prüfen – ohne neuen Abruf">Signale prüfen</button><button type="button" class="btn btn-ghost" id="leadCorrelateBtn">Signale verknüpfen ↗</button></div></div>
+  <div class="audit-title"><div><h3 id="sigTitle">Kaufsignale & Hypothesen</h3></div><div class="acc-btn-group"><button type="button" class="btn btn-ghost" id="leadCheckSignalsBtn" title="Website-Befunde, Ausschreibungen und GLEIF-Katalog dieser Firma prüfen – ohne neuen Abruf">Signale prüfen</button><button type="button" class="btn btn-ghost" id="leadCorrelateBtn">Signale verknüpfen</button></div></div>
   <div id="leadSignals"></div>
 </section>
 <section class="ui-card" aria-labelledby="rdTitle" id="regDocsCard">
   <div class="audit-title"><div><h3 id="rdTitle">Registerdokumente &amp; Konzern</h3><small class="muted">Nur selbst bezogene Dokumente hochladen – SignalDesk ruft keine Registerportale ab. Gelesen wird in einem abgeschotteten Prozess; vorgeschlagen werden nur Firmenangaben mit Fundstelle, nie Personen.</small></div></div>
-  <div class="cat-up"><select id="rdType" aria-label="Dokumentart"></select><label class="btn btn-ghost">⇪ Registerdokument hochladen (PDF, XML, CSV, ZIP)<input type="file" id="rdFile" accept=".pdf,.xml,.csv,.txt,.zip,application/pdf,application/xml,text/xml,text/csv,text/plain,application/zip" hidden></label><span class="muted" id="rdNote" role="status" aria-live="polite"></span></div>
+  <div class="cat-up"><select id="rdType" aria-label="Dokumentart"></select><label class="btn btn-ghost"><svg class="ui-ic" aria-hidden="true"><use href="/icons.svg#i-hochladen"></use></svg> Registerdokument hochladen (PDF, XML, CSV, ZIP)<input type="file" id="rdFile" accept=".pdf,.xml,.csv,.txt,.zip,application/pdf,application/xml,text/xml,text/csv,text/plain,application/zip" hidden></label><span class="muted" id="rdNote" role="status" aria-live="polite"></span></div>
   <div id="rdList" class="sales-list"></div>
   <div class="sales-subhead">Konzernbeziehungen (GLEIF Level 2)</div>
   <div id="rdGroup" class="sales-list"></div>
@@ -1095,7 +1095,7 @@
   <div class="audit-controls">
     <label>Analysemodus<select id="analysisProvider"><option value="ollama">Ollama · lokale KI</option><option value="rules">Ohne KI · Regelmodus</option></select></label>
     <label>Ollama-Modell<input id="analysisModel" value="qwen3:8b" maxlength="80" spellcheck="false"></label>
-    <button type="button" class="btn btn-ghost" id="startAnalysis">Website analysieren ↗</button>
+    <button type="button" class="btn btn-ghost" id="startAnalysis">Website analysieren</button>
   </div>
   <div id="analysisStatus" class="audit-status" role="status" aria-live="polite">Bisher keine Analyse.</div>
   <div id="analysisResults" class="audit-results"></div>

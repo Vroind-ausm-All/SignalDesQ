@@ -159,7 +159,7 @@
     // 2.0.0-dev53: die Liste wird nach dem Laden bis zu dreimal neu gezeichnet – eine fokussierte Zeile behält den Fokus (Tastatur)
     const focused = document.activeElement?.closest?.('#quoteHistory [data-quote-open]')?.dataset.quoteOpen;
     box.innerHTML = shown.length ? shown.map(rowHtml).join('')
-      : `<div class="ui-empty">${rows.length ? 'Kein Angebot passt zu dieser Ansicht.' : 'Noch keine Angebote gespeichert. „＋ Neues Angebot“ stellt eines aus deinem Leistungskatalog zusammen.'}</div>`;
+      : `<div class="ui-empty">${uiBild(rows.length ? 'suche-leer' : 'angebote')}${rows.length ? 'Kein Angebot passt zu dieser Ansicht.' : 'Noch keine Angebote gespeichert. „＋ Neues Angebot“ stellt eines aus deinem Leistungskatalog zusammen.'}</div>`;
     if (focused) box.querySelector(`[data-quote-open="${focused}"]`)?.focus({preventScroll: true});
   }
 
@@ -193,7 +193,7 @@
         <span data-od-kickoff>${pr ? label(pr.kickoff.label, pr.kickoff.status === 'gestartet') : care ? label('Betreuung', true) : label('')}</span>
         <span>${pr ? label(pr.handover.label, pr.handover.status === 'abgenommen') : label('')}</span>
         <span class="ui-num">${esc(i.monthly ? `${money(i.monthly)} / Monat` : money(r.net_eur))}</span><span class="ui-chev" aria-hidden="true">›</span></div>`;
-    }).join('') : '<div class="ui-empty">Noch kein angenommenes Angebot. Nach der ersten Zusage stehen Aufträge mit Kick-off, Abnahme und Zeiten hier.</div>';
+    }).join('') : `<div class="ui-empty">${uiBild('auftraege')}Noch kein angenommenes Angebot. Nach der ersten Zusage stehen Aufträge mit Kick-off, Abnahme und Zeiten hier.</div>`;
   }
   async function refreshOrders() {
     try { await list(await api('/workspace/proposals')); } catch (e) { toast(e.message, true); }

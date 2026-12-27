@@ -5,7 +5,7 @@
   const esc = v => escapeHTML(String(v ?? ''));
   const num = n => Number(n || 0).toLocaleString('de-DE');
   const VERDICT = {konflikt: 'Konflikte', pruefen: 'Zu prüfen', gleich: 'Gleiche Firma'};
-  let kurz = null, kurzAt = 0, poll = null;
+  let kurz = null, kurzAt = 0, poll = null, abfrage = 0;
 
   function table(d) {
     if (!d.laender.length) {
@@ -29,8 +29,10 @@
   window.refreshBestand = async function () {
     const box = $('#bestandBox');
     if (!box) return;
+    const nr = ++abfrage;  // Eine ältere, spät eintreffende Antwort darf weder die Anzeige noch das Nachladen überschreiben.
     try {
       const d = await api('/abdeckung');
+      if (nr !== abfrage) return;
       const v = d.verknuepfungen || {};
       const stand = d.lauf ? `Stand ${fmtDate(d.lauf.finished_at.slice(0, 10))}: ${num(v.gleich)} gleich · ${num(v.pruefen)} zu prüfen · ${uiCount(v.konflikt, 'Konflikt', 'Konflikte')}` : 'Noch kein Abgleich vollständig verfügbar';
       $('#bstSummary').textContent = d.letzter_versuch?.status === 'abgebrochen' ? `Letzter Versuch abgebrochen. ${stand}` : stand;
@@ -39,9 +41,10 @@
       $('#bstNote').textContent = `${d.hinweis} Über OpenStreetMap nicht zählbar: ${d.nicht_zaehlbar.join(', ') || '–'}.`;
       $('#bstKurz').textContent = `Lokal: ${num(d.kurz.osm)} Betriebe aus OpenStreetMap · ${num(d.kurz.gleif)} Firmen im GLEIF-Katalog · ${num(d.kurz.crm)} im CRM`;
       await loadLinks();
+      if (nr !== abfrage) return;
       clearTimeout(poll);
       if ((d.jobs || []).some(j => ['queued', 'running'].includes(j.status))) poll = setTimeout(window.refreshBestand, 2000);
-    } catch (e) { $('#bstTable').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    } catch (e) { if (nr === abfrage) $('#bstTable').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   };
 
   async function loadLinks() {

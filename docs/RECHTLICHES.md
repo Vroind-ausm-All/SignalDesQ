@@ -18,7 +18,7 @@
 ## Kanal-Ampel und Art.-14-Hinweis im ersten Brief (2.0.0-dev79; Wortlaut am 17.12.2026 freigegeben)
 
 Die Firmenakte zeigt je Firma und Person eine Ampel: **Brief grün** (Werbung per Post an Firmen ohne Widerspruch), **Telefon gelb**
-(nur mit dokumentierter mutmaßlicher Einwilligung, § 7 Abs. 2 Nr. 1 UWG; grün erst mit dokumentiertem Opt-in), **E-Mail rot** ohne
+(bei Kapitalgesellschaften, Genossenschaften und Vereinen; nur mit dokumentierter mutmaßlicher Einwilligung, § 7 Abs. 2 Nr. 1 UWG; grün erst mit dokumentiertem Opt-in), **E-Mail rot** ohne
 dokumentierte Einwilligung (gelb bei dokumentierter Bestandskunden-Ausnahme, grün bei dokumentiertem Opt-in). Einschränkungen der
 Person („keine Anrufe“, „keine E-Mails“, „nur Post“) färben den Weg rot. Jede Sperre – Widerspruch, Phase „gesperrt“, Sperrliste der
 Firma, Widerspruch der Person oder ihre E-Mail bzw. ihr Name auf der Sperrliste – macht jeden Weg rot und gesperrt, auch bei
@@ -45,14 +45,20 @@ Information früher erforderlich sein. Eine ausdrücklich bestätigte Postaufgab
 passenden Datenschutzdatensatz mit derselben Quelle dokumentiert. Empfänger, ggf. Datenschutzbeauftragte,
 Drittlandbezüge, konkrete Aufbewahrungsregeln und den Einsatz im Einzelfall vor echter Ansprache fachlich prüfen.
 
-Entscheidungen vom 17.12.2026 (E8, Abschluss-Sheet): Telefon bleibt wie umgesetzt – nur mit dokumentierter mutmaßlicher
-Einwilligung. Das optionale NLP-Profil (R2.5) ist gestrichen; die Frage nach den Rechten an seinen Trainingsdaten entfällt. Ein
+**Telefon ist eine Empfehlung (E8, Entscheidung des Eigentümers vom 27.12.2026, seit dev110).** Sie folgt dem geltenden deutschen Recht:
+§ 7 Abs. 2 Nr. 1 UWG verlangt bei Unternehmen mindestens eine mutmaßliche Einwilligung. Nach dem Urteil des EuGH vom 19.11.2026
+(C-528/25, https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:62025CJ0528) genügt sie bei natürlichen Personen nicht, auch wenn sie
+gewerblich handeln. SignalDesk zeigt deshalb ohne ausdrückliche Einwilligung „nicht empfohlen“ bei Einzelunternehmen, e. K. und Freiberuflern.
+Dasselbe gilt vorsichtshalber bei GbR, OHG, KG, PartG und ungeklärter Rechtsform, weil das Urteil dazu nichts sagt. Die Empfehlung sperrt
+nichts: Du entscheidest selbst. Ein dokumentierter Grund bleibt für jede Telefonfreigabe Pflicht, und eine Kontaktsperre gilt immer.
+
+Entscheidungen vom 17.12.2026 (E8, Abschluss-Sheet): Das optionale NLP-Profil (R2.5) ist gestrichen; die Frage nach den Rechten an seinen Trainingsdaten entfällt. Ein
 Entwurf für die Auftragsverarbeitung liegt in `docs/AVV_ENTWURF.md` und muss noch rechtlich geprüft werden. Die übrigen Fragen
 werden in einem Termin gebündelt geklärt.
 
 Für den gebündelten Termin bleiben offen: ob der Hinweis für juristische Personen ohne Personenbezug entfallen darf; ob Kategorien, Empfänger und
 Speicherdauer so genügen; ob ein Hinweis im ersten Brief „spätestens zum Zeitpunkt der ersten Mitteilung“ (Art. 14 Abs. 3 lit. b)
-erfüllt; ob die Ampel-Regeln für Telefon (mutmaßliche Einwilligung) und E-Mail (Bestandskunden-Ausnahme) so stehen bleiben.
+erfüllt; ob die Empfehlung für Telefon (Personengesellschaften, persönliche Durchwahl in einer GmbH) und die Ampel-Regel für E-Mail (Bestandskunden-Ausnahme) so stehen bleiben.
 
 ## Praktisch risikoärmere Akquisepfade
 

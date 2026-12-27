@@ -24,7 +24,7 @@
   const profileFits = list => list && list.length > 1 ? `<div class="as-q"><b>Passung je Zielprofil</b><ul class="as-profiles" aria-label="Passung je Zielprofil">${list.map(p =>
     `<li>${gradeChip(p.grade)}<span>${esc(p.name)}${p.active ? ' <small class="muted">(aktiv)</small>' : ''}</span></li>`).join('')}</ul></div>` : '';
 
-  const kos = list => list.map(k => `<div class="as-ko" role="alert">⛔ <b>${esc(k.label)}</b> – ${esc(k.detail)}</div>`).join('');
+  const kos = list => list.map(k => `<div class="as-ko" role="alert">${uiIcon('gesperrt')} <b>${esc(k.label)}</b> – ${esc(k.detail)}</div>`).join('');
 
   // Block für die Firmenakte
   window.renderAssessment = function (a) {
@@ -33,7 +33,7 @@
     return `<div class="as-box" id="lfAssessment"><div class="as-head"><span class="eyebrow">BEWERTUNG</span><b>${esc(a.headline)}</b></div>
       <div class="as-cols">
         <section><h4>${gradeChip(f.grade)} Passung <small>vor dem Gespräch${f.score !== null ? ` · ${f.score} von 100` : ''} · ${f.coverage_pct} % bekannt</small></h4>
-          <p>${esc(f.verdict)}</p>${kos(f.knockouts)}${f.warnings.map(w => `<div class="as-warn">⚠ ${esc(w)}</div>`).join('')}
+          <p>${esc(f.verdict)}</p>${kos(f.knockouts)}${f.warnings.map(w => `<div class="as-warn">${uiIcon('hinweis')} ${esc(w)}</div>`).join('')}
           ${criteria(f.criteria)}<small class="muted">Profil „${esc(f.profile_name)}“. ${esc(f.notice)}</small>${profileFits(a.profiles)}</section>
         <section><h4><span class="sw-web ${QUAL[q.status]}">${esc(q.status_label)}</span> Qualifizierung <small>nach dem Gespräch</small></h4>
           <p>${esc(q.verdict)}</p>${kos(q.knockouts)}${q.criteria.length ? criteria(q.criteria) : ''}

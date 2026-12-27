@@ -100,7 +100,7 @@
     if (!bar || !auth) return;
     bar.classList.toggle('hidden', !auth.user);
     const org = auth.organization ? `<a class="text-button" href="${esc(auth.switch_url)}" data-q-org>${esc(auth.organization.name)} · wechseln</a><br>` : '';  // SDQ-016
-    bar.innerHTML = auth.user ? `${org}${esc(auth.user.display_name || auth.user.username)} · ${esc(auth.user.role)} <button type="button" class="text-button" data-q-logout>Abmelden</button>` : '';
+    bar.innerHTML = auth.user ? `${org}${esc(auth.user.display_name || auth.user.username)} · ${esc(auth.user.role)} <button type="button" class="text-button" data-q-logout>${uiIcon('abmelden')} Abmelden</button>` : '';
   }
 
   async function loadResearchTech() {

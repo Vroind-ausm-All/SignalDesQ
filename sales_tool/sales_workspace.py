@@ -98,9 +98,12 @@ def call_permission(lead):
         return {'allowed':False,'reason':'Widerspruch/Sperre – keine Ansprache.'}
     if lead['permission']=='opt_in' and lead['permission_evidence']:
         return {'allowed':True,'reason':'Opt-in ist dokumentiert; Umfang und Kanal vor Kontakt erneut prüfen.'}
+    from .kanal_ampel import phone_advice
+    advice=phone_advice(lead)
+    advice=f' Empfehlung: ohne ausdrückliche Einwilligung nicht anrufen. {advice}' if advice else ''
     if lead['permission']=='telefon_einzelfall' and lead['permission_evidence']:
-        return {'allowed':False,'reason':'Einzelfallprüfung dokumentiert; vor einem B2B-Werbeanruf manuell konkret bewerten. Keine pauschale Freigabe.'}
-    return {'allowed':False,'reason':'Keine hinreichend dokumentierte Telefonberechtigung. Keine automatische Anwahl.'}
+        return {'allowed':False,'reason':'Einzelfallprüfung dokumentiert; vor einem B2B-Werbeanruf manuell konkret bewerten. Keine pauschale Freigabe.'+advice}
+    return {'allowed':False,'reason':'Keine hinreichend dokumentierte Telefonberechtigung. Keine automatische Anwahl.'+advice}
 
 
 def create_call(conn, data):

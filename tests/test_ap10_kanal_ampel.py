@@ -104,6 +104,36 @@ class AmpelTests(Base):
         self.assertEqual((a['telefon']['color'], a['email']['color']), ('gelb', 'rot'))
         self.assertIn('Formular am 03.11.2026', a['telefon']['reason'])
 
+    def test_phone_advice_follows_legal_form_and_never_blocks(self):
+        """E8 (27.12.2026): Telefon ist eine Empfehlung nach geltendem Recht. Ohne ausdrückliche Einwilligung rät die Ampel bei
+        Selbstständigen und ungeklärter Rechtsform ab; die Freigabe mit dokumentiertem Grund bleibt möglich und nennt die Empfehlung."""
+        from sales_tool.sales_integration import review_permission
+        from sales_tool.sales_workspace import call_permission
+        lid = self.lead(permission='telefon_einzelfall', permission_evidence='Rückrufbitte vom 03.11.2026')
+        for name, form, farbe in (('Beispiel Metall GmbH', '', 'gelb'), ('Beispiel GmbH & Co. KG', '', 'gelb'), ('Beispiel', 'UG (haftungsbeschränkt)', 'gelb'),
+                                  ('Tischlerei Beispiel e.K.', '', 'rot'), ('Beispiel OHG', '', 'rot'), ('Malerbetrieb Beispiel', '', 'rot')):
+            with self.subTest(name):
+                self.conn.execute("UPDATE leads SET company=?, legal_name='', legal_form=? WHERE id=?", (name, form, lid))
+                tel = self.lights(lid)['telefon']
+                self.assertEqual(tel['color'], farbe)
+                self.assertFalse(tel['blocked'], 'eine Empfehlung ist keine Sperre')
+                self.assertEqual(tel['state'] == 'nicht empfohlen', farbe == 'rot')
+                self.assertEqual('C-528/25' in tel['reason'], farbe == 'rot')
+                self.assertEqual('Empfehlung' in call_permission(self.row(lid))['reason'], farbe == 'rot')
+                tid = self.conn.execute("INSERT INTO tasks(lead_id,title,due_date,permission_status,channel) VALUES (?,'Rückruf','2026-12-28','zu_pruefen','telefon')", (lid,)).lastrowid
+                r = review_permission(self.conn, tid, {'decision': 'freigeben', 'channel': 'telefon', 'basis': 'Rückrufbitte per Formular vom 03.11.2026'})
+                self.assertEqual(r['permission_status'], 'freigegeben')
+                self.assertEqual(bool(r['advice']), farbe == 'rot')
+                self.assertEqual('Empfehlung' in r['notice'], farbe == 'rot')
+        self.conn.execute("UPDATE leads SET permission='opt_in' WHERE id=?", (lid,))
+        self.assertEqual(self.lights(lid)['telefon']['color'], 'gruen', 'ausdrückliche Einwilligung gilt für jede Rechtsform')
+        self.conn.execute("UPDATE leads SET permission='unbekannt', permission_evidence='' WHERE id=?", (lid,))
+        tid = self.conn.execute("INSERT INTO tasks(lead_id,title,due_date,permission_status,channel) VALUES (?,'Anruf','2026-12-28','zu_pruefen','telefon')", (lid,)).lastrowid
+        with self.assertRaises(ValueError, msg='ohne dokumentierten Grund weiterhin keine Freigabe'):
+            review_permission(self.conn, tid, {'decision': 'freigeben', 'channel': 'telefon', 'basis': 'Rückrufbitte per Formular vom 03.11.2026'})
+        self.conn.execute("UPDATE leads SET permission='nicht_kontaktieren' WHERE id=?", (lid,))
+        self.assertTrue(self.lights(lid)['telefon']['blocked'], 'Sperre schlägt die Empfehlung')
+
     def test_found_channels_and_letter_never_grant_permission(self):
         lid = self.lead()
         cid = self.person(lid, business_email='erika@beispiel-metall.example', business_phone='+49 711 0000002')

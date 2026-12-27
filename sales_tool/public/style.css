@@ -1359,7 +1359,7 @@ small{font-size:max(11px,.833em)}
 .sidebar :focus-visible{outline:2px solid var(--on-dark-accent);outline-offset:-2px}
 body.nav-collapsed .sidebar{width:65px;padding-left:8px;padding-right:8px}
 body.nav-collapsed .sidebar .brand{margin:0 5px var(--s4)}
-body.nav-collapsed .sidebar .brand>div:last-child,body.nav-collapsed .sidebar .side-bottom{display:none}
+body.nav-collapsed .sidebar .brand>div:not(.brand-mark),body.nav-collapsed .sidebar .side-bottom{display:none}
 body.nav-collapsed .sidebar .nav{font-size:0;padding:10px;justify-content:center}
 body.nav-collapsed .sidebar .nav span{font-size:19px;width:auto}
 body.nav-collapsed .sidebar .nav small{display:none}
@@ -1584,6 +1584,42 @@ body.nav-collapsed .nav-collapse{margin:var(--s2) 0 0;text-align:center;font-siz
 #viewWorkspace :is(#permissions,#contact,#meeting,#suggestions){scroll-margin-top:var(--s5)}
 /* 2.0.0-dev106 (AP27/AP28): ältere Ansichten im Seitenraster; Leerhinweise in Listen sind eine Zeile */
 :is(.sales-list,.jb-panel,.pipeline-board,.research-report)>.empty{padding:var(--s2) 0;text-align:left}
+/* ===== 2.0.0-dev109: eigener Symbolsatz (icons.svg) und Bilder für leere Ansichten ===== */
+.ui-ic{display:inline-block;width:1.25em;height:1.25em;flex:none;vertical-align:-.27em;pointer-events:none}
+.brand-mark{display:grid;place-items:center}.brand-mark .ui-ic{width:80%;height:80%;vertical-align:0}
+.sidebar .nav span{display:inline-grid;place-items:center;width:22px}.sidebar .nav span .ui-ic{width:20px;height:20px;vertical-align:0}
+.sidebar .nav-help{white-space:nowrap;padding-right:0}.nav-help .ui-ic,.nav-collapse .ui-ic{width:16px;height:16px;margin-right:2px}
+body.nav-collapsed .sidebar .nav{gap:0}
+body.nav-collapsed .sidebar :is(.nav-help,.nav-collapse){padding-left:0;padding-right:0;text-align:center}
+body.nav-collapsed .sidebar .nav-help .ui-ic,body.nav-collapsed .nav-collapse .ui-ic{width:20px;height:20px;margin:0}
+.nt-open .ui-ic,.gs-open .ui-ic{width:18px;height:18px;vertical-align:-.3em}
+:is(.ui-tool input.ui-search,input.search.search){background-image:url("/suche.svg");background-repeat:no-repeat;background-position:11px 50%;padding-left:34px!important}
+.es-item{grid-template-columns:18px minmax(0,1fr) 8px;padding-left:var(--s3);padding-right:var(--s3)}.es-item>.ui-ic{width:18px;height:18px;color:var(--muted)}.es-item.is-active>.ui-ic{color:var(--accent-ink)}
+.lf-ic .ui-ic{width:14px;height:14px;vertical-align:0}
+.lf-kanal li{grid-template-columns:78px minmax(0,1fr)}.lf-kanal-k{white-space:nowrap}.lf-kanal-k .ui-ic{width:15px;height:15px;margin-right:var(--s1);color:var(--muted)}
+.studio-empty-icon .ui-ic,.research-welcome-icon .ui-ic{width:32px;height:32px;vertical-align:0}
+.ui-state>.ui-ic{width:18px;height:18px}.ui-state-text{flex:1 1 240px}
+.ui-bild{display:block;width:128px;height:88px;margin:0 auto var(--s3);color:var(--accent-ink)}
+:is(.ui-empty,.ll-empty,.cmp-empty):has(>.ui-bild){display:block;height:auto;max-height:none;padding:var(--s6) var(--s4)!important;text-align:center;white-space:normal}
+tr.ui-empty:has(.ui-bild){height:auto;max-height:none}
+.td-focus-empty:has(>.ui-bild)>:is(span,div){margin:0 0 var(--s1)}
+.ui-state.is-bild{flex-direction:column;justify-content:center;padding:var(--s6) var(--s4);background:var(--surface);text-align:center}.ui-state.is-bild .ui-bild{margin-bottom:0}
+.ui-state.is-bild .ui-state-text{flex:none;max-width:560px}.ui-state.is-bild .ui-state-text b{display:block;font-size:14px}
+/* Zähler an den Reitern: vorher Akzentfarbe auf dunklem Grund, kaum lesbar */
+.area-tab .nav-new{color:var(--accent-ink);background:var(--accent-soft)}
+@media(max-width:520px){.ui-bild{width:104px;height:72px}.btn:is(label,:has(>.ui-ic)){max-width:100%;height:auto;min-height:var(--ctl);white-space:normal}}
+/* Feste Zellhöhe (40 px) galt auch für mehrzeilige Zellen: Leertext und die dritte Zeile der schmalen Firmenliste liefen über den Rand */
+.ui-list .ui-table.ui-table tr>td,.ui-list.ui-table.ui-table tr>td{height:auto}
+@media(max-width:790px){#leadRows .ui-row>td{height:auto}#leadRows .ui-row{padding-top:var(--s2);padding-bottom:var(--s2)}}
+@media(max-width:520px){
+#ctTable :is(.ui-row,.ui-row-head){grid-template-columns:minmax(0,1fr) auto}#ctTable :is(.ui-row,.ui-row-head)>:last-child{display:none}
+.ui-fold-act>summary{padding-top:var(--s3)}
+}
+/* Symbol vor zweizeiligem Text: Treffer der Suche und Personen */
+.gs-results [role=option],.ct-person{position:relative;padding-left:36px}.gs-results [role=option]>.ui-ic{position:absolute;left:10px;top:9px;width:18px;height:18px;color:var(--muted)}
+.gs-results [role=option][aria-selected=true]>.ui-ic{color:inherit}
+.ui-table .ui-row>.ct-person{padding-left:26px}.ct-person>.ui-ic{position:absolute;left:0;top:1px;width:18px;height:18px;color:var(--muted)}
+
 /* Deaktivierte Knöpfe sahen aus wie aktive – die Regel fehlte ganz */
 :is(.btn,.text-button,.ui-txt,.ui-tab):disabled{opacity:.45;cursor:not-allowed}
 .sales-cols>.q-dups-panel{grid-column:1/-1}

@@ -82,7 +82,7 @@
     const list = leads.filter(l => l.website && l.stage !== 'gesperrt' && (!q || l.company.toLowerCase().includes(q))).slice(0, 60);
     $('#scLeadPicker').innerHTML = list.length ? list.map(l => `<label class="sc-pick"><input type="checkbox" data-sc-lead="${l.id}" ${selected.has(l.id) ? 'checked' : ''}> <span>${esc(l.company)}<small>${esc(l.website)}</small></span></label>`).join('') : '<div class="empty">Keine Firmen mit Website.</div>';
     $('#scStart').disabled = !selected.size;
-    $('#scStart').textContent = selected.size ? `${uiCount(selected.size, 'Firma', 'Firmen')} bewerten ↗` : 'Ausgewählte bewerten ↗';
+    $('#scStart').textContent = selected.size ? `${uiCount(selected.size, 'Firma', 'Firmen')} bewerten` : 'Ausgewählte bewerten';
   }
 
   async function openAudit(id) {

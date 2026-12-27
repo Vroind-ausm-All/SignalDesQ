@@ -44,7 +44,7 @@ function soleHint(p) {
       return `<fieldset class="sw-group"><legend>${esc(g.group)}</legend>${items.map(i => `<label class="sw-chip ${selectedInd.has(i.key) ? 'on' : ''}"><input type="checkbox" data-ind="${esc(i.key)}" ${selectedInd.has(i.key) ? 'checked' : ''}> ${esc(i.label)}</label>`).join('')}</fieldset>`;
     }).join('') || '<div class="empty">Keine Branche gefunden – eigenes Stichwort unter „Optionen“ eintragen.</div>';
     const keys = [...selectedInd];
-    $('#swIndChips').innerHTML = keys.slice(0, 4).map(k => `<span class="ui-chip">${esc(labels[k] || k)}<button type="button" class="fd-chip-x" data-ind-remove="${esc(k)}" aria-label="${esc(labels[k] || k)} entfernen">×</button></span>`).join('')
+    $('#swIndChips').innerHTML = keys.slice(0, 4).map(k => `<span class="ui-chip">${esc(labels[k] || k)}<button type="button" class="fd-chip-x" data-ind-remove="${esc(k)}" aria-label="${esc(labels[k] || k)} entfernen">${uiIcon('schliessen')}</button></span>`).join('')
       + (keys.length > 4 ? `<span class="ui-chip fd-chip-more">+${keys.length - 4}</span>` : '');
     $('#swIndCount').textContent = keys.length ? '+ Branche' : 'alle Branchen – auswählen …';
     $('#swIndCount').title = keys.length ? `${keys.length} ausgewählt: ${keys.map(k => labels[k] || k).join(', ')}` : 'kein Filter nach Branche';
@@ -77,7 +77,7 @@ function soleHint(p) {
       <span class="ui-sp"></span><button type="button" class="ui-txt" data-sw-show="${sw.id}">${open ? `${open} Treffer sichten →` : 'Sichten →'}</button></div>
       ${bud ? `<div class="sw-budget-line"><b>Budget</b> <span>${bud.companies ?? 0} / ${bud.max_companies} neue Firmen</span> · <span>höchstens ${bud.max_websites} Website-Suchen</span> · <span>${bud.minutes ?? 0} / ${bud.max_minutes} Min.</span> · <span class="muted">KI-Analysen nur auf Klick · keine externen Kosten</span></div>` : ''}${rows}
       ${web && web.queued ? `<div class="sw-src fertig"><b>Website-Suche</b><span class="sw-st">automatisch</span><small>${web.queued} Firmen ohne Website werden nacheinander gesucht (Nachweis per Impressum) – Status unter „Sichten“.</small></div>` : ''}
-      ${done && failed ? `<div class="sw-retry"><button type="button" class="btn btn-ghost" data-sw-retry="${sw.id}">↻ Fehlgeschlagene Quellen erneut abfragen</button><span class="muted">Die Server von Wikidata/OpenStreetMap sind zeitweise überlastet – ein neuer Versuch einige Minuten später hilft meist. Schon gefundene Firmen bleiben erhalten.</span></div>` : ''}`;
+      ${done && failed ? `<div class="sw-retry"><button type="button" class="btn btn-ghost" data-sw-retry="${sw.id}">${uiIcon('aktualisieren')} Fehlgeschlagene Quellen erneut abfragen</button><span class="muted">Die Server von Wikidata/OpenStreetMap sind zeitweise überlastet – ein neuer Versuch einige Minuten später hilft meist. Schon gefundene Firmen bleiben erhalten.</span></div>` : ''}`;
   }
 
   async function watchSweep(id) {
@@ -128,7 +128,7 @@ function soleHint(p) {
     const st = WEB[c.website_status] || (c.website ? WEB.quelle : null);
     const link = c.website ? `<a href="${esc(c.website)}" target="_blank" rel="noopener noreferrer" data-sw-open>${esc(c.website.replace(/^https?:\/\//, ''))} ↗</a>` : '<span class="muted">keine Website bekannt</span>';
     const review = c.website && SUGGESTION.includes(c.website_status)
-      ? ` <span class="sw-suggest"><button type="button" class="text-button" data-sw-web="bestaetigen" data-id="${c.id}">✓ Website passt</button><button type="button" class="text-button" data-sw-web="ablehnen" data-id="${c.id}">✕ passt nicht</button></span>` : '';
+      ? ` <span class="sw-suggest"><button type="button" class="text-button" data-sw-web="bestaetigen" data-id="${c.id}">✓ Website passt</button><button type="button" class="text-button" data-sw-web="ablehnen" data-id="${c.id}">${uiIcon('schliessen')} passt nicht</button></span>` : '';
     return `${link}${st ? ` <span class="sw-web ${st[1]}" title="${esc(c.website_evidence)}">${esc(st[0])}</span>` : ''}${review}${c.website_evidence ? `<small> ${esc(c.website_evidence)}</small>` : ''}`;
   }
   function webPill(c) {
@@ -153,15 +153,15 @@ function soleHint(p) {
     if (c.status !== 'neu') return '';
     let out = '';
     if (c.possible_duplicates?.length) {
-      out += `<div class="sw-dups"><span class="sw-dups-head">⚠ ${c.possible_duplicates.length === 1 ? 'Mögliche Dublette' : c.possible_duplicates.length + ' mögliche Dubletten'} – bitte entscheiden (nicht doppelt gelistet):</span>${c.possible_duplicates.map(d => dupLine(d, c.name)).join('')}</div>`;
+      out += `<div class="sw-dups"><span class="sw-dups-head">${uiIcon('hinweis')} ${c.possible_duplicates.length === 1 ? 'Mögliche Dublette' : c.possible_duplicates.length + ' mögliche Dubletten'} – bitte entscheiden (nicht doppelt gelistet):</span>${c.possible_duplicates.map(d => dupLine(d, c.name)).join('')}</div>`;
     }
     if (c.duplicate_primary) {
       const p = c.duplicate_primary;
-      out += `<div class="sw-dups"><span class="sw-dups-head">⚠ Evtl. dieselbe Firma wie <b>${esc(p.name)}</b> (${esc(addrOf(p) || 'ohne Ort')}) – ${esc(c.dup_reason || '')}</span>
+      out += `<div class="sw-dups"><span class="sw-dups-head">${uiIcon('hinweis')} Evtl. dieselbe Firma wie <b>${esc(p.name)}</b> (${esc(addrOf(p) || 'ohne Ort')}) – ${esc(c.dup_reason || '')}</span>
         <span class="sw-dup-btns"><button type="button" class="btn btn-ghost" data-sw-dup="gleich" data-id="${c.id}">Gleiche Firma – zusammenführen</button><button type="button" class="text-button" data-sw-dup="verschieden" data-id="${c.id}">Andere Firma</button></span></div>`;
     }
     if (c.possible_lead) {
-      out += `<div class="sw-dups lead"><span class="sw-dups-head">⚠ Evtl. schon als Firma vorhanden: <button type="button" class="text-button" data-lead="${c.possible_lead.id}">${esc(c.possible_lead.company)}</button> ${esc(c.possible_lead.location || '')} – ${esc((c.dup_reason || '').replace(/^evtl\. schon als (Lead|Firma): /, ''))}</span>
+      out += `<div class="sw-dups lead"><span class="sw-dups-head">${uiIcon('hinweis')} Evtl. schon als Firma vorhanden: <button type="button" class="text-button" data-lead="${c.possible_lead.id}">${esc(c.possible_lead.company)}</button> ${esc(c.possible_lead.location || '')} – ${esc((c.dup_reason || '').replace(/^evtl\. schon als (Lead|Firma): /, ''))}</span>
         <span class="sw-dup-btns"><button type="button" class="btn btn-ghost" data-sw-dup="lead_gleich" data-id="${c.id}">Ist diese Firma</button><button type="button" class="text-button" data-sw-dup="lead_verschieden" data-id="${c.id}">Andere Firma</button></span></div>`;
     }
     return out;
@@ -186,7 +186,7 @@ function soleHint(p) {
     return `<article class="sw-item ${i === cursor ? 'cur' : ''} ${isOpen ? 'is-open' : ''}" data-sw-idx="${i}" data-id="${c.id}">
       <div class="ui-row fd-row" tabindex="0" aria-expanded="${isOpen}" aria-controls="swMore${c.id}">
         <div class="fd-firm"><input type="checkbox" data-sw-sel="${c.id}" ${chosen.has(c.id) ? 'checked' : ''} aria-label="${esc(c.name)} auswählen">
-          <div class="ui-main sw-main"><b>${esc(c.name)}</b><small>${esc(sub.join(' · ') || ' ')}${hasDup(c) ? ' · <span class="fd-warn">⚠ mögliche Dublette</span>' : ''}</small></div></div>
+          <div class="ui-main sw-main"><b>${esc(c.name)}</b><small>${esc(sub.join(' · ') || ' ')}${hasDup(c) ? ` · <span class="fd-warn">${uiIcon('hinweis')} mögliche Dublette</span>` : ''}</small></div></div>
         <div>${webPill(c)}</div>
         <div class="ui-num">${c.distance_km != null ? `${c.distance_km.toLocaleString('de-DE', KM)} km` : '<span class="muted">–</span>'}</div>
         <div class="ui-main fd-origin" title="${esc(sourceCaption(c))} · ${esc(sourceDate(c))}"><b>${esc(sourceCaption(c))}${names.length > 1 ? ` (+${names.length - 1})` : ''}</b><small>${esc(sourceDate(c))}</small></div>
@@ -195,7 +195,7 @@ function soleHint(p) {
       </div>
       <div class="fd-more ${isOpen ? '' : 'hidden'}" id="swMore${c.id}">
         <small class="fd-facts">${esc(facts.join(' · '))}</small>
-        <div class="sw-web-line">${webCell(c)}${contact.business_phone ? ` · ☎ ${esc(contact.business_phone)}` : ''}${contact.business_email ? ` · ✉ ${esc(contact.business_email)}` : ''}${contact.imprint_url ? ` · <a href="${esc(contact.imprint_url)}" target="_blank" rel="noopener noreferrer">Impressum ↗</a>` : ''}</div>
+        <div class="sw-web-line">${webCell(c)}${contact.business_phone ? ` · ${uiIcon('telefon')} ${esc(contact.business_phone)}` : ''}${contact.business_email ? ` · ${uiIcon('mail')} ${esc(contact.business_email)}` : ''}${contact.imprint_url ? ` · <a href="${esc(contact.imprint_url)}" target="_blank" rel="noopener noreferrer">Impressum ↗</a>` : ''}</div>
         <div class="sw-srcs">${srcs}<small>${esc(sourceCaption(c))} · ${esc(sourceDate(c))}</small>${c.signal_note ? `<small>${esc(c.signal_note.slice(0, 140))}</small>` : ''}</div>${dupBlock(c)}
         <div class="sw-btns fd-acts">${acts}</div>
       </div>
@@ -232,7 +232,7 @@ function soleHint(p) {
       cursor = Math.min(cursor, Math.max(0, data.items.length - 1));
       $('#swReview').style.setProperty('--ui-cols', COLS);  // Spalten per CSSOM (die CSP erlaubt keine style-Attribute)
       $('#swList').innerHTML = data.items.length ? data.items.map(row).join('')
-        : `<div class="ui-empty">${$('#swStatus').value === 'neu' ? 'Nichts mehr zu sichten. Starte eine neue Suche oder importiere eine Firmenliste.' : 'Keine Einträge in diesem Filter.'}</div>`;
+        : `<div class="ui-empty">${uiBild($('#swStatus').value === 'neu' ? 'finden' : 'suche-leer')}${$('#swStatus').value === 'neu' ? 'Nichts mehr zu sichten. Starte eine neue Suche oder importiere eine Firmenliste.' : 'Keine Einträge in diesem Filter.'}</div>`;
       const cur = $('#swCity').value;
       $('#swCity').innerHTML = '<option value="">alle Orte</option>' + (data.cities || []).map(x => `<option value="${esc(x.city)}">${esc(x.city)} (${x.n})</option>`).join('')
         + (cur && !(data.cities || []).some(x => x.city.toLowerCase() === cur.toLowerCase()) ? `<option value="${esc(cur)}">${esc(cur)}</option>` : '');

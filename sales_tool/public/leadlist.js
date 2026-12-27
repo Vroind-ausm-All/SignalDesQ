@@ -180,7 +180,7 @@
       const signal = l.signal_type && l.signal_type !== 'kein_signal' ? `${esc(config.signals[l.signal_type]?.[1] || l.signal_type)} <small>${l.signal_source ? '✓ Beleg vorhanden' : 'ohne Beleg'}</small>` : '<span class="muted">keins erfasst</span>';
       return `<div class="ll-peek-head"><div><span class="ui-meta">Schnellansicht${n ? ` · ${idx + 1} von ${n}${source === 'leads' && (page > 0 || more) ? ` (Seite ${page + 1})` : ''}` : ''}</span><h2 id="leadPeekTitle" tabindex="-1">${esc(l.company)}</h2>
         <small class="muted">${esc([l.industry || 'Branche unbekannt', `${l.employees || '?'} MA`, l.location].filter(Boolean).join(' · '))}</small></div>
-        <button type="button" class="icon-close" data-ll-peek-close aria-label="Schnellansicht schließen">×</button></div>
+        <button type="button" class="icon-close" data-ll-peek-close aria-label="Schnellansicht schließen">${uiIcon('schliessen')}</button></div>
         ${blocked ? '<p class="ll-peek-block" role="note"><b>Keine Kontaktaufnahme.</b> Diese Firma ist gesperrt bzw. hat widersprochen.</p>' : ''}
         <dl class="ll-peek-facts">
           ${fact('Quelle', esc(sourceCaption(l.origin)) + (l.origin ? '<small>' + esc(sourceDate(l.origin)) + '</small>' : ''))}
@@ -265,8 +265,8 @@
   const sameFacets = v => Object.keys(facets).every(k => JSON.stringify([...(v.facets?.[k] || [])].sort()) === JSON.stringify([...facets[k]].sort()));
   const isSaved = (v, q, stage) => v.preset === preset && v.q === q && v.stage === stage && sameFacets(v);
 
-  const allViews = () => saved.map((v, i) => ({v, attr: `data-ll-view="${i}"`, mark: '★', kind: 'eigene'}))
-    .concat(shared.map((v, i) => ({v, attr: `data-ll-shared="${i}"`, mark: '◆', kind: 'Team'})));
+  const allViews = () => saved.map((v, i) => ({v, attr: `data-ll-view="${i}"`, mark: uiIcon('merken'), kind: 'eigene'}))
+    .concat(shared.map((v, i) => ({v, attr: `data-ll-shared="${i}"`, mark: uiIcon('personen'), kind: 'Team'})));
   function tabs(q, stage) {
     const count = p => leads.filter(l => matches(l, '', '', p, true)).length;
     const savedOn = allViews().some(x => isSaved(x.v, q, stage));
@@ -285,8 +285,8 @@
       const on = p.key === preset && !savedOn;
       return `<button type="button" class="ui-menu-item ${on ? 'is-active' : ''}" data-ll-preset="${p.key}" aria-pressed="${on}">${esc(p.label)} <small class="ui-count">${count(p.key)}</small></button>`;
     }).join('');
-    const del = (saved.length ? `<div class="ui-menu-sep">Eigene Ansichten</div>` + saved.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>★ ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del="${i}" aria-label="Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '')
-      + (shared.length ? `<div class="ui-menu-sep">Ansichten des Teams</div>` + shared.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>◆ ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del-shared="${i}" aria-label="Team-Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '');
+    const del = (saved.length ? `<div class="ui-menu-sep">Eigene Ansichten</div>` + saved.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>${uiIcon('merken')} ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del="${i}" aria-label="Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '')
+      + (shared.length ? `<div class="ui-menu-sep">Ansichten des Teams</div>` + shared.map((v, i) => `<div class="ui-menu-item ui-menu-split"><span>${uiIcon('personen')} ${esc(v.name)}</span><button type="button" class="ui-txt" data-ll-del-shared="${i}" aria-label="Team-Ansicht ${esc(v.name)} löschen">Löschen</button></div>`).join('') : '');
     return `${rest}<div class="ui-menu-sep"></div><button type="button" class="ui-menu-item" data-ll-save>＋ Ansicht speichern</button>${del}`;
   }
 
@@ -348,13 +348,13 @@
     columns();
     const chipList = chips(q, stage), active = chipList.map(c => c.label);
     $('#leadFilterInfo').innerHTML = active.length ? `<b>${list.length} von ${leads.length} Firmen</b> <span class="ll-chips" role="list" aria-label="Aktive Filter">${chipList.map(c =>
-      `<span class="ui-chip" role="listitem">${esc(c.label)}<button type="button" data-ll-chip="${esc(c.id)}" aria-label="Filter ${esc(c.label)} entfernen">×</button></span>`).join('')}</span> <button type="button" class="ui-txt" data-ll-reset>Filter zurücksetzen</button>`
+      `<span class="ui-chip" role="listitem">${esc(c.label)}<button type="button" data-ll-chip="${esc(c.id)}" aria-label="Filter ${esc(c.label)} entfernen">${uiIcon('schliessen')}</button></span>`).join('')}</span> <button type="button" class="ui-txt" data-ll-reset>Filter zurücksetzen</button>`
       : `<b>${leads.length} ${leads.length === 1 ? 'Firma' : 'Firmen'}</b>`;
     const from = page * size, shownList = list.slice(from, from + size);
     const stockSearch = q ? `<div data-bestand-suche="${esc(q)}"></div>` : '';
     $('#leadRows').innerHTML = shownList.map(row).join('') || (leads.length
-      ? `<tr class="ui-empty"><td class="ll-empty"><b>Keine Firma passt zu diesen Filtern.</b> ${active.map(esc).join(' · ')} <button type="button" class="btn btn-ghost" data-ll-reset>Filter zurücksetzen</button>${stockSearch}</td></tr>`
-      : `<tr class="ui-empty"><td class="ll-empty"><b>Noch keine Firmen im CRM.</b> Finde Firmen in offenen Quellen oder erfasse eine Anfrage direkt. <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'finder'}))}'>Firmen finden</button> <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'new_lead'}))}'>Firma erfassen</button>${stockSearch || '<div data-bestand-kurz></div>'}</td></tr>`);
+      ? `<tr class="ui-empty"><td class="ll-empty">${uiBild('suche-leer')}<b>Keine Firma passt zu diesen Filtern.</b> ${active.map(esc).join(' · ')} <button type="button" class="btn btn-ghost" data-ll-reset>Filter zurücksetzen</button>${stockSearch}</td></tr>`
+      : `<tr class="ui-empty"><td class="ll-empty">${uiBild('firmen')}<b>Noch keine Firmen im CRM.</b> Finde Firmen in offenen Quellen oder erfasse eine Anfrage direkt. <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'finder'}))}'>Firmen finden</button> <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'new_lead'}))}'>Firma erfassen</button>${stockSearch || '<div data-bestand-kurz></div>'}</td></tr>`);
     document.querySelectorAll('[data-ll-col]').forEach(c => { c.checked = extra.includes(c.dataset.llCol); });
     pager(list.length, pages);
     facetView(q, stage);

@@ -3,7 +3,10 @@
 - **Kanal-Ampel je Firma und Person** aus dem vorhandenen Kontaktstatus (``leads.permission`` mit Nachweis) und den
   Einschränkungen der Person (``decision_contacts.contact_restrictions``): Brief grün (Werbung per Post an Firmen ist ohne
   Widerspruch zulässig), Telefon gelb (nur mit dokumentierter mutmaßlicher Einwilligung, § 7 Abs. 2 Nr. 1 UWG), E-Mail rot
-  ohne dokumentierte Einwilligung (§ 7 Abs. 2 Nr. 2, Abs. 3 UWG). Die Regeln entsprechen ``sales_integration.review_permission``.
+  ohne dokumentierte Einwilligung (§ 7 Abs. 2 Nr. 2, Abs. 3 UWG).
+- **Telefon ist eine Empfehlung** (E8, Eigentümer 27.12.2026): Bei natürlichen Personen, Personengesellschaften und ungeklärter
+  Rechtsform rät die Ampel ohne ausdrückliche Einwilligung vom Werbeanruf ab (§ 7 Abs. 2 Nr. 1 UWG, EuGH C-528/25). Sie sperrt
+  nichts; ``sales_integration.review_permission`` verlangt unverändert einen dokumentierten Grund und zeigt die Empfehlung mit an.
 - **Eine Sperre schlägt jede Ampel:** Sperre der Firma (``workday.contact_lock``: Widerspruch, Phase „gesperrt“, Sperrliste),
   Widerspruch der Person oder ihre E-Mail bzw. ihr Name auf der Sperrliste machen jeden Kanal rot und „gesperrt“ – unabhängig
   von einer Einwilligung. Die Ampel ist eine Anzeige: sie setzt nie ``permission``, ändert keine Phase und versendet nichts.
@@ -20,6 +23,7 @@ import datetime as dt
 import json
 import re
 
+from . import legal_forms
 from .company_data import ART14_RIGHTS, RETENTION_DAYS_PERSON, check_suppressed
 
 DRAFT_TYPE = 'brief'
@@ -34,8 +38,8 @@ ART14_TEXT = (
     'Geschäftsanbahnung). Verantwortlich: {verantwortlich}. {speicherung} '
     + ART14_RIGHTS)
 COLORS = {'gruen': 'zulässig', 'gelb': 'nur mit dokumentiertem Grund', 'rot': 'nicht zulässig'}
-NOTICE = ('Einschätzung aus dem dokumentierten Kontaktstatus – keine Rechtsberatung und keine Erlaubnis. Gefunden heißt nicht '
-          'erlaubt; vor jedem Kontakt selbst prüfen. Regeln und Wortlaut vom Eigentümer freigegeben (17.12.2026); die schriftliche '
+NOTICE = ('Empfehlung nach deutschem Recht (Stand 27.12.2026) aus dem dokumentierten Kontaktstatus – keine Rechtsberatung und keine '
+          'Erlaubnis. Du entscheidest und prüfst vor jedem Kontakt selbst; gefunden heißt nicht erlaubt. Die schriftliche '
           'Rechtsfreigabe steht aus (R7.3).')
 
 
@@ -66,8 +70,24 @@ def person_lock(conn, contact):
     return ''
 
 
-def _channel(key, label, color, reason, value='', blocked=False):
-    return {'key': key, 'label': label, 'color': color, 'state': 'gesperrt' if blocked else COLORS[color], 'blocked': blocked,
+PHONE_LAW = '§ 7 Abs. 2 Nr. 1 UWG, EuGH C-528/25 vom 19.11.2026'
+_PHONE_WHY = {
+    legal_forms.NATUERLICH: 'Bei Selbstständigen und Einzelunternehmen genügt eine vermutete Einwilligung nicht',
+    legal_forms.PERSONENGESELLSCHAFT: 'Ob bei GbR, OHG, KG oder PartG eine vermutete Einwilligung genügt, ist nicht abschließend geklärt',
+    legal_forms.UNGEKLAERT: 'Die Rechtsform ist nicht bekannt; bei Selbstständigen genügt eine vermutete Einwilligung nicht',
+}
+
+
+def phone_advice(lead):
+    """Grund, warum vom Werbeanruf ohne ausdrückliche Einwilligung abgeraten wird, oder ''. Nur Empfehlung, keine Sperre."""
+    if lead['permission'] == 'opt_in' and (lead['permission_evidence'] or '').strip():
+        return ''
+    why = _PHONE_WHY.get(legal_forms.holder_kind(lead['legal_form'], lead['legal_name'], lead['company']))
+    return f'{why} ({PHONE_LAW}).' if why else ''
+
+
+def _channel(key, label, color, reason, value='', blocked=False, state=''):
+    return {'key': key, 'label': label, 'color': color, 'state': 'gesperrt' if blocked else state or COLORS[color], 'blocked': blocked,
             'reason': reason, 'value': value}
 
 
@@ -88,8 +108,13 @@ def channels(conn, lead, contact=None, lock=None):
     restr = _restrictions(contact)
     out = [_channel('brief', 'Brief', 'gruen', 'Werbung per Brief an Firmen ist zulässig, solange kein Widerspruch vorliegt. '
                     + ('Anschrift im Firmenprofil.' if lead['street'] and lead['zip'] else 'Anschrift fehlt noch im Firmenprofil.'), address)]
+    advice, tel_state = phone_advice(lead), ''
     if perm == 'opt_in' and evidence:
         tel = ('gruen', f'Einwilligung dokumentiert: „{evidence[:120]}“. Umfang und Kanal vor dem Anruf prüfen.')
+    elif advice:
+        tel_state = 'nicht empfohlen'
+        tel = ('rot', f'Empfehlung: ohne ausdrückliche Einwilligung nicht zu Werbezwecken anrufen. {advice} Besser zuerst ein Brief.'
+               + (f' Dokumentierter Einzelfall: „{evidence[:120]}“.' if perm == 'telefon_einzelfall' and evidence else ''))
     elif perm == 'telefon_einzelfall' and evidence:
         tel = ('gelb', f'Mutmaßliche Einwilligung im Einzelfall dokumentiert: „{evidence[:120]}“. Vor dem Anruf konkret bewerten '
                        '(§ 7 Abs. 2 Nr. 1 UWG).')
@@ -104,12 +129,13 @@ def channels(conn, lead, contact=None, lock=None):
         mail = ('rot', 'Werbliche E-Mail nur mit dokumentierter ausdrücklicher Einwilligung (§ 7 Abs. 2 Nr. 2 UWG). '
                        'Eine gefundene Adresse ist keine Einwilligung.')
     if 'kein_telefon' in restr or 'nur_post' in restr:
+        tel_state = ''
         tel = ('rot', 'Die Person möchte keine Anrufe.' if 'kein_telefon' in restr else 'Die Person ist nur per Brief erreichbar.')
     elif 'nur_ueber_zentrale' in restr and tel[0] != 'rot':
         tel = (tel[0], tel[1] + ' Nur über Zentrale bzw. Assistenz.')
     if 'keine_email' in restr or 'nur_post' in restr:
         mail = ('rot', 'Die Person möchte keine E-Mails.' if 'keine_email' in restr else 'Die Person ist nur per Brief erreichbar.')
-    out.append(_channel('telefon', 'Telefon', tel[0], tel[1], phone))
+    out.append(_channel('telefon', 'Telefon', tel[0], tel[1], phone, state=tel_state))
     out.append(_channel('email', 'E-Mail', mail[0], mail[1], email))
     return out
 

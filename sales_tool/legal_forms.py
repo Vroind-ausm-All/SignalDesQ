@@ -29,6 +29,28 @@ _NAME_RULES = (
 )
 
 
+# Wer wird angerufen? Für Werbeanrufe unterscheidet das Recht natürliche Personen und Gesellschaften (kanal_ampel.phone_advice)
+GESELLSCHAFT, PERSONENGESELLSCHAFT, NATUERLICH, UNGEKLAERT = 'gesellschaft', 'personengesellschaft', 'natuerliche_person', 'ungeklaert'
+_HOLDER_RULES = (
+    (re.compile(r'(?<!\w)g?(?:GmbH|mbH)(?!\w)(?!\s*B\b)|gesellschaft mit beschränkter haftung|aktiengesellschaft|haftungsbeschränkt|genossenschaft|(?<!\w)e\.\s?[GV]\.', re.I), GESELLSCHAFT),
+    (re.compile(r'(?<!\w)(?:UG|AG|gAG|SE|KGaA|eG|eV|SCE|VVaG|Ltd\.?)(?!\w)'), GESELLSCHAFT),
+    (re.compile(r'(?<!\w)(?:e?GbR|OHG|KG|PartG|EWIV)(?!\w)|(?<!\w)mbB(?!\w)|gesellschaft bürgerlichen rechts|kommanditgesellschaft|offene handelsgesellschaft|partnerschaftsgesellschaft', re.I), PERSONENGESELLSCHAFT),
+    (re.compile(r'(?<!\w)e\.?\s?(?:K\.|Kfm\.?|Kfr\.?)|(?<!\w)eK(?!\w)|eingetragener? kauf|einzelunternehm|einzelkauf|freiberuf|(?<!\w)inh(?:\.|aber)', re.I), NATUERLICH),
+)
+
+
+def holder_kind(*texts):
+    """Rechtsträger aus Rechtsform, Firmenname laut Impressum und Name (in dieser Reihenfolge); ohne Hinweis „ungeklaert“.
+    „GmbH & Co. KG“ zählt als Gesellschaft, weil die erste passende Regel gilt."""
+    for text in texts:
+        for rx, kind in _HOLDER_RULES:
+            if rx.search(text or ''):
+                return kind
+        if kind_of(text or '') in (VEREIN, OEFFENTLICH):
+            return GESELLSCHAFT
+    return UNGEKLAERT
+
+
 def from_elf(code):
     """(Kurzform, Organisationsart) für einen ELF-Code oder None (z. B. „8888“ = nicht gelistet)."""
     return ELF_DE.get((code or '').strip().upper())

@@ -31,7 +31,7 @@
         <input type="number" name="hours" min="0.1" max="200" step="any" placeholder="Stunden" aria-label="Stunden" required>
         <input name="note" maxlength="300" placeholder="Was? (optional)" aria-label="Notiz"><button type="submit" class="btn btn-ghost">Zeit erfassen</button></form>
       ${p.entries.length ? `<details class="pk-entries"><summary>${p.entries.length} ${p.entries.length === 1 ? 'Eintrag' : 'Einträge'}</summary>${p.entries.map(e => `<div><span>${esc(fmtDate(e.work_date))} · ${num(e.hours)} h${e.note ? ' · ' + esc(e.note) : ''}</span>
-        <button type="button" class="text-button" data-pk-del="${e.id}" aria-label="Eintrag löschen">✕</button></div>`).join('')}</details>
+        <button type="button" class="text-button" data-pk-del="${e.id}" aria-label="Eintrag löschen">${uiIcon('loeschen')}</button></div>`).join('')}</details>
         <form class="pk-form pk-close" data-pk-close="${p.proposal_id}"><input type="number" name="ext" min="0" step="0.01" placeholder="Fremdkosten tatsächlich (${num(p.estimated_external_eur)} € kalkuliert)" aria-label="Tatsächliche Fremdkosten">
           <input name="note" maxlength="500" placeholder="Was lief anders? (optional)" aria-label="Notiz zum Abschluss"><button type="submit" class="btn btn-ghost">Auftrag abschließen</button></form>` : ''}`}
     </article>`;

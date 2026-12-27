@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.0-dev110 – Telefonampel als Empfehlung nach geltendem Recht, Logovorschläge
+
+- **Telefon (AP29, E8):** Die Ampel ist eine Empfehlung, die Entscheidung trifft der Nutzer. Ohne ausdrückliche Einwilligung zeigt sie „nicht empfohlen“ bei Einzelunternehmen, e. K. und Freiberuflern (§ 7 Abs. 2 Nr. 1 UWG, EuGH C-528/25), vorsichtshalber auch bei GbR, OHG, KG, PartG und ungeklärter Rechtsform. Bei GmbH, UG und AG bleibt sie gelb. Gesprächsformular und Freigabe nennen dieselbe Empfehlung.
+- **Unverändert:** Kontaktsperren, „keine Anrufe“ bei Personen und der dokumentierte Grund für jede Telefonfreigabe. Bestehende Freigaben bleiben.
+- **Logo:** Sechs Vorschläge für „SignalDesQ“ in `docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf`, SVG-Dateien in `docs/quellen/logos/` (nicht im ausgelieferten Paket). Markenrechtlich nicht geprüft; in der App ist noch nichts getauscht.
+- **Behoben:** Unter Einstellungen → Datenquellen blieb die Tabelle nach „Abgleich starten“ manchmal leer, bis man die Seite neu lud.
+- Tests: `tests/test_ap10_kanal_ampel.py` (1 neu), `tests/e2e/test_ap06_bestand_browser.py` (1 neu). Kein Schemawechsel.
+
+## 2.0.0-dev109 – Eigener Symbolsatz, Bilder für leere Ansichten, Designliste
+
+- **Symbole:** 90 eigene Piktogramme ersetzen Emoji und Sonderzeichen, die je nach Rechner anders aussahen. 64 sind eingebaut, 26 gezeichnet und noch ohne Platz. Die Farbe folgt in jedem Thema dem Text.
+- **Leere Ansichten:** Zwölf Bilder zeigen, was in der Ansicht entsteht, zum Beispiel in Heute, Kontakte, Vergleich, Listen und Rechnungen.
+- **Logo-Zeichen:** In der Seitenleiste steht das Zeichen des Browser-Symbols statt eines Pfeils. Das Logo selbst ist noch nicht freigegeben.
+- **Pfeil ↗** steht nur noch an Links, die eine andere Website oder eine Druckseite öffnen.
+- **Behoben:** Die Zahl am Reiter „Analysen“ war kaum lesbar. Mehrzeilige Zellen in Kontakte und in der schmalen Firmenliste überlagerten die nächste Zeile. Der leere Zustand in „Heute“ lief auf dem Handy über den Rand. In der eingeklappten Navigation ragte der Programmname heraus. Das Import-Formular war auf dem Handy rechts abgeschnitten. Rechnungen im Verlauf hatten ein falsches Währungszeichen.
+- **Designliste:** `docs/quellen/UX_UI_DESIGNLISTE.md` (auch als PDF, nicht im ausgelieferten Paket) nennt jedes Symbol, den Stand je Ansicht und 16 offene Gestaltungspunkte. Im Plan als AP33.
+- Tests: `tests/test_symbole.py` (5), `tests/e2e/test_symbole_browser.py` (2). Kein Schemawechsel.
+
 ## 2.0.0-dev108 – Systemstatus auf langsamen Rechnern, Wettbewerbsanalyse mit Handlungsplan
 
 - **Heute:** Die Zeile „Systemstatus“ blieb leer, wenn der Server antwortete, bevor der Browser alle Skripte geladen hatte. Der gemeinsame Baustein `uikit.js` lädt jetzt zuerst.

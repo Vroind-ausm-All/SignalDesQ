@@ -16,7 +16,7 @@
       <div class="pc-head"><button type="button" class="pc-toggle" data-pc-ctoggle="${c.id}" aria-expanded="${isOpen}">
         ${window.leadGradeChip ? window.leadGradeChip(c.lead_id) : ''}<span class="pc-name">${esc(short(c.company, 30))}<small class="pc-sub">Chance: ${esc(short(c.title, 40))}</small></span><span class="pc-chev" aria-hidden="true">▾</span></button></div>
       ${isOpen ? `<div class="pc-body">
-        <div class="pipeline-card-bottom"><span>${c.next_step ? esc(short(c.next_step, 60)) + ' · ' : ''}${c.next_date ? esc(fmtDate(c.next_date)) : 'Nächsten Schritt festlegen'}</span><button type="button" data-lead="${c.lead_id}" aria-label="Firma öffnen" title="Firma öffnen">↗</button></div>
+        <div class="pipeline-card-bottom"><span>${c.next_step ? esc(short(c.next_step, 60)) + ' · ' : ''}${c.next_date ? esc(fmtDate(c.next_date)) : 'Nächsten Schritt festlegen'}</span><button type="button" data-lead="${c.lead_id}" aria-label="Firma öffnen" title="Firma öffnen">›</button></div>
         <label class="pipeline-change-label">PHASE DER CHANCE<select aria-label="Phase der Chance ${esc(c.title)}" data-chance-update="${c.id}">${Object.entries(CH_STAGES).map(([k, l]) => `<option value="${k}" ${k === c.stage ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       </div>` : ''}</article>`;
   }
@@ -26,11 +26,11 @@
     return `<article class="pipeline-card pc ${isOpen ? 'open' : ''} ${moving === l.id ? 'moving' : ''}" draggable="true" data-pcard="${l.id}">
       <div class="pc-head"><button type="button" class="pc-toggle" data-pc-toggle="${l.id}" aria-expanded="${isOpen}" title="Details ${isOpen ? 'zuklappen' : 'aufklappen'}">
         ${window.leadGradeChip ? window.leadGradeChip(l.id) : ''}<span class="pc-name">${esc(short(l.company, 34))}</span><span class="pc-chev" aria-hidden="true">▾</span></button>
-        <button type="button" class="pc-move" data-pc-move="${l.id}" aria-label="${esc(l.company)} verschieben" title="Verschieben: antippen, dann Zielspalte anklicken">⇄</button>
+        <button type="button" class="pc-move" data-pc-move="${l.id}" aria-label="${esc(l.company)} verschieben" title="Verschieben: antippen, dann Zielspalte anklicken">${uiIcon('verschieben')}</button>
         <button type="button" class="ll-peek-btn pc-peek" data-ll-peek="${l.id}" aria-label="Schnellansicht ${esc(l.company)}" title="Schnellansicht">›</button></div>
       ${isOpen ? `<div class="pc-body">
         <small>${esc(short(l.signal_note || config.signals[l.signal_type][1], 120))}</small>
-        <div class="pipeline-card-bottom"><span>${l.next_step ? esc(short(l.next_step, 60)) + ' · ' : ''}${l.next_date ? esc(fmtDate(l.next_date)) : 'Nächsten Schritt festlegen'}</span><button type="button" data-lead="${l.id}" aria-label="Firma öffnen" title="Firma öffnen">↗</button></div>
+        <div class="pipeline-card-bottom"><span>${l.next_step ? esc(short(l.next_step, 60)) + ' · ' : ''}${l.next_date ? esc(fmtDate(l.next_date)) : 'Nächsten Schritt festlegen'}</span><button type="button" data-lead="${l.id}" aria-label="Firma öffnen" title="Firma öffnen">›</button></div>
         ${sa && l.permission !== 'nicht_kontaktieren' ? `<button type="button" class="btn btn-primary pipeline-action" data-go-action="${esc(JSON.stringify({view: sa.view, section: sa.section, lead_id: l.id, open_latest: l.stage === 'angebot' || l.stage === 'gewonnen'}))}">${esc(sa.label)} →</button>` : ''}
         <label class="pipeline-change-label">PHASE ÄNDERN<select aria-label="Phase für ${esc(l.company)}" data-pipeline-update="${l.id}">${pipelineStages.map(st => `<option value="${st}" ${st === l.stage ? 'selected' : ''}>${stageNames[st]}</option>`).join('')}<option value="verloren">Verloren</option></select></label>
       </div>` : ''}</article>`;
@@ -48,7 +48,7 @@
     board.classList.toggle('pc-moving', moving != null);
     const mv = moving != null ? leads.find(l => l.id === moving) : null;
     if ($('#pipelineHint')) $('#pipelineHint').innerHTML = mv ? `<b>${esc(mv.company)}</b> verschieben: Zielspalte anklicken · <button type="button" class="text-button" data-pc-cancel>Abbrechen (Esc)</button>`
-      : 'Karte anklicken für Details · ziehen oder ⇄ antippen und Zielspalte wählen, um die Phase zu ändern';
+      : 'Karte anklicken für Details · ziehen oder den Doppelpfeil antippen und Zielspalte wählen, um die Phase zu ändern';
     // 2.0.0-dev15: leere Pipeline erklärt den nächsten Schritt statt nur leere Spalten zu zeigen
     if (!open.length && !chances.length && $('#pipelineHint')) $('#pipelineHint').innerHTML = `<b>Noch keine Firmen in der Pipeline.</b> <button type="button" class="btn btn-primary" data-go-action='${esc(JSON.stringify({view: 'finder'}))}'>Firmen finden</button> <button type="button" class="btn btn-ghost" data-go-action='${esc(JSON.stringify({view: 'new_lead'}))}'>Firma erfassen</button>`;
     board.innerHTML = COLS.map(stage => {
@@ -59,7 +59,7 @@
       const cards = open.filter(l => l.stage === stage).sort((a, b) => rank(a.id) - rank(b.id) || b.score - a.score);
       const chs = chances.filter(c => c.lead_stage === stage);
       const sa = (window.leadStageAction || {})[stage];
-      return `<section class="pipeline-column" data-pcol="${stage}" ${mv ? 'tabindex="0" role="button"' : ''} aria-label="Spalte ${esc(stageNames[stage])}"><div class="pipeline-col-head"><span>${stageNames[stage]}</span><b>${cards.length + chs.length}</b></div>${sa ? `<button type="button" class="text-button pipeline-col-action" data-go-action="${esc(JSON.stringify({view: sa.view === 'lead' ? 'leads' : sa.view, section: sa.section, stage}))}">${esc(sa.label)} ↗</button>` : ''}<div class="pipeline-cards">${chs.map(chanceCard).join('')}${cards.map(l => card(l, sa)).join('') || (chs.length ? '' : '<div class="pipeline-empty">Noch keine Firma in dieser Phase</div>')}</div></section>`;
+      return `<section class="pipeline-column" data-pcol="${stage}" ${mv ? 'tabindex="0" role="button"' : ''} aria-label="Spalte ${esc(stageNames[stage])}"><div class="pipeline-col-head"><span>${stageNames[stage]}</span><b>${cards.length + chs.length}</b></div>${sa ? `<button type="button" class="text-button pipeline-col-action" data-go-action="${esc(JSON.stringify({view: sa.view === 'lead' ? 'leads' : sa.view, section: sa.section, stage}))}">${esc(sa.label)} →</button>` : ''}<div class="pipeline-cards">${chs.map(chanceCard).join('')}${cards.map(l => card(l, sa)).join('') || (chs.length ? '' : '<div class="pipeline-empty">Noch keine Firma in dieser Phase</div>')}</div></section>`;
     }).join('');
     window.leadList?.peek.refresh('pipeline');  // 2.0.0-dev85 (AP20): offene Schnellansicht mit den neuen Daten
   };
