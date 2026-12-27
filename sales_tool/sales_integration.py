@@ -453,8 +453,10 @@ def review_permission(conn, task_id, data):
                  (channel, basis[:500], task_id))
     _audit(conn, 'task', task_id, 'kontakt_freigegeben', f'{channel}: {basis[:200]}')
     conn.commit()
-    return {'permission_status': 'freigegeben', 'channel': channel,
-            'notice': 'Freigabe dokumentiert. SignalDesk führt keine Kontaktaktion aus – du kontaktierst selbst und protokollierst das Ergebnis.'}
+    from .kanal_ampel import phone_advice
+    advice = phone_advice(lead) if channel == 'telefon' else ''  # E8 (27.12.2026): Empfehlung, keine Sperre
+    return {'permission_status': 'freigegeben', 'channel': channel, 'advice': advice,
+            'notice': (f'Empfehlung: nicht ohne ausdrückliche Einwilligung anrufen. {advice} ' if advice else '') + 'Freigabe dokumentiert. SignalDesk führt keine Kontaktaktion aus – du kontaktierst selbst und protokollierst das Ergebnis.'}
 
 
 def can_complete_task(conn, task_id):

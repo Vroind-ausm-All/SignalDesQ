@@ -1,4 +1,4 @@
-# Bekannte Einschränkungen (Stand 2.0.0-dev109)
+# Bekannte Einschränkungen (Stand 2.0.0-dev110)
 
 Angriffsflächen (AP22, dev101): Markdown-Exporte entschärfen fremden Text (eine Zeile; `<`, `[`, `]`, `\` und `|` maskiert). Andere Markdown-Zeichen wie `*`, `_` oder Backticks bleiben wirksam und können die Darstellung eines Werts verändern, aber keinen Link, kein HTML und keine neue Zeile erzeugen. Adressen im Text (etwa die Quelle eines Belegs) können Markdown-Programme weiterhin als Link anzeigen. Beim Zusammenführen zweier Firmen gewinnt jetzt die Sperre: Ist eine der beiden gesperrt, ist es danach auch die behaltene; eine bewusst andere Entscheidung geht nur über die Sperrliste. Speicher auf Modulebene und Thread-Starts sind per Quelltextprüfung eingeordnet; Speicher in Klassen oder Funktionen erfasst diese Prüfung nicht. Die unabhängige Nachprüfung (R6.10, E7) steht aus.
 
@@ -545,6 +545,9 @@ Ausweg. Sie wird mit jeder Version aktualisiert.
 - **Wortlaut und Regeln sind vorläufig, bis die Rechtsprüfung vorliegt (Entscheidung E8).** Die Ampel ist eine Einschätzung aus dem
   dokumentierten Kontaktstatus, keine Rechtsberatung und keine Erlaubnis. Sie prüft nicht, ob eine eingetragene Einwilligung oder
   mutmaßliche Einwilligung inhaltlich trägt – sie verlangt nur, dass ein Nachweis eingetragen ist.
+- **Telefon ist eine Empfehlung, keine Sperre (dev110).** Die Rechtsform wird aus Rechtsform, Firmenname laut Impressum und Name gelesen.
+  Steht dort nichts, gilt sie als ungeklärt und der Anruf als nicht empfohlen. Persönliche Durchwahlen in einer GmbH behandelt die
+  Ampel wie die Firma; das ist rechtlich noch nicht geklärt. Bestehende Telefonfreigaben ändern sich nicht.
 - Die Ampel kennt drei Wege (Brief, Telefon, E-Mail). Persönliche Ansprache, Messenger und soziale Netzwerke bewertet sie nicht.
 - Jeder Briefentwurf an denselben Empfänger enthält den Hinweis, bis eine Postaufgabe mit vollständigem Hinweis
   bestätigt oder die Information im Datenschutzregister dokumentiert wurde. Briefe an verschiedene Personen zählen getrennt.

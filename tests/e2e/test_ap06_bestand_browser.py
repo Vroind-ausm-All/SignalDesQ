@@ -88,6 +88,28 @@ class Ap06BrowserTests(unittest.TestCase):
             finally:
                 browser.close()
 
+    def test_late_older_answer_keeps_polling(self):
+        """dev110: Eine vor dem Start gestellte Abfrage, die erst danach eintrifft, schaltete das Nachladen ab – die Tabelle blieb leer."""
+        with sync_playwright() as playwright:
+            browser = launch(playwright)
+            try:
+                page = browser.new_page(viewport={'width': 1280, 'height': 900})
+                page.goto(self.base + '/#/einstellungen')
+                settle(page)
+                page.locator('[data-settings-jump="datenquellen"]').click()
+                page.locator('#bestandBox > summary').click()
+                settle(page)
+                page.evaluate('''() => { const echt = window.fetch; let n = 0;
+                    window.fetch = async (...a) => { const r = await echt(...a);
+                        if (/\\/abdeckung$/.test(String(a[0])) && n++ === 0) await new Promise(f => setTimeout(f, 700));
+                        return r; };
+                    window.refreshBestand(); }''')
+                page.wait_for_timeout(150)
+                page.click('#bstRun')
+                page.wait_for_selector('[data-bst-land="08"]', timeout=20000)
+            finally:
+                browser.close()
+
     def test_coverage_conflicts_statistics_and_local_hits(self):
         with sync_playwright() as p:
             browser = launch(p)

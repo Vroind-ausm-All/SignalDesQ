@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev109**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 26.12.2026.
+Code-Stand: **2.0.0-dev110**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 27.12.2026.
 
 ## Inhalt
 
@@ -22,7 +22,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 3. In `docs/plan/open_intelligence.json` den Status des Arbeitspakets und der berührten R-/U-Pakete mit Nachweis (Version, Test) setzen, dann `python tools/plan_status.py --write`.
 4. Reicht ein Fenster nicht: Status „teilweise“ und im Nachweis festhalten, was fertig ist und was die nächste Sitzung tut. Nichts gilt als fertig, was nicht in der Sitzung gelaufen ist.
 
-**Jetzt startbereit:** AP30 Website-Kurzbericht zum Drucken im eigenen Auftritt.
+**Jetzt startbereit:** AP30 Website-Kurzbericht zum Drucken im eigenen Auftritt; AP33 Restgestaltung vor dem Verkauf.
 
 ## Status quo
 
@@ -46,7 +46,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 - Die Nutzbarkeitspakete AP23–AP28 sind seit 2.0.0-dev106 erledigt. Grundlage war ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Einen Test mit echten Nutzern ersetzt der Rundgang nicht (E3).
 - Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.
 - Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.
-- Die Wettbewerbsanalyse vom 25.12.2026 (docs/quellen/WETTBEWERBSANALYSE_2026-12-25.md, dort auch als PDF; nicht im ausgelieferten Paket) führt zu den Paketen AP29–AP32. Wichtigster Befund: Nach dem EuGH-Urteil C-528/25 vom 19.11.2026 darf bei gewerblich handelnden natürlichen Personen keine Einwilligung in Werbeanrufe vermutet werden; Kontaktampel und Freigabe unterscheiden das noch nicht. Bis zum Pilot (E3) nur AP29 und AP30 bauen.
+- Die Wettbewerbsanalyse vom 25.12.2026 (docs/quellen/WETTBEWERBSANALYSE_2026-12-25.md, dort auch als PDF; nicht im ausgelieferten Paket) führt zu den Paketen AP29–AP32. Wichtigster Befund: Nach dem EuGH-Urteil C-528/25 vom 19.11.2026 darf bei gewerblich handelnden natürlichen Personen keine Einwilligung in Werbeanrufe vermutet werden; seit dev110 rät die Kontaktampel dort vom Anruf ab (Empfehlung, keine Sperre). Bis zum Pilot (E3) nur noch AP30 bauen.
 
 | Phase | Name | Pakete | Gate |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Clau
 | **R6** | Staging & Sicherheit | 3 teilweise · 7 erledigt · 2 blockiert | Unabhängige Security-Nachprüfung je Commit/Artefaktdigest bestanden |
 | **R7** | Öffentlicher Start | 3 teilweise · 2 blockiert | Alle Gates erfüllt |
 
-Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 6 offen · 27 erledigt.
+Alle 56 R-Pakete: 1 offen · 9 teilweise · 38 erledigt · 8 blockiert. UX-Programm: 10 erledigt. Arbeitspakete: 5 offen · 28 erledigt.
 
 **Sicherheitsbefunde F01–F12** (Prüfbericht vom 24.11.2026, [`SICHERHEITSPRUEFUNG_2026-11-24.md`](SICHERHEITSPRUEFUNG_2026-11-24.md)):
 
@@ -160,11 +160,11 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 | **AP26** | Nutzbarkeit IV: Sprache, Mehrzahl und Knöpfe ohne Wirkung | erledigt | 1 | U8, U10 | – | – |
 | **AP27** | Nutzbarkeit V: Ältere Ansichten auf den Baukasten | erledigt | 2 | U2, U3 | AP25 | – |
 | **AP28** | Nutzbarkeit VI: Recherche ohne doppelte Listen, kürzerer Weg zum Gespräch | erledigt | 2 | U3, U8 | AP27 | – |
-| **AP29** | Telefonregel nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden | offen | 2 | R7.3 | AP10, E8 | – |
+| **AP29** | Telefonempfehlung nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden | erledigt | 2 | R7.3 | AP10, E8 | – |
 | **AP30** | Website-Kurzbericht zum Drucken im eigenen Auftritt | offen | 2 | R7.2 | AP28 | ja |
 | **AP31** | Tägliche Anlassliste aus dem eigenen Bestand | offen | 3 | D3 | AP11, AP19 | – |
 | **AP32** | Produktseite mit Beispielakte | offen | 1 | R7.2 | AP30, E1 | – |
-| **AP33** | Restgestaltung vor dem Verkauf | offen | 3 | U2, R7.2 | AP29 | – |
+| **AP33** | Restgestaltung vor dem Verkauf | offen | 3 | U2, R7.2 | AP29 | ja |
 
 ### AP01 – R4 zusammenführen und Plan nachziehen
 
@@ -732,25 +732,26 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 **Stand:** 2.0.0-dev106: tests/e2e/test_ap27_ansichten_browser.py. Ein Bericht steht genau einmal unter „Aufträge“; der Zeitplan steht mit Kurzstand vor der Firmenliste, das Formular ist zugeklappt. Vom Eintrag in der Recherche zum Gesprächsformular zwei statt drei Klicks; bei gesperrten Firmen gibt es den Knopf nicht. „Erste Schritte“ führt auch zur Suche.
 
-### AP29 – Telefonregel nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden
+### AP29 – Telefonempfehlung nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden
 
-**Status:** offen · **Fenster:** 2 · **Bezug:** R7.3 · **Hängt ab von:** AP10, E8 · **Skills:** privacy-and-contact-guardrails, qa-release-gate, ponytail
+**Status:** erledigt · **Fenster:** 2 · **Bezug:** R7.3 · **Hängt ab von:** AP10, E8 · **Skills:** privacy-and-contact-guardrails, qa-release-gate, ponytail
 
-**Ziel.** Bei gewerblich handelnden natürlichen Personen gibt SignalDesk Telefonwerbung nur mit ausdrücklicher Einwilligung frei.
+**Ziel.** SignalDesk empfiehlt nach geltendem deutschem Recht, wann ein Werbeanruf vertretbar ist. Die Entscheidung trifft der Nutzer.
 
 **Aufgaben**
 
-- Rechtsform aus Impressum, Register oder Handeingabe bestimmen: natürliche Person, juristische Person, Personengesellschaft, ungeklärt
-- Ampel (kanal_ampel.channels) und Freigabe je Kontaktaktion (sales_integration.review_permission) nach derselben Regel; ungeklärt gilt wie natürliche Person
-- Alle übrigen Wege mit Anrufvorschlag prüfen (Heute, Arbeitsansichten, Arbeitsbereich, Bericht)
-- Vorhandene Einzelfall-Freigaben zur Prüfung anzeigen, nicht löschen
+- Rechtsträger aus Rechtsform, Impressum und Name bestimmen: natürliche Person, Gesellschaft, Personengesellschaft, ungeklärt
+- Ampel zeigt „nicht empfohlen“ mit Grund und Fundstelle
+- Freigabe je Kontaktaktion und Gesprächsformular nennen dieselbe Empfehlung, ohne neue Sperre
 - Texte in docs/RECHTLICHES.md und in der Oberfläche anpassen, Urteil als Quelle nennen
 
 **Abnahme**
 
-- Einzelunternehmen und ungeklärte Rechtsform: Telefon rot und keine Freigabe ohne ausdrückliche Einwilligung
+- Einzelunternehmen, Personengesellschaft und ungeklärte Rechtsform: „nicht empfohlen“ ohne ausdrückliche Einwilligung, Freigabe mit dokumentiertem Grund bleibt möglich
 - GmbH, UG, AG: unverändert gelb mit dokumentiertem Einzelfall
-- Je Kontaktweg ein Test, der vorher rot war
+- Kontaktsperre und Dokumentationspflicht unverändert
+
+**Stand:** 2.0.0-dev110: tests/test_ap10_kanal_ampel.py::AmpelTests::test_phone_advice_follows_legal_form_and_never_blocks. Entscheidung des Eigentümers vom 27.12.2026: Empfehlung statt Sperre.
 
 ### AP30 – Website-Kurzbericht zum Drucken im eigenen Auftritt
 
@@ -824,7 +825,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ## Was nur der Eigentümer liefern kann
 
-- E8 neu entscheiden – Telefonregel nach EuGH C-528/25: Soll SignalDesk bei Einzelunternehmen, Freiberuflern und ungeklärter Rechtsform Telefonwerbung nur noch mit ausdrücklicher Einwilligung freigeben? Empfehlung: ja. Bis dahin diese Betriebe nicht ohne ausdrückliche Einwilligung anrufen, auch wenn die Ampel gelb zeigt.
+- Logo auswählen – sechs Vorschläge in docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf. Empfehlung: Vorschlag 1, Signal-Q. Dazu die Schreibweise im Programm festlegen: „SignalDesQ“ oder weiter „SignalDesk“. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen.
 - E1 vorbereiten: Im Pilotgespräch drei Preisvarianten vorlegen (39, 69 und 99 € je Monat) und zuerst Web- und Designdienstleister ansprechen? Empfehlung: ja, Entscheidung nach dem Pilot.
 - E3: Zwei unabhängig Prüfende für die vorbereiteten Firmenlisten und fünf Pilotnutzer benennen. Endmenge nach belegter Größenklasse festlegen. Danach AP19 und Zielwertmessungen durchführen.
 - E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.

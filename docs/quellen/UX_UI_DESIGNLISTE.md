@@ -1,6 +1,6 @@
 # UX/UI-Designliste: Piktogramme und Gestaltung
 
-Stand 26.12.2026, Version 2.0.0-dev109. Grundlage: alle 31 Ansichten und die Firmenakte mit erfundenen Daten.
+Stand 27.12.2026, Version 2.0.0-dev110. Grundlage: alle 31 Ansichten und die Firmenakte mit erfundenen Daten.
 
 Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertigen Symbolsatz.
 
@@ -9,7 +9,7 @@ Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertige
 - **Fertig:** 90 eigene Piktogramme, 12 Bilder für leere Ansichten und ein einheitliches Logo-Zeichen in der App. 64 Piktogramme und alle 12 Bilder sind eingebaut.
 - **Gezeichnet, aber noch ohne Platz:** 26 Piktogramme (Abschnitt 3).
 - **Noch zu gestalten:** 16 Punkte (Abschnitt 2). Vier davon sollten vor dem Pilottest fertig sein.
-- **Entscheidung des Eigentümers nötig:** Logo und Telefonregel (Abschnitt 6).
+- **Entscheidung des Eigentümers nötig:** Auswahl des Logos (Abschnitt 6).
 
 **Vorher und nachher: Ansicht Heute**
 
@@ -29,7 +29,7 @@ Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertige
 
 | Nr. | Element | Heutiger Zustand | Zu liefern |
 |---|---|---|---|
-| 1 | Logo und Wortmarke | Signallinie als Zeichen, Name in normaler Schrift. Nicht markenrechtlich geprüft | Zeichen, Wortmarke, Fassung hell, dunkel, einfarbig (SVG) |
+| 1 | Logo und Wortmarke | Sechs Vorschläge liegen vor: `docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf`, Dateien in `docs/quellen/logos/`. Nicht markenrechtlich geprüft | Auswahl durch den Eigentümer, danach Einbau |
 | 2 | Programmsymbol | Browser-Symbol und Windows-Symbol noch in altem Dunkelgrün, die App ist blau | SVG, ICO mit 16, 32, 48 und 256 px, PNG 192 und 512 px |
 | 3 | Kartenhintergrund | Punkte auf einem Gradnetz ohne Umriss, die Orte sind kaum zuzuordnen | Umriss Deutschland mit Bundesländern (SVG). Quelle und Lizenz vorher prüfen |
 | 4 | Anmeldung und Betreiberseite | Ohne eigene Symbole, ohne neues Logo-Zeichen | Anmeldung, Fehlerfall, Organisationswahl, Betreiberübersicht |
@@ -38,7 +38,7 @@ Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertige
 
 | Nr. | Element | Heutiger Zustand | Zu liefern | Paket |
 |---|---|---|---|---|
-| 5 | Kanal-Ampel mit neuer Telefonregel | Statuswort mit ✓ oder !, Regel noch nicht geändert | Anzeige für „nur mit ausdrücklicher Einwilligung“ und „Rechtsform ungeklärt“ | AP29 |
+| 5 | Kanal-Ampel mit Telefonempfehlung | Seit dev110 „nicht empfohlen“ mit Grund und Fundstelle; Statuswort mit ✓ oder ! | Eigenes Symbol für „nicht empfohlen“, damit es nicht wie eine Sperre aussieht | AP29 erledigt |
 | 6 | Website-Kurzbericht (A4) | Nur Textdatei | Titelbereich, Befundkarte mit Fundstelle, Rahmen für Bildschirmfoto, Fußzeile | AP30 |
 | 7 | Symbole der Anlassliste | Nicht vorhanden | Website-Ausfall, abgelaufenes Zertifikat, neuer Firmeneintrag (LEI) | AP31 |
 | 8 | Produktseite | Nicht vorhanden | Aufbau für Rechner und Handy, drei Produktbilder, Vorschaubild 1200 × 630 px | AP32 |
@@ -249,6 +249,7 @@ Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertige
 
 | Frage | Empfehlung |
 |---|---|
-| Bleibt die Signallinie das Logo? | Ja, als Arbeitsstand für den Pilottest. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen |
+| Welches Logo? | Vorschlag 1, Signal-Q: führt die Signallinie fort und enthält das Q. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen |
+| Schreibweise im Programm | „SignalDesQ“ wie im Logo oder weiter „SignalDesk“ wie bisher in der App. Zusammen mit dem Logo festlegen |
 | Farbe des Programmsymbols | Blau wie das Standardthema. Das alte Dunkelgrün kommt im Standardthema nicht vor |
-| Telefonregel (E8) | Selbstständige und Firmen mit ungeklärter Rechtsform nur mit ausdrücklicher Einwilligung anrufen. Erst danach lässt sich Punkt 5 gestalten |
+| Telefonregel (E8) | Entschieden am 27.12.2026: Empfehlung nach geltendem Recht, keine Sperre |

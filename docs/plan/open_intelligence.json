@@ -1594,7 +1594,7 @@
       "verantwortlich": "Recht",
       "thema": "Datenschutz und Wettbewerbsrecht (Art. 14/21 DSGVO, § 7 UWG, AVV, Quellen-/Exportrechte) – dazu Rechte an den Trainingsdaten des NLP-Modells de_core_news_sm (TIGER, WikiNER) vor gewerblichem Einsatz (R2.5)",
       "benoetigt_fuer": "R7.3",
-      "stand": "17.12.2026 (Abschluss-Sheet 17.12.2026): Art.-14-Wortlaut im Briefentwurf vom Eigentümer freigegeben; Telefon B2B wie umgesetzt (nur mit dokumentierter mutmaßlicher Einwilligung); AVV-Entwurf vorbereitet (docs/AVV_ENTWURF.md, Prüfung offen); NLP-Profil (R2.5) gestrichen, die Frage nach den Trainingsdaten entfällt. Offene Punkte (schriftliche Freigabe, Quellen- und Exportrechte, AVV) werden in einem Termin gebündelt; 25.12.2026: Der Teil „Telefon B2B“ ist wegen des EuGH-Urteils C-528/25 vom 19.11.2026 wieder offen (Einzelunternehmen, Freiberufler, ungeklärte Rechtsform), siehe AP29"
+      "stand": "17.12.2026 (Abschluss-Sheet 17.12.2026): Art.-14-Wortlaut im Briefentwurf vom Eigentümer freigegeben; Telefon B2B wie umgesetzt (nur mit dokumentierter mutmaßlicher Einwilligung); AVV-Entwurf vorbereitet (docs/AVV_ENTWURF.md, Prüfung offen); NLP-Profil (R2.5) gestrichen, die Frage nach den Trainingsdaten entfällt. Offene Punkte (schriftliche Freigabe, Quellen- und Exportrechte, AVV) werden in einem Termin gebündelt; 25.12.2026: Der Teil „Telefon B2B“ ist wegen des EuGH-Urteils C-528/25 vom 19.11.2026 wieder offen (Einzelunternehmen, Freiberufler, ungeklärte Rechtsform), siehe AP29; 27.12.2026: Entscheidung des Eigentümers: Die Telefonregel ist nur eine Empfehlung für den Nutzer und richtet sich nach geltendem deutschem Recht (AP29, umgesetzt mit dev110)"
     },
     {
       "id": "E9",
@@ -2169,7 +2169,7 @@
     }
   ],
   "arbeitsplan": {
-    "stand": "26.12.2026",
+    "stand": "27.12.2026",
     "fenster": "Ein Fenster ist eine Arbeitssitzung von etwa fünf Stunden Nutzungszeit mit Claude Code. Die Zahl je Paket ist eine Schätzung aus der Größe vergleichbarer Pakete (R1.3, R2.1, R3.3/R3.4, R4), keine Zusage.",
     "lage": [
       "R0 ist abgeschlossen; R1, R2 und R3 sind gemergt (zuletzt R3.3 GLEIF Level 2 und R3.4 Registerdokumente per Upload in PR #56). Offen bleiben dort vor allem die Messungen an der Referenzliste (R1.5, R1.6, R2.1, R2.2, R2.5). R3.2 ist seit 2.0.0-dev76 erledigt (PDF-Text aus eingebetteten Schriften, AP03).",
@@ -2192,7 +2192,7 @@
       "Die Nutzbarkeitspakete AP23–AP28 sind seit 2.0.0-dev106 erledigt. Grundlage war ein Rundgang durch alle 31 Ansichten mit 0, 40 und 300 erfundenen Firmen. Einen Test mit echten Nutzern ersetzt der Rundgang nicht (E3).",
       "Das Strategiepapier „Datenbasis und USP“ vom 26.11.2026 (Projektdatei, nicht im Repository) schlägt fünf Phasen D0–D4 vor: lokaler Bestand aus OpenStreetMap und GLEIF, Impressum-Abgleich in der Breite und vier USP-Funktionen, rund zwölf Wochen und 230–366 Entwicklungsstunden (Schätzung des Papiers). D0–D4 sind noch keine R-Pakete der Planquelle; sie stehen hier als Arbeitspakete AP04–AP11 und AP18.",
       "Der kritische Pfad R4 → R5 → R7 hängt an Eingaben des Eigentümers: Referenz- und Pilotliste (E3), Zielwerte (E4), Rechtsprüfung (E8). Ohne E3 ist keine Kennzahl messbar.",
-      "Die Wettbewerbsanalyse vom 25.12.2026 (docs/quellen/WETTBEWERBSANALYSE_2026-12-25.md, dort auch als PDF; nicht im ausgelieferten Paket) führt zu den Paketen AP29–AP32. Wichtigster Befund: Nach dem EuGH-Urteil C-528/25 vom 19.11.2026 darf bei gewerblich handelnden natürlichen Personen keine Einwilligung in Werbeanrufe vermutet werden; Kontaktampel und Freigabe unterscheiden das noch nicht. Bis zum Pilot (E3) nur AP29 und AP30 bauen."
+      "Die Wettbewerbsanalyse vom 25.12.2026 (docs/quellen/WETTBEWERBSANALYSE_2026-12-25.md, dort auch als PDF; nicht im ausgelieferten Paket) führt zu den Paketen AP29–AP32. Wichtigster Befund: Nach dem EuGH-Urteil C-528/25 vom 19.11.2026 darf bei gewerblich handelnden natürlichen Personen keine Einwilligung in Werbeanrufe vermutet werden; seit dev110 rät die Kontaktampel dort vom Anruf ab (Empfehlung, keine Sperre). Bis zum Pilot (E3) nur noch AP30 bauen."
     ],
     "datenbasis": {
       "quelle": "Strategiepapier „Mehr Firmen, belegte Ansprechpartner, ein echtes Alleinstellungsmerkmal“ vom 26.11.2026 (Projektdateien, Ordner datenbasis)",
@@ -2257,7 +2257,7 @@
       ]
     },
     "fragen_an_eigentuemer": [
-      "E8 neu entscheiden – Telefonregel nach EuGH C-528/25: Soll SignalDesk bei Einzelunternehmen, Freiberuflern und ungeklärter Rechtsform Telefonwerbung nur noch mit ausdrücklicher Einwilligung freigeben? Empfehlung: ja. Bis dahin diese Betriebe nicht ohne ausdrückliche Einwilligung anrufen, auch wenn die Ampel gelb zeigt.",
+      "Logo auswählen – sechs Vorschläge in docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf. Empfehlung: Vorschlag 1, Signal-Q. Dazu die Schreibweise im Programm festlegen: „SignalDesQ“ oder weiter „SignalDesk“. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen.",
       "E1 vorbereiten: Im Pilotgespräch drei Preisvarianten vorlegen (39, 69 und 99 € je Monat) und zuerst Web- und Designdienstleister ansprechen? Empfehlung: ja, Entscheidung nach dem Pilot.",
       "E3: Zwei unabhängig Prüfende für die vorbereiteten Firmenlisten und fünf Pilotnutzer benennen. Endmenge nach belegter Größenklasse festlegen. Danach AP19 und Zielwertmessungen durchführen.",
       "E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.",
@@ -3111,8 +3111,8 @@
       },
       {
         "id": "AP29",
-        "titel": "Telefonregel nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden",
-        "status": "offen",
+        "titel": "Telefonempfehlung nach EuGH C-528/25: natürliche Personen und Gesellschaften unterscheiden",
+        "status": "erledigt",
         "fenster": 2,
         "bezug": [
           "R7.3"
@@ -3126,19 +3126,19 @@
           "qa-release-gate",
           "ponytail"
         ],
-        "ziel": "Bei gewerblich handelnden natürlichen Personen gibt SignalDesk Telefonwerbung nur mit ausdrücklicher Einwilligung frei.",
+        "ziel": "SignalDesk empfiehlt nach geltendem deutschem Recht, wann ein Werbeanruf vertretbar ist. Die Entscheidung trifft der Nutzer.",
         "aufgaben": [
-          "Rechtsform aus Impressum, Register oder Handeingabe bestimmen: natürliche Person, juristische Person, Personengesellschaft, ungeklärt",
-          "Ampel (kanal_ampel.channels) und Freigabe je Kontaktaktion (sales_integration.review_permission) nach derselben Regel; ungeklärt gilt wie natürliche Person",
-          "Alle übrigen Wege mit Anrufvorschlag prüfen (Heute, Arbeitsansichten, Arbeitsbereich, Bericht)",
-          "Vorhandene Einzelfall-Freigaben zur Prüfung anzeigen, nicht löschen",
+          "Rechtsträger aus Rechtsform, Impressum und Name bestimmen: natürliche Person, Gesellschaft, Personengesellschaft, ungeklärt",
+          "Ampel zeigt „nicht empfohlen“ mit Grund und Fundstelle",
+          "Freigabe je Kontaktaktion und Gesprächsformular nennen dieselbe Empfehlung, ohne neue Sperre",
           "Texte in docs/RECHTLICHES.md und in der Oberfläche anpassen, Urteil als Quelle nennen"
         ],
         "abnahme": [
-          "Einzelunternehmen und ungeklärte Rechtsform: Telefon rot und keine Freigabe ohne ausdrückliche Einwilligung",
+          "Einzelunternehmen, Personengesellschaft und ungeklärte Rechtsform: „nicht empfohlen“ ohne ausdrückliche Einwilligung, Freigabe mit dokumentiertem Grund bleibt möglich",
           "GmbH, UG, AG: unverändert gelb mit dokumentiertem Einzelfall",
-          "Je Kontaktweg ein Test, der vorher rot war"
-        ]
+          "Kontaktsperre und Dokumentationspflicht unverändert"
+        ],
+        "nachweis": "2.0.0-dev110: tests/test_ap10_kanal_ampel.py::AmpelTests::test_phone_advice_follows_legal_form_and_never_blocks. Entscheidung des Eigentümers vom 27.12.2026: Empfehlung statt Sperre."
       },
       {
         "id": "AP30",

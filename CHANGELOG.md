@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-dev110 – Telefonampel als Empfehlung nach geltendem Recht, Logovorschläge
+
+- **Telefon (AP29, E8):** Die Ampel ist eine Empfehlung, die Entscheidung trifft der Nutzer. Ohne ausdrückliche Einwilligung zeigt sie „nicht empfohlen“ bei Einzelunternehmen, e. K. und Freiberuflern (§ 7 Abs. 2 Nr. 1 UWG, EuGH C-528/25), vorsichtshalber auch bei GbR, OHG, KG, PartG und ungeklärter Rechtsform. Bei GmbH, UG und AG bleibt sie gelb. Gesprächsformular und Freigabe nennen dieselbe Empfehlung.
+- **Unverändert:** Kontaktsperren, „keine Anrufe“ bei Personen und der dokumentierte Grund für jede Telefonfreigabe. Bestehende Freigaben bleiben.
+- **Logo:** Sechs Vorschläge für „SignalDesQ“ in `docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf`, SVG-Dateien in `docs/quellen/logos/` (nicht im ausgelieferten Paket). Markenrechtlich nicht geprüft; in der App ist noch nichts getauscht.
+- **Behoben:** Unter Einstellungen → Datenquellen blieb die Tabelle nach „Abgleich starten“ manchmal leer, bis man die Seite neu lud.
+- Tests: `tests/test_ap10_kanal_ampel.py` (1 neu), `tests/e2e/test_ap06_bestand_browser.py` (1 neu). Kein Schemawechsel.
+
 ## 2.0.0-dev109 – Eigener Symbolsatz, Bilder für leere Ansichten, Designliste
 
 - **Symbole:** 90 eigene Piktogramme ersetzen Emoji und Sonderzeichen, die je nach Rechner anders aussahen. 64 sind eingebaut, 26 gezeichnet und noch ohne Platz. Die Farbe folgt in jedem Thema dem Text.
