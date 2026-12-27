@@ -38,7 +38,7 @@ class DokuPdfTests(unittest.TestCase):
         self.assertIn('<symbol id="i-heute"', html)
         self.assertIn('src="data:image/png;base64,', html)
         for name in ('../../README.md', '../../../x.png', 'https://a.example/x.png'):
-            with self.subTest(bild=name), self.assertRaises((ValueError, FileNotFoundError)):
+            with self.subTest(bild=name), self.assertRaises(ValueError):  # abgelehnt vor dem Öffnen, auf jedem System gleich
                 doku_pdf.to_html(f'# T\n\n![x]({name})\n', folder)
 
     def test_source_references_exist(self):

@@ -98,7 +98,8 @@ def _bars(rows, unit):
 def _foto(alt, name, folder):
     """Bild als eingebettete Daten; nur PNG unterhalb des Dokumentordners."""
     path = (folder / name).resolve()
-    if path.suffix != '.png' or not path.is_relative_to(folder.resolve()):
+    # „:“ steht in Internetadressen und Laufwerken; Windows meldet dafür sonst erst beim Öffnen einen eigenen Fehler.
+    if ':' in name or path.suffix != '.png' or not path.is_relative_to(folder.resolve()):
         raise ValueError(f'Bild nicht erlaubt: {name}')
     data = base64.b64encode(path.read_bytes()).decode()
     return f'<figure class="foto"><img alt="{escape(alt)}" src="data:image/png;base64,{data}"><figcaption>{inline(alt)}</figcaption></figure>'
