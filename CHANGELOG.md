@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-dev111 – Logoentwurf „DesQ“, früher Klick beim Start geht nicht mehr verloren
+
+- **Logo:** Schriftzug „DesQ“ mit steigendem Kurs im Q, mit und ohne Pfeilspitze: `docs/quellen/LOGO_DESQ_2026-12-27.pdf`, SVG-Dateien `docs/quellen/logos/desq-…` (nicht im ausgelieferten Paket). Markenrechtlich nicht geprüft; in der App ist noch nichts getauscht.
+- **Behoben:** Ein Klick in der Navigation blieb ohne Wirkung, wenn SignalDesk beim Start noch auf die Konfiguration wartete. Er wird jetzt nachgeholt.
+- Tests: `tests/e2e/test_ladereihenfolge_browser.py` (1 neu). Kein Schemawechsel.
+
 ## 2.0.0-dev110 – Telefonampel als Empfehlung nach geltendem Recht, Logovorschläge
 
 - **Telefon (AP29, E8):** Die Ampel ist eine Empfehlung, die Entscheidung trifft der Nutzer. Ohne ausdrückliche Einwilligung zeigt sie „nicht empfohlen“ bei Einzelunternehmen, e. K. und Freiberuflern (§ 7 Abs. 2 Nr. 1 UWG, EuGH C-528/25), vorsichtshalber auch bei GbR, OHG, KG, PartG und ungeklärter Rechtsform. Bei GmbH, UG und AG bleibt sie gelb. Gesprächsformular und Freigabe nennen dieselbe Empfehlung.

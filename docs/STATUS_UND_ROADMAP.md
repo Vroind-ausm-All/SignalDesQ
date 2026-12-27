@@ -2,7 +2,7 @@
 
 > **Erzeugt aus [`plan/open_intelligence.json`](plan/open_intelligence.json) mit `python tools/plan_status.py --write` – nicht von Hand ändern.** Diese Datei ist der Einstieg für jede Arbeitssitzung. Status wird nur in der Planquelle gepflegt (CLAUDE.md Regel 11); Pakete, Abnahmen und Nachweise im Detail stehen im [Masterplan](MASTERPLAN_OPEN_INTELLIGENCE.md).
 
-Code-Stand: **2.0.0-dev110**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 27.12.2026.
+Code-Stand: **2.0.0-dev111**, Schema **59** (aus `sales_tool/__init__.py` und `sales_tool/server.py`). Arbeitsplan Stand 27.12.2026.
 
 ## Inhalt
 
@@ -825,7 +825,7 @@ Reihenfolge = empfohlene Reihenfolge. Pakete ohne gegenseitige Abhängigkeit kö
 
 ## Was nur der Eigentümer liefern kann
 
-- Logo auswählen – sechs Vorschläge in docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf. Empfehlung: Vorschlag 1, Signal-Q. Dazu die Schreibweise im Programm festlegen: „SignalDesQ“ oder weiter „SignalDesk“. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen.
+- Logo freigeben – „DesQ“ mit steigendem Kurs im Q (Wunsch vom 27.12.2026), docs/quellen/LOGO_DESQ_2026-12-27.pdf. Empfehlung: Fassung A mit Pfeil als Logo, Fassung B ohne Pfeil für Symbole unter 32 px. Dazu die Schreibweise im Programm festlegen: „DesQ“, „SignalDesQ“ oder weiter „SignalDesk“. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen.
 - E1 vorbereiten: Im Pilotgespräch drei Preisvarianten vorlegen (39, 69 und 99 € je Monat) und zuerst Web- und Designdienstleister ansprechen? Empfehlung: ja, Entscheidung nach dem Pilot.
 - E3: Zwei unabhängig Prüfende für die vorbereiteten Firmenlisten und fünf Pilotnutzer benennen. Endmenge nach belegter Größenklasse festlegen. Danach AP19 und Zielwertmessungen durchführen.
 - E8: Rechtsprüfung beauftragen – lit. f für Geschäftsführer-Namen aus dem Impressum, Wortlaut des Art.-14-Hinweises, LinkedIn-Nachrichten unter § 7 UWG, Trainingsdaten des NLP-Modells.

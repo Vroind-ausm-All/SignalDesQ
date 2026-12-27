@@ -1,6 +1,6 @@
 # UX/UI-Designliste: Piktogramme und Gestaltung
 
-Stand 27.12.2026, Version 2.0.0-dev110. Grundlage: alle 31 Ansichten und die Firmenakte mit erfundenen Daten.
+Stand 27.12.2026, Version 2.0.0-dev111. Grundlage: alle 31 Ansichten und die Firmenakte mit erfundenen Daten.
 
 Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertigen Symbolsatz.
 
@@ -29,7 +29,7 @@ Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertige
 
 | Nr. | Element | Heutiger Zustand | Zu liefern |
 |---|---|---|---|
-| 1 | Logo und Wortmarke | Sechs Vorschläge liegen vor: `docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf`, Dateien in `docs/quellen/logos/`. Nicht markenrechtlich geprüft | Auswahl durch den Eigentümer, danach Einbau |
+| 1 | Logo und Wortmarke | Sechs Vorschläge liegen vor: `docs/quellen/LOGOVORSCHLAEGE_2026-12-27.pdf`, dazu „DesQ“ mit steigendem Kurs in zwei Fassungen: `docs/quellen/LOGO_DESQ_2026-12-27.pdf`, Dateien in `docs/quellen/logos/`. Nicht markenrechtlich geprüft | Auswahl durch den Eigentümer, danach Einbau |
 | 2 | Programmsymbol | Browser-Symbol und Windows-Symbol noch in altem Dunkelgrün, die App ist blau | SVG, ICO mit 16, 32, 48 und 256 px, PNG 192 und 512 px |
 | 3 | Kartenhintergrund | Punkte auf einem Gradnetz ohne Umriss, die Orte sind kaum zuzuordnen | Umriss Deutschland mit Bundesländern (SVG). Quelle und Lizenz vorher prüfen |
 | 4 | Anmeldung und Betreiberseite | Ohne eigene Symbole, ohne neues Logo-Zeichen | Anmeldung, Fehlerfall, Organisationswahl, Betreiberübersicht |
@@ -249,7 +249,7 @@ Abschnitt 2 nennt, was noch gestaltet werden muss. Abschnitt 3 zeigt den fertige
 
 | Frage | Empfehlung |
 |---|---|
-| Welches Logo? | Vorschlag 1, Signal-Q: führt die Signallinie fort und enthält das Q. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen |
-| Schreibweise im Programm | „SignalDesQ“ wie im Logo oder weiter „SignalDesk“ wie bisher in der App. Zusammen mit dem Logo festlegen |
+| Welches Logo? | „DesQ“ mit steigendem Kurs: Fassung A mit Pfeil als Logo, Fassung B ohne Pfeil für Symbole unter 32 px. Vor dem Verkauf Namen und Zeichen markenrechtlich prüfen lassen |
+| Schreibweise im Programm | „DesQ“, „SignalDesQ“ oder weiter „SignalDesk“ wie bisher in der App. Zusammen mit dem Logo festlegen |
 | Farbe des Programmsymbols | Blau wie das Standardthema. Das alte Dunkelgrün kommt im Standardthema nicht vor |
 | Telefonregel (E8) | Entschieden am 27.12.2026: Empfehlung nach geltendem Recht, keine Sperre |

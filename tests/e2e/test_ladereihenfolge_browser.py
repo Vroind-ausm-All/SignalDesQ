@@ -48,6 +48,35 @@ class LadereihenfolgeTests(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
 
+    def test_click_before_configuration_is_not_lost(self):
+        """dev111: Ein Klick in der Navigation, bevor /api/config beantwortet ist, blieb ohne Wirkung."""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            db = Path(tmp) / 'k.sqlite3'
+            with connect(db) as conn:
+                init_db(conn)
+            server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(db))
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                with sync_playwright() as p:
+                    browser = p.chromium.launch(executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None)
+                    page = browser.new_page(viewport={'width': 1280, 'height': 800})
+                    errors, held = [], []
+                    page.on('pageerror', lambda e: errors.append(str(e)))
+                    page.route('**/api/config', lambda r: held.append(r))
+                    page.goto(f'http://127.0.0.1:{server.server_port}/')
+                    page.locator('.sidebar [data-view="settings"]').click()
+                    page.wait_for_timeout(300)
+                    held[0].continue_()
+                    page.locator('#esNav [data-settings-jump="zielkunden"]').click(timeout=8000)
+                    page.locator('#targetProfileForm').wait_for(timeout=8000)
+                    page.wait_for_load_state('networkidle')
+                    self.assertIn('abschnitt=zielkunden', page.url)
+                    self.assertEqual(errors, [])
+                    browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+
 
 if __name__ == '__main__':
     unittest.main()
